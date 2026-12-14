@@ -11,7 +11,7 @@ lean-cn-law/
 ├── .agents/skills/         # 官方 6 模块 Agent Skills 套件与索引（面向所有兼容 AI 助手）
 ├── corpus/                 # 官方规范性文本逐字原文 + manifest.json（仅通过 fetch_corpus.py 更新）
 ├── CnLaw/
-│   ├── Kernel/             # 手写核心原语（Basic, Fault, Norm, Index, Interpretation, InterpretiveAuthority, Organization）
+│   ├── Kernel/             # 手写核心原语（Basic, Fault, Norm, Index, Edition, TemporalValidity, LawSource, LegalModel, TextPosition, TimePeriod, StatutoryHolidayCalendar, Allocation, VotingThreshold, RulePair, ThresholdChange, Organization, Interpretation, InterpretiveAuthority 等）
 │   ├── Generated/          # scripts/build_skeleton.py 自动生成（按法律部门分目录），严禁手改！
 │   ├── Semantics/          # 手写深度语义建模与修法补丁定理（按 8 大目录 CnLaw/Semantics/<Dept>/ 维护）
 │   ├── Findings/           # 全网扫描与深度证成的机器证明汇总模块
@@ -30,9 +30,9 @@ lean-cn-law/
 │   ├── repo_rsi_digest.py  # Owner RSI 治理健康度摘要与高信噪比 Issue/PR 标签分流引擎
 │   ├── sync_contributors.py # 汇总提交、PR、Issue 及讨论与逐行审查评论的作者，刷新网站与双语 README 贡献者墙
 │   ├── test_labor_corpus.py # 官网抓取范围及局部废止回归测试
-│   ├── tests/              # 官网正文抽取、民事语料防篡改、贡献者同步与仓库基建单元测试
-│   ├── lean_inventory.lean # 用 Lean 原生解析器及编译后声明元数据核对公开定理与审计清单
-│   ├── verify.py           # 核心核验套件（语料、测试、Lean 构建与公理审计）
+│   ├── tests/              # 官网正文抽取、民事语料防篡改、贡献者同步与仓库基建单元测试（目录布局见 scripts/README.md，含 generation/、verification/、reporting/）
+│   ├── check_semantics_conformance.py # Semantics 架构、法源、版别与 scripts/**/*.lean 边界的增量门禁（驱动 CnLawNormVerify/Conformance.lean）
+│   ├── verify.py           # 核心核验套件（语料、测试、Lean 构建、CnLawNormVerify/Inventory.lean 清单与公理审计）
 │   └── verify_all.py       # 本地全量验收入口，复用 CI 核验阶段
 ├── reports/                # 骨架审计统计 JSON（自动生成）
 ├── results/                # 对齐 lexifina/lean-us-law SCHEMA.md 的结构化缺陷表（自动生成）
@@ -141,14 +141,15 @@ UTF-8 JSON 输出含查询日期 `as_of` 和稳定排序的 `candidates`。每�
 - **Python 环境**：Python 3.10+（CI 使用 3.12）。
 - **Windows / WSL 环境注意**：在 Windows 开发机上，Lean 工具链位于 WSL（`~/.elan/bin`），请按下文顺序运行全量核验，**切勿并发启动多个 `lake build` 进程**以免触发 Lake 文件锁冲突。
 
-在专题分支上提交或提请审查前，请在仓库根目录安装固定版本的 Z3 依赖并运行全量验收。将 `<base-ref>` 替换为本次变更要比较的本地基线提交或引用。
+在专题分支上提交或提请审查前，请在仓库根目录安装固定版本的 Z3 依赖并运行全量验收与语义架构门禁。将 `<base-ref>` 替换为本次变更要比较的本地基线提交或引用。
 
 ```sh
 python -m pip install -r scripts/search-requirements.txt
 python scripts/verify_all.py --base "<base-ref>"
+python scripts/check_semantics_conformance.py --base "<base-ref>"
 ```
 
-在 `main` 上执行无基线核验时，安装相同依赖后运行 `python scripts/verify_all.py --no-base`。PR 的 CI 核验使用实际检出的合并提交的第一父提交 `HEAD^1`。
+在 `main` 上执行无基线核验时，安装相同依赖后运行 `python scripts/verify_all.py --no-base` 与 `python scripts/sync_registry.py --check-semantics-imports`。PR 的 CI 核验使用实际检出的合并提交的第一父提交 `HEAD^1`。
 
 `scripts/verify_all.py` 是全量验收入口，覆盖注册表、缺陷台账、站点、Z3 边界反例、贡献者墙、部门隔离冷构建、核心库与全国库。其中 `scripts/verify.py` 是核心核验套件，主要包括以下 8 项：
 1. 现行及历史语料整文件 SHA-256 核验（对比 `corpus/manifest.json`），逐一核对逐条语料目录中的所有文件；对 `fetch_corpus.SPECS` 中配置官方来源的文本，另行核对固定正文指纹及来源、版本元数据，并保留民事司法解释专项检查；
@@ -440,7 +441,7 @@ M3.5 推进两高司法解释深度可执行建模与指导性案例回放校准
    - 在 `scripts/fetch_corpus.py` 或 `scripts/civil_source_specs.json` 登记来源元数据与官方正文指纹（`expected_text_sha256`），运行 `fetch_corpus.py` 与 `build_skeleton.py` 锁定 `corpus/manifest.json` 的 SHA-256。
 3. **可执行建模与判例回放校验**：
    - 将核心规则写入 `CnLaw/Semantics/<Dept>/<Topic>/` 并与主法条文联动验证（直接检出“主法留白但解释已填补”或“跨解释口径冲突”）；
-   - 将指导性案例的核心事实与裁判要旨转化为 `scripts/judgments/<name>.lean` 可执行回放（含 `main : IO UInt32`），用于反向校准法条模型与佐证实务分歧，绝不将其改造成个案裁判打分器。
+   - 将指导性案例的核心事实与裁判要旨转化为所属 `CnLaw/Semantics/`、`CnLaw/Examples/` 或 `CnLawNormVerify/` 模块中的可执行校准与回归证明（历史 `scripts/judgments/*.lean` 仅保留既有回归并允许删除式迁出，CI 增量门禁拒绝在 `scripts/` 下新增或改写 `.lean` 文件，详见 [`scripts/README.md`](../scripts/README.md)），用于反向校准法条模型与佐证实务分歧，绝不将其改造成个案裁判打分器。
 4. **严禁商业出版物污染公开仓库（绝对红线）**：
    - `local_refs/commercial_books_local_only/` 中的商业出版社专著（如出版《理解与适用》丛书、年度案例汇编、学者评析）仅可作为研究者**线下排除模型假阳性**的辅助参考；
    - **严禁**将任何受著作权保护的商业专著文件、OCR 文本或摘录片段提交至 `corpus/`、Lean 注释、Markdown 文档、Issue 评论或 PR 正文（详见 [`NOTICE`](../NOTICE) 与 [`GOVERNANCE.md`](../GOVERNANCE.md)）。

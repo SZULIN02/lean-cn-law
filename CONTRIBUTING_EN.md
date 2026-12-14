@@ -93,12 +93,13 @@ Each law counts once. Extending an existing model to cover exceptions, interacti
    - Install the pinned Lean toolchain (`v4.36.0` in [`lean-toolchain`](lean-toolchain)) and Python 3.10+. Install the boundary solver with `python -m pip install -r scripts/search-requirements.txt`.
    - Update `CnLaw/Generated/`, `reports/`, `results/`, and generated site HTML pages only via scripts. If you edit site-rendered doc pages (`ROADMAP.md`, `CONTRIBUTING_EN.md`, `developer-guide.md`, `maintainer-playbook.md`, `audit-log.md`), run `python scripts/build_site.py --exclude-phase3` to refresh their HTML pages.
    - If CI reports out-of-date generated files, download `generated-files-patch` from the run summary, apply `generated-files.patch` with `git apply`, and commit.
-   - Before requesting review or moving a PR from `Draft` to `Ready for review`, run full verification from the repository root. Replace `<base-ref>` with the local commit or ref you want to compare the PR against.
+   - Before requesting review or moving a PR from `Draft` to `Ready for review`, run full verification plus the semantics conformance gate from the repository root. Replace `<base-ref>` with the local commit or ref you want to compare the PR against.
      ```sh
      python scripts/verify_all.py --base "<base-ref>"
+     python scripts/check_semantics_conformance.py --base "<base-ref>"
      ```
-     For verification on `main` without a comparison base, run `python scripts/verify_all.py --no-base`.
-   - Place judgment replays directly under `scripts/judgments/` as `.lean` files citing the decision and issue checked, exporting `main : IO UInt32` (nonzero on disagreement). Use anonymous `example` declarations or private theorems in replays; place reusable public theorems under `CnLaw/`. To run a single replay, run `lake build` followed by `lake env lean --run scripts/judgments/<filename>.lean`.
+     For verification on `main` without a comparison base, run `python scripts/verify_all.py --no-base` and `python scripts/sync_registry.py --check-semantics-imports`.
+   - Place new judgment calibration proofs inside the owning `CnLaw/Semantics/`, `CnLaw/Examples/`, or `CnLawNormVerify/` module. Legacy `scripts/judgments/*.lean` files remain for existing regression coverage on a deletion-only migration basis (CI blocks new or rewritten `.lean` files under `scripts/`; see [`scripts/README.md`](scripts/README.md)). To re-run an existing legacy replay, run `lake build` followed by `lake env lean --run scripts/judgments/<filename>.lean`.
 3. **Independent Audit & Documentation Map**
    - Once ready, one independent reviewer audits all three dimensions (statutory fidelity, formal/engineering rigor, legislative technique & bilingual parity) and records `VERDICT: CONVERGED`; maintainers inspect the full external fork diff before approving CI.
    - Key manuals: [`AGENTS.md`](AGENTS.md) · [`GOVERNANCE.md`](GOVERNANCE.md) · [`docs/en/developer-guide.md`](docs/en/developer-guide.md) · [`docs/en/maintainer-playbook.md`](docs/en/maintainer-playbook.md) · [`docs/en/STATUS.md`](docs/en/STATUS.md) · [`docs/decisions.md`](docs/decisions.md) · [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md).
