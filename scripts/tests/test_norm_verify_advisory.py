@@ -272,6 +272,41 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         self.assertEqual(ambiguous["definiteOmissions"],[])
         self.assertEqual(len(ambiguous["ambiguousSourceSpans"]),2)
 
+    def test_one_paragraph_repeat_does_not_hide_another_paragraph_gap(self):
+        from generation.build_norm_verify import complete_article_errors, full_article_conclusion
+        one, two = "机关决定，机关执行。", "应当公开结果。"
+        units = {"0": "\n".join([one, two]), "1": one, "2": two}
+        def mapping(path, quote, spans):
+            return {"key": ["fixture", "v1", 1, 0, path, quote], "spans": spans}
+        records = [{"path": "1", "quote": one, "verified": True},
+                   {"path": "2", "quote": two, "verified": False}]
+        exact = [mapping("1", one, [[0, len(one)]]), mapping("2", two, [[0, 2]])]
+        clear = full_article_conclusion(units, exact, records, exact)
+        self.assertFalse(clear["unresolvedMappingLocation"])
+        article = dict(clear, law="fixture", edition="v1", article=1, suffix=0, owners=["Fixture"])
+        self.assertEqual(complete_article_errors([], [article], {"Fixture"})[0]["reason"],
+                         "definite source mapping gap")
+        # Registering the twice printed "机关" leaves the first paragraph's
+        # placement unresolved. That ambiguity belongs to that paragraph only;
+        # the second paragraph's certain gap must still be reported.
+        repeated = [mapping("1", "机关", [[0, 2]]), mapping("2", two, [[0, 2]])]
+        scoped = full_article_conclusion(units, repeated, records, repeated)
+        self.assertTrue(scoped["unresolvedMappingLocation"])
+        self.assertEqual(scoped["unresolvedMappingPaths"], ["1"])
+        self.assertEqual(scoped["unresolvedMappingRanges"],
+                         [{"path": "1", "start": 0, "end": len(one)}])
+        self.assertTrue(scoped["unresolvedMappingLocation"] and scoped["status"] == "partial")
+        article = dict(scoped, law="fixture", edition="v1", article=1, suffix=0, owners=["Fixture"])
+        failure = complete_article_errors([], [article], {"Fixture"})[0]
+        self.assertEqual(failure["reason"], "definite source mapping gap")
+        self.assertIn("公开结果", [gap["text"] for gap in failure["sourceGaps"]])
+        self.assertNotIn(one[2:4], [gap["text"] for gap in failure["sourceGaps"]])
+        # Reports without per-paragraph ranges keep the older article-wide
+        # suppression instead of guessing a narrower scope.
+        legacy = {field: value for field, value in article.items()
+                  if field not in ("unresolvedMappingPaths", "unresolvedMappingRanges")}
+        self.assertEqual(complete_article_errors([], [legacy], {"Fixture"}), [])
+
     def test_nested_role_terms_disambiguate_without_crediting_repeated_independent_sites(self):
         from generation.build_norm_verify import mapped_text_coverage
         one = mapped_text_coverage("主任、副主任",["主任","副主任"])

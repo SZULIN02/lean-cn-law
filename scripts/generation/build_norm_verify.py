@@ -1223,19 +1223,36 @@ def full_article_conclusion(units: dict[str,str], mappings: list[dict], records:
         return {start+i for a,b in spans for i in range(a,b) if 0 <= i < len(quote)}
     mapped = set()
     possible = set()
-    unresolved_location = False
+    unresolved_paths: set[str] = set()
     for row in mappings:
         path, quote = row["key"][4],row["key"][-1]
         actual = positions(path,quote,row["spans"])
         mapped |= actual
         if row["spans"] and not actual:
-            unresolved_location = True
+            unresolved_paths.add(path)
         for item in row.get("ambiguous",[]):
             for start in item["starts"]:
                 candidate = positions(path,quote,[[start,start+len(item["term"])]])
                 possible |= candidate
                 if not candidate:
-                    unresolved_location = True
+                    unresolved_paths.add(path)
+    unresolved_location = bool(unresolved_paths)
+    # A repeated or unlocatable citation only suspends the paragraph it was
+    # registered for. Pin every unit's exact coordinates once, so a definite
+    # gap in another paragraph is still reported; a unit without a unique
+    # location keeps the article-wide conservative suppression.
+    unit_ranges: dict[str,tuple[int,int]] = {}
+    for path, unit in units.items():
+        if unit and unit in whole and whole.find(unit) == whole.rfind(unit):
+            start = whole.index(unit)
+            unit_ranges[path] = (start,start+len(unit))
+    unresolved_ranges = []
+    for path in sorted(unresolved_paths):
+        start, end = unit_ranges.get(path, (0,len(whole)))
+        unresolved_ranges.append({"path":path,"start":start,"end":end})
+    def unresolved_here(path):
+        return any(other in ("0",path) or path.startswith(other+".")
+                   or other.startswith(path+".") for other in unresolved_paths)
     extracted = set()
     definite = []
     for record in records:
@@ -1245,10 +1262,11 @@ def full_article_conclusion(units: dict[str,str], mappings: list[dict], records:
             extracted |= located
         # Uniquely located actual record with no mapped material at all
         # is a definite model-coverage gap, unless unresolved mapping
-        # placement might account for it. Partial or ambiguous spans alone
-        # are review candidates, not automatic legal disagreement.
+        # placement in this same paragraph (or its parent/child unit) might
+        # account for it. Partial or ambiguous spans alone are review
+        # candidates, not automatic legal disagreement.
         substantial = located & material
-        if (substantial and not record["verified"] and not unresolved_location
+        if (substantial and not record["verified"] and not unresolved_here(record["path"])
                 and not (substantial & (mapped | possible))):
             definite.append({"path":record["path"],"quote":record["quote"],
                              "reason":"whole actual record lacks mapped material"})
@@ -1333,6 +1351,8 @@ def full_article_conclusion(units: dict[str,str], mappings: list[dict], records:
             "unmappedSourceSpans":gaps(material-mapped),
             "ambiguousSourceSpans":gaps(material & possible),
             "unresolvedMappingLocation":unresolved_location,
+            "unresolvedMappingPaths":sorted(unresolved_paths),
+            "unresolvedMappingRanges":unresolved_ranges,
             "definiteOmissions":definite,
             "unverifiedSourceSpans":gaps(material-extracted),
             "normExtractionReview":extraction_reviews,
@@ -1524,11 +1544,17 @@ def complete_article_errors(previous: list[dict], current: list[dict], affected:
         # extraction defect may explain absent structured evidence, but never
         # silently excuses unmapped source words. Ambiguous placement remains
         # a separate review finding, with no claim of complete coverage.
-        if (row["status"] == "partial" and row.get("readableRecords")
-                and not row.get("unresolvedMappingLocation")):
+        # Only the paragraphs whose own citation placement is unresolved are
+        # excused; reports that predate the per-paragraph ranges keep the
+        # old article-wide suppression.
+        unresolved = row.get("unresolvedMappingRanges")
+        legacy_blocked = unresolved is None and bool(row.get("unresolvedMappingLocation"))
+        if row["status"] == "partial" and row.get("readableRecords") and not legacy_blocked:
             gaps = row.get("unmappedSourceSpans", [])
             ambiguous = {i for span in row.get("ambiguousSourceSpans", [])
                          for i in range(span["start"], span["end"])}
+            ambiguous |= {i for span in unresolved or []
+                          for i in range(span["start"], span["end"])}
             certain = []
             for span in gaps:
                 runs = []
