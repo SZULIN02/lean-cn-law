@@ -9460,6 +9460,32 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.YellowRiver.Irrigation.shared_endpoint
 
 -- === CnLaw.Semantics.Economic ===
+-- CnLaw.Semantics.Economic.Accounting.Records
+#print axioms CnLaw.Semantics.AccountingRecords.amount_error_must_be_reissued
+#print axioms CnLaw.Semantics.AccountingRecords.art40_unit_cap_is_below_art41_floor
+#print axioms CnLaw.Semantics.AccountingRecords.art41_and_art42_share_the_same_floor
+#print axioms CnLaw.Semantics.AccountingRecords.art42_bands_are_contiguous
+#print axioms CnLaw.Semantics.AccountingRecords.base_signers_are_three
+#print axioms CnLaw.Semantics.AccountingRecords.cashier_ban_covers_every_listed_post
+#print axioms CnLaw.Semantics.AccountingRecords.chief_accountant_adds_exactly_one
+#print axioms CnLaw.Semantics.AccountingRecords.chinese_is_always_required
+#print axioms CnLaw.Semantics.AccountingRecords.criminal_conviction_bars_permanently
+#print axioms CnLaw.Semantics.AccountingRecords.event_starts_the_chain
+#print axioms CnLaw.Semantics.AccountingRecords.every_downstream_stage_needs_audit
+#print axioms CnLaw.Semantics.AccountingRecords.fiscal_year_has_no_sector_override
+#print axioms CnLaw.Semantics.AccountingRecords.fiscal_year_iff
+#print axioms CnLaw.Semantics.AccountingRecords.foreign_alone_is_not_enough
+#print axioms CnLaw.Semantics.AccountingRecords.individual_bands_are_disjoint
+#print axioms CnLaw.Semantics.AccountingRecords.internal_control_list_is_open
+#print axioms CnLaw.Semantics.AccountingRecords.lifetime_does_not_collapse_to_five_years
+#print axioms CnLaw.Semantics.AccountingRecords.minority_alone_is_not_enough
+#print axioms CnLaw.Semantics.AccountingRecords.only_one_functional_currency
+#print axioms CnLaw.Semantics.AccountingRecords.other_error_may_be_corrected
+#print axioms CnLaw.Semantics.AccountingRecords.qualification_is_a_disjunction
+#print axioms CnLaw.Semantics.AccountingRecords.report_needs_audited_ledger
+#print axioms CnLaw.Semantics.AccountingRecords.reporting_currency_always_renminbi
+#print axioms CnLaw.Semantics.AccountingRecords.serious_violation_bars_five_years
+#print axioms CnLaw.Semantics.AccountingRecords.tenfold_multiple_can_exceed_the_fixed_cap
 -- CnLaw.Semantics.Economic.AgriculturalMechanization.Subsidies
 #print axioms CnLaw.Semantics.Economic.AgriculturalMechanization.Subsidies.fuel_recipient_iff
 #print axioms CnLaw.Semantics.Economic.AgriculturalMechanization.Subsidies.loan_only_affects_interest

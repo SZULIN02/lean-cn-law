@@ -1,0 +1,86 @@
+[
+  {
+    "law_id": "cn_05_004",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.Accounting.Records",
+    "theorem": "CnLaw.Semantics.AccountingRecords.fiscal_year_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.Accounting.Records",
+    "theorem": "CnLaw.Semantics.AccountingRecords.only_one_functional_currency"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Accounting.Records",
+    "theorem": "CnLaw.Semantics.AccountingRecords.amount_error_must_be_reissued"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.Accounting.Records",
+    "theorem": "CnLaw.Semantics.AccountingRecords.every_downstream_stage_needs_audit"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.Accounting.Records",
+    "theorem": "CnLaw.Semantics.AccountingRecords.report_needs_audited_ledger"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.Accounting.Records",
+    "theorem": "CnLaw.Semantics.AccountingRecords.chief_accountant_adds_exactly_one"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.Accounting.Records",
+    "theorem": "CnLaw.Semantics.AccountingRecords.chinese_is_always_required"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.Accounting.Records",
+    "theorem": "CnLaw.Semantics.AccountingRecords.internal_control_list_is_open"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.Accounting.Records",
+    "theorem": "CnLaw.Semantics.AccountingRecords.cashier_ban_covers_every_listed_post"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.Accounting.Records",
+    "theorem": "CnLaw.Semantics.AccountingRecords.qualification_is_a_disjunction"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.Accounting.Records",
+    "theorem": "CnLaw.Semantics.AccountingRecords.criminal_conviction_bars_permanently"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.Accounting.Records",
+    "theorem": "CnLaw.Semantics.AccountingRecords.serious_violation_bars_five_years"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "41",
+    "module": "CnLaw.Semantics.Economic.Accounting.Records",
+    "theorem": "CnLaw.Semantics.AccountingRecords.tenfold_multiple_can_exceed_the_fixed_cap"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.Accounting.Records",
+    "theorem": "CnLaw.Semantics.AccountingRecords.art42_bands_are_contiguous"
+  }
+]
