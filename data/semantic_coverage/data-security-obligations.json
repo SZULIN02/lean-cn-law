@@ -1,0 +1,134 @@
+[
+  {
+    "law_id": "cn_05_061",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.Obligations",
+    "theorem": "CnLaw.Semantics.DataSecurity.Obligations.processor_duty_items_iff"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.Obligations",
+    "theorem": "CnLaw.Semantics.DataSecurity.Obligations.important_data_processor_needs_officer_and_unit"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.Obligations",
+    "theorem": "CnLaw.Semantics.DataSecurity.Obligations.risk_state_triggers_iff"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.Obligations",
+    "theorem": "CnLaw.Semantics.DataSecurity.Obligations.all_three_incident_steps_required"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.Obligations",
+    "theorem": "CnLaw.Semantics.DataSecurity.Obligations.only_important_data_processors_face_periodic_assessment"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.Obligations",
+    "theorem": "CnLaw.Semantics.DataSecurity.Obligations.risk_report_covers_kind_quantity_situation_and_measures"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.Obligations",
+    "theorem": "CnLaw.Semantics.DataSecurity.Obligations.lawful_collection_iff"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.Obligations",
+    "theorem": "CnLaw.Semantics.DataSecurity.Obligations.statutory_bound_iff"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.Obligations",
+    "theorem": "CnLaw.Semantics.DataSecurity.Obligations.intermediary_full_compliance_iff"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.Obligations",
+    "theorem": "CnLaw.Semantics.DataSecurity.Obligations.intermediary_must_do_all_three"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "34",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.Obligations",
+    "theorem": "CnLaw.Semantics.DataSecurity.Obligations.licensed_service_is_lawful"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "34",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.Obligations",
+    "theorem": "CnLaw.Semantics.DataSecurity.Obligations.unlicensed_required_service_is_negated"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.Obligations",
+    "theorem": "CnLaw.Semantics.DataSecurity.Obligations.only_approved_security_or_crime_access_qualifies"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.Obligations",
+    "theorem": "CnLaw.Semantics.DataSecurity.Obligations.cooperation_duty_not_established_for_defective_access"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.Obligations",
+    "theorem": "CnLaw.Semantics.DataSecurity.Obligations.foreign_request_basis_iff"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.Obligations",
+    "theorem": "CnLaw.Semantics.DataSecurity.Obligations.foreign_provision_allowed_iff"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.Obligations",
+    "theorem": "CnLaw.Semantics.DataSecurity.Obligations.state_collection_requires_duty_scope_and_procedure"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.Obligations",
+    "theorem": "CnLaw.Semantics.DataSecurity.Obligations.four_confidential_categories_are_protected"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.Obligations",
+    "theorem": "CnLaw.Semantics.DataSecurity.Obligations.state_organ_duties_iff"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.Obligations",
+    "theorem": "CnLaw.Semantics.DataSecurity.Obligations.state_organs_must_build_system_assign_responsibility_and_secure_data"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.Obligations",
+    "theorem": "CnLaw.Semantics.DataSecurity.Obligations.entrusting_egovernment_requires_approval_and_supervision"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.DataSecurity.Obligations",
+    "theorem": "CnLaw.Semantics.DataSecurity.Obligations.entrustee_may_not_retain_use_disclose_or_provide"
+  }
+]
