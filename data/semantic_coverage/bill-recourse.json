@@ -1,0 +1,134 @@
+[
+  {
+    "law_id": "cn_03_009",
+    "article": "61",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.Recourse",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.Recourse.due_refusal_opens_recourse"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "61",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.Recourse",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.Recourse.pre_maturity_grounds_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "62",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.Recourse",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.Recourse.not_providing_proof_breaches_article62"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "62",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.Recourse",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.Recourse.missing_refusal_paper_triggers_civil_liability"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "63",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.Recourse",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.Recourse.other_legal_proof_is_accepted"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "64",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.Recourse",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.Recourse.court_bankruptcy_document_has_refusal_proof_effect"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "64",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.Recourse",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.Recourse.administrative_termination_decision_has_refusal_proof_effect"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "65",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.Recourse",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.Recourse.missing_proof_loses_prior_recourse"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "65",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.Recourse",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.Recourse.missing_proof_keeps_acceptor_and_payer_liable"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.Recourse",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.Recourse.notice_within_three_days_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.Recourse",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.Recourse.late_notice_does_not_bar_recourse"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.Recourse",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.Recourse.damages_never_exceed_bill_amount"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.Recourse",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.Recourse.mailed_in_time_to_proper_address_is_deemed_notice"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "67",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.Recourse",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.Recourse.notice_content_complete_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "68",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.Recourse",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.Recourse.all_four_party_classes_are_jointly_liable"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "68",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.Recourse",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.Recourse.any_nonempty_scope_may_be_pursued"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "68",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.Recourse",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.Recourse.recourse_debtor_who_pays_enjoys_holders_rights"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "69",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.Recourse",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.Recourse.only_drawer_prior_and_endorser_subsequent_are_barred"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "70",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.Recourse",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.Recourse.recourse_claim_heads_are_all_available"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "71",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.Recourse",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.Recourse.rerecourse_claim_heads_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "71",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.Recourse",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.Recourse.rerecourse_starts_from_the_whole_paid_amount"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "72",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.Recourse",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.Recourse.full_clearing_under_70_or_71_discharges_debtor"
+  }
+]
