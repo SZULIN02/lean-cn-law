@@ -1,0 +1,140 @@
+[
+  {
+    "law_id": "cn_05_012",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.assessment_all_grounds_established"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.auction_allowed_with_approval"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.preservation_authorized_when_all_conditions"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.failure_to_release_compensation_triggered"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.enforcement_authorized_all_conditions"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.lawful_measure_when_statutory_and_non_necessary"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.compensation_for_abusive_measure"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.exit_block_allowed_when_unsettled"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.tax_priority_over_unsecured_claim"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.merger_successor_liability_triggered"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "54",
+    "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.ordinary_bank_inquiry_allowed"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "59",
+    "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.refusal_right_when_both_credentials_missing"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "60",
+    "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.registration_fine_serious_upper_edge"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "62",
+    "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.late_filing_fine_serious_upper"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.evasion_fine_upper_edge"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "64",
+    "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.false_basis_fine_below_limit"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "65",
+    "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.hinder_fine_upper_edge"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "66",
+    "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.export_refund_fine_upper_edge"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "67",
+    "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.minor_resistance_fine_upper_edge"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "68",
+    "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.overdue_fine_upper_edge"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "70",
+    "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.obstruction_serious_upper_edge"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "73",
+    "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.institutional_fine_upper_edge"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "86",
+    "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.five_years_undiscovered_bar_triggered"
+  }
+]
