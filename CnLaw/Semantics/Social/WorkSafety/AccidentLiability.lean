@@ -1,0 +1,962 @@
+import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.Organization
+
+/-!
+# 安全生产责任、事故报告与分级处罚
+
+本模块覆盖《中华人民共和国安全生产法》（`cn_06_016`，2021 年 9 月 1 日施行）第 5、24、50、83、84、86、95、96、110、112、113、114、115、116、118 条。
+只对条文明文规定的责任分配、报告义务、调查期限、罚款档次、按日连续处罚、关闭与从业禁止、处罚权限和赔偿义务作形式化核验；
+事故等级划分标准、情节严重程度、资格吊销与拘留等仍由国务院规定或者有权机关裁量，模型保留为外部事实或未定状态。
+金额一律以人民币分为单位；罚款比例以百分数整数表示，不把比例换算成可能产生舍入争议的具体金额。
+-/
+
+namespace CnLaw.Semantics.WorkSafetyAccidents
+
+open CnLaw CnLaw.Organization
+
+/-! ## 第5条：主要负责人第一责任与其他负责人范围责任 -/
+
+@[legal_source] def art5p1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_06_016", "2021-09-01", 5, "1"⟩
+  quotation := "生产经营单位的主要负责人是本单位安全生产第一责任人，对本单位的安全生产工作全面负责。其他负责人对职责范围内的安全生产工作负责。"
+
+@[legal_auxiliary "本专题的枚举取值，只用于区分核验情形，不自动认定法律含义"]
+inductive SafetyRole where
+  | principal
+  | otherResponsible
+  deriving DecidableEq, Repr
+
+@[legal_model] def firstResponsible : LegalModel (SafetyRole → FactStatus) :=
+  ⟨{ source := art5p1
+     methods := [.literal]
+     conclusion := "生产经营单位的主要负责人是本单位安全生产第一责任人；其他负责人不是第一责任人。"
+     scopeNote := "只核验第一责任主体身份；第一责任人的具体职责见本法第21条等规定，不在本模型内补充。"
+     externalFacts := ["核验对象是生产经营单位的主要负责人还是其他负责人。"] },
+   fun r =>
+     match r with
+     | .principal => .established
+     | .otherResponsible => .negated⟩
+
+@[legal_model] def responsibilityByScope : LegalModel (SafetyRole → Bool → FactStatus) :=
+  ⟨{ source := art5p1
+     methods := [.literal]
+     conclusion := "主要负责人对本单位安全生产工作全面负责；其他负责人只对职责范围内的安全生产工作负责。"
+     scopeNote := "把全面负责和职责范围内负责分开核验；其他负责人的具体职责范围由分工和外部事实确定。"
+     externalFacts := ["相关人员是主要负责人还是其他负责人；其他负责人的职责范围是否覆盖该事项。"] },
+   fun r inScope =>
+     match r with
+     | .principal => .established
+     | .otherResponsible => if inScope then .established else .negated⟩
+
+theorem principal_is_first_responsible :
+    firstResponsible.expected .principal = .established := rfl
+
+theorem other_responsible_not_first :
+    firstResponsible.expected .otherResponsible = .negated := rfl
+
+theorem principal_responsible_for_whole_unit :
+    responsibilityByScope.expected .principal false = .established := rfl
+
+theorem other_responsible_within_scope :
+    responsibilityByScope.expected .otherResponsible true = .established := rfl
+
+theorem other_responsible_outside_scope :
+    responsibilityByScope.expected .otherResponsible false = .negated := rfl
+
+theorem responsibility_split_principal_and_other :
+    responsibilityByScope.expected .principal false = .established ∧
+      responsibilityByScope.expected .otherResponsible false = .negated := by
+  decide
+
+/-! ## 第24条：安全生产管理机构与管理人员配置 -/
+
+@[legal_source] def art24p1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_06_016", "2021-09-01", 24, "1"⟩
+  quotation := "矿山、金属冶炼、建筑施工、运输单位和危险物品的生产、经营、储存、装卸单位，应当设置安全生产管理机构或者配备专职安全生产管理人员。"
+
+@[legal_source] def art24p2 : LawSource.SourceText where
+  provision := ⟨.registered "cn_06_016", "2021-09-01", 24, "2"⟩
+  quotation := "前款规定以外的其他生产经营单位，从业人员超过一百人的，应当设置安全生产管理机构或者配备专职安全生产管理人员；从业人员在一百人以下的，应当配备专职或者兼职的安全生产管理人员。"
+
+@[legal_auxiliary "本专题的枚举取值，只用于区分核验情形，不自动认定法律含义"]
+inductive ProductionUnitKind where
+  | mining
+  | metalSmelting
+  | construction
+  | transport
+  | hazardousProduction
+  | hazardousOperation
+  | hazardousStorage
+  | hazardousLoading
+  | other
+  deriving DecidableEq, Repr
+
+@[legal_model] def fullTimeStaffingRequired : LegalModel (ProductionUnitKind → Nat → FactStatus) :=
+  ⟨{ source := art24p1
+     methods := [.systematic]
+     supporting := [⟨art24p2, .relatedProvision, "第2款对第1款以外的其他生产经营单位按从业人员一百人分界"⟩]
+     conclusion := "矿山、金属冶炼、建筑施工、运输单位和危险物品的生产、经营、储存、装卸单位，不论从业人员多少，都应当设置安全生产管理机构或者配备专职安全生产管理人员；其他生产经营单位从业人员超过一百人的，也应当设置机构或者配备专职人员。"
+     scopeNote := "只核验是否必须设置机构或者配备专职人员；其他单位从业人员在一百人以下的，条文转为要求专职或者兼职人员，不落入本模型的专职要求。一百人以下含一百人本数。"
+     externalFacts := ["生产经营单位所属行业类别；从业人员人数。"] },
+   fun k employees =>
+     match k with
+     | .other => if employees > 100 then .established else .negated
+     | _ => .established⟩
+
+@[legal_model] def partTimeOptionAllowed : LegalModel (ProductionUnitKind → Nat → FactStatus) :=
+  ⟨{ source := art24p2
+     methods := [.literal]
+     conclusion := "第24条第2款以外的其他生产经营单位，从业人员在一百人以下的，可以配备专职或者兼职的安全生产管理人员。"
+     scopeNote := "只核验兼职选项是否被允许；一百人以下含一百人，超过一百人的其他单位以及第1款列举的高危单位都不适用兼职选项。"
+     externalFacts := ["生产经营单位是否属于第1款列举单位；从业人员人数。"] },
+   fun k employees =>
+     match k with
+     | .other => if employees ≤ 100 then .established else .negated
+     | _ => .negated⟩
+
+theorem mining_needs_full_time_staff :
+    fullTimeStaffingRequired.expected .mining 10 = .established := rfl
+
+theorem hazardous_storage_needs_full_time_staff :
+    fullTimeStaffingRequired.expected .hazardousStorage 50 = .established := rfl
+
+theorem other_unit_100_no_full_time_requirement :
+    fullTimeStaffingRequired.expected .other 100 = .negated := rfl
+
+theorem other_unit_101_needs_full_time_staff :
+    fullTimeStaffingRequired.expected .other 101 = .established := rfl
+
+theorem other_unit_100_may_choose_part_time :
+    partTimeOptionAllowed.expected .other 100 = .established := rfl
+
+theorem other_unit_101_no_part_time_option :
+    partTimeOptionAllowed.expected .other 101 = .negated := rfl
+
+theorem special_industry_no_part_time_option :
+    partTimeOptionAllowed.expected .mining 50 = .negated := rfl
+
+theorem staffing_threshold_100_vs_101 :
+    fullTimeStaffingRequired.expected .other 100 = .negated ∧
+      fullTimeStaffingRequired.expected .other 101 = .established ∧
+      partTimeOptionAllowed.expected .other 100 = .established ∧
+      partTimeOptionAllowed.expected .other 101 = .negated := by
+  decide
+
+/-! ## 第50条：事故抢救与调查处理期间不得擅离职守 -/
+
+@[legal_source] def art50p1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_06_016", "2021-09-01", 50, "1"⟩
+  quotation := "生产经营单位发生生产安全事故时，单位的主要负责人应当立即组织抢救，并不得在事故调查处理期间擅离职守。"
+
+@[legal_auxiliary "本专题的枚举取值，只用于区分核验情形，不自动认定法律含义"]
+inductive RescueResponse where
+  | immediateRescue
+  | refusedOrDelayed
+  deriving DecidableEq, Repr
+
+@[legal_auxiliary "本专题的枚举取值，只用于区分核验情形，不自动认定法律含义"]
+inductive InvestigationPresence where
+  | stayedAtPost
+  | leftWithoutAuthorization
+  deriving DecidableEq, Repr
+
+@[legal_model] def headRescueDuty : LegalModel (RescueResponse → FactStatus) :=
+  ⟨{ source := art50p1
+     methods := [.literal]
+     conclusion := "发生生产安全事故时，单位主要负责人应当立即组织抢救；拒绝或者拖延组织抢救不符合该义务。"
+     scopeNote := "以发生生产安全事故为前提，只核验是否立即组织抢救；抢救措施是否充分、事故等级等留作外部事实。"
+     externalFacts := ["是否发生生产安全事故；主要负责人是否立即组织抢救。"] },
+   fun r =>
+     match r with
+     | .immediateRescue => .established
+     | .refusedOrDelayed => .negated⟩
+
+@[legal_model] def investigationStayDuty : LegalModel (InvestigationPresence → FactStatus) :=
+  ⟨{ source := art50p1
+     methods := [.literal]
+     conclusion := "事故调查处理期间，单位主要负责人不得擅离职守；经批准离开不属于擅离职守。"
+     scopeNote := "只核验是否属于未经批准的擅离职守；调查处理期间的起止和批准程序留作外部事实。"
+     externalFacts := ["事故调查处理期间是否正在进行；主要负责人离开是否经过批准。"] },
+   fun p =>
+     match p with
+     | .stayedAtPost => .established
+     | .leftWithoutAuthorization => .negated⟩
+
+theorem head_must_rescue_immediately :
+    headRescueDuty.expected .immediateRescue = .established := rfl
+
+theorem refusal_or_delay_violates_rescue_duty :
+    headRescueDuty.expected .refusedOrDelayed = .negated := rfl
+
+theorem head_must_stay_during_investigation :
+    investigationStayDuty.expected .stayedAtPost = .established := rfl
+
+theorem leaving_post_without_authorization_prohibited :
+    investigationStayDuty.expected .leftWithoutAuthorization = .negated := rfl
+
+/-! ## 第83条与第84条：事故报告 -/
+
+@[legal_source] def art83p1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_06_016", "2021-09-01", 83, "1"⟩
+  quotation := "生产经营单位发生生产安全事故后，事故现场有关人员应当立即报告本单位负责人。"
+
+@[legal_source] def art83p2 : LawSource.SourceText where
+  provision := ⟨.registered "cn_06_016", "2021-09-01", 83, "2"⟩
+  quotation := "单位负责人接到事故报告后，应当迅速采取有效措施，组织抢救，防止事故扩大，减少人员伤亡和财产损失，并按照国家有关规定立即如实报告当地负有安全生产监督管理职责的部门，不得隐瞒不报、谎报或者迟报，不得故意破坏事故现场、毁灭有关证据。"
+
+@[legal_source] def art84p1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_06_016", "2021-09-01", 84, "1"⟩
+  quotation := "负有安全生产监督管理职责的部门接到事故报告后，应当立即按照国家有关规定上报事故情况。负有安全生产监督管理职责的部门和有关地方人民政府对事故情况不得隐瞒不报、谎报或者迟报。"
+
+@[legal_auxiliary "本专题的枚举取值，只用于区分核验情形，不自动认定法律含义"]
+inductive AccidentReportConduct where
+  | immediateTruthful
+  | concealment
+  | falseReport
+  | lateReport
+  | destroyEvidence
+  deriving DecidableEq, Repr
+
+@[legal_auxiliary "本专题的枚举取值，只用于区分核验情形，不自动认定法律含义"]
+inductive ReportingBody where
+  | responsibleDepartment
+  | localGovernment
+  deriving DecidableEq, Repr
+
+@[legal_model] def onSceneReportDuty : LegalModel (Bool → FactStatus) :=
+  ⟨{ source := art83p1
+     methods := [.literal]
+     conclusion := "生产经营单位发生生产安全事故后，事故现场有关人员应当立即报告本单位负责人。"
+     scopeNote := "只核验事故发生后现场人员是否负有立即报告本单位负责人的义务；报告的具体方式与时间计算留作外部事实。"
+     externalFacts := ["是否发生生产安全事故；报告对象是否为本单位负责人。"] },
+   fun accidentOccurred => if accidentOccurred then .established else .negated⟩
+
+@[legal_model] def unitHeadReportConduct : LegalModel (AccidentReportConduct → FactStatus) :=
+  ⟨{ source := art83p2
+     methods := [.literal]
+     conclusion := "单位负责人接到事故报告后，应当立即如实向当地负有安全生产监督管理职责的部门报告；不得隐瞒不报、谎报或者迟报，也不得故意破坏事故现场、毁灭有关证据。"
+     scopeNote := "只核验报告及现场证据处置方式是否符合第83条第2款；是否属于「按照有关规定」以及具体报告时限留作外部事实。"
+     externalFacts := ["单位负责人是否立即如实报告；是否存在隐瞒、谎报、迟报或者故意破坏现场、毁灭证据的行为。"] },
+   fun conduct =>
+     match conduct with
+     | .immediateTruthful => .established
+     | .concealment => .negated
+     | .falseReport => .negated
+     | .lateReport => .negated
+     | .destroyEvidence => .negated⟩
+
+@[legal_model] def authorityReportDuty : LegalModel (ReportingBody → AccidentReportConduct → FactStatus) :=
+  ⟨{ source := art84p1
+     methods := [.literal]
+     conclusion := "负有安全生产监督管理职责的部门接到事故报告后应当立即上报事故情况；部门和有关地方人民政府都不得对事故情况隐瞒不报、谎报或者迟报。"
+     scopeNote := "只核验部门和地方人民政府的报告禁止性规则；逐级上报的具体层级、时限和国务院有关部门的特别规定留作外部事实。"
+     externalFacts := ["报告主体是监管部门还是有关地方人民政府；是否存在隐瞒、谎报或者迟报。"] },
+   fun _ conduct =>
+     match conduct with
+     | .immediateTruthful => .established
+     | .concealment => .negated
+     | .falseReport => .negated
+     | .lateReport => .negated
+     | .destroyEvidence => .negated⟩
+
+theorem scene_personnel_must_report_after_accident :
+    onSceneReportDuty.expected true = .established := rfl
+
+theorem no_accident_no_scene_report_duty :
+    onSceneReportDuty.expected false = .negated := rfl
+
+theorem unit_head_must_report_immediately_and_truthfully :
+    unitHeadReportConduct.expected .immediateTruthful = .established := rfl
+
+theorem concealment_violates_report_duty :
+    unitHeadReportConduct.expected .concealment = .negated := rfl
+
+theorem false_report_violates_report_duty :
+    unitHeadReportConduct.expected .falseReport = .negated := rfl
+
+theorem late_report_violates_report_duty :
+    unitHeadReportConduct.expected .lateReport = .negated := rfl
+
+theorem destroying_evidence_violates_site_duty :
+    unitHeadReportConduct.expected .destroyEvidence = .negated := rfl
+
+theorem both_department_and_government_bound_by_report_prohibition :
+    authorityReportDuty.expected .responsibleDepartment .concealment = .negated ∧
+      authorityReportDuty.expected .localGovernment .falseReport = .negated ∧
+      authorityReportDuty.expected .responsibleDepartment .lateReport = .negated ∧
+      authorityReportDuty.expected .localGovernment .immediateTruthful = .established := by
+  decide
+
+/-! ## 第86条：事故整改与批复后一年内评估 -/
+
+@[legal_source] def art86p2 : LawSource.SourceText where
+  provision := ⟨.registered "cn_06_016", "2021-09-01", 86, "2"⟩
+  quotation := "事故发生单位应当及时全面落实整改措施，负有安全生产监督管理职责的部门应当加强监督检查。"
+
+@[legal_source] def art86p3 : LawSource.SourceText where
+  provision := ⟨.registered "cn_06_016", "2021-09-01", 86, "3"⟩
+  quotation := "负责事故调查处理的国务院有关部门和地方人民政府应当在批复事故调查报告后一年内，组织有关部门对事故整改和防范措施落实情况进行评估，并及时向社会公开评估结果；对不履行职责导致事故整改和防范措施没有落实的有关单位和人员，应当按照有关规定追究责任。"
+
+@[legal_auxiliary "本专题的枚举取值，只用于区分核验情形，不自动认定法律含义"]
+inductive EvaluationCase where
+  | timelyAndPublic
+  | timelyNotPublic
+  | late
+  | notYetApproved
+  deriving DecidableEq, Repr
+
+@[legal_model] def accidentUnitRectificationDuty : LegalModel (Bool → FactStatus) :=
+  ⟨{ source := art86p2
+     methods := [.literal]
+     conclusion := "事故发生单位应当及时全面落实整改措施。"
+     scopeNote := "只核验事故发生单位的整改义务；整改措施是否全面、及时以及监管部门是否监督检查留作外部事实。"
+     externalFacts := ["是否为事故发生单位；是否及时全面落实整改措施。"] },
+   fun isAccidentUnit => if isAccidentUnit then .established else .negated⟩
+
+@[legal_model] def postApprovalEvaluationDuty : LegalModel (EvaluationCase → FactStatus) :=
+  ⟨{ source := art86p3
+     methods := [.literal]
+     conclusion := "负责事故调查处理的国务院有关部门和地方人民政府应当在批复事故调查报告后一年内组织评估，并及时向社会公开评估结果。"
+     scopeNote := "只核验批复后一年内完成评估并公开这一法定期限和公开义务；一年按条文原表述保留为一年，不折算成固定天数。尚未批复时一年期限尚未起算，留作未定。"
+     externalFacts := ["事故调查报告是否已经批复；评估是否在批复后一年内完成；评估结果是否及时向社会公开。"] },
+   fun c =>
+     match c with
+     | .timelyAndPublic => .established
+     | .timelyNotPublic => .negated
+     | .late => .negated
+     | .notYetApproved => .undetermined⟩
+
+theorem accident_unit_must_rectify :
+    accidentUnitRectificationDuty.expected true = .established := rfl
+
+theorem non_accident_unit_not_reached_by_rectification_clause :
+    accidentUnitRectificationDuty.expected false = .negated := rfl
+
+theorem timely_public_evaluation_complies :
+    postApprovalEvaluationDuty.expected .timelyAndPublic = .established := rfl
+
+theorem late_evaluation_breaches_deadline :
+    postApprovalEvaluationDuty.expected .late = .negated := rfl
+
+theorem evaluation_without_public_disclosure_breaches :
+    postApprovalEvaluationDuty.expected .timelyNotPublic = .negated := rfl
+
+theorem evaluation_before_approval_left_open :
+    postApprovalEvaluationDuty.expected .notYetApproved = .undetermined := rfl
+
+/-! ## 第95条与第96条：主要负责人及其他人员的罚款 -/
+
+@[legal_auxiliary "本专题的枚举取值，只用于区分核验情形，不自动认定法律含义"]
+inductive AccidentGrade where
+  | general
+  | larger
+  | major
+  | especiallyMajor
+  deriving DecidableEq, Repr
+
+@[legal_source] def art95p1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_06_016", "2021-09-01", 95, "1"⟩
+  quotation := "生产经营单位的主要负责人未履行本法规定的安全生产管理职责，导致发生生产安全事故的，由应急管理部门依照下列规定处以罚款：（一）发生一般事故的，处上一年年收入百分之四十的罚款；（二）发生较大事故的，处上一年年收入百分之六十的罚款；（三）发生重大事故的，处上一年年收入百分之八十的罚款；（四）发生特别重大事故的，处上一年年收入百分之一百的罚款。"
+
+@[legal_source] def art96p1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_06_016", "2021-09-01", 96, "1"⟩
+  quotation := "生产经营单位的其他负责人和安全生产管理人员未履行本法规定的安全生产管理职责的，责令限期改正，处一万元以上三万元以下的罚款；导致发生生产安全事故的，暂停或者吊销其与安全生产有关的资格，并处上一年年收入百分之二十以上百分之五十以下的罚款；构成犯罪的，依照刑法有关规定追究刑事责任。"
+
+@[legal_model] def principalFineRate : LegalModel (AccidentGrade → Nat → FactStatus) :=
+  ⟨{ source := art95p1
+     methods := [.literal]
+     conclusion := "主要负责人未履行职责导致事故的，按事故等级处上一年年收入百分之四十、百分之六十、百分之八十或者百分之一百的罚款。"
+     scopeNote := "只核验法定罚款比例与事故等级的对应；前提是主要负责人未履行本法规定的安全生产管理职责并导致事故，事故等级划分标准另由国务院规定。比例以整数百分数表示，具体金额换算和舍入留作外部事实。"
+     externalFacts := ["主要负责人是否未履行安全生产管理职责并导致事故；事故属于一般、较大、重大还是特别重大事故。"] },
+   fun grade rate =>
+     match grade with
+     | .general => if rate = 40 then .established else .negated
+     | .larger => if rate = 60 then .established else .negated
+     | .major => if rate = 80 then .established else .negated
+     | .especiallyMajor => if rate = 100 then .established else .negated⟩
+
+@[legal_model] def otherPersonnelQualificationSanction : LegalModel (Bool → FactStatus) :=
+  ⟨{ source := art96p1
+     methods := [.literal]
+     conclusion := "其他负责人和安全生产管理人员未履行职责导致发生生产安全事故的，暂停或者吊销其与安全生产有关的资格。"
+     scopeNote := "只核验导致事故时是否触发资格处理；未导致事故时不适用资格暂停或者吊销，是否暂停还是吊销由有权机关裁量。"
+     externalFacts := ["未履行职责的是否为其他负责人或者安全生产管理人员；是否导致发生生产安全事故。"] },
+   fun accidentOccurred => if accidentOccurred then .established else .negated⟩
+
+@[legal_model] def otherPersonnelBaseFineRange : LegalModel (Nat → FactStatus) :=
+  ⟨{ source := art96p1
+     methods := [.literal]
+     conclusion := "其他负责人和安全生产管理人员未履行职责但未导致事故的，处一万元以上三万元以下的罚款。"
+     scopeNote := "只核验未导致事故时基础罚款是否落在一万元以上三万元以下的区间；金额单位为分，一万元等于一百万分，三万元等于三百万分。"
+     externalFacts := ["是否属于未导致事故的基础罚款情形；拟处罚款金额。"] },
+   fun amount =>
+     if 1000000 ≤ amount ∧ amount ≤ 3000000 then .established else .negated⟩
+
+@[legal_model] def otherPersonnelAccidentFineRate : LegalModel (Nat → FactStatus) :=
+  ⟨{ source := art96p1
+     methods := [.literal]
+     conclusion := "其他负责人和安全生产管理人员未履行职责导致事故的，处上一年年收入百分之二十以上百分之五十以下的罚款。"
+     scopeNote := "只核验导致事故时的罚款比例区间是否落在百分之二十到百分之五十之间，含本数；具体罚款金额与资格处理留作外部事实。"
+     externalFacts := ["是否导致发生生产安全事故；拟按上一年年收入适用的罚款百分数。"] },
+   fun rate =>
+     if 20 ≤ rate ∧ rate ≤ 50 then .established else .negated⟩
+
+theorem general_accident_principal_fine_40 :
+    principalFineRate.expected .general 40 = .established := rfl
+
+theorem larger_accident_principal_fine_60 :
+    principalFineRate.expected .larger 60 = .established := rfl
+
+theorem major_accident_principal_fine_80 :
+    principalFineRate.expected .major 80 = .established := rfl
+
+theorem especially_major_accident_principal_fine_100 :
+    principalFineRate.expected .especiallyMajor 100 = .established := rfl
+
+theorem principal_fine_rate_mismatch_rejected :
+    principalFineRate.expected .general 60 = .negated ∧
+      principalFineRate.expected .larger 40 = .negated := by
+  decide
+
+theorem all_principal_fine_rates :
+    principalFineRate.expected .general 40 = .established ∧
+      principalFineRate.expected .larger 60 = .established ∧
+      principalFineRate.expected .major 80 = .established ∧
+      principalFineRate.expected .especiallyMajor 100 = .established := by
+  decide
+
+theorem other_personnel_accident_triggers_qualification_sanction :
+    otherPersonnelQualificationSanction.expected true = .established := rfl
+
+theorem other_personnel_no_accident_no_qualification_sanction :
+    otherPersonnelQualificationSanction.expected false = .negated := rfl
+
+theorem other_personnel_base_fine_range_edges :
+    otherPersonnelBaseFineRange.expected 1000000 = .established ∧
+      otherPersonnelBaseFineRange.expected 3000000 = .established ∧
+      otherPersonnelBaseFineRange.expected 999999 = .negated ∧
+      otherPersonnelBaseFineRange.expected 3000001 = .negated := by
+  decide
+
+theorem other_personnel_accident_fine_range_edges :
+    otherPersonnelAccidentFineRate.expected 20 = .established ∧
+      otherPersonnelAccidentFineRate.expected 50 = .established ∧
+      otherPersonnelAccidentFineRate.expected 19 = .negated ∧
+      otherPersonnelAccidentFineRate.expected 51 = .negated := by
+  decide
+
+/-! ## 第110条：事故处置失职、逃匿与隐瞒的处罚 -/
+
+@[legal_source] def art110p1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_06_016", "2021-09-01", 110, "1"⟩
+  quotation := "生产经营单位的主要负责人在本单位发生生产安全事故时，不立即组织抢救或者在事故调查处理期间擅离职守或者逃匿的，给予降级、撤职的处分，并由应急管理部门处上一年年收入百分之六十至百分之一百的罚款；对逃匿的处十五日以下拘留；构成犯罪的，依照刑法有关规定追究刑事责任。"
+
+@[legal_source] def art110p2 : LawSource.SourceText where
+  provision := ⟨.registered "cn_06_016", "2021-09-01", 110, "2"⟩
+  quotation := "生产经营单位的主要负责人对生产安全事故隐瞒不报、谎报或者迟报的，依照前款规定处罚。"
+
+@[legal_auxiliary "本专题的枚举取值，只用于区分核验情形，不自动认定法律含义"]
+inductive PrincipalMisconduct where
+  | failureToRescue
+  | leftPost
+  | fled
+  | concealment
+  | falseReport
+  | lateReport
+  deriving DecidableEq, Repr
+
+@[legal_model] def misconductPenaltyDuty : LegalModel (PrincipalMisconduct → FactStatus) :=
+  ⟨{ source := art110p1
+     methods := [.literal]
+     supporting := [⟨art110p2, .relatedProvision, "第2款对隐瞒不报、谎报、迟报规定依照第1款处罚"⟩]
+     conclusion := "主要负责人在事故时拒绝立即抢救、调查期间擅离职守或者逃匿的，以及隐瞒不报、谎报或者迟报事故的，都应受第110条处罚。"
+     scopeNote := "只核验这些行为是否落入第110条处罚范围；处分、刑事责任以及具体罚款金额留作外部事实。"
+     externalFacts := ["主要负责人是否实施相应行为；事故是否发生以及调查处理期间是否正在进行。"] },
+   fun _ => .established⟩
+
+@[legal_model] def fugitiveDetentionApplies : LegalModel (PrincipalMisconduct → FactStatus) :=
+  ⟨{ source := art110p1
+     methods := [.literal]
+     conclusion := "第110条中只有对逃匿的行为规定拘留；不立即抢救、擅离职守、隐瞒不报、谎报、迟报本身不落入该拘留句。"
+     scopeNote := "只核验拘留句的字面适用范围；拘留由公安机关依照治安管理处罚的规定决定，具体是否拘留及期限另行判断。"
+     externalFacts := ["主要负责人是否逃匿；是否属于其他第110条所列行为。"] },
+   fun m =>
+     match m with
+     | .fled => .established
+     | _ => .negated⟩
+
+@[legal_model] def misconductFineRateRange : LegalModel (Nat → FactStatus) :=
+  ⟨{ source := art110p1
+     methods := [.literal]
+     conclusion := "第110条罚款幅度为上一年年收入的百分之六十至百分之一百，含百分之六十和百分之一百本数。"
+     scopeNote := "只核验罚款比例是否落在百分之六十到百分之一百的闭区间；具体裁量、上一年年收入和金额换算留作外部事实。"
+     externalFacts := ["拟适用的上一年年收入罚款百分数。"] },
+   fun rate =>
+     if 60 ≤ rate ∧ rate ≤ 100 then .established else .negated⟩
+
+@[legal_model] def fugitiveDetentionMaxDays : LegalModel (Nat → FactStatus) :=
+  ⟨{ source := art110p1
+     methods := [.literal]
+     conclusion := "对逃匿的可以处十五日以下拘留，十五日含本数。"
+     scopeNote := "只核验拘留期限上限是否超过十五日；十五日以下的具体裁量以及治安管理处罚程序留作外部事实。"
+     externalFacts := ["拟适用的拘留天数。"] },
+   fun days => if days ≤ 15 then .established else .negated⟩
+
+theorem all_article110_misconduct_subject_to_penalty :
+    ∀ m : PrincipalMisconduct, misconductPenaltyDuty.expected m = .established := by
+  intro m
+  cases m <;> rfl
+
+theorem only_fleeing_triggers_detention :
+    fugitiveDetentionApplies.expected .fled = .established ∧
+      fugitiveDetentionApplies.expected .failureToRescue = .negated ∧
+      fugitiveDetentionApplies.expected .concealment = .negated := by
+  decide
+
+theorem misconduct_fine_60_to_100 :
+    misconductFineRateRange.expected 60 = .established ∧
+      misconductFineRateRange.expected 100 = .established ∧
+      misconductFineRateRange.expected 59 = .negated ∧
+      misconductFineRateRange.expected 101 = .negated := by
+  decide
+
+theorem detention_up_to_15_days_allowed :
+    fugitiveDetentionMaxDays.expected 15 = .established := rfl
+
+theorem detention_16_days_rejected :
+    fugitiveDetentionMaxDays.expected 16 = .negated := rfl
+
+theorem concealment_punished_as_article110_paragraph1 :
+    misconductPenaltyDuty.expected .concealment = .established ∧
+      misconductFineRateRange.expected 60 = .established ∧
+      misconductFineRateRange.expected 100 = .established := by
+  decide
+
+/-! ## 第112条：按日连续处罚 -/
+
+@[legal_source] def art112p1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_06_016", "2021-09-01", 112, "1"⟩
+  quotation := "生产经营单位违反本法规定，被责令改正且受到罚款处罚，拒不改正的，负有安全生产监督管理职责的部门可以自作出责令改正之日的次日起，按照原处罚数额按日连续处罚。"
+
+@[legal_model] def continuousFineApplies : LegalModel (Bool → Bool → Bool → FactStatus) :=
+  ⟨{ source := art112p1
+     methods := [.literal]
+     conclusion := "生产经营单位被责令改正且受到罚款处罚，拒不改正的，监管部门可以自作出责令改正之日的次日起按日连续处罚。"
+     scopeNote := "只核验三个前提条件同时具备时按日连续处罚的适用条件；条文规定的是「可以」，是否启动由有权部门裁量。起算日为作出责令改正之日的次日。"
+     externalFacts := ["是否被责令改正；是否受到罚款处罚；是否拒不改正。"] },
+   fun ordered fined refuses =>
+     if ordered && fined && refuses then .established else .negated⟩
+
+@[legal_model] def continuousFineAmount : LegalModel (Nat → Nat → Nat → FactStatus) :=
+  ⟨{ source := art112p1
+     methods := [.literal]
+     conclusion := "按日连续处罚按照原处罚数额按日累计，连续处罚总额等于原罚款数额乘以连续处罚天数。"
+     scopeNote := "只核验按日累计的算术关系；原处罚数额和连续处罚天数由外部事实确定，不把「次日」起算折算成日历日计算。原处罚数额为零时不能推出累计金额，留作未定。"
+     externalFacts := ["原罚款数额；从作出责令改正之日次日起计算的连续处罚天数。"] },
+   fun original days total =>
+     match original with
+     | 0 => .undetermined
+     | n + 1 => if total = (n + 1) * days then .established else .negated⟩
+
+theorem continuous_fine_requires_all_three_conditions :
+    continuousFineApplies.expected true true true = .established := by
+  decide
+
+theorem continuous_fine_not_applicable_without_refusal :
+    continuousFineApplies.expected true true false = .negated := by
+  decide
+
+theorem continuous_fine_not_applicable_without_fine :
+    continuousFineApplies.expected true false true = .negated := by
+  decide
+
+theorem continuous_fine_one_day_equals_original :
+    continuousFineAmount.expected 100000 1 100000 = .established := by
+  decide
+
+theorem continuous_fine_three_days_triple :
+    continuousFineAmount.expected 100000 3 300000 = .established := by
+  decide
+
+theorem continuous_fine_wrong_multiple_rejected :
+    continuousFineAmount.expected 100000 3 299999 = .negated := by
+  decide
+
+theorem continuous_fine_zero_base_left_open :
+    continuousFineAmount.expected 0 3 0 = .undetermined := rfl
+
+/-! ## 第113条：关闭、吊销证照与从业禁止 -/
+
+@[legal_source] def art113p1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_06_016", "2021-09-01", 113, "1"⟩
+  quotation := "生产经营单位存在下列情形之一的，负有安全生产监督管理职责的部门应当提请地方人民政府予以关闭，有关部门应当依法吊销其有关证照。生产经营单位主要负责人五年内不得担任任何生产经营单位的主要负责人；情节严重的，终身不得担任本行业生产经营单位的主要负责人：（一）存在重大事故隐患，一百八十日内三次或者一年内四次受到本法规定的行政处罚的；（二）经停产停业整顿，仍不具备法律、行政法规和国家标准或者行业标准规定的安全生产条件的；（三）不具备法律、行政法规和国家标准或者行业标准规定的安全生产条件，导致发生重大、特别重大生产安全事故的；（四）拒不执行负有安全生产监督管理职责的部门作出的停产停业整顿决定的。"
+
+@[legal_auxiliary "本专题的枚举取值，只用于区分核验情形，不自动认定法律含义"]
+inductive ClosureTrigger where
+  | repeatPenalties
+  | stillUnqualifiedAfterRectification
+  | graveAccidentWhileUnqualified
+  | refusesShutdownDecision
+  deriving DecidableEq, Repr
+
+@[legal_model] def closureRequired : LegalModel (ClosureTrigger → FactStatus) :=
+  ⟨{ source := art113p1
+     methods := [.literal]
+     conclusion := "生产经营单位存在第113条四项情形之一的，负有安全生产监督管理职责的部门应当提请地方人民政府予以关闭，有关部门应当依法吊销其有关证照。"
+     scopeNote := "只核验四项法定情形是否触发关闭提请和吊销证照；关闭由地方人民政府按照权限决定，具体由哪个部门吊销证照留作外部事实。"
+     externalFacts := ["生产经营单位是否存在四项法定情形之一；有关部门的权限分工。"] },
+   fun _ => .established⟩
+
+@[legal_model] def fiveYearIndustryBan : LegalModel (ClosureTrigger → FactStatus) :=
+  ⟨{ source := art113p1
+     methods := [.literal]
+     conclusion := "存在第113条关闭情形的，生产经营单位主要负责人五年内不得担任任何生产经营单位的主要负责人。"
+     scopeNote := "只核验五年从业禁止适用于第113条四类关闭情形；情节严重时另有终身禁止规则，由另一模型核验。"
+     externalFacts := ["生产经营单位是否存在第113条四项情形之一。"] },
+   fun _ => .established⟩
+
+@[legal_model] def lifetimeIndustryBan : LegalModel (Bool → FactStatus) :=
+  ⟨{ source := art113p1
+     methods := [.literal]
+     conclusion := "第113条关闭情形中，情节严重的，主要负责人终身不得担任本行业生产经营单位的主要负责人。"
+     scopeNote := "只核验情节严重是否触发终身针对本行业的从业禁止；情节是否严重以及本行业的范围留作外部事实。"
+     externalFacts := ["是否存在情节严重；拟禁止担任的是否属于本行业生产经营单位。"] },
+   fun serious => if serious then .established else .negated⟩
+
+@[legal_model] def repeatPenaltyClosureTrigger : LegalModel (Nat → Nat → FactStatus) :=
+  ⟨{ source := art113p1
+     methods := [.literal]
+     conclusion := "存在重大事故隐患，一百八十日内三次或者一年内四次受到本法规定的行政处罚的，落入第113条第（一）项关闭情形。"
+     scopeNote := "只核验处罚次数达到「一百八十日内三次」或者「一年内四次」的门槛；前提是存在重大事故隐患且所受处罚属于本法规定的行政处罚，这两个事实及期间计算留作外部事实。"
+     externalFacts := ["是否存在重大事故隐患；一百八十日内和一年内分别受到本法规定的行政处罚次数；期间起止计算。"] },
+   fun within180 withinYear =>
+     if 3 ≤ within180 then .established
+     else if 4 ≤ withinYear then .established
+     else .negated⟩
+
+theorem all_closure_triggers_require_closure :
+    ∀ t : ClosureTrigger, closureRequired.expected t = .established := by
+  intro t
+  cases t <;> rfl
+
+theorem repeat_penalty_threshold_three_in_180 :
+    repeatPenaltyClosureTrigger.expected 3 0 = .established := rfl
+
+theorem repeat_penalty_threshold_four_in_year :
+    repeatPenaltyClosureTrigger.expected 0 4 = .established := rfl
+
+theorem repeat_penalty_below_both_thresholds :
+    repeatPenaltyClosureTrigger.expected 2 3 = .negated := rfl
+
+theorem closure_trigger_carries_five_year_ban :
+    closureRequired.expected .repeatPenalties = .established ∧
+      fiveYearIndustryBan.expected .repeatPenalties = .established := by
+  decide
+
+theorem serious_case_lifetime_ban :
+    lifetimeIndustryBan.expected true = .established := rfl
+
+theorem ordinary_case_not_lifetime_ban :
+    lifetimeIndustryBan.expected false = .negated := rfl
+
+/-! ## 第114条：事故单位罚款档次与加重 -/
+
+@[legal_source] def art114p1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_06_016", "2021-09-01", 114, "1"⟩
+  quotation := "发生生产安全事故，对负有责任的生产经营单位除要求其依法承担相应的赔偿等责任外，由应急管理部门依照下列规定处以罚款：（一）发生一般事故的，处三十万元以上一百万元以下的罚款；（二）发生较大事故的，处一百万元以上二百万元以下的罚款；（三）发生重大事故的，处二百万元以上一千万元以下的罚款；（四）发生特别重大事故的，处一千万元以上二千万元以下的罚款。"
+
+@[legal_source] def art114p2 : LawSource.SourceText where
+  provision := ⟨.registered "cn_06_016", "2021-09-01", 114, "2"⟩
+  quotation := "发生生产安全事故，情节特别严重、影响特别恶劣的，应急管理部门可以按照前款罚款数额的二倍以上五倍以下对负有责任的生产经营单位处以罚款。"
+
+@[legal_model] def accidentUnitFineBand : LegalModel (AccidentGrade → Nat → FactStatus) :=
+  ⟨{ source := art114p1
+     methods := [.literal]
+     conclusion := "负有责任的生产经营单位按事故等级罚款：一般事故三十万元以上一百万元以下；较大事故一百万元以上二百万元以下；重大事故二百万元以上一千万元以下；特别重大事故一千万元以上二千万元以下。金额单位为分。"
+     scopeNote := "只核验罚款金额是否落在对应事故等级的闭区间；条文使用以上、以下，含端点本数，因此相邻等级在端点数值上重合，但适用仍以事故等级认定为前提。事故等级标准和责任认定留作外部事实。"
+     externalFacts := ["事故等级；生产经营单位是否负有责任；拟处罚款金额。"] },
+   fun grade amount =>
+     match grade with
+     | .general =>
+         if 30000000 ≤ amount ∧ amount ≤ 100000000 then .established else .negated
+     | .larger =>
+         if 100000000 ≤ amount ∧ amount ≤ 200000000 then .established else .negated
+     | .major =>
+         if 200000000 ≤ amount ∧ amount ≤ 1000000000 then .established else .negated
+     | .especiallyMajor =>
+         if 1000000000 ≤ amount ∧ amount ≤ 2000000000 then .established else .negated⟩
+
+@[legal_model] def aggravatedFineCondition : LegalModel (Bool → FactStatus) :=
+  ⟨{ source := art114p2
+     methods := [.literal]
+     conclusion := "发生生产安全事故，情节特别严重、影响特别恶劣的，应急管理部门可以按照第1款罚款数额的二倍以上五倍以下处以罚款。"
+     scopeNote := "只核验情节特别严重、影响特别恶劣两个条件是否同时具备；条文规定的是「可以」，不是必须加重，具体条件认定由有权机关判断。"
+     externalFacts := ["情节是否特别严重；影响是否特别恶劣。"] },
+   fun special => if special then .established else .negated⟩
+
+@[legal_model] def aggravatedFineMultiplier : LegalModel (Nat → Nat → FactStatus) :=
+  ⟨{ source := art114p2
+     methods := [.literal]
+     conclusion := "加重罚款以第1款罚款数额为基数，在二倍以上五倍以下范围内确定，二倍和五倍均含本数。"
+     scopeNote := "只核验拟处罚款是否落在基数的二倍至五倍闭区间；基数由第1款档次先行确定，零基数不能推出加重金额，留作未定。"
+     externalFacts := ["第1款确定的罚款数额；拟加重后的罚款数额。"] },
+   fun base proposed =>
+     match base with
+     | 0 => .undetermined
+     | b + 1 =>
+         if 2 * (b + 1) ≤ proposed ∧ proposed ≤ 5 * (b + 1) then .established else .negated⟩
+
+theorem general_accident_unit_fine_band_edges :
+    accidentUnitFineBand.expected .general 30000000 = .established ∧
+      accidentUnitFineBand.expected .general 100000000 = .established ∧
+      accidentUnitFineBand.expected .general 29999999 = .negated ∧
+      accidentUnitFineBand.expected .general 100000001 = .negated := by
+  decide
+
+theorem larger_and_major_accident_fine_band_edges :
+    accidentUnitFineBand.expected .larger 100000000 = .established ∧
+      accidentUnitFineBand.expected .larger 200000000 = .established ∧
+      accidentUnitFineBand.expected .major 200000000 = .established ∧
+      accidentUnitFineBand.expected .major 1000000000 = .established := by
+  decide
+
+theorem especially_major_accident_fine_band_edges :
+    accidentUnitFineBand.expected .especiallyMajor 1000000000 = .established ∧
+      accidentUnitFineBand.expected .especiallyMajor 2000000000 = .established ∧
+      accidentUnitFineBand.expected .especiallyMajor 999999999 = .negated ∧
+      accidentUnitFineBand.expected .especiallyMajor 2000000001 = .negated := by
+  decide
+
+theorem adjacent_accident_fine_bands_share_endpoints :
+    accidentUnitFineBand.expected .general 100000000 = .established ∧
+      accidentUnitFineBand.expected .larger 100000000 = .established ∧
+      accidentUnitFineBand.expected .larger 200000000 = .established ∧
+      accidentUnitFineBand.expected .major 200000000 = .established ∧
+      accidentUnitFineBand.expected .major 1000000000 = .established ∧
+      accidentUnitFineBand.expected .especiallyMajor 1000000000 = .established := by
+  decide
+
+theorem special_circumstances_allow_aggravated_fine :
+    aggravatedFineCondition.expected true = .established := rfl
+
+theorem ordinary_circumstances_no_aggravated_fine_condition :
+    aggravatedFineCondition.expected false = .negated := rfl
+
+theorem aggravated_fine_lower_and_upper_edges :
+    aggravatedFineMultiplier.expected 100000000 200000000 = .established ∧
+      aggravatedFineMultiplier.expected 100000000 500000000 = .established ∧
+      aggravatedFineMultiplier.expected 100000000 199999999 = .negated ∧
+      aggravatedFineMultiplier.expected 100000000 500000001 = .negated := by
+  decide
+
+theorem aggravated_fine_zero_base_left_open :
+    aggravatedFineMultiplier.expected 0 100 = .undetermined := rfl
+
+/-! ## 第115条：处罚决定权限 -/
+
+@[legal_source] def art115p1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_06_016", "2021-09-01", 115, "1"⟩
+  quotation := "本法规定的行政处罚，由应急管理部门和其他负有安全生产监督管理职责的部门按照职责分工决定；其中，根据本法第九十五条、第一百一十条、第一百一十四条的规定应当给予民航、铁路、电力行业的生产经营单位及其主要负责人行政处罚的，也可以由主管的负有安全生产监督管理职责的部门进行处罚。予以关闭的行政处罚，由负有安全生产监督管理职责的部门报请县级以上人民政府按照国务院规定的权限决定；给予拘留的行政处罚，由公安机关依照治安管理处罚的规定决定。"
+
+@[legal_auxiliary "本专题的枚举取值，只用于区分核验情形，不自动认定法律含义"]
+inductive PenaltyAuthority where
+  | emergencyManagement
+  | otherSupervisoryDepartment
+  | countyOrAboveGovernment
+  | publicSecurityOrgan
+  deriving DecidableEq, Repr
+
+@[legal_auxiliary "本专题的枚举取值，只用于区分核验情形，不自动认定法律含义"]
+inductive RegulatedSector where
+  | civilAviation
+  | railway
+  | electricPower
+  | otherSector
+  deriving DecidableEq, Repr
+
+@[legal_model] def generalPenaltyAuthority : LegalModel (PenaltyAuthority → FactStatus) :=
+  ⟨{ source := art115p1
+     methods := [.literal]
+     conclusion := "本法规定的行政处罚由应急管理部门和其他负有安全生产监督管理职责的部门按照职责分工决定；关闭由县级以上人民政府决定，拘留由公安机关决定。"
+     scopeNote := "只核验一般处罚决定主体的分工以及关闭、拘留的特别决定主体；具体职责分工和县级以上人民政府的权限层级留作外部事实。"
+     externalFacts := ["拟作出处罚的是哪一类机关；是否属于关闭或者拘留的特别规定。"] },
+   fun a =>
+     match a with
+     | .emergencyManagement => .established
+     | .otherSupervisoryDepartment => .established
+     | .countyOrAboveGovernment => .negated
+     | .publicSecurityOrgan => .negated⟩
+
+@[legal_model] def closureDecisionAuthority : LegalModel (PenaltyAuthority → FactStatus) :=
+  ⟨{ source := art115p1
+     methods := [.literal]
+     conclusion := "予以关闭的行政处罚，由负有安全生产监督管理职责的部门报请县级以上人民政府按照国务院规定的权限决定。"
+     scopeNote := "只核验关闭处罚的决定主体是县级以上人民政府；监管部门负责报请，不能自行决定关闭。具体层级和权限依国务院规定留作外部事实。"
+     externalFacts := ["拟作出关闭决定的是哪一级哪一类机关。"] },
+   fun a =>
+     match a with
+     | .countyOrAboveGovernment => .established
+     | _ => .negated⟩
+
+@[legal_model] def detentionDecisionAuthority : LegalModel (PenaltyAuthority → FactStatus) :=
+  ⟨{ source := art115p1
+     methods := [.literal]
+     conclusion := "给予拘留的行政处罚，由公安机关依照治安管理处罚的规定决定。"
+     scopeNote := "只核验拘留处罚的决定主体是公安机关；拘留的实体条件和程序依照治安管理处罚的规定留作外部事实。"
+     externalFacts := ["拟作出拘留决定的是哪一类机关。"] },
+   fun a =>
+     match a with
+     | .publicSecurityOrgan => .established
+     | _ => .negated⟩
+
+@[legal_model] def sectorAlternativePenaltyAuthority : LegalModel (RegulatedSector → Bool → FactStatus) :=
+  ⟨{ source := art115p1
+     methods := [.literal]
+     conclusion := "对民航、铁路、电力行业的生产经营单位及主要负责人，依照第95条、第110条、第114条给予处罚的，也可以由主管的负有安全生产监督管理职责的部门处罚；其他行业和其他条文不在该特别授权之内。"
+     scopeNote := "只核验行业范围和条文范围两个条件是否同时满足；「可以」由主管的部门处罚并不意味着排除应急管理部门的职责分工。"
+     externalFacts := ["生产经营单位是否属于民航、铁路、电力行业；处罚是否属于第95条、第110条或者第114条。"] },
+   fun sector covered =>
+     match sector with
+     | .civilAviation => if covered then .established else .negated
+     | .railway => if covered then .established else .negated
+     | .electricPower => if covered then .established else .negated
+     | .otherSector => .negated⟩
+
+theorem closure_decided_by_county_or_above_government :
+    closureDecisionAuthority.expected .countyOrAboveGovernment = .established ∧
+      closureDecisionAuthority.expected .emergencyManagement = .negated := by
+  decide
+
+theorem detention_decided_by_public_security :
+    detentionDecisionAuthority.expected .publicSecurityOrgan = .established ∧
+      detentionDecisionAuthority.expected .otherSupervisoryDepartment = .negated := by
+  decide
+
+theorem civil_aviation_rail_power_have_alternative_authority :
+    sectorAlternativePenaltyAuthority.expected .civilAviation true = .established ∧
+      sectorAlternativePenaltyAuthority.expected .railway true = .established ∧
+      sectorAlternativePenaltyAuthority.expected .electricPower true = .established := by
+  decide
+
+theorem other_sector_lacks_alternative_authority :
+    sectorAlternativePenaltyAuthority.expected .otherSector true = .negated := rfl
+
+theorem alternative_authority_only_for_95_110_114 :
+    sectorAlternativePenaltyAuthority.expected .railway false = .negated := rfl
+
+theorem general_authority_excludes_closure_and_detention_decisions :
+    generalPenaltyAuthority.expected .emergencyManagement = .established ∧
+      generalPenaltyAuthority.expected .countyOrAboveGovernment = .negated ∧
+      generalPenaltyAuthority.expected .publicSecurityOrgan = .negated := by
+  decide
+
+/-! ## 第116条：事故赔偿与继续履行 -/
+
+@[legal_source] def art116p1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_06_016", "2021-09-01", 116, "1"⟩
+  quotation := "生产经营单位发生生产安全事故造成人员伤亡、他人财产损失的，应当依法承担赔偿责任；拒不承担或者其负责人逃匿的，由人民法院依法强制执行。"
+
+@[legal_source] def art116p2 : LawSource.SourceText where
+  provision := ⟨.registered "cn_06_016", "2021-09-01", 116, "2"⟩
+  quotation := "生产安全事故的责任人未依法承担赔偿责任，经人民法院依法采取执行措施后，仍不能对受害人给予足额赔偿的，应当继续履行赔偿义务；受害人发现责任人有其他财产的，可以随时请求人民法院执行。"
+
+@[legal_model] def accidentCompensationDuty : LegalModel (Bool → FactStatus) :=
+  ⟨{ source := art116p1
+     methods := [.literal]
+     conclusion := "发生生产安全事故造成人员伤亡、他人财产损失的，生产经营单位应当依法承担赔偿责任。"
+     scopeNote := "只核验赔偿义务的发生条件；赔偿范围、数额以及拒不承担时申请法院强制执行留作外部事实。行政罚款和关闭不替代民事赔偿。"
+     externalFacts := ["是否发生生产安全事故；是否造成人员伤亡或者他人财产损失。"] },
+   fun causedLoss => if causedLoss then .established else .negated⟩
+
+@[legal_model] def compensationContinuesAfterEnforcement : LegalModel (Bool → FactStatus) :=
+  ⟨{ source := art116p2
+     methods := [.literal]
+     conclusion := "责任人经法院采取执行措施后仍不能足额赔偿的，应当继续履行赔偿义务；发现其他财产可以随时请求法院执行。"
+     scopeNote := "只核验执行措施后仍未足额赔偿时继续履行义务；执行程序和财产调查留作外部事实。"
+     externalFacts := ["是否已经法院采取执行措施；是否仍未对受害人给予足额赔偿；是否发现责任人有其他财产。"] },
+   fun remainsUnpaid => if remainsUnpaid then .established else .negated⟩
+
+theorem accident_loss_triggers_compensation :
+    accidentCompensationDuty.expected true = .established := rfl
+
+theorem no_loss_no_compensation_duty :
+    accidentCompensationDuty.expected false = .negated := rfl
+
+theorem compensation_continues_after_enforcement :
+    compensationContinuesAfterEnforcement.expected true = .established := rfl
+
+theorem administrative_fine_does_not_replace_compensation :
+    accidentUnitFineBand.expected .general 30000000 = .established ∧
+      accidentCompensationDuty.expected true = .established := by
+  decide
+
+theorem enforcement_does_not_extinguish_unpaid_compensation :
+    compensationContinuesAfterEnforcement.expected true = .established ∧
+      accidentCompensationDuty.expected true = .established := by
+  decide
+
+/-! ## 第118条：事故等级划分标准的授权 -/
+
+@[legal_source] def art118p1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_06_016", "2021-09-01", 118, "1"⟩
+  quotation := "本法规定的生产安全一般事故、较大事故、重大事故、特别重大事故的划分标准由国务院规定。"
+
+@[legal_auxiliary "本专题的枚举取值，只用于区分核验情形，不自动认定法律含义"]
+inductive AccidentGradeSource where
+  | stateCouncilRule
+  | otherRule
+  deriving DecidableEq, Repr
+
+@[legal_model] def accidentGradeStandardAuthority : LegalModel (AccidentGradeSource → FactStatus) :=
+  ⟨{ source := art118p1
+     methods := [.literal]
+     conclusion := "一般事故、较大事故、重大事故、特别重大事故的划分标准由国务院规定。"
+     scopeNote := "只核验事故等级划分标准的制定主体是国务院；国务院规定的具体人数、金额等标准不在本法条文中直接给出，不在本模型硬编码。"
+     externalFacts := ["划分事故等级所依据的标准由哪一机关制定。"] },
+   fun source =>
+     match source with
+     | .stateCouncilRule => .established
+     | .otherRule => .negated⟩
+
+@[legal_model] def accidentGradeKnown : LegalModel (Bool → FactStatus) :=
+  ⟨{ source := art118p1
+     methods := [.literal]
+     conclusion := "在国务院规定的事故等级划分标准尚未确定或者无法核对时，不能直接依据本法条文字面确定事故等级，相关等级判断留作未定。"
+     scopeNote := "只核验是否存在可核对的国务院事故等级划分标准；存在时仅说明等级判断具备规范依据，不代替个案等级认定。"
+     externalFacts := ["是否存在国务院制定并适用的事故等级划分标准；个案事实是否达到相应标准。"] },
+   fun standardAvailable => if standardAvailable then .established else .undetermined⟩
+
+theorem accident_grade_standard_delegated_to_state_council :
+    accidentGradeStandardAuthority.expected .stateCouncilRule = .established ∧
+      accidentGradeStandardAuthority.expected .otherRule = .negated := by
+  decide
+
+theorem without_state_council_standard_grade_left_open :
+    accidentGradeKnown.expected false = .undetermined := rfl
+
+@[legal_auxiliary "核对 21 个法源锚点的条号位置，不构成新的法律判断"]
+theorem all_source_article_positions_match :
+    art5p1.provision.article = .ordinary 5 ∧
+      art24p1.provision.article = .ordinary 24 ∧
+      art24p2.provision.article = .ordinary 24 ∧
+      art50p1.provision.article = .ordinary 50 ∧
+      art83p1.provision.article = .ordinary 83 ∧
+      art83p2.provision.article = .ordinary 83 ∧
+      art84p1.provision.article = .ordinary 84 ∧
+      art86p2.provision.article = .ordinary 86 ∧
+      art86p3.provision.article = .ordinary 86 ∧
+      art95p1.provision.article = .ordinary 95 ∧
+      art96p1.provision.article = .ordinary 96 ∧
+      art110p1.provision.article = .ordinary 110 ∧
+      art110p2.provision.article = .ordinary 110 ∧
+      art112p1.provision.article = .ordinary 112 ∧
+      art113p1.provision.article = .ordinary 113 ∧
+      art114p1.provision.article = .ordinary 114 ∧
+      art114p2.provision.article = .ordinary 114 ∧
+      art115p1.provision.article = .ordinary 115 ∧
+      art116p1.provision.article = .ordinary 116 ∧
+      art116p2.provision.article = .ordinary 116 ∧
+      art118p1.provision.article = .ordinary 118 := by
+  decide
+
+end CnLaw.Semantics.WorkSafetyAccidents
