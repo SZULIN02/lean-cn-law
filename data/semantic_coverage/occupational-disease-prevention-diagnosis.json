@@ -99,7 +99,7 @@
     "law_id": "cn_06_015",
     "article": "61",
     "module": "CnLaw.Semantics.Social.OccupationalDisease.PreventionDiagnosis",
-    "theorem": "CnLaw.Semantics.OccupationalDisease.employer_gone_patient_eligible_for_social_assistance"
+    "theorem": "CnLaw.Semantics.OccupationalDisease.social_assistance_eligibility_iff"
   },
   {
     "law_id": "cn_06_015",

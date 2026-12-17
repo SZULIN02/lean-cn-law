@@ -2,15 +2,15 @@
 
 [形式化模型](../../../CnLaw/Semantics/Social/OccupationalDisease/PreventionDiagnosis.lean)
 
-本专题依据《中华人民共和国职业病防治法》（2018 年 12 月 29 日修正施行，`cn_06_015`）第 5 条、第 6 条、第 17 条、第 26 条、第 33 条、第 37 条、第 43 条、第 44 条、第 46 条、第 48 条、第 52 条、第 55 条、第 56 条、第 58 条、第 59 条、第 60 条、第 61 条、第 74 条、第 77 条、第 80 条、第 81 条，把预防责任、危害告知、急性事故应急、诊断与鉴定程序、患者保障和罚则边界分开建。模块共 1335 行、106 条公开定理，含 58 个 `@[legal_model]`、43 个 `@[legal_source]`、12 个辅助枚举和 1 条条号核对辅助定理。金额以人民币分为整数单位，罚款倍数与比例直接按整数计算。没有在本模块展开的条文、目录标准和技术判断仍留在本专题范围之外。
+本专题依据《中华人民共和国职业病防治法》（2018 年 12 月 29 日修正施行，`cn_06_015`）第 5 条、第 6 条、第 17 条、第 26 条、第 33 条、第 37 条、第 43 条、第 44 条、第 46 条、第 48 条、第 52 条、第 55 条、第 56 条、第 58 条、第 59 条、第 60 条、第 61 条、第 74 条、第 77 条、第 80 条、第 81 条，把预防责任、危害告知、急性事故应急、诊断与鉴定程序、患者保障和罚则边界分开建。模块共 1541 行、167 条公开定理，含 58 个 `@[legal_model]`、43 个 `@[legal_source]`、5 条通用辅助定义或引理和 1 条条号核对辅助定理。所有事实输入使用 `FactStatus`，期间与金额使用 `Option Nat`；未核实输入按强 Kleene 逻辑传播为 `.undetermined`，不再把未核实事实压成布尔值。金额以人民币分为整数单位，罚款倍数与比例直接按整数计算。没有在本模块展开的条文、目录标准和技术判断仍留在本专题范围之外。
 
 | 条文 | 待澄清之处 | 核心定理 |
 |---|---|---|
 | 第 5 条 | 用人单位对本单位产生的职业病危害承担责任；不是本单位产生的危害不落入本条责任 | `unit_responsible_for_own_hazard`、`unit_not_responsible_for_unrelated_hazard` |
-| 第 6 条 | 主要负责人对本单位职业病防治工作全面负责；其他人员不因主要负责人身份落入该表述 | `principal_overall_prevention_duty`、`other_staff_not_principal_under_article6`、`unit_and_principal_responsibility_layers` |
-| 第 17 条 | 可能产生职业病危害的建设项目在可行性论证阶段做预评价；医疗机构放射性职业病危害项目还要提交预评价报告，未提交或未获审核同意不得开工；卫生行政部门自收到报告起 30 日内作出审核决定并书面通知；预评价报告须覆盖影响评价、危害类别和防护措施 | `construction_project_feasibility_pre_evaluation_required`、`non_hazard_project_not_trigger_article17p1`、`radioactive_medical_project_report_required`、`radioactive_project_unapproved_construction_prohibited`、`radioactive_project_after_approval_may_start`、`pre_evaluation_review_deadline_30_days`、`pre_evaluation_report_requires_all_three_contents` |
+| 第 6 条 | 主要负责人对本单位职业病防治工作全面负责；其他人员不因主要负责人身份落入该表述 | `principal_overall_prevention_duty`、`other_staff_not_principal_under_article6` |
+| 第 17 条 | 可能产生职业病危害的建设项目在可行性论证阶段做预评价；医疗机构建设项目与可能产生放射性职业病危害分别作为独立前提核验，满足时提交预评价报告，未提交或未获审核同意不得开工；卫生行政部门自收到报告起 30 日内作出审核决定并书面通知；预评价报告须覆盖影响评价、危害类别和防护措施 | `construction_project_feasibility_pre_evaluation_required`、`non_hazard_project_not_trigger_article17p1`、`radioactive_medical_project_report_required`、`radioactive_construction_requires_submission_and_approval`、`radioactive_project_unapproved_construction_prohibited`、`pre_evaluation_review_deadline_30_days`、`pre_evaluation_report_requires_all_three_contents` |
 | 第 26 条 | 日常监测由专人负责且监测系统正常运行；定期检测、评价结果要存档、报告卫生行政部门并向劳动者公布；检测评价由有资质机构进行并应客观真实；不达标时立即治理，治理后仍不达标必须停止相关作业，治理达标方可重新作业 | `daily_monitoring_requires_person_and_normal_system`、`periodic_evaluation_requires_file_report_and_publication`、`unaccredited_or_false_evaluator_rejected`、`immediate_treatment_required_on_noncompliance`、`stop_work_required_when_hazard_persists`、`cannot_resume_until_compliant` |
-| 第 33 条 | 订立劳动合同应如实告知职业病危害及后果、防护措施和待遇并写入合同，不得隐瞒或欺骗；岗位或工作内容变更后从事合同未告知的危害作业，应重新告知并协商变更条款；违反前两款的，劳动者有权拒绝危害作业，单位不得因此解除合同；其他解除事由留作未定 | `complete_written_disclosure_required`、`oral_only_or_oral_means_insufficient`、`concealment_or_false_statement_violates_disclosure`、`changed_undisclosed_hazardous_job_repeats_disclosure`、`violation_gives_worker_right_to_refuse`、`termination_due_to_lawful_refusal_prohibited`、`other_termination_grounds_left_open` |
+| 第 33 条 | 订立劳动合同应如实告知职业病危害及后果、防护措施和待遇并写入合同，不得隐瞒或欺骗；岗位或工作内容变更后从事合同未告知的危害作业，应重新告知并协商变更条款；违反前两款的，劳动者有权拒绝危害作业，单位不得因此解除合同；其他解除事由不在本条评价范围 | `complete_written_disclosure_required`、`oral_only_or_oral_means_insufficient`、`concealment_or_false_statement_violates_disclosure`、`changed_undisclosed_hazardous_job_repeats_disclosure`、`violation_gives_worker_right_to_refuse`、`termination_due_to_lawful_refusal_prohibited`、`other_termination_grounds_left_open` |
 | 第 37 条 | 发生或可能发生急性职业病危害事故时，用人单位应立即采取应急救援和控制措施并及时报告；卫生行政部门接报后组织调查处理；对遭受或可能遭受急性危害的劳动者，用人单位应及时组织救治、健康检查和医学观察，费用由用人单位承担 | `acute_incident_requires_immediate_measures_and_report`、`health_dept_required_after_acute_report`、`acute_worker_care_covers_all_three`、`acute_care_cost_borne_by_employer`、`acute_care_cost_worker_or_other_rejected` |
 | 第 43 条 | 承担职业病诊断的医疗卫生机构须取得《医疗机构执业许可证》，并具备相适应的技术人员、仪器设备和健全的质量管理制度；不得拒绝劳动者的诊断要求 | `diagnosis_institution_requires_license_and_three_conditions`、`diagnosis_institution_may_not_refuse_worker`、`non_refusal_of_diagnosis_complies` |
 | 第 44 条 | 劳动者可以在用人单位所在地、本人户籍所在地或经常居住地依法承担职业病诊断的医疗卫生机构进行诊断；其他地点不在本条授权范围内 | `worker_may_diagnose_at_employer_location`、`worker_may_diagnose_at_household_registration`、`worker_may_diagnose_at_habitual_residence`、`other_diagnosis_venue_not_authorized_by_article44`、`all_three_statutory_diagnosis_venues_allowed` |
@@ -30,10 +30,11 @@
 
 **规范边界与算例**：
 
-- **第 17 条和第 48 条的 30 日。** 模型按闭区间核验天数不超过 30 日：第 30 日成立，第 31 日不成立，第 0 日也落在期限内。起算日如何计入、期间按自然日还是工作日计算，以及作出决定或判定是否实际送达、通知，留给外部事实；条文本身没有把期限写成工作日。
-- **第 26 条的达标与治理。** 模型不判断某个工作场所是否达到国家职业卫生标准，只核验“不达标—立即治理—仍不达标—停止作业—治理达标—重新作业”的条件触发关系。监测周期、检测频次、机构资质认可范围和真实性判断由外部事实提供。
+- **统一的状态语义。** 模型结论成立返回 `.established`，因法定条件确定不成立或未触发返回 `.negated`，关键事实未核实或须由有权机关裁量返回 `.undetermined`。未核实输入通过强 Kleene 合取、析取和否定传播，不再把未核实事实压成 `Bool`；前提确定不成立时统一返回 `.negated`，不表示反向合法性结论。
+- **第 17 条和第 48 条的 30 日。** 全称定理对任意 `days : Nat` 证明 `expected (some days) = .established ↔ days ≤ 30`，第 30 日及之前成立，第 31 日不成立；输入 `none`（未核实天数）时返回 `.undetermined`。起算日如何计入、期间按自然日还是工作日计算，以及作出决定或判定是否实际送达、通知，留给外部事实；条文本身没有把期限写成工作日。
+- **第 26 条的达标与治理。** 模型不判断某个工作场所是否达到国家职业卫生标准，只核验“不达标—立即治理—仍不达标—停止作业—治理达标—重新作业”的条件触发关系。前提为 `.negated` 时统一返回 `.negated`，前提或治理事实未核实时返回 `.undetermined`；监测周期、检测频次、机构资质认可范围和真实性判断由外部事实提供。
 - **第 46 条的“无否定证据”。** “没有证据否定必然联系”时模型给出应当诊断；“有否定证据”只表示强制诊断规则不触发，并不等同于证明“不是职业病”；证据状态不明时保留为未定。医学上的必然联系判断和诊断证明书的实质审核仍由医学与程序事实认定。
-- **第 33 条和第 56 条的未定分支。** 单位解除合同如果不是因为劳动者依法拒绝危害作业，模型不直接认定解除合法或违法，而留作未定；职业病病人如果适宜继续原工作，调岗规则也不触发，留作未定。模型只固化条文明文规定的禁止和安排义务。
-- **第 80 条的 5000 元分界。** 违法所得 5000 元（500000 分）落在“违法所得 5000 元以上”的倍数区间，罚款按 2 倍至 5 倍闭区间核验；499999 分（不足 5000 元）落在固定区间，罚款按 5000 元至 2 万元闭区间核验；没有违法所得（0 分）也走固定区间，罚款为 0 元本身不满足 5000 元下限。模型不判断“情节严重”，也不处理刑事责任和处分程序。
-- **第 74 条、第 77 条和第 81 条的金额端点。** 第 74 条一般未报告情形上限 1 万元（100 万元分），0 元也在“可以并处”的裁量范围内；弄虚作假处 2 万元至 5 万元闭区间，1.999999 万元和 5.000001 万元均超出范围。第 77 条 10 万元至 50 万元、第 81 条 3000 元至 5 万元均含端点，端点外一分钱即不落入该区间。
+- **第 33 条和第 56 条的不适用分支。** 解除合同不是因劳动者依法拒绝危害作业，或者职业病病人适宜继续原工作时，相应规则均统一返回 `.negated`，表示该条规则不触发，不对其他解除事由或调岗义务作出反向认定；只有关键事实未核实时才返回 `.undetermined`。模型只固化条文明文规定的禁止和安排义务。
+- **第 80 条的 5000 元分界。** 全称定理覆盖任意整数违法所得和罚款金额：违法所得 5000 元（500000 分）及以上时，`expected (some gain) (some fine) = .established ↔ 2 * gain ≤ fine ∧ fine ≤ 5 * gain`；违法所得低于 5000 元（499999 分及以下）时，`expected (some gain) (some fine) = .established ↔ 500000 ≤ fine ∧ fine ≤ 2000000`；没有违法所得（0 分）也走固定区间。任一金额未核实（`none`）时返回 `.undetermined`。模型不判断“情节严重”，也不处理刑事责任和处分程序。
+- **第 74 条、第 77 条和第 81 条的金额端点。** 全称定理对任意 `fineCents : Nat` 证明闭区间边界：第 74 条一般未报告上限为 1 万元（100 万分，`1000000` 分），0 元也在“可以并处”的裁量范围内；弄虚作假为 2 万元至 5 万元（`2000000` 至 `5000000` 分）；第 77 条为 10 万元至 50 万元（`10000000` 至 `50000000` 分）；第 81 条为 3000 元至 5 万元（`300000` 至 `5000000` 分）。金额未核实时返回 `.undetermined`。
 - **未展开的事项。** 职业病分类和目录、职业病诊断标准、职业健康检查技术规范、危害程度与“严重损害”“情节严重”“适当”等评价、劳动能力鉴定、工伤保险待遇支付细则、行政复议与诉讼程序、刑事责任追究程序均未在本模块固化；本模块覆盖 21 条，不代替整部《职业病防治法》的全部规范。模块另以 `all_source_article_positions_match` 核对 43 个法源锚点的条号位置。
