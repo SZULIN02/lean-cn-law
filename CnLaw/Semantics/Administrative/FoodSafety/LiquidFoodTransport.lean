@@ -90,8 +90,10 @@ theorem permit_missing_edges :
   entries := [("发货方", [.shipper]), ("收货方", [.receiver]),
     ("承运的道路运输经营者", [.carrier])]
 
+-- containerChecked 记录是否实际实施核验，containerMeets 记录容器客观状态，二者分列。
 @[legal_model] structure ShipperFacts where
   permitChecked : FactStatus
+  containerChecked : FactStatus
   containerMeets : FactStatus
   deriving DecidableEq
 
@@ -99,25 +101,33 @@ theorem permit_missing_edges :
   ⟨{ source := .inEdition ⟨"cn_04_052", "2025-12-01"⟩ 41 "3"
         "道路散装运输重点液态食品，发货方应当查验承运的道路运输经营者的准运证，核验运输容器是否符合保障食品安全的要求"
      methods := [.literal]
-     conclusion := "发货方须同时查验承运人的准运证，并核验运输容器是否符合保障食品安全的要求。"
-     scopeNote := "只核本句发货方义务，不评价收货方、承运人或监管部门。" },
-   fun f => f.permitChecked.and f.containerMeets⟩
+     conclusion := "发货方须同时查验承运人的准运证，并实际实施运输容器核验；containerMeets 记录容器客观是否符合要求，不替代实际核验行为。"
+     scopeNote := "只核本句发货方是否履行查验、核验行为；containerMeets 为另列客观事实，不能以容器客观合格代替核验，核验发现不合格也不等于未核验。" },
+   fun f => f.permitChecked.and f.containerChecked⟩
 
 theorem shipper_check_iff (f : ShipperFacts) :
     shipperCheck.expected f = .established ↔
-      f.permitChecked = .established ∧ f.containerMeets = .established := by
+      f.permitChecked = .established ∧ f.containerChecked = .established := by
   simp [shipperCheck, FactStatus.and_eq_established_iff]
 
+theorem shipper_unchecked_ne_established (f : ShipperFacts)
+    (h : f.containerChecked ≠ .established) :
+    shipperCheck.expected f ≠ .established := by
+  intro hx
+  exact h ((shipper_check_iff f).mp hx).2
+
 theorem shipper_check_edges :
-    shipperCheck.expected ⟨.established, .established⟩ = .established ∧
-    shipperCheck.expected ⟨.established, .negated⟩ = .negated ∧
-    shipperCheck.expected ⟨.undetermined, .negated⟩ = .negated ∧
-    shipperCheck.expected ⟨.established, .undetermined⟩ = .undetermined := by
+    shipperCheck.expected ⟨.established, .established, .negated⟩ = .established ∧
+    shipperCheck.expected ⟨.established, .negated, .established⟩ = .negated ∧
+    shipperCheck.expected ⟨.established, .undetermined, .established⟩ = .undetermined ∧
+    shipperCheck.expected ⟨.negated, .established, .established⟩ = .negated := by
   decide
 
+-- sealChecked 记录是否实际核验铅封，sealIntact 记录铅封客观状态，二者分列。
 @[legal_model] structure ReceiverFacts where
   permitChecked : FactStatus
   recordChecked : FactStatus
+  sealChecked : FactStatus
   sealIntact : FactStatus
   deriving DecidableEq
 
@@ -125,21 +135,28 @@ theorem shipper_check_edges :
   ⟨{ source := .inEdition ⟨"cn_04_052", "2025-12-01"⟩ 41 "3"
         "收货方应当查验承运的道路运输经营者的准运证、运输记录，核验运输容器铅封是否完整"
      methods := [.literal]
-     conclusion := "收货方须同时查验承运人的准运证和运输记录，并核验运输容器铅封是否完整。"
-     scopeNote := "只核本句收货方义务，不把准运证和运输记录合并成一项。" },
-   fun f => f.permitChecked.and (f.recordChecked.and f.sealIntact)⟩
+     conclusion := "收货方须同时查验承运人的准运证和运输记录，并实际实施容器铅封核验；sealIntact 记录铅封客观状态，不替代核验行为。"
+     scopeNote := "只核本句收货方是否履行查验、核验行为；不把准运证和运输记录合并成一项。sealIntact 为另列客观事实，铅封完好不能替代核验，核验发现破损也不等于未核验。" },
+   fun f => f.permitChecked.and (f.recordChecked.and f.sealChecked)⟩
 
 theorem receiver_check_iff (f : ReceiverFacts) :
     receiverCheck.expected f = .established ↔
       f.permitChecked = .established ∧ f.recordChecked = .established ∧
-      f.sealIntact = .established := by
+      f.sealChecked = .established := by
   simp [receiverCheck, FactStatus.and_eq_established_iff]
 
+theorem receiver_unchecked_seal_ne_established (f : ReceiverFacts)
+    (h : f.sealChecked ≠ .established) :
+    receiverCheck.expected f ≠ .established := by
+  intro hx
+  exact h ((receiver_check_iff f).mp hx).2.2
+
 theorem receiver_check_edges :
-    receiverCheck.expected ⟨.established, .established, .established⟩ = .established ∧
-    receiverCheck.expected ⟨.established, .negated, .established⟩ = .negated ∧
-    receiverCheck.expected ⟨.established, .established, .undetermined⟩ = .undetermined ∧
-    receiverCheck.expected ⟨.negated, .undetermined, .undetermined⟩ = .negated := by
+    receiverCheck.expected ⟨.established, .established, .established, .negated⟩ = .established ∧
+    receiverCheck.expected ⟨.established, .established, .established, .undetermined⟩ = .established ∧
+    receiverCheck.expected ⟨.established, .established, .negated, .established⟩ = .negated ∧
+    receiverCheck.expected ⟨.established, .established, .undetermined, .established⟩ = .undetermined ∧
+    receiverCheck.expected ⟨.negated, .undetermined, .undetermined, .established⟩ = .negated := by
   decide
 
 @[legal_model] structure CarrierDutyFacts where
@@ -183,8 +200,8 @@ theorem carrier_nonfood_edge :
   ⟨{ source := .inEdition ⟨"cn_04_052", "2025-12-01"⟩ 41 "4"
         "任何单位和个人不得伪造、变造或者使用伪造、变造的重点液态食品道路散装运输记录、运输容器清洗凭证等单据。"
      methods := [.literal]
-     conclusion := "伪造、变造、使用伪造单据、使用变造单据四种行为均被禁止；任何一种成立即不符合本款。"
-     scopeNote := "主体为任何单位和个人，不另加经营者身份要件；等字所列其他单据按同一禁止规则核对。" },
+     conclusion := "伪造、变造、使用伪造单据、使用变造单据四种行为均被禁止；任何一种确证成立即不符合本款，四项均否定才符合，无确证但有未知则为未定。"
+     scopeNote := "主体为任何单位和个人，不另加经营者身份要件；本款明列运输记录、运输容器清洗凭证，等字按同类解释仅指向与重点液态食品道路散装运输直接相关的同类单据，不扩张为任意单据。" },
    fun f =>
      (f.forged.or (f.altered.or (f.usedForged.or f.usedAltered))).not⟩
 
@@ -195,6 +212,22 @@ theorem document_compliance_iff (f : DocumentFacts) :
   cases f with
   | mk a b c d => cases a <;> cases b <;> cases c <;> cases d <;> decide
 
+theorem document_compliance_negated_iff (f : DocumentFacts) :
+    documentCompliance.expected f = .negated ↔
+      f.forged = .established ∨ f.altered = .established ∨
+      f.usedForged = .established ∨ f.usedAltered = .established := by
+  cases f with
+  | mk a b c d => cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+theorem document_compliance_undetermined_iff (f : DocumentFacts) :
+    documentCompliance.expected f = .undetermined ↔
+      f.forged ≠ .established ∧ f.altered ≠ .established ∧
+      f.usedForged ≠ .established ∧ f.usedAltered ≠ .established ∧
+      (f.forged = .undetermined ∨ f.altered = .undetermined ∨
+        f.usedForged = .undetermined ∨ f.usedAltered = .undetermined) := by
+  cases f with
+  | mk a b c d => cases a <;> cases b <;> cases c <;> cases d <;> decide
+
 -- Art 132(3)
 @[legal_model] def unlicensedPenalty :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → Nat → FactStatus) :=
@@ -202,7 +235,7 @@ theorem document_compliance_iff (f : DocumentFacts) :
         "违反本法规定，未取得准运证从事重点液态食品道路散装运输的，由县级以上人民政府食品安全监督管理部门责令停止重点液态食品道路散装运输经营，没收违法所得，并处五万元以上五十万元以下罚款。"
      methods := [.literal]
      conclusion := "未取得准运证从事重点液态食品道路散装运输，须由县级以上食品安全监管部门责令停止经营、没收违法所得，并处五万元以上五十万元以下罚款；两端含本数，罚款金额以分计。"
-     scopeNote := "只核本款对应情形及罚款区间，不判断违法所得计算、情节轻重或其他法律责任。"
+     scopeNote := "只核本款对应情形及罚款区间，不判断违法所得计算、情节轻重或其他法律责任。违法事实和执法机关均确证时，缺少责令停止经营或没收违法所得，或罚款金额越界，即判不符合；违法事实或执法机关未确证时才为未定。"
      assumptions := ["五万元折合5,000,000分，五十万元折合50,000,000分。"]
      externalFacts := ["未取得准运证从事重点液态食品道路散装运输、县级以上食品安全监管部门作出责令停止和没收违法所得、罚款金额。"] },
    fun violation authority stop confiscate fineFen =>
@@ -231,7 +264,33 @@ theorem unlicensed_penalty_iff (v a s c : FactStatus) (n : Nat) :
         exact ⟨hv, ha⟩
       exact (h hcon).elim
 
+theorem unlicensed_penalty_negated_iff (v a s c : FactStatus) (n : Nat) :
+    unlicensedPenalty.expected v a s c n = .negated ↔
+      v = .established ∧ a = .established ∧
+        (s = .negated ∨ c = .negated ∨ ¬ (5_000_000 ≤ n ∧ n ≤ 50_000_000)) := by
+  by_cases h : (v.and a) = .established
+  · have hv := (FactStatus.and_eq_established_iff v a).mp h
+    cases s <;> cases c <;> by_cases h1 : 5_000_000 ≤ n <;> by_cases h2 : n ≤ 50_000_000
+    all_goals simp [unlicensedPenalty, h1, h2, FactStatus.and, FactStatus.ofBool, hv.1, hv.2]
+  · constructor
+    · intro hx
+      have hbad : unlicensedPenalty.expected v a s c n = .undetermined := by
+        simp [unlicensedPenalty, h]
+      rw [hbad] at hx
+      exact absurd hx (by decide)
+    · intro hx
+      have hv : v = .established := hx.1
+      have ha : a = .established := hx.2.1
+      have hcon : (v.and a) = .established := by
+        simp only [FactStatus.and_eq_established_iff]
+        exact ⟨hv, ha⟩
+      exact (h hcon).elim
+
 theorem unlicensed_penalty_edges :
+    unlicensedPenalty.expected .established .established .negated .established 5_000_000 =
+      .negated ∧
+    unlicensedPenalty.expected .established .established .established .negated 5_000_000 =
+      .negated ∧
     unlicensedPenalty.expected .established .established .established .established 4_999_999 =
       .negated ∧
     unlicensedPenalty.expected .established .established .established .established 5_000_000 =
