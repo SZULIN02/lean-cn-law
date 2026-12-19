@@ -1,3 +1,5 @@
+import CnLaw.Kernel.Basic
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Interpretation
 
 /-!
@@ -27,41 +29,44 @@ import CnLaw.Kernel.Interpretation
 
 namespace CnLaw.Semantics.SecuritiesFunds.InvestorSuitability
 
+open CnLaw
+
 /-! ## 一、门槛常量（单位：元） -/
 
 /-- 第八条第（四）项：法人或者其他组织最近 1 年末净资产不低于 2000 万元。 -/
-def proEntityNetAssets : Nat := 20000000
+@[legal_model] def proEntityNetAssets : Nat := 20000000
 
 /-- 第八条第（四）项：最近 1 年末金融资产不低于 1000 万元。 -/
-def proEntityFinAssets : Nat := 10000000
+@[legal_model] def proEntityFinAssets : Nat := 10000000
 
 /-- 第八条第（四）（五）项：投资经历 2 年以上。 -/
-def proExperienceYears : Nat := 2
+@[legal_model] def proExperienceYears : Nat := 2
 
 /-- 第八条第（五）项：自然人金融资产不低于 500 万元。 -/
-def proIndividualFinAssets : Nat := 5000000
+@[legal_model] def proIndividualFinAssets : Nat := 5000000
 
 /-- 第八条第（五）项：自然人最近 3 年个人年均收入不低于 50 万元。 -/
-def proIndividualIncome : Nat := 500000
+@[legal_model] def proIndividualIncome : Nat := 500000
 
 /-- 第十一条第三款第（一）项：转化申请要求净资产不低于 1000 万元。 -/
-def convEntityNetAssets : Nat := 10000000
+@[legal_model] def convEntityNetAssets : Nat := 10000000
 
 /-- 第十一条第三款第（一）项：转化申请要求金融资产不低于 500 万元。 -/
-def convEntityFinAssets : Nat := 5000000
+@[legal_model] def convEntityFinAssets : Nat := 5000000
 
 /-- 第十一条第三款：转化申请要求投资经历 1 年以上。 -/
-def convExperienceYears : Nat := 1
+@[legal_model] def convExperienceYears : Nat := 1
 
 /-- 第十一条第三款第（二）项：自然人转化申请要求金融资产不低于 300 万元。 -/
-def convIndividualFinAssets : Nat := 3000000
+@[legal_model] def convIndividualFinAssets : Nat := 3000000
 
 /-- 第十一条第三款第（二）项：自然人转化申请要求最近 3 年年均收入不低于 30 万元。 -/
-def convIndividualIncome : Nat := 300000
+@[legal_model] def convIndividualIncome : Nat := 300000
 
 /-! ## 二、身份与可核对事实 -/
 
 /-- 投资者身份。第八条对法人或者其他组织、自然人设不同数值口径。 -/
+@[legal_auxiliary "投资者为法人或其他组织或自然人的输入身份编码，具体资格判断由 professional 等模型承担"]
 inductive Kind where
   /-- 法人或者其他组织。 -/
   | entity
@@ -70,6 +75,7 @@ inductive Kind where
   deriving DecidableEq, Repr
 
 /-- 第八条第（一）至（三）项：不看数值、按身份直接构成专业投资者的三类主体。 -/
+@[legal_auxiliary "第八条第（一）至（三）项身份型专业投资者的输入分类编码，具体资格判断由 professional 承担"]
 inductive StatusClass where
   /-- 第（一）项：经金融监管部门批准设立的金融机构、备案或登记的子公司与私募基金管理人。 -/
   | licensedInstitution
@@ -82,7 +88,7 @@ inductive StatusClass where
 /-- 一名投资者的可核对事实。金额、收入与年限由外部核实，模型不判断其真实性；
 第八条第二款对"金融资产"的范围（银行存款、股票、债券、基金份额、资产管理计划、
 银行理财产品、信托计划、保险产品、期货及其他衍生产品等）也不在本模块内展开。 -/
-structure Investor where
+@[legal_model] structure Investor where
   /-- 最近 1 年末净资产。 -/
   netAssets : Nat
   /-- 最近 1 年末金融资产。 -/
@@ -102,31 +108,31 @@ structure Investor where
 /-! ## 三、第八条与第十条：两类投资者 -/
 
 /-- 第八条第（四）项：三个条件同时满足。 -/
-def entityNumeric (i : Investor) : Bool :=
+@[legal_model] def entityNumeric (i : Investor) : Bool :=
   decide (proEntityNetAssets ≤ i.netAssets ∧ proEntityFinAssets ≤ i.finAssets ∧
     proExperienceYears ≤ i.investYears)
 
 /-- 第八条第（五）项第 1 目：金融资产或者年均收入，二者取一。 -/
-def individualFinancial (i : Investor) : Bool :=
+@[legal_model] def individualFinancial (i : Investor) : Bool :=
   decide (proIndividualFinAssets ≤ i.finAssets ∨ proIndividualIncome ≤ i.avg3Income)
 
 /-- 第八条第（五）项第 2 目：投资经历、金融相关工作经历、从业资格三选一。 -/
-def individualExperience (i : Investor) : Bool :=
+@[legal_model] def individualExperience (i : Investor) : Bool :=
   decide (proExperienceYears ≤ i.investYears ∨ proExperienceYears ≤ i.financeWorkYears) ||
     i.seniorOrCertified
 
 /-- 第八条第（四）（五）项的数值型专业投资者。 -/
-def numericProfessional (k : Kind) (i : Investor) : Bool :=
+@[legal_model] def numericProfessional (k : Kind) (i : Investor) : Bool :=
   match k with
   | .entity => entityNumeric i
   | .individual => individualFinancial i && individualExperience i
 
 /-- 第八条：符合下列条件之一的是专业投资者。身份型与数值型是"或"的关系。 -/
-def professional (k : Kind) (i : Investor) : Bool :=
+@[legal_model] def professional (k : Kind) (i : Investor) : Bool :=
   i.status.isSome || numericProfessional k i
 
 /-- 第十条第一款：专业投资者之外的投资者为普通投资者。 -/
-def ordinary (k : Kind) (i : Investor) : Bool := !professional k i
+@[legal_model] def ordinary (k : Kind) (i : Investor) : Bool := !professional k i
 
 theorem professional_or_ordinary (k : Kind) (i : Investor) :
     professional k i = true ∨ ordinary k i = true := by
@@ -172,10 +178,12 @@ theorem entity_senior_irrelevant (i : Investor) (b : Bool) :
   simp [numericProfessional, entityNumeric]
 
 /-- 恰好满足第（四）项三个条件的法人。 -/
+@[legal_auxiliary "构造刚好满足第八条第（四）项法人门槛的测试辅助实例"]
 def entityAtFloor : Investor :=
   ⟨proEntityNetAssets, proEntityFinAssets, 0, proExperienceYears, 0, false, none⟩
 
 /-- 只看金融资产就够的自然人。 -/
+@[legal_auxiliary "构造仅金融资产达标的自然人测试辅助实例"]
 def individualByAssets : Investor :=
   ⟨0, proIndividualFinAssets, 0, proExperienceYears, 0, false, none⟩
 
@@ -229,6 +237,7 @@ theorem individual_senior_needs_financial :
     numericProfessional .individual ⟨0, 4999999, 0, 0, 0, true, none⟩ = false := by decide
 
 /-- 第（一）项金融机构：数值全为零也仍是专业投资者。 -/
+@[legal_auxiliary "构造第八条第（一）项身份型专业投资者的测试辅助实例"]
 def licensedPro : Investor := ⟨0, 0, 0, 0, 0, false, some .licensedInstitution⟩
 
 theorem status_ignores_numbers : professional .entity licensedPro = true := by decide
@@ -239,23 +248,23 @@ theorem status_only_not_numeric : numericProfessional .entity licensedPro = fals
 
 /-- 第十一条第二款：符合第八条第（四）（五）项的专业投资者可以书面告知转为普通投资者。
 条文只点这两项，身份型专业投资者不在其中。 -/
-def canDowngrade (k : Kind) (i : Investor) : Bool := numericProfessional k i
+@[legal_model] def canDowngrade (k : Kind) (i : Investor) : Bool := numericProfessional k i
 
 /-- 第十一条第二款的转化：只有书面告知，条文没有给经营机构同意权。 -/
-def downgraded (k : Kind) (i : Investor) (notice : Bool) : Bool := canDowngrade k i && notice
+@[legal_model] def downgraded (k : Kind) (i : Investor) (notice : Bool) : Bool := canDowngrade k i && notice
 
 /-- 第十一条第三款第（一）项：法人或者其他组织的转化申请门槛。 -/
-def conversionEntity (i : Investor) : Bool :=
+@[legal_model] def conversionEntity (i : Investor) : Bool :=
   decide (convEntityNetAssets ≤ i.netAssets ∧ convEntityFinAssets ≤ i.finAssets ∧
     convExperienceYears ≤ i.investYears)
 
 /-- 第十一条第三款第（二）项：自然人的转化申请门槛。 -/
-def conversionIndividual (i : Investor) : Bool :=
+@[legal_model] def conversionIndividual (i : Investor) : Bool :=
   decide (convIndividualFinAssets ≤ i.finAssets ∨ convIndividualIncome ≤ i.avg3Income) &&
     decide (convExperienceYears ≤ i.investYears ∨ convExperienceYears ≤ i.financeWorkYears)
 
 /-- 第十一条第三款：普通投资者申请转为专业投资者的较低门槛。 -/
-def conversionApplication (k : Kind) (i : Investor) : Bool :=
+@[legal_model] def conversionApplication (k : Kind) (i : Investor) : Bool :=
   match k with
   | .entity => conversionEntity i
   | .individual => conversionIndividual i
@@ -267,7 +276,7 @@ theorem conversionApplication_individual (i : Investor) :
     conversionApplication .individual i = conversionIndividual i := rfl
 
 /-- 第十一条第三款的程序：申请、评估、经营机构自主决定。 -/
-structure Decision where
+@[legal_model] structure Decision where
   /-- 第十二条：普通投资者以书面形式提出申请。 -/
   applied : Bool
   /-- 第十一条第三款：经营机构有权自主决定是否同意其转化。 -/
@@ -275,7 +284,7 @@ structure Decision where
   deriving DecidableEq, Repr
 
 /-- 转化是否完成：申请条件、申请行为、机构同意三项同时成立。 -/
-def converted (k : Kind) (i : Investor) (d : Decision) : Bool :=
+@[legal_model] def converted (k : Kind) (i : Investor) (d : Decision) : Bool :=
   conversionApplication k i && d.applied && d.approved
 
 /-- 第八条第（四）项的门槛严于第十一条第三款第（一）项，所以已有的专业资格足以支撑申请。 -/
@@ -311,6 +320,7 @@ theorem senior_professional_cannot_apply :
   decide
 
 /-- 反向不成立：净资产一千万、金融资产五百万、经历一年的法人，可以申请，但还不是专业投资者。 -/
+@[legal_auxiliary "构造仅满足转化申请门槛的法人测试辅助实例"]
 def convEntityWitness : Investor := ⟨10000000, 5000000, 0, 1, 0, false, none⟩
 
 theorem application_not_professional :
@@ -343,16 +353,17 @@ theorem professional_cannot_apply_upgrade : ordinary .entity licensedPro = false
 /-! ## 五、第三十六条第二款：名录等级是下限 -/
 
 /-- 产品或者服务的风险等级。数值越大风险越高，具体档位由自律规则与经营机构确定。 -/
+@[legal_auxiliary "风险承受能力与产品风险等级的数值刻度类型别名，具体比较由 exceeds 与 verdict 承担"]
 abbrev Level := Nat
 
 /-- 第三十六条第二款末句：经营机构评估的风险等级不得低于名录规定的等级。 -/
-def catalogueFloor (assessed catalog : Level) : Level := max assessed catalog
+@[legal_model] def catalogueFloor (assessed catalog : Level) : Level := max assessed catalog
 
 theorem catalogue_floor_binds (a c : Level) (h : a < c) : catalogueFloor a c = c := by
   simp [catalogueFloor, Nat.max_eq_right (Nat.le_of_lt h)]
 
 /-- 一次销售的可核对状态。 -/
-structure Sale where
+@[legal_model] structure Sale where
   /-- 投资者的风险承受能力等级。 -/
   capacity : Level
   /-- 是否属于第三十六条第二款所指风险承受能力最低类别的投资者。 -/
@@ -368,7 +379,7 @@ structure Sale where
   deriving DecidableEq, Repr
 
 /-- 风险等级高于风险承受能力。 -/
-def exceeds (s : Sale) : Bool := decide (s.capacity < s.level)
+@[legal_model] def exceeds (s : Sale) : Bool := decide (s.capacity < s.level)
 
 theorem exceeds_iff (s : Sale) : exceeds s = true ↔ s.capacity < s.level := by
   simp [exceeds]
@@ -379,6 +390,7 @@ theorem matched_iff (s : Sale) : exceeds s = false ↔ s.level ≤ s.capacity :=
 /-! ## 六、第十九条与第二十二条：不匹配销售的三个出口 -/
 
 /-- 销售情形：经营机构主动推介，或者投资者主动要求。 -/
+@[legal_auxiliary "将主动推介与投资者主动要求区分为两个销售渠道输入的枚举编码，具体出口由 verdict 承担"]
 inductive Channel where
   /-- 经营机构主动推介（第二十二条第（三）（四）项）。 -/
   | recommend
@@ -387,6 +399,7 @@ inductive Channel where
   deriving DecidableEq, Repr
 
 /-- 结论三个出口：可以直接卖、经特别书面风险警示后可以卖、禁止。 -/
+@[legal_auxiliary "不匹配销售核验结果的三值出口编码，具体规则由 verdict 模型承担"]
 inductive Verdict where
   | allowed
   | allowedAfterWarning
@@ -395,7 +408,7 @@ inductive Verdict where
 
 /-- 第二十二条第（一）项的准入要求、第（三）项的主动推介、第（五）项的最低类别，
 以及第十九条的特别程序。`warning` 是第十九条的特别书面风险警示，`insisted` 是投资者仍坚持购买。 -/
-def verdict (s : Sale) (c : Channel) (warning insisted : Bool) : Verdict :=
+@[legal_model] def verdict (s : Sale) (c : Channel) (warning insisted : Bool) : Verdict :=
   if !s.admitted then .forbidden
   else if !exceeds s then
     (if (c == .recommend) && s.ordinary && !s.objective then .forbidden else .allowed)
@@ -404,6 +417,51 @@ def verdict (s : Sale) (c : Channel) (warning insisted : Bool) : Verdict :=
   else if (c == .request) && warning && insisted then .allowedAfterWarning
   else if c == .recommend then .allowed
   else .forbidden
+
+/-- 投资者分类与类别转化综合解释模型：覆盖专业/普通二分、两套数值口径、降级与升级条件及转换结果。 -/
+@[legal_model] def suitabilityRule :
+    LegalModel (Kind → Investor → Bool × Bool × Bool × Bool × Bool × Bool × Bool × Bool × Bool × Bool × Bool × Bool) :=
+  ⟨{ source := ⟨⟨.pending "securities_futures_investor_suitability_measures" "证券期货投资者适当性管理办法",
+         "2017-07-01", ArticleId.ordinary 8, "0"⟩,
+       "第八条 符合下列条件之一的是专业投资者：\n（一）经有关金融监管部门批准设立的金融机构，包括证券公司、期货公司、基金管理公司及其子公司、商业银行、保险公司、信托公司、财务公司等；经行业协会备案或者登记的证券公司子公司、期货公司子公司、私募基金管理人。\n（二）上述机构面向投资者发行的理财产品，包括但不限于证券公司资产管理产品、基金管理公司及其子公司产品、期货公司资产管理产品、银行理财产品、保险产品、信托产品、经行业协会备案的私募基金。\n（三）社会保障基金、企业年金等养老基金，慈善基金等社会公益基金，合格境外机构投资者（QFII）、人民币合格境外机构投资者（RQFII）。\n（四）同时符合下列条件的法人或者其他组织：1.最近1年末净资产不低于2000万元；2.最近1年末金融资产不低于1000万元；3.具有2年以上证券、基金、期货、黄金、外汇等投资经历。\n（五）同时符合下列条件的自然人：1.金融资产不低于500万元，或者最近3年个人年均收入不低于50万元；2.具有2年以上证券、基金、期货、黄金、外汇等投资经历，或者具有2年以上金融产品设计、投资、风险管理及相关工作经历，或者属于本条第（一）项规定的专业投资者的高级管理人员、获得职业资格认证的从事金融相关业务的注册会计师和律师。\n前款所称金融资产，是指银行存款、股票、债券、基金份额、资产管理计划、银行理财产品、信托计划、保险产品、期货及其他衍生产品等。"⟩
+     methods := [.literal, .systematic]
+     supporting := [⟨⟨⟨.pending "securities_futures_investor_suitability_measures" "证券期货投资者适当性管理办法",
+         "2017-07-01", ArticleId.ordinary 10, "0"⟩,
+       "第十条 专业投资者之外的投资者为普通投资者。\n经营机构应当按照有效维护投资者合法权益的要求，综合考虑收入来源、资产状况、债务、投资知识和经验、风险偏好、诚信状况等因素，确定普通投资者的风险承受能力，对其进行细化分类和管理。"⟩,
+       .relatedProvision, "第十条把专业投资者之外的投资者界定为普通投资者，两类互补。"⟩]
+     conclusion := "专业投资者包括第八条第（一）至（三）项身份型与第（四）（五）项数值型，数值口径按法人或其他组织与自然人分别适用；第十条把其余投资者划为普通投资者；类别转化中只有数值型专业投资者可书面告知降级，普通投资者升格须满足第十一条第三款门槛并经营业机构同意。"
+     scopeNote := "只核验分类、类别转化及转化申请条件，不展开风险测评问卷、录音录像、适当性匹配意见或处罚幅度。"
+     assumptions := ["金额、收入与投资经历年限均由外部核实，经历按完整年计。",
+       "第八条身份型专业投资者不看数值；第十一条第二款降级只适用于第（四）（五）项数值型专业投资者。",
+       "第十一条第三款转化申请未列从业资格一支，仅以投资经历或金融相关工作经历年限判断。"]
+     externalFacts := ["投资者身份类型、净资产、金融资产、最近三年年均收入、投资经历年数、金融工作经历年数、是否高管或持证专业人士、是否属于第八条第（一）至（三）项身份，以及申请与机构同意情况。"] },
+   fun k i => (numericProfessional k i, professional k i, ordinary k i,
+     canDowngrade k i, downgraded k i false, conversionApplication k i,
+     converted k i ⟨true, true⟩, entityNumeric i, individualFinancial i,
+     individualExperience i, conversionEntity i, conversionIndividual i)⟩
+
+/-- 不匹配销售与名录下限综合解释模型：覆盖风险比较、名录下限与三个销售出口。 -/
+@[legal_model] def saleRule :
+    LegalModel (Sale → Channel → Bool → Bool → Verdict × Nat × Bool) :=
+  ⟨{ source := ⟨⟨.pending "securities_futures_investor_suitability_measures" "证券期货投资者适当性管理办法",
+         "2017-07-01", ArticleId.ordinary 22, "0"⟩,
+       "第二十二条 禁止经营机构进行下列销售产品或者提供服务的活动：\n（一）向不符合准入要求的投资者销售产品或者提供服务；\n（二）向投资者就不确定事项提供确定性的判断，或者告知投资者有可能使其误认为具有确定性的意见；\n（三）向普通投资者主动推介风险等级高于其风险承受能力的产品或者服务；\n（四）向普通投资者主动推介不符合其投资目标的产品或者服务；\n（五）向风险承受能力最低类别的投资者销售或者提供风险等级高于其风险承受能力的产品或者服务；\n（六）其他违背适当性要求，损害投资者合法权益的行为。"⟩
+     methods := [.literal, .systematic, .purposive]
+     supporting := [⟨⟨⟨.pending "securities_futures_investor_suitability_measures" "证券期货投资者适当性管理办法",
+         "2017-07-01", ArticleId.ordinary 19, "0"⟩,
+       "第十九条 经营机构告知投资者不适合购买相关产品或者接受相关服务后，投资者主动要求购买风险等级高于其风险承受能力的产品或者接受相关服务的，经营机构在确认其不属于风险承受能力最低类别的投资者后，应当就产品或者服务风险高于其承受能力进行特别的书面风险警示，投资者仍坚持购买的，可以向其销售相关产品或者提供相关服务。"⟩,
+       .relatedProvision, "第十九条为投资者主动要求时规定特别书面风险警示与坚持购买两个前提。"⟩,
+       ⟨⟨⟨.pending "securities_futures_investor_suitability_measures" "证券期货投资者适当性管理办法",
+         "2017-07-01", ArticleId.ordinary 36, "2"⟩,
+       "经营机构评估相关产品或者服务的风险等级不得低于名录规定的风险等级。"⟩,
+       .relatedProvision, "第三十六条第二款末句规定名录等级是风险等级评估的下限。"⟩]
+     conclusion := "风险等级高于投资者承受能力时，普通投资者被主动推介、属于最低类别投资者或不符合准入要求的销售禁止；仅投资者主动要求、经营机构已作特别书面风险警示且投资者仍坚持购买且不属于最低类别时可以销售；名录等级构成评估等级下限。"
+     scopeNote := "只核验销售渠道、风险等级匹配与三个出口，不判断风险测评程序、告知留痕或处罚幅度。"
+     assumptions := ["风险承受能力与产品风险等级均以整数刻度表示，等级越高风险越高。",
+       "最低类别投资者的认定由行业协会名录与经营机构确认，模型只接收布尔标记。",
+       "第十九条特别程序不适用于不满足第十四条准入要求或属于风险承受能力最低类别的投资者。"]
+     externalFacts := ["投资者承受能力等级、是否最低类别、是否普通投资者、准入要求是否满足、投资目标是否匹配、产品风险等级与销售渠道。"] },
+   fun s c w ins => (verdict s c w ins, catalogueFloor s.level 0, exceeds s)⟩
 
 /-- 第二十二条第（一）项没有例外：准入不达标，警示与坚持都不改变结论。 -/
 theorem admission_blocks (s : Sale) (c : Channel) (w i : Bool) (h : s.admitted = false) :
@@ -459,22 +517,37 @@ theorem catalogue_floor_flips_verdict :
 /-! ## 七、第三十九条至第四十一条：罚则对义务条文的覆盖 -/
 
 /-- 第三十九条点名的条文（第二十二条按项另计）。 -/
-def art39Articles : List Nat := [6, 18, 19, 20, 21, 23, 24, 33]
+@[legal_model] def art39Articles : List Nat := [6, 18, 19, 20, 21, 23, 24, 33]
 
 /-- 第三十九条覆盖的第二十二条款项：第（三）项至第（六）项。 -/
-def art39Art22Items : List Nat := [3, 4, 5, 6]
+@[legal_model] def art39Art22Items : List Nat := [3, 4, 5, 6]
 
 /-- 第四十条点名的条文。 -/
-def art40Articles : List Nat := [26, 27]
+@[legal_model] def art40Articles : List Nat := [26, 27]
 
 /-- 第四十条覆盖的第二十二条款项：第（一）项至第（二）项。 -/
-def art40Art22Items : List Nat := [1, 2]
+@[legal_model] def art40Art22Items : List Nat := [1, 2]
 
 /-- 第四十一条第（十）项的兜底清单：第六条、第十八条至第二十四条、第二十六条、第二十七条、第三十三条。 -/
-def art41ResidualArticles : List Nat := [6, 18, 19, 20, 21, 22, 23, 24, 26, 27, 33]
+@[legal_model] def art41ResidualArticles : List Nat := [6, 18, 19, 20, 21, 22, 23, 24, 26, 27, 33]
 
 /-- 第四十一条第（一）至（九）项点名的条文。 -/
-def art41ItemisedArticles : List Nat := [10, 11, 12, 13, 15, 16, 17, 25, 29, 30, 32]
+@[legal_model] def art41ItemisedArticles : List Nat := [10, 11, 12, 13, 15, 16, 17, 25, 29, 30, 32]
+
+/-- 第三十九条至第四十一条罚则条文覆盖清单模型。 -/
+@[legal_model] def penaltyRule :
+    LegalModel (List Nat × List Nat × List Nat × List Nat × List Nat × List Nat) :=
+  ⟨{ source := ⟨⟨.pending "securities_futures_investor_suitability_measures" "证券期货投资者适当性管理办法",
+         "2017-07-01", ArticleId.ordinary 39, "0"⟩,
+       "第三十九条 违反本办法第六条、第十八条、第十九条、第二十条、第二十一条、第二十二条第（三）项至第（六）项、第二十三条、第二十四条、第三十三条规定的，按照《证券法》第一百九十八条、《证券投资基金法》第一百三十七条、《证券公司监督管理条例》第八十四条、《期货交易管理条例》第六十七条予以处理。"⟩
+     methods := [.literal, .systematic]
+     conclusion := "第三十九条覆盖第六条、第十八至第二十一条、第二十二条第（三）至（六）项、第二十三条、第二十四条与第三十三条；第四十条覆盖第二十六、二十七条与第二十二条第（一）（二）项；第四十一条第（十）项兜底清单覆盖第六条、第十八至第二十四条、第二十六、二十七条与第三十三条。"
+     scopeNote := "只核对罚则条文清单覆盖关系，不判断具体处罚幅度、责任主体或程序。"
+     assumptions := ["第三十九、四十、四十一条的条文清单以现行修正文本为准，条文交叉引用按项拆分第二十二条。"]
+     externalFacts := ["违规行为对应的义务条文编号及第二十二条具体项次。"] },
+   (art39Articles, art39Art22Items, art40Articles, art40Art22Items,
+     art41ResidualArticles, art41ItemisedArticles)⟩
+
 
 /-- 第二十二条六个款项被第三十九条、第四十条各分走一半，没有重叠。 -/
 theorem art22_items_split :
