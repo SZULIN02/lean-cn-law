@@ -27,14 +27,19 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
+import errno
 from functools import cache
+from http.client import BadStatusLine, HTTPException, IncompleteRead
 import json
 import os
 from pathlib import Path
 import re
+import socket
+import ssl
 import subprocess
 import sys
+import time
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -67,6 +72,47 @@ TRACK_LABELS: tuple[str, ...] = (TRACK_LEAN, TRACK_LEGAL, TRACK_CROSS)
 LABEL_OWNER_DECISION = "needs-owner-decision"
 LABEL_LEGAL_REVIEW = "needs-legal-review"
 LABEL_GOOD_FIRST_REVIEW = "good-first-review"
+
+# Automation accounts excluded from human review, author and WIP statistics.
+# GraphQL can report bot logins without the REST `[bot]` suffix.
+IGNORED_BOT_LOGINS: frozenset[str] = frozenset(
+    {
+        "copilot-pull-request-reviewer",
+        "copilot-pull-request-reviewer[bot]",
+        "github-actions",
+        "github-actions[bot]",
+    }
+)
+
+
+def _is_ignored_bot_login(login: Any) -> bool:
+    return isinstance(login, str) and login.strip().casefold() in IGNORED_BOT_LOGINS
+
+
+def _normalize_author_login(item: dict[str, Any]) -> tuple[str, str]:
+    """Return ``(casefold_key, display_candidate)`` for an issue/PR author."""
+    raw_author = item.get("author") or (item.get("user") or {}).get("login")
+    author = raw_author.strip() if isinstance(raw_author, str) and raw_author.strip() else "unknown"
+    key = author.casefold()
+    if key == "unknown":
+        return "unknown", "unknown"
+    return key, author
+
+
+def _record_author_display(display_map: dict[str, str], key: str, candidate: str) -> None:
+    """Keep a deterministic display spelling independent of snapshot item order."""
+    prev = display_map.get(key)
+    if prev is None or candidate < prev:
+        display_map[key] = candidate
+
+# Actionable PR backlog triage thresholds and transition-window manifests
+REREVIEW_WAIT_HOURS = 12
+STALE_CONFLICT_HOURS = 24
+TRANSITION_EXPIRY_WARNING_DAYS = 7
+TRANSITION_WINDOW_FILES: tuple[tuple[str, str], ...] = (
+    ("semantics_conformance_transition", "scripts/verification/semantics_conformance_transition.json"),
+    ("normverify_transition", "scripts/verification/normverify_transition.json"),
+)
 
 # Constitutional / governance paths that require owner attention
 CONSTITUTIONAL_PATHS: frozenset[str] = frozenset(
@@ -128,6 +174,10 @@ KNOWN_HOTSPOT_FILES: frozenset[str] = frozenset(
         "site/en/docs/dashboard.html",
         "site/defects/index.html",
         "site/en/defects/index.html",
+        "site/theorem-map/index.html",
+        "site/en/theorem-map/index.html",
+        "site/assets/theorem-map/progress-data.js",
+        "site/assets/theorem-map/explain-data.js",
         "site/research/phase-3.html",
         "site/en/research/phase-3.html",
         "site/assets/contributors.json",
@@ -305,7 +355,7 @@ def _is_cross_dept_dropdown(value: str) -> bool:
     if not value:
         return False
     low = value.lower().strip()
-    return "跨部门" in value or "cross-department" in low or "跨省市" in value or "m3.6" in low
+    return "跨部门" in value or "cross-department" in low or "跨省市" in value or "cross-province" in low or "m3.6" in low
 
 
 def _match_department_from_dropdown(value: str) -> str | None:
@@ -403,7 +453,13 @@ def classify_issue(
             # Check target path field (legal_review.yml) or title/citation
             target_text = ""
             for heading, val in sections.items():
-                if "涉及的文件路径" in heading or "Target File" in heading or "涉及的官方成文法" in heading:
+                if (
+                    "涉及的法律名称与条号" in heading
+                    or "Law & Article" in heading
+                    or "涉及的文件路径" in heading
+                    or "Target File" in heading
+                    or "涉及的官方成文法" in heading
+                ):
                     target_text += "\n" + val
             inferred = infer_department_from_text(target_text or f"{title}\n{body}")
             if len(inferred) == 1:
@@ -593,6 +649,10 @@ class SnapshotTimestampError(ValueError):
     """A snapshot timestamp cannot be used to compute the merge window."""
 
 
+class TransitionWindowError(ValueError):
+    """A transition-window manifest is missing, unreadable, or invalid."""
+
+
 _SNAPSHOT_TIMESTAMP_FORMAT = (
     "YYYY-MM-DDTHH:MM:SS[.fraction] (T or space, 1 to 6 fractional digits if present) "
     "with a whole-minute UTC offset (Z, ±HH, ±HHMM, or ±HH:MM)"
@@ -647,6 +707,13 @@ class RSIMetrics:
     legal_review_items: list[dict[str, Any]] = field(default_factory=list)
     review_queue: dict[str, list[int]] = field(default_factory=dict)
     open_prs_mergeability_unknown: int = 0
+    backlog_triage: dict[str, list[int]] = field(default_factory=dict)
+    stale_conflicting_prs: list[int] = field(default_factory=list)
+    expiring_transition_prs: list[dict[str, Any]] = field(default_factory=list)
+    ready_prs_by_author: list[tuple[str, int]] = field(default_factory=list)
+    wip_prs_by_author: list[tuple[str, int, int]] = field(default_factory=list)
+    automation_prs_excluded: int = 0
+    fair_queue: list[dict[str, Any]] = field(default_factory=list)
     recommendations: list[str] = field(default_factory=list)
     queue_changes: dict[str, Any] = field(default_factory=dict)
 
@@ -741,11 +808,237 @@ def review_stage(pr: dict[str, Any]) -> str:
         return "Legal review"
     if pr.get("approved_head"):
         return "Recheck before merge"
+    hi_state = pr.get("high_impact_audit") or evaluate_high_impact_audit(pr)
+    if hi_state == "MISSING":
+        return "High-impact audit required"
+    if hi_state == "UNKNOWN":
+        return "High-impact audit unknown"
     if pr.get("independent_converged_head") is True:
         return "Independent audit converged"
     if pr.get("approval_seen"):
         return "Re-review updated head"
     return "Independent review"
+
+
+def _parse_iso_date(value: Any) -> date | None:
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+        return None
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        return None
+
+
+def _normalize_transition_windows(
+    raw_windows: list[Any],
+    *,
+    source: str = "transition_windows",
+) -> list[dict[str, Any]]:
+    normalized: list[dict[str, Any]] = []
+    for index, entry in enumerate(raw_windows):
+        if not isinstance(entry, dict):
+            raise TransitionWindowError(f"{source}[{index}]: expected a JSON object")
+        entry_source = str(entry.get("_source") or f"{source}[{index}]")
+        name_raw = entry.get("name")
+        if name_raw is not None and (not isinstance(name_raw, str) or not name_raw.strip()):
+            raise TransitionWindowError(f"{entry_source}: invalid window name {name_raw!r}")
+        expires_raw = entry.get("expires_on")
+        expires_dt = _parse_iso_date(expires_raw)
+        if expires_dt is None:
+            raise TransitionWindowError(
+                f"{entry_source}: expected expires_on in YYYY-MM-DD format, got {expires_raw!r}"
+            )
+        if "grandfathered_prs" not in entry:
+            raise TransitionWindowError(f"{entry_source}: missing required grandfathered_prs list")
+        raw_grandfathered = entry.get("grandfathered_prs")
+        if not isinstance(raw_grandfathered, list) or any(
+            type(n) is not int or n <= 0 for n in raw_grandfathered
+        ):
+            raise TransitionWindowError(
+                f"{entry_source}: grandfathered_prs must be a list of positive integers"
+            )
+        raw_excluded = entry.get("excluded_negative_controls", [])
+        if not isinstance(raw_excluded, list) or any(
+            type(n) is not int or n <= 0 for n in raw_excluded
+        ):
+            raise TransitionWindowError(
+                f"{entry_source}: excluded_negative_controls must be a list of positive integers"
+            )
+        active_prs = set(raw_grandfathered) - set(raw_excluded)
+        if not active_prs:
+            continue
+        normalized.append(
+            {
+                "name": name_raw.strip() if isinstance(name_raw, str) else "transition",
+                "expires_on": expires_raw,
+                "expires_date": expires_dt,
+                "prs": active_prs,
+            }
+        )
+    return normalized
+
+
+def _load_transition_windows(snapshot: dict[str, Any], repo: str) -> list[dict[str, Any]]:
+    """Load bounded transition-window manifests (explicit snapshot override or repo defaults)."""
+    if "transition_windows" in snapshot:
+        raw = snapshot.get("transition_windows")
+        if not isinstance(raw, list):
+            raise TransitionWindowError("transition_windows: expected a list")
+        return _normalize_transition_windows(raw, source="transition_windows")
+    if repo != DEFAULT_REPO:
+        return []
+    root = Path(__file__).resolve().parents[1]
+    loaded: list[dict[str, Any]] = []
+    for name, rel_path in TRANSITION_WINDOW_FILES:
+        path = root / rel_path
+        if not path.is_file():
+            raise TransitionWindowError(f"transition manifest missing: {rel_path}")
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise TransitionWindowError(
+                f"transition manifest unreadable or invalid JSON ({rel_path}): {exc}"
+            ) from exc
+        if not isinstance(data, dict):
+            raise TransitionWindowError(f"transition manifest must be a JSON object: {rel_path}")
+        loaded.append({**data, "name": name, "_source": str(rel_path)})
+    return _normalize_transition_windows(loaded)
+
+
+def classify_backlog_triage(
+    open_prs: list[dict[str, Any]],
+    *,
+    ref_now: datetime,
+    transition_windows: list[dict[str, Any]] | None = None,
+) -> tuple[dict[str, list[int]], list[int], list[dict[str, Any]]]:
+    """Fail-closed classification of actionable PR backlog bottlenecks."""
+    windows = transition_windows or []
+    today = ref_now.date()
+
+    converged_blocked_by_stale_cr: list[int] = []
+    author_revised_waiting_rereview: list[int] = []
+    external_fork_awaiting_ci: list[int] = []
+    stale_conflicting_prs: list[int] = []
+    expiring_transition_prs: list[dict[str, Any]] = []
+
+    for index, pr in enumerate(open_prs):
+        head_revised_dt = _parse_snapshot_timestamp(
+            pr.get("head_revised_at"), f"open_prs[{index}].head_revised_at"
+        )
+        latest_cr_dt = _parse_snapshot_timestamp(
+            pr.get("latest_changes_requested_at"),
+            f"open_prs[{index}].latest_changes_requested_at",
+        )
+        updated_dt = _parse_snapshot_timestamp(
+            pr.get("updated_at"), f"open_prs[{index}].updated_at"
+        )
+        created_dt = _parse_snapshot_timestamp(
+            pr.get("created_at"), f"open_prs[{index}].created_at"
+        )
+
+        num = pr.get("number")
+        if type(num) is not int or num <= 0:
+            continue
+
+        for window in windows:
+            if num not in window["prs"]:
+                continue
+            days_remaining = (window["expires_date"] - today).days
+            if days_remaining <= TRANSITION_EXPIRY_WARNING_DAYS:
+                expiring_transition_prs.append(
+                    {
+                        "number": num,
+                        "window": window["name"],
+                        "expires_on": window["expires_on"],
+                        "days_remaining": days_remaining,
+                    }
+                )
+
+        if bool(pr.get("draft", False)):
+            continue
+
+        mergeable = str(pr.get("mergeable", "")).upper()
+        mergeable_ok = mergeable in {"MERGEABLE", "TRUE"}
+        checks_ok = pr.get("checks") == "SUCCESS"
+        labels = set(_extract_label_names(pr))
+        no_escalation_label = not (
+            LABEL_OWNER_DECISION in labels
+            or LABEL_LEGAL_REVIEW in labels
+            or "legal-review" in labels
+        )
+        # Unknown or partial evidence cannot establish that only an old review blocks this PR.
+        threads_ok = (
+            pr.get("review_threads_complete") is True
+            and type(pr.get("unresolved_review_threads")) is int
+            and pr["unresolved_review_threads"] == 0
+        )
+        # Formal APPROVED follows existing review_stage semantics; V2 audit convergence
+        # enforces High-Impact checks on the audit-verdict path.
+        has_head_positive = (
+            pr.get("approved_head") is True
+            or pr.get("current_head_audit_converged") is True
+            or pr.get("independent_converged_head") is True
+        )
+        stale_cr_only = (
+            pr.get("changes_requested") is True
+            and pr.get("stale_changes_requested_only") is True
+            and pr.get("has_current_head_objection") is False
+        )
+
+        if (
+            mergeable_ok
+            and checks_ok
+            and threads_ok
+            and no_escalation_label
+            and stale_cr_only
+            and has_head_positive
+        ):
+            converged_blocked_by_stale_cr.append(num)
+
+        if (
+            stale_cr_only
+            and not has_head_positive
+            and head_revised_dt is not None
+            and latest_cr_dt is not None
+            and head_revised_dt > latest_cr_dt
+            and (ref_now - head_revised_dt) > timedelta(hours=REREVIEW_WAIT_HOURS)
+        ):
+            author_revised_waiting_rereview.append(num)
+
+        checks_detail = str(pr.get("checks_detail") or "").upper()
+        checks_upper = str(pr.get("checks") or "").upper()
+        is_action_required = (
+            checks_detail == "ACTION_REQUIRED" or checks_upper == "ACTION_REQUIRED"
+        )
+        is_missing_checks = checks_detail == "MISSING" or checks_upper in {
+            "MISSING",
+            "NO_CHECKS",
+        }
+        if pr.get("is_cross_repository") is True and (
+            is_action_required or (is_missing_checks and mergeable_ok)
+        ):
+            external_fork_awaiting_ci.append(num)
+
+        stale_ref_dt = head_revised_dt or updated_dt or created_dt
+        if (
+            mergeable in {"CONFLICTING", "FALSE"}
+            and stale_ref_dt is not None
+            and (ref_now - stale_ref_dt) > timedelta(hours=STALE_CONFLICT_HOURS)
+        ):
+            stale_conflicting_prs.append(num)
+
+    expiring_transition_prs.sort(
+        key=lambda row: (row["days_remaining"], row["number"], row["window"])
+    )
+    stale_conflicting_sorted = sorted(set(stale_conflicting_prs))
+    expiring_nums = {row["number"] for row in expiring_transition_prs}
+    triage = {
+        "converged_blocked_by_stale_cr": sorted(set(converged_blocked_by_stale_cr)),
+        "author_revised_waiting_rereview": sorted(set(author_revised_waiting_rereview)),
+        "external_fork_awaiting_ci": sorted(set(external_fork_awaiting_ci)),
+        "stale_conflicting_or_expiring": sorted(set(stale_conflicting_sorted) | expiring_nums),
+    }
+    return triage, stale_conflicting_sorted, expiring_transition_prs
 
 
 def compute_rsi_metrics(
@@ -805,13 +1098,27 @@ def compute_rsi_metrics(
     queue: dict[str, list[int]] = {}
     unknown = 0
     single_pr_count = 0
+    ready_author_counter: Counter[str] = Counter()
+    draft_author_counter: Counter[str] = Counter()
+    author_display: dict[str, str] = {}
+    automation_prs_excluded = 0
+    ready_records: list[tuple[int, str, str, datetime | None, bool]] = []
 
-    for pr in open_prs:
+    for index, pr in enumerate(open_prs):
         is_draft = bool(pr.get("draft", False))
         if is_draft:
             draft_count += 1
         else:
             ready_count += 1
+        author_key, pr_author = _normalize_author_login(pr)
+        if _is_ignored_bot_login(pr_author):
+            automation_prs_excluded += 1
+        else:
+            _record_author_display(author_display, author_key, pr_author)
+            if is_draft:
+                draft_author_counter[author_key] += 1
+            else:
+                ready_author_counter[author_key] += 1
         labels = _extract_label_names(pr)
         if not labels:
             unlabeled_prs += 1
@@ -823,7 +1130,18 @@ def compute_rsi_metrics(
         if mergeable not in {"CONFLICTING", "FALSE", "MERGEABLE", "TRUE"}:
             unknown += 1
         if "number" in pr:
-            queue.setdefault(review_stage(pr), []).append(int(pr["number"]))
+            stage = review_stage(pr)
+            queue.setdefault(stage, []).append(int(pr["number"]))
+            if not is_draft and not _is_ignored_bot_login(pr_author):
+                created_dt = _parse_snapshot_timestamp(
+                    pr.get("created_at"), f"open_prs[{index}].created_at"
+                )
+                has_head_review_block = bool(
+                    pr.get("has_current_head_objection") or pr.get("current_head_audit_converged")
+                )
+                ready_records.append(
+                    (int(pr["number"]), author_key, stage, created_dt, has_head_review_block)
+                )
         if is_single_article_pr(pr):
             single_pr_count += 1
         for fpath in pr.get("files", []):
@@ -843,12 +1161,70 @@ def compute_rsi_metrics(
     ]
     known_hits = sum(count for path, count in hotspot_counter.items() if path in KNOWN_HOTSPOT_FILES)
 
+    merged_author_display: dict[str, str] = {}
+    for pr in merged_recent:
+        merged_key, merged_author = _normalize_author_login(pr)
+        if _is_ignored_bot_login(merged_author):
+            continue
+        _record_author_display(merged_author_display, merged_key, merged_author)
     merged_authors = sorted(
-        {
-            str(pr.get("author") or (pr.get("user") or {}).get("login") or "unknown")
-            for pr in merged_recent
-        }
+        merged_author_display.values(),
+        key=lambda name: (name.casefold(), name),
     )
+
+    repo_name = str(snapshot.get("repo", DEFAULT_REPO))
+    transition_windows = _load_transition_windows(snapshot, repo_name)
+    backlog_triage, stale_conflicting_prs, expiring_transition_prs = classify_backlog_triage(
+        open_prs,
+        ref_now=ref_now,
+        transition_windows=transition_windows,
+    )
+    ready_prs_by_author = sorted(
+        ((author_display[key], count) for key, count in ready_author_counter.items()),
+        key=lambda item: (-item[1], item[0].casefold(), item[0]),
+    )
+    wip_prs_by_author = sorted(
+        (
+            (author_display[key], ready_author_counter.get(key, 0), draft_author_counter.get(key, 0))
+            for key in set(ready_author_counter) | set(draft_author_counter)
+        ),
+        key=lambda row: (-(row[1] + row[2]), -row[1], row[0].casefold(), row[0]),
+    )
+    wip_totals = {
+        key: ready_author_counter.get(key, 0) + draft_author_counter.get(key, 0)
+        for key in set(ready_author_counter) | set(draft_author_counter)
+    }
+    merged_author_keys = set(merged_author_display)
+    fair_queue_rows = []
+    for number, author_key, stage, created_dt, has_head_review_block in ready_records:
+        # Newcomer: a known author with no merged PR in the lookback window.
+        newcomer = author_key != "unknown" and author_key not in merged_author_keys
+        fair_queue_rows.append(
+            (
+                0 if newcomer else 1,
+                wip_totals[author_key],
+                created_dt or datetime.max.replace(tzinfo=timezone.utc),
+                number,
+                author_display[author_key],
+                newcomer,
+                wip_totals[author_key],
+                stage,
+                created_dt,
+                has_head_review_block,
+            )
+        )
+    fair_queue_rows.sort(key=lambda row: row[:4])
+    fair_queue = [
+        {
+            "number": number,
+            "author": author,
+            "newcomer": newcomer,
+            "author_wip": author_wip,
+            "stage": stage,
+            "created_at": created_dt.isoformat().replace("+00:00", "Z") if created_dt else None,
+        }
+        for _, _, _, number, author, newcomer, author_wip, stage, created_dt, _ in fair_queue_rows
+    ]
 
     issue_ratio = (single_issue_count / len(open_issues)) if open_issues else 0.0
     pr_ratio = (single_pr_count / len(open_prs)) if open_prs else 0.0
@@ -857,6 +1233,54 @@ def compute_rsi_metrics(
     if owner_items:
         recs.append(
             f"{len(owner_items)} item(s) carry `{LABEL_OWNER_DECISION}`: review constitutional/governance decisions first."
+        )
+    if backlog_triage["converged_blocked_by_stale_cr"]:
+        recs.append(
+            f"{len(backlog_triage['converged_blocked_by_stale_cr'])} Ready GREEN PR(s) already have a current-HEAD non-author formal `APPROVED` (following `review_stage` semantics) or valid `VERDICT: CONVERGED` (with V2 High-Impact verification) but remain blocked solely by stale old-SHA `CHANGES_REQUESTED` reviews: re-verify latest HEAD, clear stale blocks, and merge."
+        )
+    if backlog_triage["author_revised_waiting_rereview"]:
+        recs.append(
+            f"{len(backlog_triage['author_revised_waiting_rereview'])} `CHANGES_REQUESTED` PR(s) have a newer author commit waiting >{REREVIEW_WAIT_HOURS}h for re-review: prioritize cross-author re-review."
+        )
+    if backlog_triage["external_fork_awaiting_ci"]:
+        recs.append(
+            f"{len(backlog_triage['external_fork_awaiting_ci'])} Ready cross-repo PR(s) await security diff review and CI approval (`action_required` or missing check runs)."
+        )
+    if expiring_transition_prs:
+        expiring_unique = len({row["number"] for row in expiring_transition_prs})
+        recs.append(
+            f"{expiring_unique} open PR(s) in transition exemption window(s) are approaching expiry (<={TRANSITION_EXPIRY_WARNING_DAYS}d): prioritize review or rebase before strict gates resume."
+        )
+    if stale_conflicting_prs:
+        recs.append(
+            f"{len(stale_conflicting_prs)} Ready conflicting PR(s) have been stale >{STALE_CONFLICT_HOURS}h: notify authors to rebase onto latest `main`."
+        )
+    known_ready_authors = [
+        (author, count) for author, count in ready_prs_by_author if author != "unknown"
+    ]
+    if (
+        ready_count >= 10
+        and known_ready_authors
+        and known_ready_authors[0][1] >= 10
+        and (known_ready_authors[0][1] / ready_count) >= 0.30
+    ):
+        top_author, top_count = known_ready_authors[0]
+        recs.append(
+            f"Ready PR concentration: `@{top_author}` holds {top_count}/{ready_count} ({top_count / ready_count:.0%}) Ready PRs; encourage per-department batching and cross-author review before submitting new batches."
+        )
+    # The full queue shows all stages. First-review advice is actionable only
+    # for PRs that do not already have a review, an uncleared current-HEAD
+    # objection (including COMMENTED verdicts), or another prerequisite.
+    awaiting_review = [
+        entry
+        for entry, row in zip(fair_queue, fair_queue_rows)
+        if entry["stage"] == "Independent review" and not row[-1]
+    ]
+    newcomer_queue = [entry for entry in awaiting_review if entry["newcomer"]]
+    if newcomer_queue and len(newcomer_queue) < len(awaiting_review):
+        lead = ", ".join(f"#{entry['number']}" for entry in newcomer_queue[:5])
+        recs.append(
+            f"{len(newcomer_queue)} Ready PR(s) from newcomer authors (no merged PR in the last {window_hours}h) lead the Fair Queueing first-review order ({lead}): prioritize their first review."
         )
     if known_hits >= 3:
         recs.append(
@@ -887,7 +1311,7 @@ def compute_rsi_metrics(
     legal_items.sort(key=lambda x: int(x.get("number", 0)))
 
     return RSIMetrics(
-        repo=str(snapshot.get("repo", DEFAULT_REPO)),
+        repo=repo_name,
         generated_at=ref_now.isoformat(timespec="seconds").replace("+00:00", "Z"),
         window_hours=window_hours,
         open_prs_total=len(open_prs),
@@ -897,6 +1321,13 @@ def compute_rsi_metrics(
         open_prs_conflicting=conflicting_prs,
         review_queue=queue,
         open_prs_mergeability_unknown=unknown,
+        backlog_triage=backlog_triage,
+        stale_conflicting_prs=stale_conflicting_prs,
+        expiring_transition_prs=expiring_transition_prs,
+        ready_prs_by_author=ready_prs_by_author,
+        wip_prs_by_author=wip_prs_by_author,
+        automation_prs_excluded=automation_prs_excluded,
+        fair_queue=fair_queue,
         open_issues_total=len(open_issues),
         merged_prs_window=len(merged_recent),
         merged_pr_authors=merged_authors,
@@ -915,9 +1346,9 @@ def compute_rsi_metrics(
 
 
 def render_rsi_markdown(metrics: RSIMetrics) -> str:
-    """Render a crisp 3-minute Owner RSI Governance Digest in Markdown."""
+    """Render a crisp 3-minute Maintainer & Lead Governance Digest (RSI) in Markdown."""
     lines: list[str] = [
-        f"# Lean CN Law — Owner RSI Governance Digest (`{metrics.repo}`)",
+        f"# Lean CN Law — Maintainer & Lead Governance Digest (RSI) (`{metrics.repo}`)",
         "",
         f"- **Generated (UTC)**: `{metrics.generated_at}` | **Merge Window**: last `{metrics.window_hours}h`",
         "",
@@ -931,7 +1362,7 @@ def render_rsi_markdown(metrics: RSIMetrics) -> str:
         f"| Single-Article PR Ratio | {metrics.single_article_pr_count}/{metrics.open_prs_total} | {metrics.single_article_pr_ratio:.1%} |",
         f"| Known Hotspot Touches | {metrics.known_hotspot_hits} | Sampled files across open + {metrics.window_hours}h merged PRs |",
         "",
-        f"## 2. Priority Owner Decisions (`{LABEL_OWNER_DECISION}`: {len(metrics.owner_decision_items)})",
+        f"## 2. Shared Maintainer & Lead Decisions (`{LABEL_OWNER_DECISION}`: {len(metrics.owner_decision_items)})",
         "",
     ]
 
@@ -979,6 +1410,117 @@ def render_rsi_markdown(metrics: RSIMetrics) -> str:
     lines.extend(["", "## 5. Structural RSI Recommendations", ""])
     for rec in metrics.recommendations:
         lines.append(f"- {rec}")
+
+    def _pr_links(numbers: list[int], limit: int = 25) -> str:
+        if not numbers:
+            return "None."
+        links = [f"[#{n}](https://github.com/{metrics.repo}/pull/{n})" for n in numbers[:limit]]
+        if len(numbers) > limit:
+            links.append(f"… (+{len(numbers) - limit} more)")
+        return ", ".join(links)
+
+    triage = metrics.backlog_triage or {
+        "converged_blocked_by_stale_cr": [],
+        "author_revised_waiting_rereview": [],
+        "external_fork_awaiting_ci": [],
+        "stale_conflicting_or_expiring": [],
+    }
+    b1 = triage.get("converged_blocked_by_stale_cr", [])
+    b2 = triage.get("author_revised_waiting_rereview", [])
+    b3 = triage.get("external_fork_awaiting_ci", [])
+    b4 = triage.get("stale_conflicting_or_expiring", [])
+    expiring_unique_count = len({row["number"] for row in metrics.expiring_transition_prs})
+    lines.extend(
+        [
+            "",
+            "## 6. Actionable PR Backlog Triage",
+            "",
+            f"- **`converged_blocked_by_stale_cr` ({len(b1)})**: Ready + GREEN + MERGEABLE + 0 unresolved threads with current-HEAD formal `APPROVED` (following `review_stage` semantics) or valid non-author `VERDICT: CONVERGED` (with V2 High-Impact verification), blocked solely by stale old-SHA `CHANGES_REQUESTED` — {_pr_links(b1)}",
+            f"- **`author_revised_waiting_rereview` ({len(b2)})**: Ready `CHANGES_REQUESTED` PRs with a newer HEAD commit (`committedDate`) waiting >{REREVIEW_WAIT_HOURS}h for re-review — {_pr_links(b2)}",
+            f"- **`external_fork_awaiting_ci` ({len(b3)})**: Ready cross-repo PRs with `action_required` or missing check runs awaiting security diff review and CI approval — {_pr_links(b3)}",
+            f"- **`stale_conflicting_or_expiring` ({len(b4)})**: Ready conflicting PRs stale >{STALE_CONFLICT_HOURS}h since latest commit/update ({len(metrics.stale_conflicting_prs)}) and transition-window PRs expiring within {TRANSITION_EXPIRY_WARNING_DAYS}d ({expiring_unique_count}) — {_pr_links(b4)}",
+        ]
+    )
+    if metrics.expiring_transition_prs:
+        alerts = []
+        for row in metrics.expiring_transition_prs[:15]:
+            days_left = row["days_remaining"]
+            timing = f"{days_left}d left" if days_left >= 0 else f"expired {-days_left}d ago"
+            alerts.append(
+                f"[#{row['number']}](https://github.com/{metrics.repo}/pull/{row['number']}) (`{row['window']}`, expires `{row['expires_on']}`, {timing})"
+            )
+        if len(metrics.expiring_transition_prs) > 15:
+            alerts.append(f"… (+{len(metrics.expiring_transition_prs) - 15} more)")
+        lines.append("  - Transition-window expiry alerts: " + ", ".join(alerts))
+
+    lines.extend(["", "### Ready PR Concentration by Author", ""])
+    if metrics.ready_prs_by_author and metrics.open_prs_ready > 0:
+        lines.append("| Author | Ready PRs | Share of Ready Queue |")
+        lines.append("| --- | ---: | ---: |")
+        for author, count in metrics.ready_prs_by_author[:10]:
+            share = count / metrics.open_prs_ready
+            author_cell = "未知作者" if author == "unknown" else f"`@{author}`"
+            lines.append(f"| {author_cell} | {count} | {share:.1%} |")
+        if len(metrics.ready_prs_by_author) > 10:
+            others_authors = len(metrics.ready_prs_by_author) - 10
+            others_prs = sum(count for _, count in metrics.ready_prs_by_author[10:])
+            lines.append(
+                f"| _{others_authors} other author(s)_ | {others_prs} | {others_prs / metrics.open_prs_ready:.1%} |"
+            )
+    elif metrics.open_prs_ready:
+        lines.append("- No human-authored Ready PRs right now.")
+    else:
+        lines.append("- No Ready open PRs right now.")
+
+    lines.extend(["", "### WIP Exposure by Author (Ready + Draft)", ""])
+    if metrics.wip_prs_by_author and metrics.open_prs_total > 0:
+        lines.append("| Author | Ready PRs | Draft PRs | Total WIP | Share of Open PRs |")
+        lines.append("| --- | ---: | ---: | ---: | ---: |")
+        for author, ready, draft in metrics.wip_prs_by_author[:10]:
+            total = ready + draft
+            share = total / metrics.open_prs_total
+            author_cell = "未知作者" if author == "unknown" else f"`@{author}`"
+            lines.append(f"| {author_cell} | {ready} | {draft} | {total} | {share:.1%} |")
+        if len(metrics.wip_prs_by_author) > 10:
+            others_authors = len(metrics.wip_prs_by_author) - 10
+            others_total = sum(ready + draft for _, ready, draft in metrics.wip_prs_by_author[10:])
+            lines.append(
+                f"| _{others_authors} other author(s)_ | | | {others_total} | {others_total / metrics.open_prs_total:.1%} |"
+            )
+        if metrics.automation_prs_excluded:
+            lines.append("")
+            lines.append(
+                f"Excludes {metrics.automation_prs_excluded} open PR(s) authored by automation accounts."
+            )
+    elif metrics.open_prs_total > 0:
+        lines.append("- No human-authored open PRs right now.")
+        if metrics.automation_prs_excluded:
+            lines.append(
+                f"Excludes {metrics.automation_prs_excluded} open PR(s) authored by automation accounts."
+            )
+    else:
+        lines.append("- No open PRs right now.")
+
+    lines.extend(["", "### Fair Queueing Review Order (newcomer & low-WIP first)", ""])
+    if metrics.fair_queue:
+        lines.append("| # | PR | Author | Newcomer | Author WIP | Created (UTC) | Stage |")
+        lines.append("| ---: | --- | --- | :---: | ---: | --- | --- |")
+        for rank, entry in enumerate(metrics.fair_queue[:15], start=1):
+            num = entry["number"]
+            author = entry["author"]
+            author_cell = "未知作者" if author == "unknown" else f"`@{author}`"
+            newcomer = "YES" if entry.get("newcomer") else "no"
+            created = entry.get("created_at") or "unknown"
+            lines.append(
+                f"| {rank} | [#{num}](https://github.com/{metrics.repo}/pull/{num}) | {author_cell} | "
+                f"{newcomer} | {entry.get('author_wip', 0)} | {created} | {entry.get('stage', '')} |"
+            )
+        if len(metrics.fair_queue) > 15:
+            lines.append(f"… (+{len(metrics.fair_queue) - 15} more Ready PR(s) in the same order.)")
+    elif metrics.open_prs_ready:
+        lines.append("- No human-authored Ready PRs right now.")
+    else:
+        lines.append("- No Ready PRs right now.")
 
     lines.append("")
     lines.extend(["## Review queue", "", "Refresh CI, threads and head SHA before merging.", ""])
@@ -1036,12 +1578,71 @@ def _resolve_github_token() -> str:
     return ""
 
 
+_GH_REQUEST_TIMEOUT_SECONDS = 30
+_GH_RETRY_ATTEMPTS = 4
+_GH_RETRY_BASE_SECONDS = 1.0
+_TRANSIENT_SSL_ERRORS: tuple[type[BaseException], ...] = (
+    ssl.SSLEOFError,
+    ssl.SSLSyscallError,
+    ssl.SSLZeroReturnError,
+    ssl.SSLWantReadError,
+    ssl.SSLWantWriteError,
+)
+_TRANSIENT_HTTP_ERRORS: tuple[type[BaseException], ...] = (
+    IncompleteRead,
+    BadStatusLine,
+)
+_TRANSIENT_ERRNOS: frozenset[int] = frozenset(
+    code
+    for name in ("EHOSTUNREACH", "ENETUNREACH", "ENETDOWN")
+    if (code := getattr(errno, name, None)) is not None
+)
+_EAI_AGAIN: int | None = getattr(socket, "EAI_AGAIN", None)
+
+
+def _is_transient_network_error(exc: BaseException) -> bool:
+    """Return True only for transient connection/TLS drops worth retrying.
+
+    Deterministic configuration or TLS verification failures (such as
+    ``ssl.SSLCertVerificationError``, ``http.client.InvalidURL``, or
+    string-reason ``URLError`` like ``unknown url type``) return False.
+    """
+    seen: set[int] = set()
+    cur: BaseException = exc
+    while isinstance(cur, URLError):
+        if isinstance(cur, HTTPError) or id(cur) in seen:
+            return False
+        seen.add(id(cur))
+        reason = cur.reason
+        if not isinstance(reason, BaseException):
+            return False
+        cur = reason
+    if isinstance(cur, ssl.SSLError):
+        return isinstance(cur, _TRANSIENT_SSL_ERRORS)
+    if isinstance(cur, (ConnectionError, TimeoutError)):
+        return True
+    if isinstance(cur, _TRANSIENT_HTTP_ERRORS):
+        return True
+    if isinstance(cur, socket.gaierror):
+        return _EAI_AGAIN is not None and cur.errno == _EAI_AGAIN
+    if isinstance(cur, OSError):
+        return cur.errno in _TRANSIENT_ERRNOS
+    return False
+
+
 def _gh_request(
     method: str,
     url: str,
     token: str,
     payload: dict[str, Any] | None = None,
 ) -> tuple[Any, dict[str, str]]:
+    """Send a GitHub REST/GraphQL request with bounded retries on transient drops.
+
+    ``_GH_REQUEST_TIMEOUT_SECONDS`` (30s) is a per-attempt socket timeout, not an
+    overall request deadline. Retryable reads (``GET`` and read-only GraphQL
+    queries) may run up to ``_GH_RETRY_ATTEMPTS`` (4) attempts with 1s/2s/4s
+    backoff (worst-case wall-clock 4 * 30s + 7s = 127s). Write requests run once.
+    """
     headers = {
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
@@ -1054,17 +1655,46 @@ def _gh_request(
         data = json.dumps(payload).encode("utf-8")
         headers["Content-Type"] = "application/json; charset=utf-8"
 
-    req = Request(url, data=data, headers=headers, method=method)
-    try:
-        with urlopen(req, timeout=30) as resp:
-            raw = resp.read().decode("utf-8")
-            resp_headers = {k.lower(): v for k, v in resp.headers.items()}
-            return (json.loads(raw) if raw else None), resp_headers
-    except HTTPError as exc:
-        body = exc.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"GitHub API {method} {url} failed ({exc.code}): {body}") from exc
-    except URLError as exc:
-        raise RuntimeError(f"GitHub API network error on {url}: {exc}") from exc
+    # A write may have succeeded even if its response never arrived. A second
+    # label POST could undo a maintainer's intervening removal.
+    query = (payload or {}).get("query")
+    graphql_read = (
+        method == "POST" and url == f"{API_BASE}/graphql"
+        and isinstance(query, str) and re.match(r"\s*query\b", query)
+        and "operationName" not in (payload or {})
+    )
+    attempts = _GH_RETRY_ATTEMPTS if method == "GET" or graphql_read else 1
+    last_error: Exception | None = None
+    for attempt in range(1, attempts + 1):
+        req = Request(url, data=data, headers=headers, method=method)
+        try:
+            # Per-attempt socket timeout (30s); cumulative retry duration can reach
+            # attempts * _GH_REQUEST_TIMEOUT_SECONDS + sum(backoff delays).
+            with urlopen(req, timeout=_GH_REQUEST_TIMEOUT_SECONDS) as resp:
+                raw = resp.read().decode("utf-8")
+                resp_headers = {k.lower(): v for k, v in resp.headers.items()}
+                return (json.loads(raw) if raw else None), resp_headers
+        except HTTPError as exc:
+            body = exc.read().decode("utf-8", errors="replace")
+            raise RuntimeError(f"GitHub API {method} {url} failed ({exc.code}): {body}") from exc
+        except (URLError, OSError, HTTPException) as exc:
+            if not _is_transient_network_error(exc):
+                if isinstance(exc, URLError):
+                    raise RuntimeError(f"GitHub API network error on {url}: {exc}") from exc
+                raise
+            # Transient TLS/network drops (e.g. ssl.SSLEOFError, IncompleteRead) are
+            # retried with exponential backoff before reporting the request as failed.
+            last_error = exc
+            if attempt == attempts:
+                break
+            delay = _GH_RETRY_BASE_SECONDS * (2 ** (attempt - 1))
+            print(
+                f"GitHub API {method} {url} transient error (attempt {attempt}/{attempts}): "
+                f"{exc}; retrying in {delay:g}s",
+                file=sys.stderr,
+            )
+            time.sleep(delay)
+    raise RuntimeError(f"GitHub API network error on {url}: {last_error}") from last_error
 
 
 def _gh_paginate(url: str, token: str, *, updated_since: datetime | None = None) -> list[Any]:
@@ -1150,7 +1780,27 @@ def run_triage_event(
         scheduled = event_name == "schedule"
         if not scheduled and (run.get("event") != "pull_request" or not run.get("head_sha")):
             return []
-        prs = _gh_paginate(f"{API_BASE}/repos/{repo}/pulls?state=open&per_page=100", token)
+        # A unique association avoids listing all open PRs on every push.
+        # Always check live metadata before classification. Fork events can
+        # omit associations, and several PRs can point at exactly the same SHA.
+        source = run.get("head_repository") or {}
+        owner = (source.get("owner") or {}).get("login")
+        branch = run.get("head_branch")
+        links = [] if scheduled else (run.get("pull_requests") or [])
+        number = links[0].get("number") if len(links) == 1 else None
+        if type(number) is int and number > 0:
+            pr, _ = _gh_request("GET", f"{API_BASE}/repos/{repo}/pulls/{number}", token)
+            if pr.get("state") != "open" or pr.get("number") != number:
+                return []
+            prs = [pr]
+        else:
+            # Fork runs often have no PR number. Filter at the API boundary
+            # without trusting the branch name (or the result) as identity.
+            params = {"state": "open", "per_page": 100}
+            if not scheduled and owner and branch and source.get("id"):
+                params["head"] = f"{owner}:{branch}"
+            prs = _gh_paginate(f"{API_BASE}/repos/{repo}/pulls?{urlencode(params)}", token)
+        source_id = source.get("id")
         added: list[str] = []
         for pr in prs:
             if pr["draft"]:
@@ -1158,8 +1808,14 @@ def run_triage_event(
             if scheduled:
                 if set(_extract_label_names(pr)) & set(TRACK_LABELS):
                     continue
-            elif pr["head"]["sha"] != run["head_sha"]:
-                continue
+            else:
+                head = pr["head"]
+                if head["sha"] != run["head_sha"]:
+                    continue
+                if source_id and (head.get("repo") or {}).get("id") != source_id:
+                    continue
+                if branch and head.get("ref") != branch:
+                    continue
             added.extend(run_triage_item(repo, int(pr["number"]), token, dry_run=dry_run))
         return added
 
@@ -1206,16 +1862,20 @@ query($owner:String!, $name:String!, $cursor:String) {
     pullRequests(states:OPEN, first:40, after:$cursor) {
       pageInfo { hasNextPage endCursor }
       nodes {
-        number headRefOid mergeable reviewDecision author { login }
+        number headRefOid mergeable reviewDecision isCrossRepository createdAt updatedAt author { login }
         latestOpinionatedReviews(first:50) {
           pageInfo { hasNextPage }
-          nodes { state author { login __typename } commit { oid } }
+          nodes { state submittedAt author { login __typename } commit { oid } }
         }
         reviews(last:50) {
           pageInfo { hasPreviousPage }
-          nodes { state body author { login __typename } commit { oid } }
+          nodes { state body submittedAt author { login __typename } commit { oid } }
         }
-        commits(last:1) { nodes { commit { statusCheckRollup {
+        reviewThreads(first:50) {
+          pageInfo { hasNextPage }
+          nodes { isResolved }
+        }
+        commits(last:1) { nodes { commit { oid committedDate statusCheckRollup {
           state contexts(first:50) {
             pageInfo { hasNextPage }
             nodes { ... on CheckRun { name conclusion status } }
@@ -1233,31 +1893,153 @@ _AUDIT_TRACK = re.compile(
     r"((?:[ \t\u3000。\x00]+(?![ \t\u3000。\x00/／|｜]).*)?)$"
 )
 _AUDIT_SIGNATURE = re.compile(r"<sub>[^<>]*</sub>")
-_AUDIT_VERDICT = re.compile(r"^(?:\*\*|__)?VERDICT:")
+_AUDIT_VERDICT = re.compile(r"^ {0,3}(?:\*\*|__)?VERDICT:")
 _AUDIT_CONVERGED = {
     "VERDICT: CONVERGED", "**VERDICT: CONVERGED**", "__VERDICT: CONVERGED__",
     "VERDICT: **CONVERGED**", "VERDICT: __CONVERGED__",
 }
 # Markdown emphasis uses underscores, which are outside the status word.
 _AUDIT_CONFLICT = re.compile(r"(?<![A-Z0-9a-z])(?:BLOCK|FAIL|CHANGES_REQUIRED)(?![A-Z0-9a-z])")
+_AUDIT_UNVERIFIED = re.compile(r"(?<![A-Z0-9a-z])UNVERIFIED(?![A-Z0-9a-z])")
+_AUDIT_ANY_CONFLICT = re.compile(r"(?<![A-Z0-9a-z])(?:BLOCK|FAIL|CHANGES_REQUIRED|UNVERIFIED)(?![A-Z0-9a-z])")
+_AUDIT_TOP_BULLET = re.compile(r"^- \*\*([^*]+)\*\*:?[ \t]+(.*)$")
+_AUDIT_ANY_BULLET = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+\*\*([^*]+)\*\*(?::[ \t]*|[ \t]+)(.*)$")
+_AUDIT_LIST_START = re.compile(r"^ {0,3}(?:[-*+]|\d+[.)])[ \t]+(.*)$")
+_AUDIT_V2_STATUS = re.compile(
+    r"^(?:\*\*|__)?(PASS|BLOCK|UNVERIFIED)(?:\*\*|__)?(?:([ \t\u3000—–\-:：。/／|｜\x00].*)|)$"
+)
+_AUDIT_V2_SCOPE = re.compile(r"^\*\*Scope\*\*:[ \t]*(.*)$")
+_AUDIT_V2_HIGH_IMPACT = re.compile(r"^\*\*High-Impact\*\*:[ \t]*(.*)$")
+_AUDIT_V2_MICRO_RSI = frozenset({"**Micro-RSI**", "### Micro-RSI"})
+_V2_CORE = frozenset({"Intent", "System", "Safety"})
+_V2_TRACKS = frozenset({"S", "K", "E", "W", "G"})
+_V2_HIGH_IMPACT_KEY = "High-Impact"
+_V2_ALL_KEYS = _V2_CORE | _V2_TRACKS | {_V2_HIGH_IMPACT_KEY}
+_AUDIT_RATIONALE_CONTENT = re.compile(r"[0-9A-Za-z\u4e00-\u9fff]")
+_AUDIT_HEAD_SHA = re.compile(r"[0-9a-f]{40}")
 _AUDIT_HIDDEN = re.compile(
-    r"^ {0,3}(?P<fence>(?P<mark>[`~])(?P=mark){2,})[^\n]*(?:\n|\Z)"
-    r"[\s\S]*?(?P<fence_end>^ {0,3}(?P=fence)(?P=mark)*[ \t]*$|\Z)"
-    r"|^ {0,3}(?i:<(?P<code>pre|code)(?=[\s>])[^>]*>[\s\S]*?"
+    r"^(?: {0,3}| {0,3}(?:[-*+]|\d+[.)])[ \t]+)(?P<fence>(?P<mark>[`~])(?P=mark){2,})[^\n]*(?:\n|\Z)"
+    r"[\s\S]*?(?P<fence_end>^[ \t]*(?P=fence)(?P=mark)*[ \t]*$|\Z)"
+    r"|^(?: {0,3}| {0,3}(?:[-*+]|\d+[.)])[ \t]+)(?i:<(?P<code>pre|code)(?=[\s>])[^>]*>[\s\S]*?"
     r"(?P<code_end></(?P=code)[ \t]*>|\Z))[^\n]*"
     r"|(?P<comment><!--[\s\S]*?)(?P<comment_end>-->|\Z)"
-    r"|^ {0,3}>[^\n]*(?:\n(?![ \t]*$| {0,3}#{1,6}(?:[ \t]|$))[^\n]+)*",
+    r"|^(?: {0,3}| {0,3}(?:[-*+]|\d+[.)])[ \t]+)>[^\n]*(?:\n(?![ \t]*$| {0,3}#{1,6}(?:[ \t]|$)| {0,3}(?:[-*+]|\d+[.)])[ \t]+| {0,3}[`~]{3})[^\n]+)*",
     re.MULTILINE,
 )
+_AUDIT_HTML_LINE = re.compile(r"^[ \t]*(?:(?:[-*+]|\d+[.)])[ \t]+)?<")
+_AUDIT_INLINE_CODE_TAG = re.compile(r"(?i)<(?:pre|code)(?=[\s>])")
 
 
-def _audit_verdict(body: str, head: str) -> str | None:
-    """Recognize a full-SHA heading, three ordered PASS lines and one final verdict.
+def _has_disallowed_html(lines: list[str]) -> bool:
+    return any(_AUDIT_HTML_LINE.match(line) or _AUDIT_INLINE_CODE_TAG.search(line) for line in lines)
 
-    Tables, HTML comments and an optional final signature are allowed.
-    Quoted or code examples cannot supply or complete a positive audit.
+
+def _strip_list_nested_hidden(text: str) -> tuple[str, bool, bool]:
+    """Detect and strip blockquotes or fenced code blocks indented inside list continuations.
+
+    Top-level 4-space indented lines outside list context remain untouched so standalone
+    indented code blocks (e.g. ``    VERDICT: CHANGES_REQUIRED``) keep non-verdict semantics.
+    """
+    out: list[str] = []
+    in_list = False
+    in_quote = False
+    fence_char = ""
+    fence_len = 0
+    html_tag = ""
+    has_example = False
+    incomplete = False
+    for line in text.split("\n"):
+        if fence_char:
+            stripped = line.strip()
+            if stripped and set(stripped) == {fence_char} and len(stripped) >= fence_len:
+                fence_char = ""
+                fence_len = 0
+            continue
+        if html_tag:
+            if re.search(rf"(?i)</{html_tag}[ \t]*>", line):
+                html_tag = ""
+            continue
+        if in_quote:
+            if (
+                not line.strip()
+                or re.match(r"^ {0,3}#{1,6}(?:[ \t]|$)", line)
+                or _AUDIT_LIST_START.match(line)
+                or re.match(r"^ {0,3}[`~]{3}", line)
+            ):
+                in_quote = False
+            elif line[:1] in {" ", "\t"} or line.lstrip(" \t").startswith(">"):
+                continue
+            else:
+                in_quote = False
+        if _AUDIT_LIST_START.match(line):
+            in_list = True
+            out.append(line)
+            continue
+        if in_list:
+            if not line.strip():
+                out.append(line)
+                continue
+            if line[:1] in {" ", "\t"}:
+                stripped = line.lstrip(" \t")
+                fm = re.match(r"^([`~]{3,})", stripped)
+                if fm:
+                    has_example = True
+                    fence_char = fm.group(1)[0]
+                    fence_len = len(fm.group(1))
+                    continue
+                hm = re.match(r"(?i)^<(pre|code)(?=[\s>])[^>]*>", stripped)
+                if hm:
+                    has_example = True
+                    tag = hm.group(1).lower()
+                    if not re.search(rf"(?i)</{tag}[ \t]*>", stripped):
+                        html_tag = tag
+                    continue
+                if stripped.startswith(">"):
+                    has_example = True
+                    in_quote = True
+                    continue
+                out.append(line)
+                continue
+            in_list = False
+        out.append(line)
+    if fence_char or html_tag:
+        incomplete = True
+    return ("\n".join(out), has_example, incomplete)
+
+
+def _scan_visible_bullet_objections(lines: list[str]) -> tuple[bool, bool, bool]:
+    """Return ``(has_block, has_unverified, has_noncanonical)`` across visible list bullets."""
+    has_block = has_unverified = has_noncanonical = False
+    for line in lines:
+        mb = _AUDIT_ANY_BULLET.fullmatch(line)
+        if not mb:
+            continue
+        rest = mb.group(2).strip()
+        if _AUDIT_CONFLICT.search(rest):
+            has_block = True
+        elif _AUDIT_UNVERIFIED.search(rest):
+            has_unverified = True
+        if not _AUDIT_TOP_BULLET.fullmatch(line):
+            has_noncanonical = True
+    return (has_block, has_unverified, has_noncanonical)
+
+
+def _has_non_empty_rationale(tail: str) -> bool:
+    stripped = tail.strip(" \t\u3000—–-:：。.;,，\x00")
+    return bool(stripped and _AUDIT_RATIONALE_CONTENT.search(stripped))
+
+
+def _audit_details(body: str, head: str) -> tuple[str | None, str | None, bool]:
+    """Parse V1 (3-Track) and V2 (Core + Scope + optional High-Impact) audits.
+
+    Returns ``(verdict, protocol, high_impact_verified)`` where ``verdict`` is:
+    - ``"CONVERGED"`` when the full text contract passes (requires 40-hex ``head``),
+    - ``"CHANGES_REQUIRED"`` on explicit blocking verdicts or BLOCK items,
+    - ``None`` on incomplete hidden blocks or UNVERIFIED findings (unresolved),
+    - ``""`` otherwise.
     """
     body = body.replace("\r\n", "\n").strip("\n")
+    valid_head = bool(isinstance(head, str) and _AUDIT_HEAD_SHA.fullmatch(head))
     incomplete = has_example = False
 
     def hide(match: re.Match[str]) -> str:
@@ -1274,108 +2056,504 @@ def _audit_verdict(body: str, head: str) -> str | None:
         return ""
 
     visible = _AUDIT_HIDDEN.sub(hide, body)
+    visible, nested_example, nested_incomplete = _strip_list_nested_hidden(visible)
+    has_example |= nested_example
+    incomplete |= nested_incomplete
     heading = visible.partition("\n")[0].rstrip(" \t\x00")
-    expected = f"### Independent 3-Track Audit (`{head}`)"
-    if heading.startswith("### Independent 3-Track Audit") and heading != expected:
-        return ""
+    expected_v1 = f"### Independent 3-Track Audit (`{head}`)" if valid_head else ""
+    expected_v2 = f"### Independent PR Audit (`{head}`)" if valid_head else ""
+    if heading.startswith("### Independent 3-Track Audit") and heading != expected_v1:
+        return ("", None, False)
+    if heading.startswith("### Independent PR Audit") and heading != expected_v2:
+        return ("", None, False)
     if incomplete:
-        return None
+        return (None, None, False)
 
     lines = [line.lstrip("\x00").rstrip(" \t\x00") for line in visible.split("\n")]
-    lines = [line for line in lines if line]
+    lines = [line for line in lines if line.strip()]
     if lines and _AUDIT_SIGNATURE.fullmatch(lines[-1]):
         lines.pop()
     verdicts = [line for line in lines if _AUDIT_VERDICT.match(line)]
+    proto = "v2" if (valid_head and heading == expected_v2) else ("v1" if (valid_head and heading == expected_v1) else None)
     if any(_AUDIT_CONFLICT.search(line) for line in verdicts):
-        return "CHANGES_REQUIRED"
-    if (
-        has_example or heading != expected or len(verdicts) != 1
-        or verdicts[0] not in _AUDIT_CONVERGED
-        or lines[-1] != verdicts[0]
-        or any(line.lstrip(" \t").startswith("<") for line in lines)
-    ):
-        return ""
-    tracks = [line for line in lines[1:-1] if line.startswith("- **Track ")]
-    if len(tracks) == 3 and all(
-        (match := _AUDIT_TRACK.fullmatch(line)) and match[1] == str(track)
-        and not _AUDIT_CONFLICT.search(match[2])
-        for track, line in enumerate(tracks, 1)
-    ):
-        return "CONVERGED"
-    return ""
+        return ("CHANGES_REQUIRED", proto, False)
+    if any(_AUDIT_UNVERIFIED.search(line) for line in verdicts):
+        return (None, proto, False)
+
+    if proto == "v2":
+        body_lines = lines[1:-1] if (len(lines) >= 2 and lines[-1] in verdicts) else lines[1:]
+        micro_indices = [i for i, line in enumerate(body_lines) if line.lstrip(" ") in _AUDIT_V2_MICRO_RSI]
+        invalid = len(micro_indices) > 1 or any(body_lines[i] != body_lines[i].lstrip(" ") for i in micro_indices)
+        if micro_indices:
+            audit_lines = body_lines[: micro_indices[0]]
+            micro_lines = body_lines[micro_indices[0] + 1 :]
+        else:
+            audit_lines = body_lines
+            micro_lines = []
+
+        has_block = has_unverified = duplicate_item = bad_pass = False
+        for line in micro_lines:
+            stripped = line.lstrip(" \t")
+            if stripped.startswith("**Scope**") or stripped.startswith("**High-Impact**"):
+                invalid = True
+            else:
+                mb = _AUDIT_ANY_BULLET.fullmatch(line)
+                if mb and mb.group(1).strip() in _V2_ALL_KEYS:
+                    invalid = True
+                    ms = _AUDIT_V2_STATUS.match(mb.group(2).strip())
+                    if ms:
+                        if ms.group(1) == "BLOCK":
+                            has_block = True
+                        elif ms.group(1) == "UNVERIFIED":
+                            has_unverified = True
+                    elif _AUDIT_CONFLICT.search(mb.group(2)):
+                        has_block = True
+                    elif _AUDIT_UNVERIFIED.search(mb.group(2)):
+                        has_unverified = True
+
+        scope_values: list[str] = []
+        hi_values: list[str] = []
+        items: dict[str, str] = {}
+        for line in audit_lines:
+            stripped = line.lstrip(" \t")
+            if stripped.startswith("**Scope**"):
+                ms = _AUDIT_V2_SCOPE.fullmatch(line)
+                if ms:
+                    scope_values.append(ms.group(1).strip())
+                else:
+                    invalid = True
+            elif stripped.startswith("**High-Impact**"):
+                mh = _AUDIT_V2_HIGH_IMPACT.fullmatch(line)
+                if mh:
+                    hi_values.append(mh.group(1).strip())
+                else:
+                    invalid = True
+            elif stripped.startswith(("**Blocking Findings**",)):
+                invalid = True
+            elif _AUDIT_ANY_BULLET.fullmatch(line) or stripped.startswith(("- **", "* **", "+ **")):
+                mb_any = _AUDIT_ANY_BULLET.fullmatch(line)
+                mb_top = _AUDIT_TOP_BULLET.fullmatch(line)
+                if not mb_any:
+                    if _AUDIT_CONFLICT.search(stripped):
+                        has_block = True
+                    elif _AUDIT_UNVERIFIED.search(stripped):
+                        has_unverified = True
+                    invalid = True
+                    continue
+                if not mb_top:
+                    # Indented or non-'-' list markers cannot supply positive evidence,
+                    # but still propagate explicit BLOCK/UNVERIFIED objections.
+                    invalid = True
+                key = mb_any.group(1).strip()
+                rest = mb_any.group(2).strip()
+                ms = _AUDIT_V2_STATUS.match(rest)
+                if not ms:
+                    if _AUDIT_CONFLICT.search(rest):
+                        has_block = True
+                    elif _AUDIT_UNVERIFIED.search(rest):
+                        has_unverified = True
+                    invalid = True
+                    continue
+                status = ms.group(1)
+                tail = ms.group(2) or ""
+                if status == "BLOCK":
+                    has_block = True
+                elif status == "UNVERIFIED":
+                    has_unverified = True
+                elif status == "PASS":
+                    lead = tail.lstrip(" \t\u3000\x00")
+                    if lead[:1] in {"/", "／", "|", "｜"}:
+                        if _AUDIT_CONFLICT.search(tail):
+                            has_block = True
+                        elif _AUDIT_UNVERIFIED.search(tail):
+                            has_unverified = True
+                        bad_pass = True
+                    elif _AUDIT_CONFLICT.search(tail):
+                        has_block = True
+                    elif _AUDIT_UNVERIFIED.search(tail):
+                        has_unverified = True
+                    elif not _has_non_empty_rationale(tail):
+                        bad_pass = True
+                if key not in _V2_ALL_KEYS:
+                    invalid = True
+                elif key in items:
+                    duplicate_item = True
+                elif mb_top:
+                    items[key] = status
+
+        if has_block:
+            return ("CHANGES_REQUIRED", "v2", False)
+        if has_unverified:
+            return (None, "v2", False)
+        if (
+            not valid_head
+            or has_example
+            or invalid
+            or duplicate_item
+            or bad_pass
+            or len(verdicts) != 1
+            or verdicts[0] not in _AUDIT_CONVERGED
+            or lines[-1] != verdicts[0]
+            or _has_disallowed_html(lines)
+            or len(scope_values) != 1
+            or len(hi_values) > 1
+        ):
+            return ("", "v2", False)
+
+        raw_tokens = [tok.strip() for tok in scope_values[0].split(",")]
+        if (
+            not raw_tokens
+            or any(tok not in _V2_TRACKS for tok in raw_tokens)
+            or len(raw_tokens) != len(set(raw_tokens))
+        ):
+            return ("", "v2", False)
+        declared_scope = set(raw_tokens)
+
+        hi_declared = False
+        if hi_values:
+            if hi_values[0] != "REQUIRED":
+                return ("", "v2", False)
+            hi_declared = True
+
+        expected_keys = set(_V2_CORE) | declared_scope | ({_V2_HIGH_IMPACT_KEY} if hi_declared else set())
+        if set(items.keys()) == expected_keys and all(st == "PASS" for st in items.values()):
+            return ("CONVERGED", "v2", hi_declared)
+        return ("", "v2", False)
+
+    if proto == "v1":
+        body_lines = lines[1:-1] if (len(lines) >= 2 and lines[-1] in verdicts) else lines[1:]
+        v1_has_block, v1_has_unverified, v1_has_noncanonical_bullet = _scan_visible_bullet_objections(body_lines)
+        if v1_has_block:
+            return ("CHANGES_REQUIRED", "v1", False)
+        if v1_has_unverified:
+            return (None, "v1", False)
+        if (
+            not valid_head
+            or has_example
+            or v1_has_noncanonical_bullet
+            or len(verdicts) != 1
+            or verdicts[0] not in _AUDIT_CONVERGED
+            or lines[-1] != verdicts[0]
+            or _has_disallowed_html(lines)
+        ):
+            return ("", "v1", False)
+        tracks = [line for line in lines[1:-1] if line.startswith("- **Track ")]
+        if len(tracks) == 3 and all(
+            (match := _AUDIT_TRACK.fullmatch(line)) and match[1] == str(track)
+            and not _AUDIT_ANY_CONFLICT.search(match[2])
+            for track, line in enumerate(tracks, 1)
+        ):
+            return ("CONVERGED", "v1", False)
+        return ("", "v1", False)
+
+    return ("", None, False)
 
 
-def _independent_converged_head(node: dict[str, Any], author: str | None) -> bool:
-    reviews = node.get("reviews") or {}
-    head = node["headRefOid"]
-    if (
-        not author or not re.fullmatch(r"[0-9a-f]{40}", head)
-        or reviews.get("pageInfo", {}).get("hasPreviousPage") is not False
-    ):
+def _audit_verdict(body: str, head: str) -> str | None:
+    """Recognize a full-SHA V1 or V2 independent audit and return its verdict."""
+    return _audit_details(body, head)[0]
+
+
+def _high_impact_needed(files: list[str] | None, files_complete: bool | None) -> bool | None:
+    """Return True if any path is high-impact, False if complete and none match, else None."""
+    if files and any(is_high_impact_infra_path(path) for path in files):
+        return True
+    if files is not None and files_complete is True:
         return False
+    return None
+
+
+def evaluate_high_impact_audit(pr: dict[str, Any]) -> str:
+    """Verify V2 High-Impact coverage against PR paths while preserving unknown state."""
+    if pr.get("high_impact_audit"):
+        return str(pr["high_impact_audit"])
+    text_converged = pr.get("independent_audit_text_converged")
+    if text_converged is None:
+        text_converged = pr.get("independent_converged_head") is True
+    if pr.get("independent_audit_protocol") != "v2" or not text_converged:
+        return "NOT_APPLICABLE"
+    if pr.get("independent_audit_high_impact_verified") is True:
+        return "VERIFIED"
+    needed = _high_impact_needed(pr.get("files"), pr.get("files_complete"))
+    if needed is True:
+        return "MISSING"
+    if needed is False:
+        return "NOT_REQUIRED"
+    return "UNKNOWN"
+
+
+def _evaluate_head_reviews(
+    node: dict[str, Any],
+    author: str | None,
+    *,
+    high_impact_needed: bool | None = None,
+) -> tuple[bool, bool, str | None, bool, str, bool]:
+    """Evaluate per-reviewer head audits with High-Impact applicability and objection tracking.
+
+    Returns ``(converged, text_converged, protocol, high_impact_verified, high_impact_audit, has_objection)``.
+    ``has_objection`` is fail-closed (True) whenever review history is incomplete or any
+    non-author reviewer has an uncleared objection / CHANGES_REQUESTED on the current HEAD.
+    """
+    reviews = node.get("reviews") or {}
+    head = node.get("headRefOid")
+    if (
+        not author or not isinstance(head, str) or not _AUDIT_HEAD_SHA.fullmatch(head)
+        or (reviews.get("pageInfo") or {}).get("hasPreviousPage") is not False
+        or not isinstance(reviews.get("nodes"), list)
+        or not all(isinstance(r, dict) and r.get("state") for r in reviews["nodes"])
+    ):
+        return (False, False, None, False, "NOT_APPLICABLE", True)
 
     # Ordinary follow-ups supersede old positive evidence but leave explicit objections active.
-    latest: dict[str, tuple[str, str | None]] = {}
-    unresolved: set[str] = set()
+    latest: dict[str, tuple[str, str | None, str | None, bool]] = {}
+    # Maps unresolved reviewer key -> True when a V2 High-Impact review is required to clear it.
+    unresolved: dict[str, bool] = {}
     for review in reviews.get("nodes", []):
         reviewer = review.get("author") or {}
         login = reviewer.get("login")
         state = review["state"]
         if (
             reviewer.get("__typename") != "User" or not login or login.casefold() == author.casefold()
+            or _is_ignored_bot_login(login)
             or state == "PENDING" or (review.get("commit") or {}).get("oid") != head
         ):
             continue
         key = login.casefold()
-        verdict = _audit_verdict(review.get("body") or "", head) if state == "COMMENTED" else ""
-        latest[key] = (state, verdict)
+        if state == "COMMENTED":
+            verdict, proto, hi_ok = _audit_details(review.get("body") or "", head)
+        else:
+            verdict, proto, hi_ok = ("", None, False)
+        latest[key] = (state, verdict, proto, hi_ok)
         if verdict is None or verdict == "CHANGES_REQUIRED":
-            unresolved.add(key)
+            needs_v2_hi = unresolved.get(key, False) or (proto == "v2" and high_impact_needed is not False)
+            unresolved[key] = needs_v2_hi
         elif verdict == "CONVERGED":
-            unresolved.discard(key)
+            needs_v2_hi = unresolved.get(key, False)
+            if needs_v2_hi:
+                # A V2 objection on a high-impact or unknown-files PR cannot be downgraded/cleared
+                # by V1 or by a V2 audit omitting High-Impact.
+                if proto == "v2" and (hi_ok or high_impact_needed is False):
+                    unresolved.pop(key, None)
+            elif proto == "v1" or hi_ok or high_impact_needed is False:
+                unresolved.pop(key, None)
 
-    return (
-        not unresolved
-        and any(verdict == "CONVERGED" for _, verdict in latest.values())
-        and all(state != "CHANGES_REQUESTED" for state, _ in latest.values())
-    )
+    if unresolved or any(state == "CHANGES_REQUESTED" for state, _, _, _ in latest.values()):
+        return (False, False, None, False, "NOT_APPLICABLE", True)
+
+    converged_entries = [(proto, hi_ok) for _, verdict, proto, hi_ok in latest.values() if verdict == "CONVERGED"]
+    if not converged_entries:
+        return (False, False, None, False, "NOT_APPLICABLE", False)
+
+    if any(proto == "v1" for proto, _ in converged_entries):
+        return (True, True, "v1", False, "NOT_APPLICABLE", False)
+
+    hi_verified = any(hi_ok for _, hi_ok in converged_entries)
+    if hi_verified:
+        return (True, True, "v2", True, "VERIFIED", False)
+    if high_impact_needed is False:
+        return (True, True, "v2", False, "NOT_REQUIRED", False)
+    if high_impact_needed is True:
+        return (False, True, "v2", False, "MISSING", False)
+    return (False, True, "v2", False, "UNKNOWN", False)
 
 
-def _review_metadata(node: dict[str, Any]) -> dict[str, Any]:
+def _independent_audit_state(
+    node: dict[str, Any],
+    author: str | None,
+    *,
+    high_impact_needed: bool | None = None,
+) -> tuple[bool, bool, str | None, bool, str]:
+    """Evaluate per-reviewer head audits with High-Impact applicability."""
+    return _evaluate_head_reviews(node, author, high_impact_needed=high_impact_needed)[:5]
+
+
+def _independent_converged_head(
+    node: dict[str, Any],
+    author: str | None,
+    *,
+    high_impact_needed: bool | None = None,
+) -> bool:
+    return _independent_audit_state(node, author, high_impact_needed=high_impact_needed)[0]
+
+
+def _review_metadata(
+    node: dict[str, Any],
+    *,
+    files: list[str] | None = None,
+    files_complete: bool | None = None,
+) -> dict[str, Any]:
     if not node.get("latestOpinionatedReviews") or not node.get("commits"):
-        return {"mergeable": node["mergeable"]}
+        minimal: dict[str, Any] = {"mergeable": node["mergeable"]}
+        if isinstance(node.get("isCrossRepository"), bool):
+            minimal["is_cross_repository"] = node["isCrossRepository"]
+        if isinstance(node.get("createdAt"), str):
+            minimal["created_at"] = node["createdAt"]
+        if isinstance(node.get("updatedAt"), str):
+            minimal["updated_at"] = node["updatedAt"]
+        return minimal
     reviews = node["latestOpinionatedReviews"]
     author = (node.get("author") or {}).get("login")
-    opinions = [r for r in reviews["nodes"] if r.get("author")
-                and r["author"]["__typename"] == "User" and r["author"]["login"] != author]
+    opinions = [
+        r for r in reviews["nodes"]
+        if r.get("author")
+        and r["author"]["__typename"] == "User"
+        and not _is_ignored_bot_login(r["author"].get("login"))
+        and (not author or r["author"]["login"].casefold() != author.casefold())
+    ]
     approvals = [r for r in opinions if r["state"] == "APPROVED"]
     commits = node["commits"]["nodes"]
-    rollup = (commits[-1]["commit"]["statusCheckRollup"] if commits else None) or {}
-    contexts = rollup.get("contexts", {})
-    checks = {c["name"] for c in contexts.get("nodes", [])
-              if c.get("status") == "COMPLETED" and c.get("conclusion") == "SUCCESS"}
-    complete = not contexts.get("pageInfo", {}).get("hasNextPage")
+    commit_obj = (commits[-1].get("commit") if commits and isinstance(commits[-1], dict) else None) or {}
+    rollup_present = "statusCheckRollup" in commit_obj
+    rollup = commit_obj.get("statusCheckRollup") if rollup_present else None
+    contexts = (rollup or {}).get("contexts", {}) if isinstance(rollup, dict) else {}
+    context_nodes = [c for c in contexts.get("nodes", []) if isinstance(c, dict)]
+    checks = {
+        c["name"] for c in context_nodes
+        if c.get("status") == "COMPLETED" and c.get("conclusion") == "SUCCESS" and "name" in c
+    }
+    complete = isinstance(rollup, dict) and (contexts.get("pageInfo") or {}).get("hasNextPage") is False
     passed = complete and {"verify", "verify-national"} <= checks and rollup.get("state") == "SUCCESS"
+
+    has_action_required = isinstance(rollup, dict) and (
+        rollup.get("state") == "ACTION_REQUIRED"
+        or any(
+            c.get("conclusion") == "ACTION_REQUIRED" or c.get("status") == "ACTION_REQUIRED"
+            for c in context_nodes
+        )
+    )
+    if has_action_required:
+        checks_detail = "ACTION_REQUIRED"
+    elif passed:
+        checks_detail = "SUCCESS"
+    elif rollup_present and (
+        rollup is None
+        or (
+            isinstance(rollup, dict)
+            and not context_nodes
+            and contexts.get("pageInfo", {}).get("hasNextPage") is False
+        )
+    ):
+        checks_detail = "MISSING"
+    elif rollup_present and isinstance(rollup, dict):
+        checks_detail = "OTHER"
+    else:
+        checks_detail = "UNKNOWN"
+
     changes_requested = node["reviewDecision"] == "CHANGES_REQUESTED" or any(
         r["state"] == "CHANGES_REQUESTED" for r in opinions
     )
-    return {
+    resolved_files_complete = (True if files_complete is None else bool(files_complete)) if files is not None else files_complete
+    hi_needed = _high_impact_needed(files, resolved_files_complete)
+    opinions_complete = reviews.get("pageInfo", {}).get("hasNextPage") is False
+
+    head_converged, head_text_converged, head_proto, head_hi_verified, head_hi_state, head_has_objection = (
+        _evaluate_head_reviews(node, author, high_impact_needed=hi_needed)
+    )
+    if not changes_requested and opinions_complete:
+        converged, text_converged, proto, hi_verified, hi_state = (
+            head_converged, head_text_converged, head_proto, head_hi_verified, head_hi_state
+        )
+    else:
+        converged, text_converged, proto, hi_verified, hi_state = (False, False, None, False, "NOT_APPLICABLE")
+
+    head_oid = node.get("headRefOid")
+    valid_head_oid = isinstance(head_oid, str) and bool(head_oid)
+    all_cr_reviews = [
+        r for r in reviews["nodes"]
+        if r.get("state") == "CHANGES_REQUESTED"
+        and not _is_ignored_bot_login((r.get("author") or {}).get("login"))
+    ]
+    cr_all_stale_sha = (
+        opinions_complete
+        and valid_head_oid
+        and bool(all_cr_reviews)
+        and all(
+            isinstance((r.get("commit") or {}).get("oid"), str)
+            and _AUDIT_HEAD_SHA.fullmatch(r["commit"]["oid"])
+            and (r.get("commit") or {}).get("oid") != head_oid
+            for r in all_cr_reviews
+        )
+    )
+    # Bind the new triage buckets to the commit supplying both the CI rollup and
+    # revision time, without changing the existing review_stage contract.
+    commit_matches_head = valid_head_oid and commit_obj.get("oid") == head_oid
+    stale_changes_requested_only = bool(
+        changes_requested and cr_all_stale_sha and not head_has_objection and commit_matches_head
+    )
+
+    cr_times: list[datetime] = []
+    cr_times_complete = bool(all_cr_reviews)
+    for r in all_cr_reviews:
+        dt = _parse_iso_dt(r.get("submittedAt"))
+        if dt is None or dt.tzinfo is None:
+            cr_times_complete = False
+            break
+        cr_times.append(dt.astimezone(timezone.utc))
+    latest_cr_at = (
+        max(cr_times).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+        if cr_times_complete and cr_times
+        else None
+    )
+
+    head_commit_dt = _parse_iso_dt(commit_obj.get("committedDate")) if commit_matches_head else None
+    head_revised_at = (
+        head_commit_dt.astimezone(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+        if head_commit_dt is not None and head_commit_dt.tzinfo is not None
+        else None
+    )
+
+    meta: dict[str, Any] = {
         "mergeable": node["mergeable"],
         "approval_seen": bool(approvals),
-        "approved_head": not reviews["pageInfo"]["hasNextPage"] and any(
-            (r.get("commit") or {}).get("oid") == node["headRefOid"] for r in approvals
+        "approved_head": opinions_complete and any(
+            (r.get("commit") or {}).get("oid") == head_oid for r in approvals
         ),
         "changes_requested": changes_requested,
-        "independent_converged_head": (
-            not changes_requested and not reviews["pageInfo"]["hasNextPage"]
-            and _independent_converged_head(node, author)
-        ),
+        "stale_changes_requested_only": stale_changes_requested_only,
+        "has_current_head_objection": head_has_objection,
+        "current_head_audit_converged": head_converged,
+        "independent_converged_head": converged,
+        "independent_audit_text_converged": text_converged,
+        "independent_audit_protocol": proto,
+        "independent_audit_high_impact_verified": hi_verified,
         "checks": "SUCCESS" if passed else "RECHECK",
+        "checks_detail": checks_detail,
     }
+    if latest_cr_at is not None:
+        meta["latest_changes_requested_at"] = latest_cr_at
+    if head_revised_at is not None:
+        meta["head_revised_at"] = head_revised_at
+    if isinstance(node.get("isCrossRepository"), bool):
+        meta["is_cross_repository"] = node["isCrossRepository"]
+    if isinstance(node.get("createdAt"), str):
+        meta["created_at"] = node["createdAt"]
+    if isinstance(node.get("updatedAt"), str):
+        meta["updated_at"] = node["updatedAt"]
+    if "reviewThreads" in node:
+        rt = node.get("reviewThreads")
+        if (
+            isinstance(rt, dict)
+            and (rt.get("pageInfo") or {}).get("hasNextPage") is False
+            and isinstance(rt.get("nodes"), list)
+            and all(isinstance(t, dict) and type(t.get("isResolved")) is bool for t in rt["nodes"])
+        ):
+            meta["unresolved_review_threads"] = sum(
+                1 for t in rt["nodes"] if not t["isResolved"]
+            )
+            meta["review_threads_complete"] = True
+        else:
+            meta["unresolved_review_threads"] = None
+            meta["review_threads_complete"] = False
+    if hi_state != "NOT_APPLICABLE":
+        meta["high_impact_audit"] = hi_state
+    if files is not None:
+        meta["files"] = list(files)
+        meta["files_complete"] = bool(resolved_files_complete)
+    return meta
 
 
-def _fetch_open_pr_mergeability(repo: str, token: str) -> dict[tuple[int, str], dict[str, Any]]:
-    """Read known mergeability in batches, keyed by PR number and head SHA."""
+def _fetch_open_pr_nodes(repo: str, token: str) -> dict[tuple[int, str], dict[str, Any]]:
+    """Read raw open PR GraphQL nodes in batches, keyed by PR number and head SHA."""
     if not token:
         return {}
     owner, name = repo.split("/", 1)
@@ -1404,7 +2582,7 @@ def _fetch_open_pr_mergeability(repo: str, token: str) -> dict[tuple[int, str], 
                 continue
             number, head, status = node.get("number"), node.get("headRefOid"), node.get("mergeable")
             if type(number) is int and isinstance(head, str) and head and status in ("MERGEABLE", "CONFLICTING", "UNKNOWN"):
-                result[(number, head)] = _review_metadata(node)
+                result[(number, head)] = node
         if page_info.get("hasNextPage") is not True:
             break
         cursor = page_info.get("endCursor")
@@ -1412,6 +2590,23 @@ def _fetch_open_pr_mergeability(repo: str, token: str) -> dict[tuple[int, str], 
             break
         seen_cursors.add(cursor)
     return result
+
+
+def _fetch_open_pr_mergeability(repo: str, token: str) -> dict[tuple[int, str], dict[str, Any]]:
+    """Read known mergeability in batches, keyed by PR number and head SHA."""
+    return {key: _review_metadata(node) for key, node in _fetch_open_pr_nodes(repo, token).items()}
+
+
+def _infer_rest_cross_repository(pr: dict[str, Any], repo: str) -> bool | None:
+    head = pr.get("head")
+    if not isinstance(head, dict) or "repo" not in head:
+        return None
+    head_repo = head.get("repo")
+    if head_repo is None:
+        return True
+    if isinstance(head_repo, dict) and isinstance(head_repo.get("full_name"), str) and head_repo["full_name"]:
+        return head_repo["full_name"].casefold() != repo.casefold()
+    return None
 
 
 def fetch_live_snapshot(
@@ -1450,24 +2645,43 @@ def fetch_live_snapshot(
         if merged_dt and cutoff <= merged_dt <= now:
             merged_recent.append(pr)
 
-    metadata = _fetch_open_pr_mergeability(repo, token) if raw_open_prs else {}
+    pr_nodes = _fetch_open_pr_nodes(repo, token) if raw_open_prs else {}
     file_fetches = 0
     open_prs_out: list[dict[str, Any]] = []
     for pr in {p["number"]: p for p in raw_open_prs}.values():
         files: list[str] = []
+        files_complete = False
         if file_fetches < max_pr_file_fetches:
             files = fetch_pr_files(repo, int(pr["number"]), token)
+            files_complete = len(files) < 3000
             file_fetches += 1
+        node = pr_nodes.get((pr["number"], (pr.get("head") or {}).get("sha")))
+        meta = (
+            _review_metadata(node, files=files, files_complete=files_complete)
+            if node is not None
+            else {"mergeable": "UNKNOWN", "files": files, "files_complete": files_complete}
+        )
+        rest_extras: dict[str, Any] = {}
+        if "created_at" not in meta and isinstance(pr.get("created_at"), str):
+            rest_extras["created_at"] = pr["created_at"]
+        if "updated_at" not in meta and isinstance(pr.get("updated_at"), str):
+            rest_extras["updated_at"] = pr["updated_at"]
+        if "is_cross_repository" not in meta:
+            cross_repo = _infer_rest_cross_repository(pr, repo)
+            if cross_repo is not None:
+                rest_extras["is_cross_repository"] = cross_repo
         open_prs_out.append(
             {
                 "number": pr["number"],
                 "title": pr.get("title", ""),
                 "draft": bool(pr.get("draft", False)),
-                **metadata.get((pr["number"], (pr.get("head") or {}).get("sha")), {"mergeable": "UNKNOWN"}),
-                "author": (pr.get("user") or {}).get("login", "unknown"),
+                **rest_extras,
+                **meta,
+                "author": (pr.get("user") or {}).get("login") or "unknown",
                 "url": pr.get("html_url", ""),
                 "labels": _extract_label_names(pr),
                 "files": files,
+                "files_complete": files_complete,
             }
         )
 
@@ -1482,7 +2696,7 @@ def fetch_live_snapshot(
                 "number": pr["number"],
                 "title": pr.get("title", ""),
                 "merged_at": pr.get("merged_at"),
-                "author": (pr.get("user") or {}).get("login", "unknown"),
+                "author": (pr.get("user") or {}).get("login") or "unknown",
                 "url": pr.get("html_url", ""),
                 "labels": _extract_label_names(pr),
                 "files": files,
@@ -1493,7 +2707,7 @@ def fetch_live_snapshot(
         {
             "number": issue["number"],
             "title": issue.get("title", ""),
-            "author": (issue.get("user") or {}).get("login", "unknown"),
+            "author": (issue.get("user") or {}).get("login") or "unknown",
             "url": issue.get("html_url", ""),
             "labels": _extract_label_names(issue),
         }
@@ -1584,7 +2798,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         metrics = compute_rsi_metrics(snapshot, window_hours=args.hours)
-    except SnapshotTimestampError as exc:
+    except (SnapshotTimestampError, TransitionWindowError) as exc:
         parser.error(f"{args.input_json}: {exc}" if args.input_json else str(exc))
     if args.baseline:
         try:

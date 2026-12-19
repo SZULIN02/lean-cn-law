@@ -14,7 +14,16 @@
     constructiveLeave: isEn ? "Constructive Leave" : "立法有意留白"
   };
 
+  var practice = document.getElementById("filterPractice");
+  var records = null;
+
+  function verdict(item) {
+    var row = records && records[item.primary_id];
+    return row && row.id === item.id ? row : null;
+  }
+
   var state = {
+    practice: "all",
     data: null,
     bucket: "all",
     department: "all",
@@ -44,6 +53,8 @@
       if (p === "proved" || p === "doctrinal" || p === "all") state.proof = p;
       var c = params.get("channel");
       if (c) state.channel = c;
+      var assessment = params.get("practice");
+      if (practice && Array.from(practice.options).some(opt => opt.value === assessment)) state.practice = assessment;
       var q = params.get("q");
       if (q) state.query = q;
     } catch (e) {}
@@ -56,6 +67,7 @@
       if (state.department !== "all") params.set("dept", state.department);
       if (state.proof !== "all") params.set("proof", state.proof);
       if (state.channel !== "all") params.set("channel", state.channel);
+      if (state.practice !== "all") params.set("practice", state.practice);
       if (state.query.trim()) params.set("q", state.query.trim());
       var qs = params.toString();
       var nextUrl = window.location.pathname + (qs ? "?" + qs : "");
@@ -83,6 +95,8 @@
       if (state.proof === "proved" && !item.has_lean_proof) return false;
       if (state.proof === "doctrinal" && item.has_lean_proof) return false;
       if (state.channel !== "all" && (item.source_channels || []).indexOf(state.channel) === -1) return false;
+      var row = verdict(item);
+      if (state.practice !== "all" && (row ? row.slug : "missing") !== state.practice) return false;
       if (q) {
         var hay = [
           item.citation_zh,
@@ -96,6 +110,7 @@
           item.quote,
           item.lean_file,
           item.primary_id,
+          row && [row.claim_tested, row.scope, row.reason, row.limits].join(" "),
           (item.lean_theorems || []).join(" ")
         ].join(" ").toLowerCase();
         if (hay.indexOf(q) === -1) return false;
@@ -108,13 +123,13 @@
     var isConfirmed = item.review_bucket === "confirmed";
     var bucketBadge = isConfirmed
       ? '<span class="defect-badge is-confirmed">' +
-        (isEn ? "Confirmed" : "已人工复核实锤") +
+        (isEn ? "Reviewed" : "已复核") +
         (item.taxonomy && TAXONOMY_LABELS[item.taxonomy]
           ? " · " + esc(TAXONOMY_LABELS[item.taxonomy])
           : "") +
         "</span>"
       : '<span class="defect-badge is-candidate">' +
-        (isEn ? "Candidate Awaiting Review" : "机器筛出待人工复核") +
+        (isEn ? "Awaiting review" : "待复核") +
         "</span>";
 
     var proofBadge = "";
@@ -131,10 +146,15 @@
     } else {
       proofBadge =
         '<span class="defect-badge is-doctrinal">' +
-        (isEn ? "Doctrinal Review Only" : "纯法理待核") +
+        (isEn ? "No Lean proof attached" : "未附 Lean 证明") +
         "</span>";
     }
 
+    // Some ledger titles are just the first sentence or a clipped copy of the summary.
+    var titleIsExcerpt = item.summary_zh.startsWith(item.title_zh.replace(/…$/, ""));
+    var heading = titleIsExcerpt ? item.citation_zh : item.title_zh;
+    var citation = titleIsExcerpt ? "" :
+      '<span class="defect-citation">' + esc(item.citation_zh) + '</span>';
     var channelsStr = (item.source_channels || []).map(channelLabel).join(" · ");
     var quoteHtml = item.quote
       ? '<blockquote class="defect-quote">' + esc(item.quote) + "</blockquote>"
@@ -148,7 +168,7 @@
 
     var counterHtml = item.counterexample_zh
       ? '<div class="defect-counterexample"><strong>' +
-        (isEn ? "Counterexample / Witness: " : "触发算例与反例：") +
+        (isEn ? "Example " : "算例　") +
         "</strong>" +
         esc(item.counterexample_zh) +
         "</div>"
@@ -162,18 +182,19 @@
         })
         .join("");
       theoremsHtml =
-        '<details class="defect-theorems"><summary>' +
+        '<p class="defect-proof-note">' +
         (isEn
-          ? "Inspect Lean 4 module & theorems (" + esc(item.lean_file) + ")"
-          : "展开查看 Lean 4 证明模块与定理（" + esc(item.lean_file) + "）") +
-        "</summary><ul>" +
+          ? "Underlying Lean 4 proof index (for technical verification; legal reviewers do not need to read code):"
+          : "底层机器证明索引（供核对数学证明的技术协作者查看，法学复核无需阅读代码）：") +
+        "</p>" +
+        '<p><code>' + esc(item.lean_file) + '</code></p><ul>' +
         thmLis +
-        "</ul></details>";
+        "</ul>";
     }
 
     var primaryBtnLabel = isConfirmed
-      ? (isEn ? "Challenge or Calibrate This Finding →" : "对抗复核这条结论 →")
-      : (isEn ? "Review This Candidate →" : "去复核这条漏洞 →");
+      ? (isEn ? "Comment on this finding →" : "补充或质疑这条结论 →")
+      : (isEn ? "Review this question →" : "核对这条线索 →");
 
     var formLinkHtml = !isConfirmed && item.review_form_url
       ? '<a class="defect-secondary-link" href="' +
@@ -194,22 +215,22 @@
     return (
       '<article class="defect-row">' +
       '  <div class="defect-meta">' +
-      '    <span class="defect-citation">' + esc(item.citation_zh) + "</span>" +
-      '    <span class="defect-sep" aria-hidden="true">·</span>' +
+      citation +
       "    <span>" + esc(deptLabel(item)) + "</span>" +
       '    <span class="defect-sep" aria-hidden="true">·</span>' +
       "    " + bucketBadge +
       '    <span class="defect-sep" aria-hidden="true">·</span>' +
       "    " + proofBadge +
-      '    <span class="defect-sep" aria-hidden="true">·</span>' +
-      "    <span>" + esc(channelsStr) + "</span>" +
       "  </div>" +
-      '  <h2 class="defect-title">' + esc(item.title_zh) + "</h2>" +
-      "  " + quoteHtml +
+      '  <h2 class="defect-title" lang="zh">' + esc(heading) + "</h2>" +
       '  <p class="defect-summary">' + esc(summaryText) + "</p>" +
       "  " + secondaryZh +
       "  " + counterHtml +
-      "  " + theoremsHtml +
+      '<details class="defect-evidence"><summary>' +
+      (isEn ? "View sources and evidence" : "查看线索来源和核对材料") +
+      "</summary><p>" + esc(channelsStr) + "</p>" +
+      quoteHtml + theoremsHtml + "</details>" +
+      (records ? window.practiceDetails(verdict(item), false) : "") +
       '  <div class="defect-actions">' +
       '    <a class="defect-review-btn" href="' + esc(item.review_url) + '" target="_blank" rel="noopener">' + esc(primaryBtnLabel) + "</a>" +
       "    " + formLinkHtml +
@@ -297,7 +318,15 @@
     });
   }
 
+  function advancedFilterCount() {
+    return [state.proof, state.channel, state.practice].filter(value => value !== "all").length;
+  }
+
   function renderList() {
+    const count = advancedFilterCount();
+    const badge = document.getElementById("activeFilters");
+    if (badge) badge.textContent = count ? " (" + count + ")" : "";
+
     var filtered = filterItems();
     var totalItems = filtered.length;
     var totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
@@ -333,10 +362,11 @@
   }
 
   function syncControlsFromState() {
+    if (practice) practice.value = state.practice;
     Array.prototype.forEach.call(document.querySelectorAll(".defects-tab"), function (tab) {
       var isAct = tab.getAttribute("data-bucket") === state.bucket;
       tab.classList.toggle("is-active", isAct);
-      tab.setAttribute("aria-selected", isAct ? "true" : "false");
+      tab.setAttribute("aria-pressed", isAct ? "true" : "false");
     });
     var deptSel = document.getElementById("filterDept");
     if (deptSel) deptSel.value = state.department;
@@ -383,6 +413,11 @@
   }
 
   function bindEvents() {
+    if (practice) practice.addEventListener("change", function () {
+      state.practice = practice.value;
+      state.page = 1;
+      renderList();
+    });
     Array.prototype.forEach.call(document.querySelectorAll(".defects-tab"), function (tab) {
       tab.addEventListener("click", function () {
         state.bucket = tab.getAttribute("data-bucket") || "all";
@@ -440,6 +475,7 @@
         state.proof = "all";
         state.channel = "all";
         state.query = "";
+        state.practice = "all";
         state.page = 1;
         syncControlsFromState();
         renderList();
@@ -450,14 +486,25 @@
   readQueryParams();
   bindEvents();
 
-  fetch(ledgerUrl)
-    .then(function (resp) {
+  function load(url) {
+    return fetch(url).then(function (resp) {
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       return resp.json();
-    })
-    .then(function (data) {
+    });
+  }
+
+  Promise.all([load(ledgerUrl), load(ledgerUrl.replace(/[^/]+$/, "practice.json")).catch(() => null)])
+    .then(function ([data, assessments]) {
+      records = assessments;
+      if (!records && practice) {
+        practice.disabled = true;
+        practice.options[0].textContent = isEn ? "Assessments unavailable" : "实务材料加载失败";
+        state.practice = "all";
+      }
       state.data = data;
       populateDropdowns(data);
+      const more = document.getElementById("moreFilters");
+      if (more && advancedFilterCount()) more.open = true;
       syncControlsFromState();
       renderList();
     })
@@ -468,7 +515,7 @@
           '<p class="defects-empty">' +
           (isEn
             ? "Could not load defects_ledger.json (" + esc(err && err.message) + "). Please serve site/ over HTTP or visit https://lean-cn-law.com/en/defects/index.html."
-            : "未能加载统一缺陷账本数据（" + esc(err && err.message) + "）。如在本地预览，请通过 HTTP 服务打开 site/ 目录，或访问线上门户 https://lean-cn-law.com/defects/index.html。") +
+            : "未能加载复核清单数据（" + esc(err && err.message) + "）。如在本地预览，请通过 HTTP 服务打开 site/ 目录，或访问线上门户 https://lean-cn-law.com/defects/index.html。") +
           "</p>";
       }
     });

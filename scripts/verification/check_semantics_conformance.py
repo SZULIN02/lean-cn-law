@@ -11,15 +11,26 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 TRANSITION_MANIFEST = Path(__file__).resolve().with_name("semantics_conformance_transition.json")
+NORMVERIFY_TRANSITION_MANIFEST = Path(__file__).resolve().with_name("normverify_transition.json")
+ANTI_BYPASS_TRANSITION_MANIFEST = Path(__file__).resolve().with_name("anti_bypass_transition.json")
+ANTI_BYPASS_GUARDED_INFRA = (
+    "CnLaw/Kernel/",
+    "CnLawNormVerify/",
+    "scripts/verification/",
+    "scripts/check_semantics_conformance.py",
+    "scripts/verify",
+    ".github/workflows/",
+    ".agents/skills/",
+)
 sys.path.insert(0, str(ROOT / "scripts"))
 
 
-def complete_source_rows(source: dict) -> list[str]:
-    """Read optional, independently pinned raw text through the existing corpus parser."""
+def complete_source_articles(source: dict):
+    """Read independently pinned source articles; no model quotation as authority."""
     text = source.get("complete_text")
     if text is None:
         return []
-    from parsers import lean_article_id, child_paths, ITEM_RE, parse_cn_numeral, parse_single_markdown
+    from parsers import parse_single_markdown
     manifest = (ROOT / text["manifest"]).resolve()
     file = (manifest.parent / text["file"]).resolve()
     if not (manifest.is_relative_to(ROOT / "corpus") and file.is_relative_to(ROOT / "corpus")):
@@ -32,7 +43,13 @@ def complete_source_rows(source: dict) -> list[str]:
     raw = file.read_bytes()
     if hashlib.sha256(raw).hexdigest() != row["body_sha256"]:
         raise ValueError(f"Complete source digest mismatch: {file}")
-    articles = parse_single_markdown(source["law"], file, file.relative_to(ROOT).as_posix(), source_bytes=raw)
+    return parse_single_markdown(source["law"], file, file.relative_to(ROOT).as_posix(), source_bytes=raw)
+
+
+def complete_source_rows(source: dict) -> list[str]:
+    """Lean source anchors for the independent structural check."""
+    from parsers import lean_article_id, child_paths, ITEM_RE, parse_cn_numeral
+    articles = complete_source_articles(source)
     q = lambda x: json.dumps(x, ensure_ascii=False)
     result = []
     for article in articles:
@@ -72,6 +89,51 @@ def structural_snapshot_inputs() -> tuple[list[str], str, str]:
     chunks = ["[" + ",\n".join(complete[i:i+64]) + "]" for i in range(0,len(complete),64)]
     rendered_complete = "(List.flatten [" + ",\n".join(chunks) + "])"
     return sorted(imports), "[" + ", ".join(values) + "]", rendered_complete
+
+
+def registered_law_catalog_inputs(root: Path = ROOT) -> str:
+    """Render registered `(law_id, title_zh)` pairs from corpus manifest and national index."""
+    pairs: list[tuple[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+
+    def unique_fields(fields):
+        obj = dict(fields)
+        if len(obj) != len(fields):
+            raise ValueError("duplicate JSON field")
+        return obj
+
+    def add_source(filename: str, id_key: str, primary: str, *optional: str) -> None:
+        try:
+            data = json.loads((root / filename).read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
+        except (OSError, ValueError) as exc:
+            raise ValueError(f"{filename}: cannot load registered law catalog: {exc}") from exc
+        if not isinstance(data, dict):
+            raise ValueError(f"{filename}: expected a JSON object")
+        for bucket in (primary, *optional):
+            entries = data.get(bucket, [])
+            if not isinstance(entries, list):
+                raise ValueError(f"{filename}: {bucket} must be a list")
+            if bucket == primary and not entries:
+                raise ValueError(f"{filename}: missing or empty {bucket}")
+            for index, entry in enumerate(entries):
+                location = f"{filename}: {bucket}[{index}]"
+                if not isinstance(entry, dict):
+                    raise ValueError(f"{location} must be an object")
+                for key in (id_key, "title_zh"):
+                    value = entry.get(key)
+                    if not isinstance(value, str) or not value.strip():
+                        raise ValueError(f"{location}.{key} must be a non-empty string")
+                row = (entry[id_key].strip(), entry["title_zh"].strip())
+                if row not in seen:
+                    seen.add(row)
+                    pairs.append(row)
+
+    add_source("corpus/manifest.json", "id", "corpora", "historical_editions")
+    add_source("reports/national_300_skeleton_index.json", "law_id", "statutes")
+    q = lambda x: json.dumps(x, ensure_ascii=False)
+    rendered = [f"({q(lid)}, {q(title)})" for lid, title in pairs]
+    chunks = ["[" + ",\n".join(rendered[i:i + 64]) + "]" for i in range(0, len(rendered), 64)]
+    return "(List.flatten [" + ",\n".join(chunks) + "])"
 
 
 def _is_positive_int(value) -> bool:
@@ -152,6 +214,67 @@ def is_grandfathered_pr(
     return (False, None)
 
 
+def new_gate_transition(pr_number: int | None, paths: set[str], *,
+                        today: date | None = None,
+                        manifest_path: Path = NORMVERIFY_TRANSITION_MANIFEST) -> tuple[bool, str | None]:
+    """Only frozen topical PR scopes receive #2074-specific transition relief."""
+    active, expires = is_grandfathered_pr(pr_number, today=today, manifest_path=manifest_path)
+    if not active:
+        return False, None
+    config = json.loads(manifest_path.read_text(encoding="utf-8"))
+    allowed = config.get("semantics_paths", {}).get(str(pr_number), [])
+    semantics = {p for p in paths if p.startswith("CnLaw/Semantics/") and p.endswith(".lean")}
+    infrastructure = ("CnLaw/Kernel/", "CnLawNormVerify/", "scripts/",
+                      ".github/workflows/", ".agents/skills/")
+    if (not isinstance(allowed, list) or not all(isinstance(p, str) for p in allowed)
+            or not semantics or not semantics <= set(allowed)
+            or any(p.startswith(infrastructure) for p in paths)):
+        return False, None
+    return True, expires
+
+
+def new_gate_transition_for_base(base: str, pr_number: int | None) -> tuple[bool, str | None]:
+    # No Git diff or scope probe is needed for an unlisted PR or expired window.
+    # This also prevents an unrelated CI run's PR environment from activating
+    # transition-specific probes in the existing architecture check.
+    if not is_grandfathered_pr(pr_number, manifest_path=NORMVERIFY_TRANSITION_MANIFEST)[0]:
+        return False, None
+    paths = set(subprocess.check_output(
+        ["git", "diff", "--name-only", "--no-renames", "-z", base, "HEAD"], cwd=ROOT
+    ).decode().split("\0"))
+    return new_gate_transition(pr_number, paths)
+
+
+def anti_bypass_transition(
+    pr_number: int | None,
+    paths: set[str],
+    *,
+    today: date | None = None,
+    manifest_path: Path = ANTI_BYPASS_TRANSITION_MANIFEST,
+) -> tuple[bool, str | None]:
+    """Only frozen topical PR scopes receive #2348 anti-bypass transition relief."""
+    active, expires = is_grandfathered_pr(pr_number, today=today, manifest_path=manifest_path)
+    if not active:
+        return False, None
+    config = json.loads(manifest_path.read_text(encoding="utf-8"))
+    allowed = config.get("semantics_paths", {}).get(str(pr_number), [])
+    semantics = {p for p in paths if p.startswith("CnLaw/Semantics/") and p.endswith(".lean")}
+    if (not isinstance(allowed, list) or not all(isinstance(p, str) for p in allowed)
+            or not semantics or not semantics <= set(allowed)
+            or any(p.startswith(ANTI_BYPASS_GUARDED_INFRA) for p in paths)):
+        return False, None
+    return True, expires
+
+
+def anti_bypass_transition_for_base(base: str, pr_number: int | None) -> tuple[bool, str | None]:
+    if not is_grandfathered_pr(pr_number, manifest_path=ANTI_BYPASS_TRANSITION_MANIFEST)[0]:
+        return False, None
+    paths = set(subprocess.check_output(
+        ["git", "diff", "--name-only", "--no-renames", "-z", base, "HEAD"], cwd=ROOT
+    ).decode().split("\0"))
+    return anti_bypass_transition(pr_number, paths)
+
+
 def changed_modules(base):
     output = subprocess.check_output(
         ["git", "diff", "--name-only", "-z", "--diff-filter=ACMR", base, "HEAD", "--", "CnLaw/Semantics"],
@@ -194,6 +317,16 @@ def edition_owner_candidates(root=ROOT) -> set[str]:
             "legal_edition_family" in p.read_text(encoding="utf-8")}
 
 
+def organization_owner_candidates(root=ROOT) -> set[str]:
+    """Load explicit owner/adapter candidates; compiled attributes decide identity.
+
+    This does not search source for institution names or classify legal content.
+    """
+    return {".".join(p.relative_to(root).with_suffix("").parts)
+            for p in (root / "CnLaw/Semantics").rglob("*.lean")
+            if "legal_organization" in p.read_text(encoding="utf-8")}
+
+
 def changed_edition_candidates(changed: list[str], candidates: set[str],
                                base: str | None, root=ROOT) -> set[str]:
     """Also inspect previous text so deleting a family marker cannot hide its consumers."""
@@ -216,20 +349,49 @@ def edition_reverse_dependents(changed_owners: set[str], root=ROOT) -> set[str]:
     in unchanged consumers without turning all of their old architecture debt
     into a new required gate.
     """
-    from semantic_mutation_check import discover_direct_importers
-    seen = set()
-    queue = [m.replace(".", "/") + ".lean" for m in changed_owners]
-    same_topics = {p.relative_to(root).as_posix()
-                   for owner in queue if Path(owner).name == "Editions.lean"
-                   for p in (root / owner).parent.rglob("*.lean")}
-    while queue:
-        path = queue.pop()
-        if path in seen:
+    if not changed_owners:
+        return set()
+    from semantic_mutation_check import direct_imports
+
+    # Build the reverse graph once per invocation. Never reuse it across trees.
+    importers: dict[str, set[str]] = {}
+    for path in (root / "CnLaw/Semantics").rglob("*.lean"):
+        relative = path.relative_to(root)
+        if any(part.startswith(".") or part == "__pycache__" for part in relative.parts):
             continue
-        seen.add(path)
-        queue.extend(p for p in discover_direct_importers(path, root)
-                     if p.startswith("CnLaw/Semantics/") and p not in seen)
-    return {p.removesuffix(".lean").replace("/", ".") for p in seen | same_topics}
+        module = ".".join(relative.with_suffix("").parts)
+        for dependency in direct_imports(path.read_text(encoding="utf-8")):
+            importers.setdefault(dependency, set()).add(module)
+    seen = set()
+    queue = list(changed_owners)
+    same_topics = {".".join(p.relative_to(root).with_suffix("").parts)
+                   for owner in changed_owners if owner.endswith(".Editions")
+                   for p in (root / owner.replace(".", "/")).parent.rglob("*.lean")}
+    while queue:
+        module = queue.pop()
+        if module not in seen:
+            seen.add(module)
+            queue.extend(importers.get(module, ()))
+    return seen | same_topics
+
+
+def module_argument(modules):
+    # The caller accepts only dot-separated identifiers. A flat string avoids
+    # a deeply nested List.cons expression in the generated Lean driver.
+    if len(modules) > 64:
+        return '("' + " ".join(modules) + '".splitOn " ")'
+    return "[" + ", ".join(f'"{m}"' for m in modules) + "]"
+
+
+def audit_imports(modules, structural_imports, base, *, inventory):
+    imports = set(modules) | set(structural_imports)
+    # Inventory already includes *every* Semantics file, including every
+    # edition owner, organization and reverse dependent.
+    if not inventory:
+        owners = edition_owner_candidates()
+        changed = changed_edition_candidates(modules, owners, base)
+        imports.update(owners, organization_owner_candidates(), edition_reverse_dependents(changed))
+    return sorted(imports)
 
 
 def module_build_batches(imports, platform=None):
@@ -257,6 +419,7 @@ def main(argv: list[str] | None = None):
     parser = argparse.ArgumentParser(__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--base")
+    mode.add_argument("--new-gate-transition-base", help="report the bounded #2074 transition decision for CI")
     mode.add_argument("--inventory", action="store_true", help="report all existing Semantics files; advisory")
     parser.add_argument(
         "--pr-number",
@@ -271,6 +434,21 @@ def main(argv: list[str] | None = None):
         help=argparse.SUPPRESS,
     )
     args = parser.parse_args(argv)
+    if args.new_gate_transition_base:
+        pr_number = detect_pr_number()
+        active, expires = new_gate_transition_for_base(args.new_gate_transition_base, pr_number)
+        if active:
+            print(f"::warning::PR #{pr_number}: #2074 new gates are advisory until {expires}; existing gates remain required.")
+            if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+                with open(summary, "a", encoding="utf-8") as fh:
+                    fh.write(f"\n### #2074 新门禁过渡期：PR #{pr_number}（截止 {expires}）\n"
+                             "旧门禁仍严格执行；组织与条文核验由审阅者查看 advisory 报告。\n")
+        if output := os.environ.get("GITHUB_OUTPUT"):
+            with open(output, "a", encoding="utf-8") as fh:
+                fh.write(f"advisory={str(active).lower()}\n")
+        return 0
+    new_gate_advisory = False
+    anti_bypass_advisory = False
     advisory_transition = False
     expires_on = None
     pr_number = None
@@ -289,6 +467,14 @@ def main(argv: list[str] | None = None):
         advisory_transition, expires_on = is_grandfathered_pr(
             pr_number, manifest_path=args.transition_manifest
         )
+        # CLI-only PR overrides cannot activate the newer transitions.
+        detected_pr = detect_pr_number()
+        new_gate_advisory, new_expires = new_gate_transition_for_base(args.base, detected_pr)
+        if new_gate_advisory:
+            print(f"::warning::#2074 new architecture gates advisory until {new_expires}; other diagnostics remain strict.")
+        anti_bypass_advisory, anti_bypass_expires = anti_bypass_transition_for_base(args.base, detected_pr)
+        if anti_bypass_advisory:
+            print(f"::warning::#2348 anti-bypass architecture gates advisory until {anti_bypass_expires}; existing diagnostics remain strict.")
     if not modules:
         print("No added or modified Semantics modules.")
         return 0
@@ -296,20 +482,24 @@ def main(argv: list[str] | None = None):
         raise ValueError("Unsupported module name in Semantics change")
     # Central owners must be visible even if a parallel definition does not
     # import the pre-existing owner. The checked set remains the diff only.
-    owners = edition_owner_candidates()
-    changed_owners = changed_edition_candidates(modules, owners, args.base)
     structural_imports, structures, complete_sources = structural_snapshot_inputs()
-    imports = sorted(set(modules) | owners | edition_reverse_dependents(changed_owners) | set(structural_imports))
+    registered_catalog = registered_law_catalog_inputs()
+    imports = audit_imports(modules, structural_imports, args.base, inventory=args.inventory)
     for batch in module_build_batches(imports):
         subprocess.run(["lake", "build", "CnLawNormVerify.Conformance", *batch],
                        cwd=ROOT, check=True)
     with tempfile.TemporaryDirectory() as tmp:
+        # Bound just the diagnostic evaluation over the entire catalog.
+        # Imports, proofs and incremental PR checks keep their normal budgets.
         driver = Path(tmp) / "Audit.lean"
         driver.write_text("".join(f"import {m}\n" for m in imports)
                           + "import CnLawNormVerify.Conformance\n"
-                          + "\n#eval auditSemantics [" + ", ".join(f'"{m}"' for m in modules) + "]"
+                          + ("set_option maxHeartbeats 4000000 in\n" if args.inventory else "")
+                          + "#eval auditSemantics " + module_argument(modules)
                           + (' "." true true' if advisory_transition else ' "." true false' if args.inventory else ' "." false false')
-                          + ' ' + structures + ' ' + complete_sources + "\n",
+                          + ' ' + structures + ' ' + complete_sources + (" true" if new_gate_advisory else "")
+                          + f" (registeredCatalog := {registered_catalog})"
+                          + (" (antiBypassAdvisory := true)" if anti_bypass_advisory else "") + "\n",
                           encoding="utf-8")
         if advisory_transition:
             proc = subprocess.run(

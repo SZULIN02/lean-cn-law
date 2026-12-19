@@ -47,6 +47,28 @@ class ReviewEvidenceTests(unittest.TestCase):
             }}}]},
         }
 
+    def test_semantics_and_proof_evidence_before_core(self):
+        body = f"""### Independent PR Audit (`{HEAD}`)
+
+**Scope**: S, K
+
+| 编号与示例规则 | 前提与结论 | 语义核对 | 数学核对 |
+|---|---|---|---|
+| 1 · 达到阈值 | n ≥ 3 时触发 | 3 触发，2 不触发 | 全称等价式在 3 排除严格大于的变体 |
+
+- **Intent**: PASS — 复核阈值是否含本数。
+- **System**: PASS — 核对调用方采用相同单位。
+- **Safety**: PASS — 只读核对示例。
+- **S**: PASS — 应核 1 项，已核 1 项（见表 1），未核 0 项。
+- **K**: PASS — 见表 1 的全称等价式及边界反例。
+
+**VERDICT: CONVERGED**"""
+        self.assertEqual(rsi._audit_details(body, HEAD), ("CONVERGED", "v2", False))
+        pending = body.replace("**S**: PASS", "**S**: UNVERIFIED").replace(
+            "已核 1 项（见表 1），未核 0 项", "已核 0 项，未核 1 项（原文待核）"
+        )
+        self.assertIsNone(rsi._audit_details(pending, HEAD)[0])
+
     def test_review_flows_to_digest_without_approval(self):
         node = self.node(self.review())
         graphql = {"data": {"repository": {"pullRequests": {
@@ -218,3 +240,531 @@ class ReviewEvidenceTests(unittest.TestCase):
         blocked = rsi._review_metadata(node)
         self.assertFalse(blocked["independent_converged_head"])
         self.assertEqual(rsi.review_stage(blocked), "Changes requested")
+
+    def test_v1_extra_blocking_or_unverified_item_never_converges(self):
+        v1_extra_block = AUDIT.replace(
+            "\n**VERDICT: CONVERGED**",
+            "\n- **Intent**: BLOCK — 未覆盖原始需求。\n\n**VERDICT: CONVERGED**",
+        )
+        v1_extra_unverified = AUDIT.replace(
+            "\n**VERDICT: CONVERGED**",
+            "\n- **System**: UNVERIFIED — 尚未验证下游解析器。\n\n**VERDICT: CONVERGED**",
+        )
+        self.assertEqual(rsi._audit_verdict(v1_extra_block, HEAD), "CHANGES_REQUIRED")
+        self.assertIsNone(rsi._audit_verdict(v1_extra_unverified, HEAD))
+        # Neither can be overridden by another reviewer's PASS on the same head.
+        for bad in (v1_extra_block, v1_extra_unverified):
+            with self.subTest(bad=bad):
+                node = self.node(self.review(login="first", body=bad), self.review(login="second", body=AUDIT))
+                self.assertFalse(rsi._review_metadata(node)["independent_converged_head"])
+
+
+AUDIT_V2 = f"""### Independent PR Audit (`{HEAD}`)
+
+**Scope**: E, G
+
+- **Intent**: PASS — 对照需求说明并独立复验正反输入通过。
+- **System**: PASS — 检索下游文档、技能与解析器消费者无断裂。
+- **Safety**: PASS — 全程只读，未引入越权或敏感信息。
+- **E**: PASS — 新增逻辑具备 fail-closed 边界和单元测试。
+- **G**: PASS — 遵循扁平共治与单一数据源边界。
+
+**VERDICT: CONVERGED**"""
+
+AUDIT_V2_HIGH_IMPACT = f"""### Independent PR Audit (`{HEAD}`)
+
+**Scope**: E, G
+**High-Impact**: REQUIRED
+
+- **Intent**: PASS — 需求与验收例逐项核实通过。
+- **System**: PASS — 下游调用方与测试基线均已对齐。
+- **Safety**: PASS — 独立只读审查，无权限扩大。
+- **E**: PASS — 边界校验和正反回归全部通过。
+- **G**: PASS — 保持中文单语内部规范与零重复路由。
+- **High-Impact**: PASS — 已核对在途开放 PR 路径重叠与过渡兼容性。
+
+**Micro-RSI**
+- 后续可将重复的相对链接校验下沉到公共测试辅助函数。
+
+**VERDICT: CONVERGED**
+
+<sub>Independent audit</sub>"""
+
+
+class ReviewEvidenceV2Tests(unittest.TestCase):
+    def review(self, *, login="sample-reviewer", kind="User", state="COMMENTED", head=HEAD, body=AUDIT_V2):
+        return {"author": {"login": login, "__typename": kind}, "state": state,
+                "commit": {"oid": head}, "body": body}
+
+    def node(self, *reviews):
+        return {
+            "number": 2300, "headRefOid": HEAD, "mergeable": "MERGEABLE", "reviewDecision": None,
+            "author": {"login": "sample-author"},
+            "reviews": {"pageInfo": {"hasPreviousPage": False}, "nodes": list(reviews)},
+            "latestOpinionatedReviews": {"pageInfo": {"hasNextPage": False}, "nodes": []},
+            "commits": {"nodes": [{"commit": {"statusCheckRollup": {
+                "state": "SUCCESS", "contexts": {"pageInfo": {"hasNextPage": False}, "nodes": [
+                    {"name": name, "status": "COMPLETED", "conclusion": "SUCCESS"}
+                    for name in ("verify", "verify-national")
+                ]},
+            }}}]},
+        }
+
+    def test_v2_valid_converged_with_table_and_micro_rsi(self):
+        with_table = AUDIT_V2.replace(
+            "**Scope**: E, G",
+            "**Scope**: S, K\n\n| 法条 | 前提 | 结论 |\n| --- | --- | --- |\n| 示例 | 条件 | 结论 |",
+        ).replace("- **E**:", "- **S**:").replace("- **G**:", "- **K**:")
+        for body in (
+            AUDIT_V2,
+            AUDIT_V2_HIGH_IMPACT,
+            with_table,
+            AUDIT_V2.replace("核对", "核对 BLOCKCHAIN "),
+            AUDIT_V2.replace("**VERDICT: CONVERGED**", "__VERDICT: CONVERGED__"),
+        ):
+            with self.subTest(body=body):
+                self.assertEqual(rsi._audit_verdict(body, HEAD), "CONVERGED")
+
+        pr_ordinary = rsi._review_metadata(
+            self.node(self.review(body=AUDIT_V2)),
+            files=["docs/ROADMAP.md"],
+            files_complete=True,
+        )
+        self.assertTrue(pr_ordinary["independent_converged_head"])
+        self.assertEqual(pr_ordinary["high_impact_audit"], "NOT_REQUIRED")
+        self.assertEqual(rsi.review_stage(pr_ordinary), "Independent audit converged")
+
+        pr_hi = rsi._review_metadata(
+            self.node(self.review(body=AUDIT_V2_HIGH_IMPACT)),
+            files=[".github/workflows/ci.yml"],
+            files_complete=True,
+        )
+        self.assertTrue(pr_hi["independent_converged_head"])
+        self.assertEqual(pr_hi["high_impact_audit"], "VERIFIED")
+        self.assertEqual(rsi.review_stage(pr_hi), "Independent audit converged")
+
+    def test_v2_rejects_malformed_scope_core_tracks_rationale_and_verdict(self):
+        invalid_bodies = [
+            # Wrong or short SHA
+            AUDIT_V2.replace(HEAD, OLD),
+            AUDIT_V2.replace(HEAD, HEAD[:12]),
+            # Empty, unknown, duplicate, or missing Scope
+            AUDIT_V2.replace("**Scope**: E, G", "**Scope**: "),
+            AUDIT_V2.replace("**Scope**: E, G", "**Scope**: E, X"),
+            AUDIT_V2.replace("**Scope**: E, G", "**Scope**: E, E"),
+            AUDIT_V2.replace("**Scope**: E, G\n\n", ""),
+            AUDIT_V2.replace("**Scope**: E, G", "**Scope**: E, G\n**Scope**: E, G"),
+            # Scope / Track set mismatch (missing G or extra S)
+            AUDIT_V2.replace("- **G**: PASS — 遵循扁平共治与单一数据源边界。\n", ""),
+            AUDIT_V2.replace("- **G**: PASS", "- **S**: PASS — 额外未声明。\n- **G**: PASS"),
+            # Missing or duplicate Core item
+            AUDIT_V2.replace("- **System**: PASS — 检索下游文档、技能与解析器消费者无断裂。\n", ""),
+            AUDIT_V2.replace("- **Intent**: PASS", "- **Intent**: PASS — 重复。\n- **Intent**: PASS"),
+            # High-Impact header/item mismatch or invalid N/A
+            AUDIT_V2.replace("**Scope**: E, G", "**Scope**: E, G\n**High-Impact**: N/A"),
+            AUDIT_V2.replace("**Scope**: E, G", "**Scope**: E, G\n**High-Impact**: REQUIRED"),
+            AUDIT_V2_HIGH_IMPACT.replace("**High-Impact**: REQUIRED\n", ""),
+            # Empty or punctuation-only rationale
+            AUDIT_V2.replace("- **Intent**: PASS — 对照需求说明并独立复验正反输入通过。", "- **Intent**: PASS"),
+            AUDIT_V2.replace("- **Intent**: PASS — 对照需求说明并独立复验正反输入通过。", "- **Intent**: PASS — ..."),
+            # Non-trailing verdict or duplicate verdict
+            AUDIT_V2_HIGH_IMPACT.replace("**Micro-RSI**", "**VERDICT: CONVERGED**\n\n**Micro-RSI**"),
+            AUDIT_V2 + "\n\n**Micro-RSI**\n- 尾巴内容不应出现在 Verdict 之后。",
+            # Audit item smuggled inside Micro-RSI
+            AUDIT_V2_HIGH_IMPACT.replace(
+                "- 后续可将重复的相对链接校验下沉到公共测试辅助函数。",
+                "- **S**: PASS — 隐藏在 Micro-RSI 中。",
+            ),
+            # Quoted / fenced example in positive audit
+            AUDIT_V2 + "\n```text\nexample\n```",
+            AUDIT_V2 + "\n> quoted note",
+            # Unknown audit key
+            AUDIT_V2.replace("- **E**: PASS", "- **Extra**: PASS — 未知轨道。\n- **E**: PASS"),
+        ]
+        for body in invalid_bodies:
+            with self.subTest(body=body):
+                self.assertNotEqual(rsi._audit_verdict(body, HEAD), "CONVERGED")
+
+    def test_v2_block_and_unverified_precedence_and_objection_persistence(self):
+        # Contradictory BLOCK with VERDICT: CONVERGED -> CHANGES_REQUIRED
+        contradiction_block = AUDIT_V2.replace(
+            "- **System**: PASS — 检索下游文档、技能与解析器消费者无断裂。",
+            "- **System**: BLOCK — 遗漏解析器兼容。",
+        )
+        self.assertEqual(rsi._audit_verdict(contradiction_block, HEAD), "CHANGES_REQUIRED")
+
+        # UNVERIFIED item -> None (incomplete/unresolved semantics)
+        unverified_item = AUDIT_V2.replace(
+            "- **Intent**: PASS — 对照需求说明并独立复验正反输入通过。",
+            "- **Intent**: UNVERIFIED — 缺少原 Issue 验收条件。",
+        )
+        self.assertIsNone(rsi._audit_verdict(unverified_item, HEAD))
+
+        # PASS / UNVERIFIED or PASS — BLOCK in rationale -> never converged
+        self.assertEqual(
+            rsi._audit_verdict(AUDIT_V2.replace("PASS — 对照", "PASS / BLOCK — 对照"), HEAD),
+            "CHANGES_REQUIRED",
+        )
+        self.assertIsNone(
+            rsi._audit_verdict(AUDIT_V2.replace("PASS — 对照", "PASS — UNVERIFIED 对照"), HEAD),
+        )
+
+        # Reviewer A's UNVERIFIED cannot be overridden by Reviewer B's PASS or Reviewer A's plain comment.
+        for reviews in (
+            (self.review(login="a", body=unverified_item), self.review(login="b", body=AUDIT_V2)),
+            (self.review(login="a", body=unverified_item), self.review(login="a", body="稍后补充。")),
+            (self.review(login="a", body=contradiction_block), self.review(login="b", body=AUDIT_V2)),
+        ):
+            with self.subTest(reviews=reviews):
+                meta = rsi._review_metadata(self.node(*reviews), files=["docs/ROADMAP.md"], files_complete=True)
+                self.assertFalse(meta["independent_converged_head"])
+
+        # Only Reviewer A posting a full converged audit clears A's UNVERIFIED.
+        cleared = rsi._review_metadata(
+            self.node(self.review(login="a", body=unverified_item), self.review(login="a", body=AUDIT_V2)),
+            files=["docs/ROADMAP.md"],
+            files_complete=True,
+        )
+        self.assertTrue(cleared["independent_converged_head"])
+
+    def test_v2_outer_high_impact_check_and_incomplete_file_fetch_budget(self):
+        # Missing High-Impact on a high-impact path blocks convergence (even if file list is partial).
+        for complete in (True, False):
+            meta = rsi._review_metadata(
+                self.node(self.review(body=AUDIT_V2)),
+                files=[".agents/skills/lean-cn-law-pr-review/SKILL.md"],
+                files_complete=complete,
+            )
+            self.assertFalse(meta["independent_converged_head"])
+            self.assertEqual(meta["high_impact_audit"], "MISSING")
+            self.assertEqual(rsi.review_stage(meta), "High-impact audit required")
+
+        # File fetch budget truncated (max_pr_file_fetches=0) -> preserves UNKNOWN when High-Impact omitted.
+        node_no_hi = self.node(self.review(body=AUDIT_V2))
+        node_with_hi = self.node(self.review(body=AUDIT_V2_HIGH_IMPACT))
+        node_with_hi["number"] = 2301
+        graphql = {"data": {"repository": {"pullRequests": {
+            "nodes": [node_no_hi, node_with_hi], "pageInfo": {"hasNextPage": False},
+        }}}}
+        rest = [{"number": 2300, "head": {"sha": HEAD}}, {"number": 2301, "head": {"sha": HEAD}}]
+        with patch.object(rsi, "_gh_paginate", side_effect=[rest, [], []]), patch.object(
+            rsi, "_gh_request", return_value=(graphql, {})
+        ):
+            snapshot = rsi.fetch_live_snapshot(rsi.DEFAULT_REPO, "test-token", max_pr_file_fetches=0)
+        by_num = {pr["number"]: pr for pr in snapshot["open_prs"]}
+        self.assertFalse(by_num[2300]["files_complete"])
+        self.assertFalse(by_num[2300]["independent_converged_head"])
+        self.assertEqual(by_num[2300]["high_impact_audit"], "UNKNOWN")
+        self.assertEqual(rsi.review_stage(by_num[2300]), "High-impact audit unknown")
+        # PR 2301 explicitly verified High-Impact, so it still converges even without file fetches.
+        self.assertTrue(by_num[2301]["independent_converged_head"])
+        self.assertEqual(by_num[2301]["high_impact_audit"], "VERIFIED")
+        self.assertEqual(rsi.review_stage(by_num[2301]), "Independent audit converged")
+
+        # Existing queue gates (approval, checks, labels, changes_requested) still take precedence over High-Impact states.
+        self.assertEqual(rsi.review_stage(dict(by_num[2300], approved_head=True)), "Recheck before merge")
+        self.assertEqual(rsi.review_stage(dict(by_num[2300], checks="RECHECK")), "Check CI")
+        self.assertEqual(rsi.review_stage(dict(by_num[2300], changes_requested=True)), "Changes requested")
+
+    def test_audit_verdict_enforces_40_hex_head_and_handles_indented_variants(self):
+        # Direct _audit_verdict() must reject short or non-hex head SHAs even when heading matches head.
+        for bad_head in ("abcdef0", "g" * 40, "A" * 40):
+            with self.subTest(bad_head=bad_head):
+                v1_bad = AUDIT.replace(HEAD, bad_head)
+                v2_bad = AUDIT_V2.replace(HEAD, bad_head)
+                self.assertEqual(rsi._audit_verdict(v1_bad, bad_head), "")
+                self.assertEqual(rsi._audit_verdict(v2_bad, bad_head), "")
+
+        # Table-driven Markdown indentation, alternate list markers, duplicate verdicts, and list-nested hidden blocks.
+        cases = [
+            ("v2 indented UNVERIFIED bullet", AUDIT_V2.replace("- **E**:", "  - **E**: UNVERIFIED — 待核\n- **E**:"), None),
+            ("v2 star BLOCK bullet", AUDIT_V2.replace("- **Safety**:", "* **Safety**: BLOCK — 有误\n- **Safety**:"), "CHANGES_REQUIRED"),
+            ("v2 plus BLOCK bullet", AUDIT_V2.replace("- **Intent**:", "+ **Intent**: BLOCK — 未满足\n- **Intent**:"), "CHANGES_REQUIRED"),
+            ("v2 indented opposite verdict", AUDIT_V2.replace("**VERDICT: CONVERGED**", "  VERDICT: CHANGES_REQUIRED\n**VERDICT: CONVERGED**"), "CHANGES_REQUIRED"),
+            ("v2 indented duplicate converged verdict", AUDIT_V2.replace("**VERDICT: CONVERGED**", "  **VERDICT: CONVERGED**\n**VERDICT: CONVERGED**"), ""),
+            ("v2 list-nested quote", AUDIT_V2.replace("**VERDICT: CONVERGED**", "- > quoted example\n\n**VERDICT: CONVERGED**"), ""),
+            ("v2 list-nested fence", AUDIT_V2.replace("**VERDICT: CONVERGED**", "- ```text\nexample\n```\n\n**VERDICT: CONVERGED**"), ""),
+            ("v2 list-continuation 4-space quote", AUDIT_V2.replace("**VERDICT: CONVERGED**", "- context\n    > note\n\n**VERDICT: CONVERGED**"), ""),
+            ("v2 list-continuation 4-space tilde fence", AUDIT_V2.replace("**VERDICT: CONVERGED**", "- context\n    ~~~text\n    example\n    ~~~\n\n**VERDICT: CONVERGED**"), ""),
+            ("v2 Micro-RSI list pre tag", AUDIT_V2_HIGH_IMPACT.replace("- 后续可将重复的相对链接校验下沉到公共测试辅助函数。", "- <pre>example</pre>"), ""),
+            ("v2 Micro-RSI ordered code tag", AUDIT_V2_HIGH_IMPACT.replace("- 后续可将重复的相对链接校验下沉到公共测试辅助函数。", "1. <code>example</code>"), ""),
+            ("v1 list pre tag", AUDIT.replace("**VERDICT: CONVERGED**", "- <pre>example</pre>\n\n**VERDICT: CONVERGED**"), ""),
+            ("v1 ordered code tag", AUDIT.replace("**VERDICT: CONVERGED**", "1. <code>example</code>\n\n**VERDICT: CONVERGED**"), ""),
+            ("v2 ordered list UNVERIFIED", AUDIT_V2.replace("- **E**:", "1. **E**: UNVERIFIED — 待核\n- **E**:"), None),
+            ("v2 no-space colon BLOCK", AUDIT_V2.replace("- **E**:", "- **E**:BLOCK — 有误\n- **E**:"), "CHANGES_REQUIRED"),
+            ("v2 quote directly above UNVERIFIED list item", f"### Independent PR Audit (`{HEAD}`)\n\n> note\n- **E**: UNVERIFIED — 待核", None),
+            ("v1 indented UNVERIFIED bullet", AUDIT.replace("- **Track 1", "  - **E**: UNVERIFIED — 待核\n- **Track 1"), None),
+            ("v1 star BLOCK bullet", AUDIT.replace("- **Track 1", "* **Safety**: BLOCK — 有误\n- **Track 1"), "CHANGES_REQUIRED"),
+            ("v1 ordered list UNVERIFIED", AUDIT.replace("- **Track 1", "1. **E**: UNVERIFIED — 待核\n- **Track 1"), None),
+            ("v1 no-space colon BLOCK", AUDIT.replace("- **Track 1", "- **E**:BLOCK — 有误\n- **Track 1"), "CHANGES_REQUIRED"),
+            ("v1 indented opposite verdict", AUDIT.replace("**VERDICT: CONVERGED**", "  VERDICT: CHANGES_REQUIRED\n**VERDICT: CONVERGED**"), "CHANGES_REQUIRED"),
+            ("4-space indented code block stays non-verdict", "    VERDICT: CHANGES_REQUIRED", ""),
+        ]
+        for label, body, expected in cases:
+            with self.subTest(case=label):
+                self.assertEqual(rsi._audit_verdict(body, HEAD), expected)
+
+        # Two-reviewer queue regression: quote directly before UNVERIFIED list item without blank line
+        # must remain unresolved and block convergence even when reviewer B submits a full PASS.
+        quoted_unverified_a = f"### Independent PR Audit (`{HEAD}`)\n\n> note\n- **E**: UNVERIFIED — 待核"
+        meta_q = rsi._review_metadata(
+            self.node(self.review(login="a", body=quoted_unverified_a), self.review(login="b", body=AUDIT_V2_HIGH_IMPACT)),
+            files=["docs/ROADMAP.md"],
+            files_complete=True,
+        )
+        self.assertFalse(meta_q["independent_converged_head"])
+        self.assertEqual(rsi.review_stage(meta_q), "Independent review")
+
+    def test_per_reviewer_high_impact_clearance_and_mixed_v1_v2(self):
+        unverified_a = AUDIT_V2.replace(
+            "- **Intent**: PASS — 对照需求说明并独立复验正反输入通过。",
+            "- **Intent**: UNVERIFIED — 尚缺证据。",
+        )
+        # Scenario: A raises UNVERIFIED -> B submits full High-Impact V2 -> A submits V2 omitting High-Impact.
+        # Must remain unresolved for BOTH known high-impact paths AND incomplete file fetches.
+        seq_missing_hi = self.node(
+            self.review(login="a", body=unverified_a),
+            self.review(login="b", body=AUDIT_V2_HIGH_IMPACT),
+            self.review(login="a", body=AUDIT_V2),
+        )
+        for files, complete in (
+            ([".agents/skills/lean-cn-law-pr-review/SKILL.md"], True),
+            ([], False),
+        ):
+            with self.subTest(files=files, complete=complete):
+                meta = rsi._review_metadata(seq_missing_hi, files=files, files_complete=complete)
+                self.assertFalse(meta["independent_converged_head"])
+                self.assertEqual(rsi.review_stage(meta), "Independent review")
+
+        # On a known non-high-impact PR, A's ordinary V2 DOES clear A's UNVERIFIED.
+        meta_non_hi = rsi._review_metadata(seq_missing_hi, files=["docs/ROADMAP.md"], files_complete=True)
+        self.assertTrue(meta_non_hi["independent_converged_head"])
+        self.assertEqual(rsi.review_stage(meta_non_hi), "Independent audit converged")
+
+        # On a high-impact PR (or unknown files), A clears their objection ONLY after submitting High-Impact V2.
+        seq_cleared = self.node(
+            self.review(login="a", body=unverified_a),
+            self.review(login="b", body=AUDIT_V2_HIGH_IMPACT),
+            self.review(login="a", body=AUDIT_V2_HIGH_IMPACT),
+        )
+        for files, complete in (
+            ([".agents/skills/lean-cn-law-pr-review/SKILL.md"], True),
+            ([], False),
+        ):
+            with self.subTest(cleared_files=files, complete=complete):
+                meta = rsi._review_metadata(seq_cleared, files=files, files_complete=complete)
+                self.assertTrue(meta["independent_converged_head"])
+                self.assertEqual(meta["high_impact_audit"], "VERIFIED")
+                self.assertEqual(rsi.review_stage(meta), "Independent audit converged")
+
+        # Mixed V1 + V2: A raises V1 CHANGES_REQUIRED, then A submits V2 omitting High-Impact on high-impact PR -> still blocked!
+        v1_objection = AUDIT.replace("VERDICT: CONVERGED", "VERDICT: CHANGES_REQUIRED")
+        mixed_blocked = self.node(
+            self.review(login="a", body=v1_objection),
+            self.review(login="b", body=AUDIT),
+            self.review(login="a", body=AUDIT_V2),
+        )
+        meta_mixed_blocked = rsi._review_metadata(
+            mixed_blocked, files=[".github/workflows/ci.yml"], files_complete=True
+        )
+        self.assertFalse(meta_mixed_blocked["independent_converged_head"])
+
+        # V1 CANNOT downgrade/clear A's earlier V2 High-Impact/UNVERIFIED objection on high-impact or unknown-files PR.
+        v2_hi_unverified = AUDIT_V2_HIGH_IMPACT.replace(
+            "- **High-Impact**: PASS — 已核对在途开放 PR 路径重叠与过渡兼容性。",
+            "- **High-Impact**: UNVERIFIED — 尚待核对在途 PR。",
+        )
+        seq_v1_downgrade = self.node(
+            self.review(login="a", body=v2_hi_unverified),
+            self.review(login="b", body=AUDIT_V2_HIGH_IMPACT),
+            self.review(login="a", body=AUDIT),
+        )
+        for files, complete in (
+            ([".agents/skills/lean-cn-law-pr-review/SKILL.md"], True),
+            ([], False),
+        ):
+            with self.subTest(v1_downgrade_files=files, complete=complete):
+                meta = rsi._review_metadata(seq_v1_downgrade, files=files, files_complete=complete)
+                self.assertFalse(meta["independent_converged_head"])
+                self.assertEqual(rsi.review_stage(meta), "Independent review")
+
+        # Also verify end-to-end via fetch_live_snapshot for both Skills path and budget=0.
+        graphql = {"data": {"repository": {"pullRequests": {"nodes": [seq_v1_downgrade], "pageInfo": {"hasNextPage": False}}}}}
+        rest = [{"number": 2300, "head": {"sha": HEAD}}]
+        for budget, fetched in ((1, [".agents/skills/lean-cn-law-pr-review/SKILL.md"]), (0, [])):
+            with self.subTest(budget=budget, fetched=fetched):
+                with patch.object(rsi, "_gh_paginate", side_effect=[rest, [], []]), patch.object(
+                    rsi, "_gh_request", return_value=(graphql, {})
+                ), patch.object(rsi, "fetch_pr_files", return_value=fetched):
+                    snap = rsi.fetch_live_snapshot(rsi.DEFAULT_REPO, "test-token", max_pr_file_fetches=budget)
+                pr = snap["open_prs"][0]
+                self.assertFalse(pr["independent_converged_head"])
+                self.assertEqual(rsi.review_stage(pr), "Independent review")
+
+        # Mixed V1 + V2 without objections converges cleanly.
+        mixed_ok = self.node(
+            self.review(login="a", body=AUDIT),
+            self.review(login="b", body=AUDIT_V2),
+        )
+        meta_mixed_ok = rsi._review_metadata(mixed_ok, files=["docs/ROADMAP.md"], files_complete=True)
+        self.assertTrue(meta_mixed_ok["independent_converged_head"])
+        self.assertEqual(rsi.review_stage(meta_mixed_ok), "Independent audit converged")
+
+    def test_file_fetch_budget_boundary_40_vs_41(self):
+        # PR #40 gets its files fetched (non-high-impact -> converged); PR #41 exceeds budget -> UNKNOWN.
+        pr_nums = list(range(1, 42))
+        nodes = [dict(self.node(self.review(body=AUDIT_V2)), number=n) for n in pr_nums]
+        graphql = {"data": {"repository": {"pullRequests": {"nodes": nodes, "pageInfo": {"hasNextPage": False}}}}}
+        rest = [{"number": n, "head": {"sha": HEAD}} for n in pr_nums]
+        with patch.object(rsi, "_gh_paginate", side_effect=[rest, [], []]), patch.object(
+            rsi, "_gh_request", return_value=(graphql, {})
+        ), patch.object(rsi, "fetch_pr_files", return_value=["docs/ROADMAP.md"]):
+            snapshot = rsi.fetch_live_snapshot(rsi.DEFAULT_REPO, "test-token", max_pr_file_fetches=40)
+        by_num = {pr["number"]: pr for pr in snapshot["open_prs"]}
+        self.assertTrue(by_num[40]["files_complete"])
+        self.assertTrue(by_num[40]["independent_converged_head"])
+        self.assertEqual(rsi.review_stage(by_num[40]), "Independent audit converged")
+        self.assertFalse(by_num[41]["files_complete"])
+        self.assertFalse(by_num[41]["independent_converged_head"])
+        self.assertEqual(by_num[41]["high_impact_audit"], "UNKNOWN")
+        self.assertEqual(rsi.review_stage(by_num[41]), "High-impact audit unknown")
+
+    def test_stale_cr_deadlock_detected_fail_closed_without_weakening_review_stage(self):
+        stale_cr = self.review(login="old-reviewer", state="CHANGES_REQUESTED", head=OLD, body="")
+        stale_cr["submittedAt"] = "2026-12-14T10:00:00Z"
+
+        def make_node(*reviews, opinions=None, threads=None, threads_truncated=False, head_date="2026-12-15T12:00:00Z"):
+            node = self.node(*reviews)
+            node["latestOpinionatedReviews"]["nodes"] = list(opinions or [])
+            node["reviewThreads"] = {
+                "pageInfo": {"hasNextPage": threads_truncated},
+                "nodes": list(threads or []),
+            }
+            node["commits"]["nodes"][0]["commit"]["oid"] = HEAD
+            node["commits"]["nodes"][0]["commit"]["committedDate"] = head_date
+            return node
+
+        # 1. V1 converged on current HEAD + stale old-SHA CR + 0 unresolved threads -> Bucket 1, review_stage stays blocked
+        node_v1 = make_node(self.review(login="r2", body=AUDIT), opinions=[stale_cr], threads=[{"isResolved": True}])
+        meta_v1 = rsi._review_metadata(node_v1, files=["docs/ROADMAP.md"], files_complete=True)
+        self.assertFalse(meta_v1["independent_converged_head"])
+        self.assertEqual(rsi.review_stage(meta_v1), "Changes requested")
+        self.assertTrue(meta_v1["stale_changes_requested_only"])
+        self.assertTrue(meta_v1["current_head_audit_converged"])
+        self.assertFalse(meta_v1["has_current_head_objection"])
+        self.assertEqual(meta_v1["unresolved_review_threads"], 0)
+        self.assertEqual(meta_v1["latest_changes_requested_at"], "2026-12-14T10:00:00Z")
+        self.assertEqual(meta_v1["head_revised_at"], "2026-12-15T12:00:00Z")
+
+        # 2. V2 converged on non-high-impact path vs missing High-Impact on high-impact path
+        node_v2 = make_node(self.review(login="r2", body=AUDIT_V2), opinions=[stale_cr])
+        meta_v2_ok = rsi._review_metadata(node_v2, files=["docs/ROADMAP.md"], files_complete=True)
+        self.assertTrue(meta_v2_ok["current_head_audit_converged"])
+        meta_v2_hi_missing = rsi._review_metadata(node_v2, files=[".github/workflows/ci.yml"], files_complete=True)
+        self.assertFalse(meta_v2_hi_missing["current_head_audit_converged"])
+        meta_v2_unknown_files = rsi._review_metadata(node_v2, files=[], files_complete=False)
+        self.assertFalse(meta_v2_unknown_files["current_head_audit_converged"])
+
+        # 3. Formal APPROVED on current HEAD + stale old-SHA CR -> Bucket 1
+        head_approval = self.review(login="r2", state="APPROVED", head=HEAD, body="")
+        node_approved = make_node(opinions=[stale_cr, head_approval])
+        meta_approved = rsi._review_metadata(node_approved)
+        self.assertTrue(meta_approved["approved_head"])
+        self.assertTrue(meta_approved["stale_changes_requested_only"])
+        self.assertFalse(meta_approved["has_current_head_objection"])
+
+        # Verify through compute_rsi_metrics
+        snap = {
+            "repo": "other/repo",
+            "generated_at": "2026-12-16T12:00:00Z",
+            "open_prs": [
+                {"number": 1, "draft": False, "author": "a", "labels": [], **meta_v1},
+                {"number": 2, "draft": False, "author": "a", "labels": [], **meta_v2_ok},
+                {"number": 3, "draft": False, "author": "a", "labels": [], **meta_v2_hi_missing},
+                {"number": 4, "draft": False, "author": "a", "labels": [], **meta_v2_unknown_files},
+                {"number": 5, "draft": False, "author": "a", "labels": [], **meta_approved},
+            ],
+        }
+        metrics = rsi.compute_rsi_metrics(snap)
+        self.assertEqual(metrics.backlog_triage["converged_blocked_by_stale_cr"], [1, 2, 5])
+        # PRs already converged/approved on HEAD must not also appear as waiting for re-review;
+        # PRs 3 & 4 lack valid convergence so they still wait for re-review (>12h since 2026-12-15T12:00Z).
+        self.assertEqual(metrics.backlog_triage["author_revised_waiting_rereview"], [3, 4])
+
+        # 4. Fail-closed negative controls must NEVER enter converged_blocked_by_stale_cr
+        current_head_cr = self.review(login="r3", state="CHANGES_REQUESTED", head=HEAD, body="")
+        missing_sha_cr = dict(stale_cr, commit=None)
+        bot_head_cr = self.review(login="ci-bot", kind="Bot", state="CHANGES_REQUESTED", head=HEAD, body="")
+        head_objection = self.review(login="r3", body=AUDIT_V2.replace("- **Safety**: PASS", "- **Safety**: BLOCK"))
+        neg_nodes = [
+            ("CR on current HEAD", make_node(self.review(login="r2", body=AUDIT), opinions=[current_head_cr])),
+            ("CR with missing commit SHA", make_node(self.review(login="r2", body=AUDIT), opinions=[missing_sha_cr])),
+            ("Bot CR on current HEAD", make_node(opinions=[stale_cr, head_approval, bot_head_cr])),
+            ("Current-HEAD BLOCK objection", make_node(self.review(login="r2", body=AUDIT), head_objection, opinions=[stale_cr, head_approval])),
+            ("Unresolved review thread", make_node(self.review(login="r2", body=AUDIT), opinions=[stale_cr], threads=[{"isResolved": False}])),
+            ("Truncated reviewThreads", make_node(self.review(login="r2", body=AUDIT), opinions=[stale_cr], threads_truncated=True)),
+            ("Self-authored VERDICT: CONVERGED", make_node(self.review(login="Sample-Author", body=AUDIT), opinions=[stale_cr])),
+        ]
+        for key in ("review_threads_complete", "unresolved_review_threads", "has_current_head_objection"):
+            with self.subTest(missing=key):
+                row = dict(snap["open_prs"][0])
+                row.pop(key)
+                partial = rsi.compute_rsi_metrics({**snap, "open_prs": [row]})
+                self.assertEqual(partial.backlog_triage["converged_blocked_by_stale_cr"], [])
+
+        missing_time = dict(stale_cr)
+        missing_time.pop("submittedAt")
+        for opinion in (missing_time, dict(stale_cr, submittedAt="invalid"), dict(stale_cr, submittedAt="2026-12-14")):
+            with self.subTest(cr=opinion):
+                unknown = rsi._review_metadata(make_node(opinions=[stale_cr, dict(
+                    opinion, author={"__typename": "User", "login": "other-reviewer"}
+                )]))
+                partial = rsi.compute_rsi_metrics({**snap, "open_prs": [{"number": 6, **unknown}]})
+                self.assertEqual(partial.backlog_triage["author_revised_waiting_rereview"], [])
+                self.assertEqual(rsi.review_stage(unknown), "Changes requested")
+
+        neg_nodes.append(("Unknown review thread", make_node(opinions=[stale_cr, head_approval], threads=[None])))
+        no_threads = make_node(opinions=[stale_cr, head_approval])
+        no_threads.pop("reviewThreads")
+        neg_nodes.append(("Missing reviewThreads", no_threads))
+
+        for oid in (OLD, None):
+            wrong_ci = make_node(opinions=[stale_cr, head_approval])
+            wrong_ci["commits"]["nodes"][0]["commit"]["oid"] = oid
+            neg_nodes.append((f"CI not bound to HEAD: {oid}", wrong_ci))
+
+        abbreviated = dict(stale_cr, commit={"oid": HEAD[:8]})
+        neg_nodes.append(("Abbreviated CR commit", make_node(opinions=[abbreviated, head_approval])))
+        unknown_page = make_node(opinions=[stale_cr, head_approval])
+        unknown_page["commits"]["nodes"][0]["commit"]["statusCheckRollup"]["contexts"].pop("pageInfo")
+        neg_nodes.append(("Unknown CI pagination", unknown_page))
+
+        for nodes in (None, [None]):
+            incomplete = make_node(opinions=[stale_cr, head_approval])
+            if nodes is None:
+                incomplete["reviews"].pop("nodes")
+            else:
+                incomplete["reviews"]["nodes"] = nodes
+            neg_nodes.append((f"Incomplete review history: {nodes}", incomplete))
+
+        with self.subTest(case="Local date is not a revision timestamp"):
+            undated = rsi._review_metadata(make_node(opinions=[stale_cr], head_date="2026-12-15"))
+            self.assertNotIn("head_revised_at", undated)
+
+        # Also test truncated latestOpinionatedReviews and truncated reviews
+        trunc_op = make_node(self.review(login="r2", body=AUDIT), opinions=[stale_cr])
+        trunc_op["latestOpinionatedReviews"]["pageInfo"]["hasNextPage"] = True
+        neg_nodes.append(("Truncated latestOpinionatedReviews", trunc_op))
+        trunc_rev = make_node(self.review(login="r2", body=AUDIT), opinions=[stale_cr, head_approval])
+        trunc_rev["reviews"]["pageInfo"]["hasPreviousPage"] = True
+        neg_nodes.append(("Truncated reviews", trunc_rev))
+
+        for label, neg_node in neg_nodes:
+            with self.subTest(case=label):
+                meta = rsi._review_metadata(neg_node, files=["docs/ROADMAP.md"], files_complete=True)
+                m = rsi.compute_rsi_metrics({
+                    "repo": "other/repo",
+                    "generated_at": "2026-12-16T12:00:00Z",
+                    "open_prs": [{"number": 99, "draft": False, "author": "sample-author", "labels": [], **meta}],
+                })
+                self.assertEqual(m.backlog_triage["converged_blocked_by_stale_cr"], [])
