@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-17 · 跨学科社区最宽松平等署名原则（恢复 Issue / Discussion / 评论全渠道纳入贡献者墙）
+
+- **主导/共识**：`@YinkaiYu` 明确长期治理原则（回退 [PR #2358](https://github.com/lean-cn-law/lean-cn-law/pull/2358) 对贡献者墙采集范围的收窄并向 `@maix00` 同步说明）
+- **决定**：
+  1. **采用跨学科最宽松平等署名标准**：本社区属于法学与形式化验证深度交叉的公益开源共同体，许多仅参与法学复核、条文勘误与法理辨析的学者、律师和实务工作者并不写代码或提 PR，而是仅通过 **Issue、GitHub Discussions 或公开评论**贡献极高价值的专业判断（如此前由 Discussion 提出的“法律术语相对性”洞察）。因此，本社区不沿用常规软件工程仓库“仅认代码与 PR”的署名门槛，坚持以**最宽松的平等署名标准**尊重每一次真实人类公开参与：提交、共同作者、PR（含未合入）、PR 评审与逐行/会话评论、提交评论、**Issue 发起与评论、GitHub Discussions 发帖/评论/嵌套回复**以及公开 Project #1 卡片创建者与草稿作者，一律同等纳入贡献者墙（按用户名字母序展示，仅过滤机器人与明确排除的自动化账号）。
+  2. **恢复全渠道采集与历史署名保护**：恢复 `scripts/sync_contributors.py` 对 Issue、评论与 Discussions 的完整采集逻辑及看板临时不可用时的历史署名保留机制，同步恢复 `.github/workflows/contributors.yml`、双语 `CONTRIBUTING*.md`、`docs/{,en/}maintainer-playbook.md`、站点渲染文档及单元测试，并重新同步完整贡献者名单；今后不得单方面按纯软件工程口径收窄自动署名范围。
+- **理由 / 适用范围**：确保非代码型法学与跨学科贡献者获得与代码开发者完全平等的公开致谢，避免因套用常规开源工程习惯误删关键法学参与者。适用于 `scripts/sync_contributors.py`、`.github/workflows/contributors.yml`、`CONTRIBUTING*.md`、`docs/{,en/}maintainer-playbook.md`、`site/assets/contributors.json` 及双语 `README*.md`。
+- **出处**：回退并取代 [PR #2358](https://github.com/lean-cn-law/lean-cn-law/pull/2358)，详见恢复与原则固化 [PR #2377](https://github.com/lean-cn-law/lean-cn-law/pull/2377)
+
 ## 2026-12-16 · 全仓人类可读性、反 AI 自造黑话体检复盘与永久 CI 防退化护栏
 
 - **主导/共识**：仓库深度可读性专项体检与治理共识（余荫铠 `@YinkaiYu` 发起专项要求，经四批 PR 分层落实并由独立审查者逐批收敛）
@@ -14,6 +23,7 @@
   2. **写作规范与独立审查双保险**：在 `.agents/skills/lean-cn-law-clear-writing/SKILL.md` 固化“读者意识与反 AI 自造黑话红线”，并在 `.agents/skills/lean-cn-law-pr-review/tracks/{governance,publishing,semantics}.md` 将反黑话、零裸 JSON、零裸代码枚举与表单-脚本同步契约列为必查项。
   3. **确定性 CI 防退化测试（同时覆盖全量与纯文档快速 CI）**：新增 [`scripts/tests/test_human_readability.py`](../scripts/tests/test_human_readability.py) 并接入 `.github/workflows/ci.yml`（同时在 `verify-regressions` 全量回归与 `docs_only` 快速通道运行，由 `test_ci_scope.py` 锁定不可误删），持续拦截：① 台账 JSON 中的原始 JSON 字符串与内部黑话；② 官网页面、入口文档与路线图/状态页中的内部黑话与过时硬编码技能数；③ 法学复核表单与法学复核技能第四节中的英文代码枚举；④ `.agents/skills/README.md` 漏登新技能目录；⑤ 入口 `SKILL.md` 超过 160 行渐进式披露预算；⑥ 核心文档与 Skills 中的 CommonMark `**...**` 标点粘连渲染错误。
   4. **表单—分流脚本契约测试**：在 `scripts/tests/test_triage_and_rsi.py` 中直接读取 `.github/ISSUE_TEMPLATE/*.yml` 验证 `repo_rsi_digest.classify_issue()`，防止后续优化表单可读性时静默破坏自动标签分流。
+  5. **私聊语境防火墙与发稿前冷读清洗闸门（2026-12-17 补充加固）**：复盘 PR 正文将私聊临时菜单代号（如孤立的“方案 A / 方案 1”）惯性带入公开文本的问题后，在 `.agents/skills/lean-cn-law-clear-writing/SKILL.md` 新增独立「私聊语境防火墙」与「外发前硬闸门」，联动 `lean-cn-law-formalize`、`lean-cn-law-pr-review`（含 `publishing`/`governance` 专项）、`lean-cn-law-start`、`.github/PULL_REQUEST_TEMPLATE.md` 与 `.agents/skills/README.md` 回放表；同步清理本文件历史标题中的孤立代号，并在 `scripts/tests/test_human_readability.py` 扩展中文孤立方案代号/会话指示词拦截、`docs/decisions.md` 标题检查及 `--check-draft` 发稿前确定性预检能力。
 - **理由 / 适用范围**：确保项目在高度 AI 协同的节奏下长期保持“人类看得懂、法学界用得上、新 Agent 接得住”，从机制上根治 AI 自造黑话回潮。适用于全仓面向人类与 Agent 的文档、表单、官网生成脚本、`.agents/skills/` 与 `.github/workflows/ci.yml`。
 - **出处**：[PR #2295](https://github.com/lean-cn-law/lean-cn-law/pull/2295)、[PR #2296](https://github.com/lean-cn-law/lean-cn-law/pull/2296)、[PR #2297](https://github.com/lean-cn-law/lean-cn-law/pull/2297)、[PR #2298](https://github.com/lean-cn-law/lean-cn-law/pull/2298)
 
@@ -82,7 +92,7 @@
 - **理由 / 适用范围**：以编译期确定性元数据杜绝“只写注释不绑定法源、同法复制版本函数、静默吞掉条款边界”等形式化漂移。适用于全部新增与修改的 `CnLaw/Semantics/` 模块及 `scripts/check_semantics_conformance.py`。
 - **出处**：[PR #1847](https://github.com/lean-cn-law/lean-cn-law/pull/1847)、[PR #1864](https://github.com/lean-cn-law/lean-cn-law/pull/1864)、[PR #2049](https://github.com/lean-cn-law/lean-cn-law/pull/2049)、[PR #2073](https://github.com/lean-cn-law/lean-cn-law/pull/2073)、[PR #2001](https://github.com/lean-cn-law/lean-cn-law/pull/2001)
 
-## 2026-12-13 · 深度语义覆盖进度条准入红线（方案 A，防范古德哈特定律）
+## 2026-12-13 · 深度语义覆盖进度条准入红线（仅计实质多要件模型，防范古德哈特定律）
 
 - **主导/共识**：`@YinkaiYu` 结合 [PR #1755](https://github.com/lean-cn-law/lean-cn-law/pull/1755) 社区讨论确认
 - **决定**：首页与仪表盘的全国性法律深度语义建模进度条（`data/semantic_coverage/`）**仅统计具备实质多要件或完整条文逻辑的深度 Lean 4 模型**，绝不将单句定额罚款模板或薄壳占位文件计入主进度条；批量单条数值校验（如 `#1771`）作为独立辅助核验子轨归档，待升级为实质建模后再计入主进度条。
