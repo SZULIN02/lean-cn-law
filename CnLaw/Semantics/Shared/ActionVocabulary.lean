@@ -20,12 +20,15 @@ inductive Action where
   | divide | prepare | execute | protect | guarantee | represent | conduct
   | receive | dispatch | recall | announce | mobilize | pardon | succeed | actTemporarily
   | preside | convene | assist | beResponsible | report | research | deliberate | draft
+  | encroach | misappropriate | withhold
   | comply | preserveSecret | contact | hear | convey | serve | speak | vote
   | establish | organize | train | assess | reward | discipline | abrogate | award
+  | forge | fraudulentlyClaim | sell
   | conclude | takeMeasure | pass | request | mediate
   | exerciseAuthority | exerciseDelegatedAuthority | takeOffice
   | cooperate | constrain | divideResponsibility | exerciseLegislativePower | electReplacement | receiveDefense | translate | useLanguageInProceedings
   | postpone | extend
+  | suspendPayment | withholdPayment | appropriate | divert
   deriving DecidableEq, Repr
 
 /-- 只在调用者明示的有限前缀中选择唯一最长词组。复合表达的原子词项
