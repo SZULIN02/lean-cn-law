@@ -1,3 +1,5 @@
+import CnLaw.Kernel.Basic
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Interpretation
 
 /-!
@@ -29,33 +31,36 @@ import CnLaw.Kernel.Interpretation
 
 namespace CnLaw.Semantics.PrivateFund
 
+open CnLaw
+
 /-! ## 一、门槛常量（单位：元） -/
 
 /-- 第十二条：投资于单只私募基金的金额不低于一百万元。 -/
-def subscriptionFloor : Nat := 1000000
+@[legal_model] def subscriptionFloor : Nat := 1000000
 
 /-- 第十二条第一项：单位净资产不低于一千万元。 -/
-def entityNetWorthFloor : Nat := 10000000
+@[legal_model] def entityNetWorthFloor : Nat := 10000000
 
 /-- 第十二条第二项：个人金融资产不低于三百万元。 -/
-def individualFinAssetsFloor : Nat := 3000000
+@[legal_model] def individualFinAssetsFloor : Nat := 3000000
 
 /-- 第十二条第二项：个人最近三年年均收入不低于五十万元。 -/
-def individualIncomeFloor : Nat := 500000
+@[legal_model] def individualIncomeFloor : Nat := 500000
 
 /-- 第八十七条：合格投资者累计不得超过二百人。 -/
-def investorCeiling : Nat := 200
+@[legal_model] def investorCeiling : Nat := 200
 
 /-! ## 二、投资者与合格性判定 -/
 
 /-- 投资者身份。《暂行办法》对单位与个人设不同口径。 -/
+@[legal_auxiliary "投资者为单位或个人的输入身份二分编码，具体法律判断由 statutory 等模型承担"]
 inductive Kind where
   | entity
   | individual
   deriving DecidableEq, Repr
 
 /-- 第十三条列举的四类"视为合格投资者"。 -/
-inductive DeemedKind where
+@[legal_model, legal_non_action] inductive DeemedKind where
   /-- 第（一）项：社会保障基金、企业年金等养老基金，慈善基金等社会公益基金。 -/
   | pensionOrCharity
   /-- 第（二）项：依法设立并在基金业协会备案的投资计划。 -/
@@ -66,9 +71,31 @@ inductive DeemedKind where
   | otherByCSRC
   deriving DecidableEq, Repr
 
+/-- 第十三条第一款四类视为合格投资者的原文词项与构造子映射。 -/
+@[legal_model] def deemedScope : LegalModel (List DeemedKind) :=
+  ⟨{ source := ⟨⟨.pending "private_fund_interim_measures" "私募投资基金监督管理暂行办法",
+         "2014-08-21", ArticleId.ordinary 13, "0"⟩,
+       "第十三条 下列投资者视为合格投资者：\n（一）社会保障基金、企业年金等养老基金，慈善基金等社会公益基金；\n（二）依法设立并在基金业协会备案的投资计划；\n（三）投资于所管理私募基金的私募基金管理人及其从业人员；\n（四）中国证监会规定的其他投资者。\n以合伙企业、契约等非法人形式，通过汇集多数投资者的资金直接或者间接投资于私募基金的，私募基金管理人或者私募基金销售机构应当穿透核查最终投资者是否为合格投资者，并合并计算投资者人数。\n但是，符合本条第（一）、（二）、（四）项规定的投资者投资私募基金的，不再穿透核查最终投资者是否为合格投资者和合并计算投资者人数。"⟩
+     methods := [.literal, .systematic]
+     conclusion := "第十三条第一款列举四类视为合格投资者的主体。"
+     scopeNote := "只映射四类列举投资者，不判断个案是否满足各项实质条件。"
+     assumptions := ["第十三条第二款仅豁免第（一）（二）（四）项的穿透核查与合并计算。"]
+     externalFacts := ["投资者是否属于所列养老基金、公益基金、备案投资计划、管理人及其从业人员或证监会规定的其他投资者。"] },
+   [.pensionOrCharity, .filedPlan, .managerAndStaff, .otherByCSRC]⟩
+
+@[legal_model] def deemedMapping : LegalModel.EnumerationMapping deemedScope :=
+  { entries := [("社会保障基金、企业年金等养老基金，慈善基金等社会公益基金", [.pensionOrCharity]),
+                ("依法设立并在基金业协会备案的投资计划", [.filedPlan]),
+                ("投资于所管理私募基金的私募基金管理人及其从业人员", [.managerAndStaff]),
+                ("中国证监会规定的其他投资者", [.otherByCSRC])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
 /-- 一名投资者在单只基金上的可核对事实。金额、净资产、金融资产、年均收入都由外部核实，
 模型不负责判断它们的真实性（第十六条至第十八条的问卷与承诺程序不在本模块内）。 -/
-structure Investor where
+@[legal_model] structure Investor where
   /-- 单位还是个人。 -/
   kind : Kind
   /-- 投资于单只私募基金的金额。 -/
@@ -84,16 +111,16 @@ structure Investor where
   deriving DecidableEq, Repr
 
 /-- 单位要件：净资产不低于一千万元。 -/
-abbrev entityStandard (i : Investor) : Prop :=
+@[legal_model] abbrev entityStandard (i : Investor) : Prop :=
   i.kind = Kind.entity ∧ entityNetWorthFloor ≤ i.netWorth
 
 /-- 个人要件：金融资产不低于三百万元，**或者**最近三年年均收入不低于五十万元。 -/
-abbrev individualStandard (i : Investor) : Prop :=
+@[legal_model] abbrev individualStandard (i : Investor) : Prop :=
   i.kind = Kind.individual ∧
     (individualFinAssetsFloor ≤ i.finAssets ∨ individualIncomeFloor ≤ i.income3yAvg)
 
 /-- 第十二条的三要件：认购金额不低于一百万元，**且**满足单位或个人资产口径。 -/
-abbrev statutory (i : Investor) : Prop :=
+@[legal_model] abbrev statutory (i : Investor) : Prop :=
   subscriptionFloor ≤ i.amount ∧ (entityStandard i ∨ individualStandard i)
 
 /-- 第八十七条的三要件与第十二条的对应：金额、资产或收入两项落到可计算的门槛上，风险识别
@@ -112,11 +139,13 @@ theorem standards_exclusive (i : Investor) : ¬ (entityStandard i ∧ individual
   exact Kind.noConfusion (h.1.1.symm.trans h.2.1)
 
 /-- 净资产充足的单位。 -/
+@[legal_auxiliary "构造净资产充足单位的测试辅助构造器"]
 def richEntity (amount : Nat) : Investor :=
   { kind := Kind.entity, amount := amount, netWorth := 50000000
     finAssets := 0, income3yAvg := 0, deemed := none }
 
 /-- 给定金额、金融资产与年均收入的个人。 -/
+@[legal_auxiliary "按金额、金融资产与年均收入构造个人投资者的测试辅助构造器"]
 def person (amount finAssets income3yAvg : Nat) : Investor :=
   { kind := Kind.individual, amount := amount, netWorth := 0
     finAssets := finAssets, income3yAvg := income3yAvg, deemed := none }
@@ -167,8 +196,10 @@ theorem entity_fin_assets_irrelevant :
 /-! ## 四、"近三年年均"不是任何单一年度 -/
 
 /-- 三年收入分别八十万、二十万、二十万，年均四十万元。 -/
+@[legal_auxiliary "三年收入算术平均的技术计算辅助函数"]
 def avg3 (a b c : Nat) : Nat := (a + b + c) / 3
 
+@[legal_auxiliary "纯算术等式，不单独构成法律判断"]
 theorem avg3_lumpy : avg3 800000 200000 200000 = 400000 := by
   decide
 
@@ -184,7 +215,7 @@ theorem avg3_even_ok : statutory (person 1000000 0 (avg3 600000 500000 400000)) 
 /-! ## 五、二百人是单只基金口径 -/
 
 /-- 人数上限：不超过二百人。 -/
-abbrev withinCeiling (n : Nat) : Prop := n ≤ investorCeiling
+@[legal_model] abbrev withinCeiling (n : Nat) : Prop := n ≤ investorCeiling
 
 theorem ceiling_iff (n : Nat) : withinCeiling n ↔ n ≤ 200 :=
   Iff.rfl
@@ -204,6 +235,7 @@ theorem deemed_not_exempt_from_ceiling : ¬ withinCeiling 201 := by
 /-! ## 六、二百人不是所有组织形式的上限 -/
 
 /-- 私募基金的组织形式。 -/
+@[legal_auxiliary "按契约型、有限合伙型、有限责任公司型选择适用人数上限的输入编码，具体人数判断由 ceilingFor 承担"]
 inductive FundForm where
   /-- 契约型：适用《证券投资基金法》第八十七条。 -/
   | contractual
@@ -215,13 +247,13 @@ inductive FundForm where
 
 /-- 第十一条所谓"法律规定的特定数量"随组织形式变化：契约型二百人，有限合伙与有限责任公司
 都是五十人。 -/
-def ceilingFor : FundForm → Nat
+@[legal_model] def ceilingFor : FundForm → Nat
   | FundForm.contractual => 200
   | FundForm.limitedPartnership => 50
   | FundForm.limitedLiabilityCompany => 50
 
 /-- 按组织形式适用的人数上限。 -/
-abbrev withinForm (f : FundForm) (n : Nat) : Prop := n ≤ ceilingFor f
+@[legal_model] abbrev withinForm (f : FundForm) (n : Nat) : Prop := n ≤ ceilingFor f
 
 theorem contractual_ceiling : ceilingFor FundForm.contractual = 200 := rfl
 
@@ -244,7 +276,7 @@ theorem ceiling_is_form_relative :
 
 /-- 一个非法人载体汇集 `m` 名最终投资者。穿透核查并合并计算时人数按 `m` 计，不穿透时按一名
 投资者计（第十三条第二款）。 -/
-def pooledCount (m : Nat) (penetrate : Bool) : Nat :=
+@[legal_model] def pooledCount (m : Nat) (penetrate : Bool) : Nat :=
   if penetrate then m else 1
 
 theorem pooled_fifty : pooledCount 50 true = 50 := by
@@ -265,8 +297,10 @@ theorem penetration_capacity : ¬ withinCeiling (investorCeiling * 50) := by
   decide
 
 /-- 同一融资项目下设 `fundCount` 只基金、每只二百人时的合计人数。 -/
+@[legal_auxiliary "计算多只基金合计人数的算术辅助函数"]
 def splitTotal (fundCount perFund : Nat) : Nat := fundCount * perFund
 
+@[legal_auxiliary "纯算术等式，不单独构成法律判断"]
 theorem split_two_funds : splitTotal 2 200 = 400 := by
   decide
 
@@ -282,8 +316,10 @@ theorem per_fund_ok_total_bad :
   decide
 
 /-- 把一百万元份额均分十份后的每份金额。 -/
+@[legal_auxiliary "计算份额均分数的算术辅助函数"]
 def splitShare (total parts : Nat) : Nat := total / parts
 
+@[legal_auxiliary "纯算术等式，不单独构成法律判断"]
 theorem split_ten : splitShare 1000000 10 = 100000 := by
   decide
 
@@ -292,7 +328,7 @@ theorem split_share_below_floor : ¬ statutory (person (splitShare 1000000 10) 5
   decide
 
 /-- 一名持有人退出、`k` 名受让人进入后的人数。 -/
-def afterTransfer (n k : Nat) : Nat := n - 1 + k
+@[legal_model] def afterTransfer (n k : Nat) : Nat := n - 1 + k
 
 /-- 一对一转让不改变人数，第十一条第二款的人数条件自动满足。 -/
 theorem transfer_one_keeps_count (n : Nat) (h : 1 ≤ n) : afterTransfer n 1 = n := by
@@ -308,7 +344,7 @@ theorem transfer_two_below_ok : withinCeiling (afterTransfer 199 2) := by
   decide
 
 /-- 第十一条第二款的转让条件：受让人须为合格投资者，且转让后人数合规。 -/
-abbrev transferOK (buyer : Investor) (n k : Nat) : Prop :=
+@[legal_model] abbrev transferOK (buyer : Investor) (n k : Nat) : Prop :=
   statutory buyer ∧ withinCeiling (afterTransfer n k)
 
 /-- 合格的受让人、一对一转让：成立。 -/
@@ -322,12 +358,13 @@ theorem transfer_below_floor_not_ok : ¬ transferOK (person 500000 5000000 0) 20
 /-! ## 八、视为合格投资者的两处解释空间 -/
 
 /-- 落入第十三条列举的投资者。 -/
+@[legal_auxiliary "构造第十三条列举投资者的测试辅助构造器"]
 def deemedInvestor (k : DeemedKind) (amount : Nat) : Investor :=
   { kind := Kind.entity, amount := amount, netWorth := 0
     finAssets := 0, income3yAvg := 0, deemed := some k }
 
 /-- 第十三条第二款明文豁免穿透核查与合并计算人数的三类。 -/
-def penetrationExempt (k : DeemedKind) : Bool :=
+@[legal_model] def penetrationExempt (k : DeemedKind) : Bool :=
   match k with
   | DeemedKind.pensionOrCharity => true
   | DeemedKind.filedPlan => true
@@ -345,13 +382,13 @@ theorem manager_staff_not_exempt : penetrationExempt DeemedKind.managerAndStaff 
   decide
 
 /-- 读法 A：视为合格投资者免掉资产与收入要件，但"认购金额不低于规定限额"仍要满足。 -/
-abbrev qualifiedA (i : Investor) : Prop :=
+@[legal_model] abbrev qualifiedA (i : Investor) : Prop :=
   match i.deemed with
   | some _ => subscriptionFloor ≤ i.amount
   | none => statutory i
 
 /-- 读法 B：视为合格投资者整体视为合格，金额要件一并免除。 -/
-abbrev qualifiedB (i : Investor) : Prop :=
+@[legal_model] abbrev qualifiedB (i : Investor) : Prop :=
   match i.deemed with
   | some _ => True
   | none => statutory i
@@ -386,6 +423,35 @@ theorem qualifiedA_imp_qualifiedB (i : Investor) (h : qualifiedA i) :
     | some _ => True
     | none => statutory i)
   exact match_imp_qualifiedB i.deemed i h
+
+/-- 私募合格投资者综合解释模型：覆盖三要件数值门槛、人数上限与组织形式差异、
+穿透合并、转让条件、视为合格投资者的两处解释分歧及穿透豁免名单。 -/
+@[legal_model] def qualifiedRule :
+    LegalModel (Investor → Prop × Prop × Nat × Prop × Nat × Nat × Prop × Prop × Prop × Bool) :=
+  ⟨{ source := ⟨⟨.pending "private_fund_interim_measures" "私募投资基金监督管理暂行办法",
+         "2014-08-21", ArticleId.ordinary 12, "0"⟩,
+       "第十二条 私募基金的合格投资者是指具备相应风险识别能力和风险承担能力，投资于单只私募基金的金额不低于100万元且符合下列相关标准的单位和个人：\n（一）净资产不低于1000万元的单位；\n（二）金融资产不低于300万元或者最近三年个人年均收入不低于50万元的个人。\n前款所称金融资产包括银行存款、股票、债券、基金份额、资产管理计划、银行理财产品、信托计划、保险产品、期货权益等。"⟩
+     methods := [.literal, .systematic, .purposive]
+     supporting := [⟨⟨⟨.pending "private_fund_interim_measures" "私募投资基金监督管理暂行办法",
+         "2014-08-21", ArticleId.ordinary 13, "0"⟩,
+       "第十三条 下列投资者视为合格投资者：\n（一）社会保障基金、企业年金等养老基金，慈善基金等社会公益基金；\n（二）依法设立并在基金业协会备案的投资计划；\n（三）投资于所管理私募基金的私募基金管理人及其从业人员；\n（四）中国证监会规定的其他投资者。\n以合伙企业、契约等非法人形式，通过汇集多数投资者的资金直接或者间接投资于私募基金的，私募基金管理人或者私募基金销售机构应当穿透核查最终投资者是否为合格投资者，并合并计算投资者人数。\n但是，符合本条第（一）、（二）、（四）项规定的投资者投资私募基金的，不再穿透核查最终投资者是否为合格投资者和合并计算投资者人数。"⟩,
+       .relatedProvision, "第十三条第一款列举视为合格投资者的四类主体，第二款规定穿透合并及豁免名单。"⟩,
+       ⟨⟨⟨.pending "private_fund_interim_measures" "私募投资基金监督管理暂行办法",
+         "2014-08-21", ArticleId.ordinary 11, "0"⟩,
+       "第十一条 私募基金应当向合格投资者募集，单只私募基金的投资者人数累计不得超过《证券投资基金法》、《公司法》、《合伙企业法》等法律规定的特定数量。\n投资者转让基金份额的，受让人应当为合格投资者且基金份额受让后投资者人数应当符合前款规定。"⟩,
+       .relatedProvision, "第十一条规定单只基金人数上限与转让的双重要求。"⟩,
+       ⟨⟨⟨.registered "cn_03_018", "2015-04-24", ArticleId.ordinary 87, "1"⟩,
+       "第八十七条 非公开募集的基金应当向合格投资者募集，合格投资者累计不得超过二百人。"⟩,
+       .relatedProvision, "证券投资基金法第八十七条规定契约型基金合格投资者累计不得超过二百人并授权具体标准。"⟩]
+     conclusion := "合格投资者须同时满足单只基金认购金额不低于一百万元及单位净资产一千万元，或个人金融资产三百万元或最近三年年均收入五十万元；人数上限依组织形式分别为契约型二百人、有限合伙型与有限责任公司型五十人；第十三条四类主体视为合格投资者，其是否仍受金额要件约束及第（三）项是否穿透存在两种并列读法。"
+     scopeNote := "只核验金额、资产收入门槛、人数上限、穿透计数与转让人数，不判断风险测评问卷、备案、托管、代持或罚则。"
+     assumptions := ["金额、净资产、金融资产与年均收入均由外部核实，模型只作整数比较。",
+       "第十三条第一款视为合格投资者是否一并免除金额要件有两种文义读法，模型并列保留且展示分歧实例。",
+       "第十三条第二款仅明文豁免第（一）（二）（四）项的穿透核查；第（三）项是否具有可穿透结构留待解释。"]
+     externalFacts := ["投资者身份与单只基金认购金额、净资产、金融资产、最近三年年均收入、是否属于第十三条列举及基金组织形式。"] },
+   fun i => (statutory i, withinCeiling 0, ceilingFor .contractual,
+     withinForm .contractual 0, pooledCount 0 false, afterTransfer 0 0,
+     transferOK i 0 0, qualifiedA i, qualifiedB i, penetrationExempt .pensionOrCharity)⟩
 
 /-- 分歧实例：管理人从业人员认购五十万元。读法 B 合格，读法 A 不合格。 -/
 theorem deemed_amount_readings_diverge :
