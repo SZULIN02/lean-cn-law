@@ -2,7 +2,7 @@
   "schema_version": "cnlaw.unified_defect_ledger.v1",
   "buckets": {
     "confirmed": {
-      "label_zh": "已人工复核实锤",
+      "label_zh": "已人工复核确认",
       "label_en": "Confirmed & Doctrinally Adjudicated"
     },
     "candidate_to_review": {
@@ -11,35 +11,35 @@
     }
   },
   "summary": {
-    "total_deduplicated": 726,
+    "total_deduplicated": 737,
     "confirmed_total": 16,
     "confirmed_by_taxonomy": {
       "legislativeDefect": 4,
       "interpretiveGap": 7,
       "constructiveLeave": 5
     },
-    "candidate_to_review_total": 710,
-    "candidate_with_lean_proof": 500,
+    "candidate_to_review_total": 721,
+    "candidate_with_lean_proof": 511,
     "candidate_doctrinal_only": 210,
-    "total_with_lean_proof": 516,
-    "review_progress_pct": 2.2,
+    "total_with_lean_proof": 527,
+    "review_progress_pct": 2.17,
     "raw_channel_counts": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 36,
       "national_static_300": 137,
-      "deep_semantics_exposed": 37,
+      "deep_semantics_exposed": 49,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
-    "raw_total_before_dedup": 800,
-    "deduplicated_merged_count": 74,
+    "raw_total_before_dedup": 812,
+    "deduplicated_merged_count": 75,
     "channel_dedup_presence": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 32,
       "national_static_300": 134,
-      "deep_semantics_exposed": 31,
+      "deep_semantics_exposed": 43,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
@@ -49,8 +49,8 @@
     "admin_regs_z3_proved_raw": 95,
     "ji_static_proved_raw": 71,
     "ji_static_mechanical_raw": 9,
-    "deep_semantics_exposed_scanned": 37,
-    "deep_semantics_exposed_new_unique": 10
+    "deep_semantics_exposed_scanned": 49,
+    "deep_semantics_exposed_new_unique": 21
   },
   "by_department": [
     {
@@ -83,10 +83,10 @@
       "slug": "civil-commercial",
       "issue_number": 443,
       "issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
-      "total": 177,
+      "total": 183,
       "confirmed": 11,
-      "candidate_to_review": 166,
-      "candidate_with_lean_proof": 97,
+      "candidate_to_review": 172,
+      "candidate_with_lean_proof": 103,
       "candidate_doctrinal_only": 69
     },
     {
@@ -107,10 +107,10 @@
       "slug": "economic",
       "issue_number": 445,
       "issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
-      "total": 161,
+      "total": 166,
       "confirmed": 2,
-      "candidate_to_review": 159,
-      "candidate_with_lean_proof": 114,
+      "candidate_to_review": 164,
+      "candidate_with_lean_proof": 119,
       "candidate_doctrinal_only": 45
     },
     {
@@ -164,32 +164,32 @@
   ],
   "channels": {
     "core_deep_audit": {
-      "zh": "重点法规深度精证",
-      "en": "Core Deep Audit"
+      "zh": "重点法规深度形式化复核",
+      "en": "Core Statute Deep Audit"
     },
     "national_semantic_300": {
-      "zh": "300部法律语义扫雷",
-      "en": "300-Law Semantic Audit"
+      "zh": "300 部法律语义对照排查",
+      "en": "300-Law Semantic Screening"
     },
     "national_z3_300": {
-      "zh": "300部法律Z3数值求解",
-      "en": "300-Law Z3 Solver"
+      "zh": "300 部法律数值与边界自动求解",
+      "en": "300-Law Numeric & Boundary Solver"
     },
     "national_static_300": {
-      "zh": "300部法律静态体检",
-      "en": "300-Law Static Audit"
+      "zh": "300 部法律文本与引用核查",
+      "en": "300-Law Text & Reference Check"
     },
     "deep_semantics_exposed": {
-      "zh": "深度语义建模暴露冲突",
-      "en": "Deep-Semantics Exposed Conflict"
+      "zh": "专题建模发现的规范冲突",
+      "en": "Conflicts Surfaced During Modeling"
     },
     "admin_regs_z3": {
-      "zh": "584部行政法规Z3求解",
-      "en": "584-Admin-Reg Z3 Solver"
+      "zh": "584 部行政法规数值与边界求解",
+      "en": "584 Admin Regs Numeric Solver"
     },
     "ji_static_audit": {
-      "zh": "727件司法解释静态体检",
-      "en": "727-JI Static Audit"
+      "zh": "727 件司法解释文本与引用核查",
+      "en": "727 Judicial Interpretations Reference Check"
     }
   },
   "topics": {
@@ -1568,7 +1568,7 @@
       "title_zh": "法定差额比例要求多出候选人数 d 满足 (1/10)n ≤ d ≤ (1/5)n",
       "summary_zh": "法定差额比例要求多出候选人数 d 满足 (1/10)n ≤ d ≤ (1/5)n。经 Z3 整数求解证明，当应选名额 n ∈ {1, 2, 3, 4} 时，区间内不存在任何自然数差额 d（最小有解名额为 n=5，对应 d=1）。尤为关键的是，本法第29条第3款明文规定“另行选举人民代表大会常务委员会副主任、委员……依照本法第二十七条第一款的规定，确定差额数，进行差额选举”，且未像《选举法》第44条那样增设小名额例外；当首轮落选产生1至4名常务委员会委员空缺需另行选举时，该法定差额比例区间在自然数域全数无解。",
       "summary_en": "Statutory excess-candidate ratio (1/10)n <= d <= (1/5)n is unsatisfiable in natural numbers for n ∈ {1, 2, 3, 4} (smallest solvable n=5, d=1).",
-      "counterexample_zh": "",
+      "counterexample_zh": "反例情景：按法定差额比例 1/10 至 1/5，当应选名额为 1、2、3、4 人时，不存在满足条件的整数差额人数（最小有解名额为 5 人，对应差额 1 人）。",
       "quote": "人民代表大会常务委员会主任、秘书长，乡、民族乡、镇的人民代表大会主席，人民政府正职领导人员，监察委员会主任，人民法院院长，人民检察院检察长的候选人数可以多一人，进行差额选举；如果提名的候选人只有一人，也可以等额选举。人民代表大会常务委员会副主任，乡、民族乡、镇的人民代表大会副主席，人民政府副职领导人员的候选人数应比应选人数多一人至三人，人民代表大会常务委员会委员的候选人数应比应选人数多十分之一至五分之一，由本级人民代表大会根据应选人数在选举办法中规定具体差额数，进行差额选举。如果提名的候选人数符合选举办法规定的差额数，由主席团提交代表酝酿、讨论后，进行选举。如果提名的候选人数超过选举办法规定的差额数，由主席团提交代表酝酿、讨论后，进行预选，根据在预选中得票多少的顺序，按照选举办法规定的差额数，确定正式候选人名单，进行选举。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/法律/地方各级人民代表大会和地方各级人民政府组织法/第027条.md",
       "has_lean_proof": true,
@@ -2311,27 +2311,34 @@
       "quote": "经审查认为行政法规、地方性法规、自治条例和单行条例同宪法或者法律相抵触，或者存在合宪性、合法性问题需要修改或者废止，而制定机关不予修改或者废止的，应当向委员长会议提出予以撤销的议案、建议",
       "official_url": "",
       "has_lean_proof": true,
-      "lean_file": "CnLaw/Findings/NationalAudit/Constitutional.lean",
+      "lean_file": "CnLaw/Semantics/Constitutional/LegislationLaw/ApplicationAndReview.lean",
       "lean_files": [
+        "CnLaw/Semantics/Constitutional/LegislationLaw/ApplicationAndReview.lean",
         "CnLaw/Findings/NationalAudit/Constitutional.lean"
       ],
       "lean_theorems": [
         "CnLaw.Findings.NationalAudit.Constitutional.legislation_art112_autonomous_reg_authority_conflict",
-        "CnLaw.Findings.NationalAudit.Constitutional.legislation_art112_patched_matches_art108"
+        "CnLaw.Findings.NationalAudit.Constitutional.legislation_art112_patched_matches_art108",
+        "CnLaw.Semantics.Constitutional.LegislationLaw.ApplicationAndReview.art108_art112_autonomous_region_revocation_deadlock"
       ],
       "source_channels": [
-        "national_semantic_300"
+        "national_semantic_300",
+        "deep_semantics_exposed"
       ],
       "source_ids": [
         {
           "channel": "national_semantic_300",
           "id": "dc529f08f406"
+        },
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "be6671ec090b"
         }
       ],
       "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/442",
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/442",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E7%AB%8B%E6%B3%95%E6%B3%95%E3%80%8B%E7%AC%AC108%E6%9D%A1%E3%80%81%E7%AC%AC112%E6%9D%A1%20%28dc529f08f406%29",
-      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/NationalAudit/Constitutional.lean"
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Constitutional/LegislationLaw/ApplicationAndReview.lean"
     },
     {
       "id": "national_semantic_300:26817f14d20f",
@@ -2497,7 +2504,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款5万元，缺失小额兜底分界；基数为0元时最高可罚5万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 1万元)全区间严格倒挂",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款5万元，缺失小额兜底分界；基数为0元时最高可罚5万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 1万元)全区间严格倒挂。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 5万元 (floor 0元), whereas a base of 1元 caps the fine at 5元 across (0元, 1万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": false, \"floor_inversion\": false, \"heavier_or_high_ceil_fen\": \"500\", \"heavier_or_high_floor_fen\": \"0\", \"lighter_or_low_ceil_fen\": 5000000, \"lighter_or_low_floor_fen\": 0, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 0 元至 5 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 0 元至 5 元（法定罚款上限倒挂）。",
       "quote": "工商行政管理部门处理侵犯世界博览会标志专有权行为时，认定侵权行为成立的，责令立即停止侵权行为，没收、销毁侵权商品和专门用于制造侵权商品或者为商业目的擅自制造世界博览会标志的工具，有违法所得的，没收违法所得，可以并处违法所得5倍以下的罚款；没有违法所得的，可以并处5万元以下的罚款。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/世界博览会标志保护条例/第011条.md",
       "has_lean_proof": true,
@@ -2908,7 +2915,7 @@
       "title_zh": "按立法技术规范，“5万元以上”与“5万元以下”均包含本数 5 万元",
       "summary_zh": "按立法技术规范，“5万元以上”与“5万元以下”均包含本数 5 万元。虽然两档在 5 万元处的法定上限连续一致（均为 25 万元）且均为“可处”，但高档一旦决定罚款须适用 1 倍即 5 万元法定下限（[5 万元, 25 万元]），低档则无 5 万元下限（(0 元, 25 万元]），Z3 证成在非法经营额恰好 5 万元处存在下限口径冲突（5 万元 vs 0 元）。",
       "summary_en": "Inclusive boundary overlap at RMB 50,000: ceilings agree at RMB 250,000 (both discretionary), but statutory fine floors diverge (RMB 50,000 under '>= 50k' 1x-5x vs. RMB 0 under '<= 50k' up to 250k).",
-      "counterexample_zh": "Z3 边界见证：{\"branch_modalities\": [\"discretionary\", \"discretionary\"], \"conflict_type\": \"floor_divergence_with_continuous_ceiling\", \"hi_ceil_yuan\": \"250000\", \"hi_floor_yuan\": \"50000\", \"lo_ceil_yuan\": \"250000\", \"lo_floor_yuan\": \"0\", \"matched_tokens\": [\"5万元以上\", \"5万元以下\"], \"overlap_value\": \"50000\", \"patch_disjoint_verified\": true, \"unit\": \"yuan\"}",
+      "counterexample_zh": "反例情景：当数值恰好等于临界点 5 万元时，条文中的“5万元以上”与“5万元以下”同时命中；两档口径冲突（高档罚款幅度为 5 万元至 25 万元，低档为 0 元至 25 万元）。",
       "quote": "违反本条例规定，有下列侵权行为之一的，根据情况承担停止侵害、消除影响、赔礼道歉、赔偿损失等民事责任；同时损害公共利益的，可以由著作权行政管理部门责令停止侵权行为，没收违法所得，非法经营额5万元以上的，可处非法经营额1倍以上5倍以下的罚款；没有非法经营额或者非法经营额5万元以下的，根据情节轻重，可处25万元以下的罚款；情节严重的，著作权行政管理部门可以没收主要用于提供网络服务的计算机等设备；构成犯罪的，依法追究刑事责任：",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/信息网络传播权保护条例/第018条.md",
       "has_lean_proof": true,
@@ -2952,7 +2959,7 @@
       "title_zh": "按立法技术规范，“5万元以上”与“5万元以下”均包含本数 5 万元",
       "summary_zh": "按立法技术规范，“5万元以上”与“5万元以下”均包含本数 5 万元。虽然两档在 5 万元处的法定上限连续一致（均为 25 万元）且均为“可处”，但高档一旦决定罚款须适用 1 倍即 5 万元法定下限（[5 万元, 25 万元]），低档则无 5 万元下限（(0 元, 25 万元]），Z3 证成在非法经营额恰好 5 万元处存在下限口径冲突（5 万元 vs 0 元）。",
       "summary_en": "Inclusive boundary overlap at RMB 50,000: ceilings agree at RMB 250,000 (both discretionary), but statutory fine floors diverge (RMB 50,000 under '>= 50k' 1x-5x vs. RMB 0 under '<= 50k' up to 250k).",
-      "counterexample_zh": "Z3 边界见证：{\"branch_modalities\": [\"discretionary\", \"discretionary\"], \"conflict_type\": \"floor_divergence_with_continuous_ceiling\", \"hi_ceil_yuan\": \"250000\", \"hi_floor_yuan\": \"50000\", \"lo_ceil_yuan\": \"250000\", \"lo_floor_yuan\": \"0\", \"matched_tokens\": [\"5万元以上\", \"5万元以下\"], \"overlap_value\": \"50000\", \"patch_disjoint_verified\": true, \"unit\": \"yuan\"}",
+      "counterexample_zh": "反例情景：当数值恰好等于临界点 5 万元时，条文中的“5万元以上”与“5万元以下”同时命中；两档口径冲突（高档罚款幅度为 5 万元至 25 万元，低档为 0 元至 25 万元）。",
       "quote": "违反本条例规定，有下列行为之一的，由著作权行政管理部门予以警告，没收违法所得，没收主要用于避开、破坏技术措施的装置或者部件；情节严重的，可以没收主要用于提供网络服务的计算机等设备；非法经营额5万元以上的，可处非法经营额1倍以上5倍以下的罚款；没有非法经营额或者非法经营额5万元以下的，根据情节轻重，可处25万元以下的罚款；构成犯罪的，依法追究刑事责任：",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/信息网络传播权保护条例/第019条.md",
       "has_lean_proof": true,
@@ -4197,6 +4204,183 @@
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Generated/JudicialInterpAudit.lean"
     },
     {
+      "id": "deep_semantics_exposed:eeb35f90e5d2",
+      "primary_id": "eeb35f90e5d2",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释",
+      "articles": [
+        1
+      ],
+      "citation_zh": "《最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释》第1条",
+      "department": "民法商法",
+      "department_en": "Civil & Commercial Law",
+      "topic_class": "obligation_or_ambiguity_gap",
+      "topic_label_zh": "权利义务、解释口径或救济空白",
+      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
+      "priority": "high",
+      "title_zh": "第1条待复核的解释分歧：已发生实际妨碍、行为现已停止但有具体再发危险时， 严格持续行为口径与预防性救济口径对停止侵害请求的支持结论不同",
+      "summary_zh": "第1条待复核的解释分歧：已发生实际妨碍、行为现已停止但有具体再发危险时， 严格持续行为口径与预防性救济口径对停止侵害请求的支持结论不同。 两候选均为 unverified，不据此认定现行裁判冲突或立法瑕疵。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/CivilCommercial/Contracts/PropertyObstruction.lean",
+      "lean_files": [
+        "CnLaw/Semantics/CivilCommercial/Contracts/PropertyObstruction.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.PropertyObstruction.art1_stop_interpretation_divergence"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "eeb35f90e5d2"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E6%9C%80%E9%AB%98%E4%BA%BA%E6%B0%91%E6%B3%95%E9%99%A2%E5%85%B3%E4%BA%8E%E5%AE%A1%E7%90%86%E7%89%A9%E4%B8%9A%E6%9C%8D%E5%8A%A1%E7%BA%A0%E7%BA%B7%E6%A1%88%E4%BB%B6%E9%80%82%E7%94%A8%E6%B3%95%E5%BE%8B%E8%8B%A5%E5%B9%B2%E9%97%AE%E9%A2%98%E7%9A%84%E8%A7%A3%E9%87%8A%E3%80%8B%E7%AC%AC1%E6%9D%A1%20%28eeb35f90e5d2%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Contracts/PropertyObstruction.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:13633492a6cb",
+      "primary_id": "13633492a6cb",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释",
+      "articles": [
+        3
+      ],
+      "citation_zh": "《最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释》第3条",
+      "department": "民法商法",
+      "department_en": "Civil & Commercial Law",
+      "topic_class": "obligation_or_ambiguity_gap",
+      "topic_label_zh": "权利义务、解释口径或救济空白",
+      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
+      "priority": "high",
+      "title_zh": "第3条待复核的解释分歧：有效终止后已服务且收费阻却已确认时， 文义路径不产生正额返还，体系解释候选返还该段预收额",
+      "summary_zh": "第3条待复核的解释分歧：有效终止后已服务且收费阻却已确认时， 文义路径不产生正额返还，体系解释候选返还该段预收额。 收费请求阻却不等于明文返还请求权，候选仍为 unverified。 第3条待复核的解释分歧：合同终止前未服务的预收费用， 广义文义候选给出返还，限于终止后清算的候选保留待核。 两候选均为 unverified，不将待核输出理解为否定其他返还依据。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/CivilCommercial/Contracts/PropertyPrepayment.lean",
+      "lean_files": [
+        "CnLaw/Semantics/CivilCommercial/Contracts/PropertyPrepayment.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.PropertyPrepayment.earlier_refund_witness",
+        "CnLaw.Semantics.PropertyPrepayment.post_refund_witness"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "13633492a6cb"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E6%9C%80%E9%AB%98%E4%BA%BA%E6%B0%91%E6%B3%95%E9%99%A2%E5%85%B3%E4%BA%8E%E5%AE%A1%E7%90%86%E7%89%A9%E4%B8%9A%E6%9C%8D%E5%8A%A1%E7%BA%A0%E7%BA%B7%E6%A1%88%E4%BB%B6%E9%80%82%E7%94%A8%E6%B3%95%E5%BE%8B%E8%8B%A5%E5%B9%B2%E9%97%AE%E9%A2%98%E7%9A%84%E8%A7%A3%E9%87%8A%E3%80%8B%E7%AC%AC3%E6%9D%A1%20%2813633492a6cb%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Contracts/PropertyPrepayment.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:bd34e9bf26c0",
+      "primary_id": "bd34e9bf26c0",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释",
+      "articles": [
+        4
+      ],
+      "citation_zh": "《最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释》第4条",
+      "department": "民法商法",
+      "department_en": "Civil & Commercial Law",
+      "topic_class": "deadlock_or_contradiction",
+      "topic_label_zh": "逻辑矛盾、程序死锁或顺位循环",
+      "topic_label_en": "Logical Contradiction, Deadlock, or Cycle",
+      "priority": "high",
+      "title_zh": "第4条待复核的解释分歧：适用版本及其他事实相同，物业使用人仅违反合同、 未违反其他列明依据时，择一与累积口径对参照资格的结论不同",
+      "summary_zh": "第4条待复核的解释分歧：适用版本及其他事实相同，物业使用人仅违反合同、 未违反其他列明依据时，择一与累积口径对参照资格的结论不同。 两候选均为 unverified；资格成立不等于法院已选择参照，更不等于实体责任成立。 A concrete disagreement in a common temporal scope, not an authoritative legal contradiction.",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/CivilCommercial/Contracts/PropertyUserReference.lean",
+      "lean_files": [
+        "CnLaw/Semantics/CivilCommercial/Contracts/PropertyUserReference.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.PropertyUserReference.art4_interpretation_divergence"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "bd34e9bf26c0"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E6%9C%80%E9%AB%98%E4%BA%BA%E6%B0%91%E6%B3%95%E9%99%A2%E5%85%B3%E4%BA%8E%E5%AE%A1%E7%90%86%E7%89%A9%E4%B8%9A%E6%9C%8D%E5%8A%A1%E7%BA%A0%E7%BA%B7%E6%A1%88%E4%BB%B6%E9%80%82%E7%94%A8%E6%B3%95%E5%BE%8B%E8%8B%A5%E5%B9%B2%E9%97%AE%E9%A2%98%E7%9A%84%E8%A7%A3%E9%87%8A%E3%80%8B%E7%AC%AC4%E6%9D%A1%20%28bd34e9bf26c0%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Contracts/PropertyUserReference.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:be3f68113452",
+      "primary_id": "be3f68113452",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释",
+      "articles": [
+        5
+      ],
+      "citation_zh": "《最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释》第5条",
+      "department": "民法商法",
+      "department_en": "Civil & Commercial Law",
+      "topic_class": "obligation_or_ambiguity_gap",
+      "topic_label_zh": "权利义务、解释口径或救济空白",
+      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
+      "priority": "high",
+      "title_zh": "第5条第二款待复核的解释分歧：施行前已经终审、恰于2009-10-01申请再审时， 含施行当日与严格晚于当日的口径对排除是否触发结论不同",
+      "summary_zh": "第5条第二款待复核的解释分歧：施行前已经终审、恰于2009-10-01申请再审时， 含施行当日与严格晚于当日的口径对排除是否触发结论不同。 两候选均为 unverified，仅登记语言边界，不认定现实裁判存在分歧； 不将修正文本2021-01-01生效日重置为本条排除界限。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/CivilCommercial/Contracts/PropertyTemporal.lean",
+      "lean_files": [
+        "CnLaw/Semantics/CivilCommercial/Contracts/PropertyTemporal.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.PropertyTemporal.art5_commencement_interpretation_divergence"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "be3f68113452"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E6%9C%80%E9%AB%98%E4%BA%BA%E6%B0%91%E6%B3%95%E9%99%A2%E5%85%B3%E4%BA%8E%E5%AE%A1%E7%90%86%E7%89%A9%E4%B8%9A%E6%9C%8D%E5%8A%A1%E7%BA%A0%E7%BA%B7%E6%A1%88%E4%BB%B6%E9%80%82%E7%94%A8%E6%B3%95%E5%BE%8B%E8%8B%A5%E5%B9%B2%E9%97%AE%E9%A2%98%E7%9A%84%E8%A7%A3%E9%87%8A%E3%80%8B%E7%AC%AC5%E6%9D%A1%20%28be3f68113452%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Contracts/PropertyTemporal.lean"
+    },
+    {
       "id": "ji_static_audit:bd30e4943c3f",
       "primary_id": "bd30e4943c3f",
       "review_bucket": "candidate_to_review",
@@ -4725,6 +4909,50 @@
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/NationalAudit/CivilCommercial.lean"
     },
     {
+      "id": "deep_semantics_exposed:3d1bcdd02569",
+      "primary_id": "3d1bcdd02569",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "民法典",
+      "articles": [
+        278
+      ],
+      "citation_zh": "《民法典》第278条",
+      "department": "民法商法",
+      "department_en": "Civil & Commercial Law",
+      "topic_class": "obligation_or_ambiguity_gap",
+      "topic_label_zh": "权利义务、解释口径或救济空白",
+      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
+      "priority": "high",
+      "title_zh": "《民法典》第278条与物业服务纠纷司法解释第2条：履行既有合法定价条款是否仍需重新共同决定？ 仅讨论提高收费标准、无独立违约或违法事由、其余调价条件满足且未作新共同决定的情形",
+      "summary_zh": "《民法典》第278条与物业服务纠纷司法解释第2条：履行既有合法定价条款是否仍需重新共同决定？ 仅讨论提高收费标准、无独立违约或违法事由、其余调价条件满足且未作新共同决定的情形。 若确认属于履行既有合法条款，严格口径与既有条款口径对是否构成擅自提价结论相反。 此为待复核的解释分歧，不是已确认的法律缺陷。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/CivilCommercial/Contracts/PropertyOvercharge.lean",
+      "lean_files": [
+        "CnLaw/Semantics/CivilCommercial/Contracts/PropertyOvercharge.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.PropertyOvercharge.readings_diverge"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "3d1bcdd02569"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E6%B0%91%E6%B3%95%E5%85%B8%E3%80%8B%E7%AC%AC278%E6%9D%A1%20%283d1bcdd02569%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Contracts/PropertyOvercharge.lean"
+    },
+    {
       "id": "deep_semantics_exposed:05721755964e",
       "primary_id": "05721755964e",
       "review_bucket": "candidate_to_review",
@@ -4995,6 +5223,50 @@
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E6%B0%91%E6%B3%95%E5%85%B8%E3%80%8B%E7%AC%AC768%E6%9D%A1%20%288aec866968cd%29",
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/NationalAudit/CivilCommercial.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:719e0f88ce5e",
+      "primary_id": "719e0f88ce5e",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "民法典",
+      "articles": [
+        947
+      ],
+      "citation_zh": "《民法典》第947条",
+      "department": "民法商法",
+      "department_en": "Civil & Commercial Law",
+      "topic_class": "procedure_or_limitation_clash",
+      "topic_label_zh": "程序期限或救济衔接冲突",
+      "topic_label_en": "Procedural / Limitation Clash",
+      "priority": "high",
+      "title_zh": "第947条第二款待复核的解释分歧：物业服务人已于届满前表示不续聘，另约零日且该约定适用时，恰逢届满时点的书面通知是否及时？ Explicit divergence bet…",
+      "summary_zh": "第947条第二款待复核的解释分歧：物业服务人已于届满前表示不续聘，另约零日且该约定适用时，恰逢届满时点的书面通知是否及时？ Explicit divergence between strict-before-expiry and agreed-period endpoint readings. Applicability of the zero-day agreement remains external.",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/CivilCommercial/Contracts/PropertyRenewal.lean",
+      "lean_files": [
+        "CnLaw/Semantics/CivilCommercial/Contracts/PropertyRenewal.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.PropertyRenewal.art947_endpoint_interpretation_difference"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "719e0f88ce5e"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E6%B0%91%E6%B3%95%E5%85%B8%E3%80%8B%E7%AC%AC947%E6%9D%A1%20%28719e0f88ce5e%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Contracts/PropertyRenewal.lean"
     },
     {
       "id": "national_semantic_300:b250192e1269",
@@ -5631,7 +5903,7 @@
       "title_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外",
       "summary_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外。本行政法规（现行版本 1996-07-13）仍沿用 15 日旧复议期限，同时违背位阶保留（行政法规≠法律）与 60 日底线（15 < 60）；Z3 证成第 16 至第 60 日共 45 日直接冲突。",
       "summary_en": "Cross-tier limitation clash: this administrative regulation (1996-07-13) imposes a 15-day reconsideration limit, failing both the hierarchy ('法律' only) and 60-day floor ('> 60') of Administrative Reconsideration Law (2023) Art. 20; conflict window days [16, 60].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_reconsideration_law_days\": 60, \"conflict_window_days\": 45, \"max_conflict_day\": 60, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条复议期限为 15 日，而《行政复议法》基准期限为 60 日；当事人在第 16 至第 60 日（共 45 天窗口期）申请复议时，本条判定已超期，上位法仍允许受理。",
       "quote": "申请人对驳回通知不服的，可以自收到驳回通知之日起15日内，向国务院工商行政管理部门申请复议。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/特殊标志管理条例/第008条.md",
       "has_lean_proof": true,
@@ -5675,7 +5947,7 @@
       "title_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外",
       "summary_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外。本行政法规（现行版本 1996-07-13）仍沿用 15 日旧复议期限，同时违背位阶保留（行政法规≠法律）与 60 日底线（15 < 60）；Z3 证成第 16 至第 60 日共 45 日直接冲突。",
       "summary_en": "Cross-tier limitation clash: this administrative regulation (1996-07-13) imposes a 15-day reconsideration limit, failing both the hierarchy ('法律' only) and 60-day floor ('> 60') of Administrative Reconsideration Law (2023) Art. 20; conflict window days [16, 60].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_reconsideration_law_days\": 60, \"conflict_window_days\": 45, \"max_conflict_day\": 60, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条复议期限为 15 日，而《行政复议法》基准期限为 60 日；当事人在第 16 至第 60 日（共 45 天窗口期）申请复议时，本条判定已超期，上位法仍允许受理。",
       "quote": "当事人对裁定不服的，可以自收到通知之日起15日内，向国务院工商行政管理部门申请复议。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/特殊标志管理条例/第012条.md",
       "has_lean_proof": true,
@@ -5719,7 +5991,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款1万元，缺失小额兜底分界；基数为0元时最高可罚1万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 2,000元)全区间严格倒挂",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款1万元，缺失小额兜底分界；基数为0元时最高可罚1万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 2,000元)全区间严格倒挂。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 1万元 (floor 0元), whereas a base of 1元 caps the fine at 5元 across (0元, 2,000元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": false, \"floor_inversion\": false, \"heavier_or_high_ceil_fen\": \"500\", \"heavier_or_high_floor_fen\": \"0\", \"lighter_or_low_ceil_fen\": 1000000, \"lighter_or_low_floor_fen\": 0, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 0 元至 1 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 0 元至 5 元（法定罚款上限倒挂）。",
       "quote": "有下列行为之一的，由县级以上人民政府工商行政管理部门责令侵权人立即停止侵权行为，没收侵权商品，没收违法所得，并处违法所得5倍以下的罚款，没有违法所得的，处1万元以下的罚款：",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/特殊标志管理条例/第016条.md",
       "has_lean_proof": true,
@@ -5860,7 +6132,7 @@
       "title_zh": "按立法技术规范，“5万元以上”与“5万元以下”均包含本数 5 万元",
       "summary_zh": "按立法技术规范，“5万元以上”与“5万元以下”均包含本数 5 万元。虽然两档在 5 万元处的法定上限连续一致（均为 25 万元）且均为“可处”，但高档一旦决定罚款须适用 1 倍即 5 万元法定下限（[5 万元, 25 万元]），低档则无 5 万元下限（(0 元, 25 万元]），Z3 证成在非法经营额恰好 5 万元处存在下限口径冲突（5 万元 vs 0 元）。",
       "summary_en": "Inclusive boundary overlap at RMB 50,000: ceilings agree at RMB 250,000 (both discretionary), but statutory fine floors diverge (RMB 50,000 under '>= 50k' 1x-5x vs. RMB 0 under '<= 50k' up to 250k).",
-      "counterexample_zh": "Z3 边界见证：{\"branch_modalities\": [\"discretionary\", \"discretionary\"], \"conflict_type\": \"floor_divergence_with_continuous_ceiling\", \"hi_ceil_yuan\": \"250000\", \"hi_floor_yuan\": \"50000\", \"lo_ceil_yuan\": \"250000\", \"lo_floor_yuan\": \"0\", \"matched_tokens\": [\"5万元以上\", \"5万元以下\"], \"overlap_value\": \"50000\", \"patch_disjoint_verified\": true, \"unit\": \"yuan\"}",
+      "counterexample_zh": "反例情景：当数值恰好等于临界点 5 万元时，条文中的“5万元以上”与“5万元以下”同时命中；两档口径冲突（高档罚款幅度为 5 万元至 25 万元，低档为 0 元至 25 万元）。",
       "quote": "有著作权法第四十八条所列侵权行为，同时损害社会公共利益，非法经营额5万元以上的，著作权行政管理部门可处非法经营额1倍以上5倍以下的罚款；没有非法经营额或者非法经营额5万元以下的，著作权行政管理部门根据情节轻重，可处25万元以下的罚款。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/著作权法实施条例/第036条.md",
       "has_lean_proof": true,
@@ -5904,7 +6176,7 @@
       "title_zh": "条文以3万元为定额与倍数罚则分界：基数为29,999元时适用定额档，法定罚款上限为30万元；基数增至3万元时切换为1倍至5倍，上限反骤降至15万元（倒挂15万元），整个[…",
       "summary_zh": "条文以3万元为定额与倍数罚则分界：基数为29,999元时适用定额档，法定罚款上限为30万元；基数增至3万元时切换为1倍至5倍，上限反骤降至15万元（倒挂15万元），整个[3万元, 6万元)区间均严格低于低档上限。",
       "summary_en": "Threshold ceiling inversion at 3万元: below threshold the fixed cap is 30万元, whereas at 3万元 the 5倍 cap drops to 15万元 across [3万元, 6万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 3000000, \"ceiling_inversion\": true, \"complete_interval_inversion\": false, \"floor_inversion\": false, \"heavier_or_high_ceil_fen\": \"15000000\", \"heavier_or_high_floor_fen\": \"3000000\", \"lighter_or_low_ceil_fen\": 30000000, \"lighter_or_low_floor_fen\": 3000000, \"patch_monotone_verified\": true, \"subkind\": \"threshold_ceiling_inversion\", \"threshold_fen\": 3000000}",
+      "counterexample_zh": "反例情景：基数低于 3 万元时的低档法定罚款幅度为 3 万元至 30 万元，而基数增至 3 万元时切换为高档，法定罚款幅度反为 3 万元至 15 万元（法定罚款上限倒挂）。",
       "quote": "证券公司违反本条例的规定，有下列情形之一的，责令改正，给予警告，没收违法所得，并处以违法所得1倍以上5倍以下的罚款；没有违法所得或者违法所得不足3万元的，处以3万元以上30万元以下的罚款。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/证券公司监督管理条例/第084条.md",
       "has_lean_proof": true,
@@ -5948,7 +6220,7 @@
       "title_zh": "条文以10万元为定额与倍数罚则分界：基数为99,999元时适用定额档，法定罚款上限为60万元；基数增至10万元时切换为1倍至5倍，上限反骤降至50万元（倒挂10万元），整…",
       "summary_zh": "条文以10万元为定额与倍数罚则分界：基数为99,999元时适用定额档，法定罚款上限为60万元；基数增至10万元时切换为1倍至5倍，上限反骤降至50万元（倒挂10万元），整个[10万元, 12万元)区间均严格低于低档上限。",
       "summary_en": "Threshold ceiling inversion at 10万元: below threshold the fixed cap is 60万元, whereas at 10万元 the 5倍 cap drops to 50万元 across [10万元, 12万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 10000000, \"ceiling_inversion\": true, \"complete_interval_inversion\": false, \"floor_inversion\": false, \"heavier_or_high_ceil_fen\": \"50000000\", \"heavier_or_high_floor_fen\": \"10000000\", \"lighter_or_low_ceil_fen\": 60000000, \"lighter_or_low_floor_fen\": 10000000, \"patch_monotone_verified\": true, \"subkind\": \"threshold_ceiling_inversion\", \"threshold_fen\": 10000000}",
+      "counterexample_zh": "反例情景：基数低于 10 万元时的低档法定罚款幅度为 10 万元至 60 万元，而基数增至 10 万元时切换为高档，法定罚款幅度反为 10 万元至 50 万元（法定罚款上限倒挂）。",
       "quote": "违反本条例的规定，有下列情形之一的，责令改正，给予警告，没收违法所得，并处以违法所得1倍以上5倍以下的罚款；没有违法所得或者违法所得不足10万元的，处以10万元以上60万元以下的罚款；情节严重的，撤销相关业务许可。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/证券公司监督管理条例/第086条.md",
       "has_lean_proof": true,
@@ -5992,7 +6264,7 @@
       "title_zh": "条文以10万元为定额与倍数罚则分界：基数为99,999元时适用定额档，法定罚款上限为60万元；基数增至10万元时切换为1倍至5倍，上限反骤降至50万元（倒挂10万元），整…",
       "summary_zh": "条文以10万元为定额与倍数罚则分界：基数为99,999元时适用定额档，法定罚款上限为60万元；基数增至10万元时切换为1倍至5倍，上限反骤降至50万元（倒挂10万元），整个[10万元, 12万元)区间均严格低于低档上限。",
       "summary_en": "Threshold ceiling inversion at 10万元: below threshold the fixed cap is 60万元, whereas at 10万元 the 5倍 cap drops to 50万元 across [10万元, 12万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 10000000, \"ceiling_inversion\": true, \"complete_interval_inversion\": false, \"floor_inversion\": false, \"heavier_or_high_ceil_fen\": \"50000000\", \"heavier_or_high_floor_fen\": \"10000000\", \"lighter_or_low_ceil_fen\": 60000000, \"lighter_or_low_floor_fen\": 10000000, \"patch_monotone_verified\": true, \"subkind\": \"threshold_ceiling_inversion\", \"threshold_fen\": 10000000}",
+      "counterexample_zh": "反例情景：基数低于 10 万元时的低档法定罚款幅度为 10 万元至 60 万元，而基数增至 10 万元时切换为高档，法定罚款幅度反为 10 万元至 50 万元（法定罚款上限倒挂）。",
       "quote": "指定商业银行有下列情形之一的，由国务院证券监督管理机构责令改正，给予警告，没收违法所得，并处以违法所得1倍以上5倍以下的罚款；没有违法所得或者违法所得不足10万元的，处以10万元以上60万元以下的罚款。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/证券公司监督管理条例/第087条.md",
       "has_lean_proof": true,
@@ -6460,7 +6732,7 @@
       "title_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外",
       "summary_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外。本行政法规（现行版本 2015-07-01）仍沿用 15 日旧复议期限，同时违背位阶保留（行政法规≠法律）与 60 日底线（15 < 60）；Z3 证成第 16 至第 60 日共 45 日直接冲突。",
       "summary_en": "Cross-tier limitation clash: this administrative regulation (2015-07-01) imposes a 15-day reconsideration limit, failing both the hierarchy ('法律' only) and 60-day floor ('> 60') of Administrative Reconsideration Law (2023) Art. 20; conflict window days [16, 60].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_reconsideration_law_days\": 60, \"conflict_window_days\": 45, \"max_conflict_day\": 60, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条复议期限为 15 日，而《行政复议法》基准期限为 60 日；当事人在第 16 至第 60 日（共 45 天窗口期）申请复议时，本条判定已超期，上位法仍允许受理。",
       "quote": "被处罚人对公安机关处罚不服的，可以在接到处罚通知之日起15日内，向上一级公安机关申请复议，由上一级公安机关作出最后的裁决；",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/中国公民往来台湾地区管理办法/第036条.md",
       "has_lean_proof": true,
@@ -6548,7 +6820,7 @@
       "title_zh": "条文以5万元为定额与倍数罚则分界：基数为49,999元时适用定额档，法定罚款上限为100万元；基数增至5万元时切换为3倍至5倍，上限反骤降至25万元（倒挂75万元），整个…",
       "summary_zh": "条文以5万元为定额与倍数罚则分界：基数为49,999元时适用定额档，法定罚款上限为100万元；基数增至5万元时切换为3倍至5倍，上限反骤降至25万元（倒挂75万元），整个[5万元, 20万元)区间均严格低于低档上限。",
       "summary_en": "Threshold ceiling inversion at 5万元: below threshold the fixed cap is 100万元, whereas at 5万元 the 5倍 cap drops to 25万元 across [5万元, 20万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 5000000, \"ceiling_inversion\": true, \"complete_interval_inversion\": false, \"floor_inversion\": false, \"heavier_or_high_ceil_fen\": \"25000000\", \"heavier_or_high_floor_fen\": \"15000000\", \"lighter_or_low_ceil_fen\": 100000000, \"lighter_or_low_floor_fen\": 10000000, \"patch_monotone_verified\": true, \"subkind\": \"threshold_ceiling_inversion\", \"threshold_fen\": 5000000}",
+      "counterexample_zh": "反例情景：基数低于 5 万元时的低档法定罚款幅度为 10 万元至 100 万元，而基数增至 5 万元时切换为高档，法定罚款幅度反为 15 万元至 25 万元（法定罚款上限倒挂）。",
       "quote": "违反本办法的规定，未取得经营许可证，擅自从事经营性互联网信息服务，或者超出许可的项目提供服务的，由省、自治区、直辖市电信管理机构责令限期改正，有违法所得的，没收违法所得，处违法所得3倍以上5倍以下的罚款；没有违法所得或者违法所得不足5万元的，处10万元以上100万元以下的罚款；情节严重的，责令关闭网站。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/互联网信息服务管理办法/第019条.md",
       "has_lean_proof": true,
@@ -6728,7 +7000,7 @@
       "title_zh": "按中国立法技术规范，“以上”“以下”均包含本数",
       "summary_zh": "按中国立法技术规范，“以上”“以下”均包含本数。条文对违法所得恰好 5,000 元同时触发两个分支：高档“5000元以上”为必处 2–5 倍罚款（1 万–2.5 万元），低档“5000元以下”为可以处 1 万元以下罚款，Z3 证成在 x = 5,000 元处处罚性质（必处 vs 可处）、下限（1 万元 vs 0 元）与上限（2.5 万元 vs 1 万元）三重冲突。",
       "summary_en": "Inclusive boundary overlap at RMB 5,000: both '>= 5,000' (mandatory 2x-5x = RMB 10k-25k) and '<= 5,000' (discretionary <= RMB 10k) fire simultaneously with conflicting modality, floor, and ceiling.",
-      "counterexample_zh": "Z3 边界见证：{\"branch_modalities\": [\"mandatory\", \"discretionary\"], \"conflict_type\": \"modality_and_ceiling_conflict\", \"hi_floor_yuan\": \"10000\", \"lo_floor_yuan\": \"0\", \"matched_tokens\": [\"5000元以上\", \"5000元以下\"], \"overlap_value\": \"5000\", \"patch_disjoint_verified\": true, \"unit\": \"yuan\"}",
+      "counterexample_zh": "反例情景：当数值恰好等于临界点 5,000 元时，条文中的“5000元以上”与“5000元以下”同时命中；两档口径冲突（处罚性质分别为“必处”与“可处”，高档罚款下限为 1 万元，低档罚款下限为 0 元）。",
       "quote": "公共文化体育设施管理单位，有下列行为之一的，由文化行政主管部门、体育行政主管部门依据各自职责责令限期改正，没收违法所得，违法所得5000元以上的，并处违法所得2倍以上5倍以下的罚款；没有违法所得或者违法所得5000元以下的，可以处1万元以下的罚款；对负有责任的主管人员和其他直接责任人员，依法给予行政处分：",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/公共文化体育设施条例/第031条.md",
       "has_lean_proof": true,
@@ -7100,7 +7372,7 @@
       "title_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外",
       "summary_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外。本行政法规（现行版本 1995-09-01）仍沿用 15 日旧复议期限，同时违背位阶保留（行政法规≠法律）与 60 日底线（15 < 60）；Z3 证成第 16 至第 60 日共 45 日直接冲突。",
       "summary_en": "Cross-tier limitation clash: this administrative regulation (1995-09-01) imposes a 15-day reconsideration limit, failing both the hierarchy ('法律' only) and 60-day floor ('> 60') of Administrative Reconsideration Law (2023) Art. 20; conflict window days [16, 60].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_reconsideration_law_days\": 60, \"conflict_window_days\": 45, \"max_conflict_day\": 60, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条复议期限为 15 日，而《行政复议法》基准期限为 60 日；当事人在第 16 至第 60 日（共 45 天窗口期）申请复议时，本条判定已超期，上位法仍允许受理。",
       "quote": "被处罚人对边防检查站作出的处罚决定不服的，可以自接到处罚决定书之日起15日内，向边防检查站所在地的县级公安机关申请复议；",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/出境入境边防检查条例/第042条.md",
       "has_lean_proof": true,
@@ -7190,7 +7462,7 @@
       "title_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外",
       "summary_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外。本行政法规（现行版本 1988-12-27）仍沿用 15 日旧复议期限，同时违背位阶保留（行政法规≠法律）与 60 日底线（15 < 60）；Z3 证成第 16 至第 60 日共 45 日直接冲突。",
       "summary_en": "Cross-tier limitation clash: this administrative regulation (1988-12-27) imposes a 15-day reconsideration limit, failing both the hierarchy ('法律' only) and 60-day floor ('> 60') of Administrative Reconsideration Law (2023) Art. 20; conflict window days [16, 60].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_reconsideration_law_days\": 60, \"conflict_window_days\": 45, \"max_conflict_day\": 60, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条复议期限为 15 日，而《行政复议法》基准期限为 60 日；当事人在第 16 至第 60 日（共 45 天窗口期）申请复议时，本条判定已超期，上位法仍允许受理。",
       "quote": "当事人对处罚不服的，可在接到处罚通知之日起十五日内，向作出处理的机关的上级机关申请复议。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/医疗用毒性药品管理办法/第012条.md",
       "has_lean_proof": true,
@@ -7234,7 +7506,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款5,000元至2万元，缺失小额兜底分界；基数为0元时最高可罚2万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 4,00…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款5,000元至2万元，缺失小额兜底分界；基数为0元时最高可罚2万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 4,000元)全区间严格倒挂；且当基数低于1,000元时，有基数最高罚反严格低于无基数最低罚5,000元（全区间倒挂）。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 2万元 (floor 5,000元), whereas a base of 1元 caps the fine at 5元 across (0元, 4,000元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"500\", \"heavier_or_high_floor_fen\": \"200\", \"lighter_or_low_ceil_fen\": 2000000, \"lighter_or_low_floor_fen\": 500000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 5,000 元至 2 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 2 元至 5 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。",
       "quote": "博物馆取得来源不明或者来源不合法的藏品，或者陈列展览的主题、内容造成恶劣影响的，由省、自治区、直辖市人民政府文物主管部门或者有关登记管理机关按照职责分工，责令改正，有违法所得的，没收违法所得，并处违法所得2倍以上5倍以下罚款；没有违法所得的，处5000元以上2万元以下罚款；情节严重的，由登记管理机关撤销登记。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/博物馆条例/第039条.md",
       "has_lean_proof": true,
@@ -7278,7 +7550,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款5,000元至2万元，缺失小额兜底分界；基数为0元时最高可罚2万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 4,00…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款5,000元至2万元，缺失小额兜底分界；基数为0元时最高可罚2万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 4,000元)全区间严格倒挂；且当基数低于1,000元时，有基数最高罚反严格低于无基数最低罚5,000元（全区间倒挂）。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 2万元 (floor 5,000元), whereas a base of 1元 caps the fine at 5元 across (0元, 4,000元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"500\", \"heavier_or_high_floor_fen\": \"200\", \"lighter_or_low_ceil_fen\": 2000000, \"lighter_or_low_floor_fen\": 500000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 5,000 元至 2 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 2 元至 5 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。",
       "quote": "博物馆从事非文物藏品的商业经营活动，或者从事其他商业经营活动违反办馆宗旨、损害观众利益的，由省、自治区、直辖市人民政府文物主管部门或者有关登记管理机关按照职责分工，责令改正，有违法所得的，没收违法所得，并处违法所得2倍以上5倍以下罚款；没有违法所得的，处5000元以上2万元以下罚款；情节严重的，由登记管理机关撤销登记。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/博物馆条例/第040条.md",
       "has_lean_proof": true,
@@ -7322,7 +7594,7 @@
       "title_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外",
       "summary_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外。本行政法规（现行版本 2018-09-18）仍沿用 15 日旧复议期限，同时违背位阶保留（行政法规≠法律）与 60 日底线（15 < 60）；Z3 证成第 16 至第 60 日共 45 日直接冲突。",
       "summary_en": "Cross-tier limitation clash: this administrative regulation (2018-09-18) imposes a 15-day reconsideration limit, failing both the hierarchy ('法律' only) and 60-day floor ('> 60') of Administrative Reconsideration Law (2023) Art. 20; conflict window days [16, 60].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_reconsideration_law_days\": 60, \"conflict_window_days\": 45, \"max_conflict_day\": 60, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条复议期限为 15 日，而《行政复议法》基准期限为 60 日；当事人在第 16 至第 60 日（共 45 天窗口期）申请复议时，本条判定已超期，上位法仍允许受理。",
       "quote": "当事人对罚款或者吊销《许可证》的处罚不服的，可以在收到处罚决定书之日起十五日内，向同级人民政府申请复议，也可以向人民法院起诉；",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/卫星地面接收设施接收外国卫星传送电视节目管理办法/第013条.md",
       "has_lean_proof": true,
@@ -7366,7 +7638,7 @@
       "title_zh": "《地质灾害防治条例》全 49 条未像《生产安全事故报告和调查处理条例》第 3 条等 5 部同类法规那样规定“以上包括本数、以下不包括本数”",
       "summary_zh": "《地质灾害防治条例》全 49 条未像《生产安全事故报告和调查处理条例》第 3 条等 5 部同类法规那样规定“以上包括本数、以下不包括本数”。按立法技术规范，“以上”“以下”默认均含本数，Z3 证成第 4 条四级灾害分级（特大型/大型/中型/小型）的全部 6 个临界点（死亡 3 人、10 人、30 人及直接经济损失 100 万元、500 万元、1000 万元）均同时命中相邻两个应急响应级别。",
       "summary_en": "Unlike five sibling disaster regulations that explicitly exclude the upper bound ('以下不包括本数'), Geological Disaster Prevention Regulation (49 articles) omits that clause; Z3 proves all 6 grade boundaries (3/10/30 deaths and RMB 1M/5M/10M loss) simultaneously match two adjacent emergency tiers.",
-      "counterexample_zh": "Z3 边界见证：{\"overlap_count\": 6, \"overlaps\": [{\"metric\": \"deaths\", \"tiers\": [\"小型\", \"中型\"], \"value\": 3}, {\"metric\": \"deaths\", \"tiers\": [\"中型\", \"大型\"], \"value\": 10}, {\"metric\": \"deaths\", \"tiers\": [\"大型\", \"特大型\"], \"value\": 30}, {\"metric\": \"direct_loss_wan\", \"tiers\": [\"小型\", \"中型\"], \"value\": 100}, {\"metric\": \"direct_loss_wan\", \"tiers\": [\"中型\", \"大型\"], \"value\": 500}, {\"metric\": \"direct_loss_wan\", \"tiers\": [\"大型\", \"特大型\"], \"value\": 1000}], \"patch_disjoint_verified\": true}",
+      "counterexample_zh": "反例情景：共有 6 处分级临界点同时落入相邻两档：死亡人数 3 人（小型 / 中型）；死亡人数 10 人（中型 / 大型）；死亡人数 30 人（大型 / 特大型）；直接经济损失 100 万元（小型 / 中型）；直接经济损失 500 万元（中型 / 大型）；直接经济损失 1000 万元（大型 / 特大型）。",
       "quote": "地质灾害按照人员伤亡、经济损失的大小，分为四个等级：\n(一)特大型：因灾死亡30人以上或者直接经济损失1000万元以上的；\n(二)大型：因灾死亡10人以上30人以下或者直接经济损失500万元以上1000万元以下的；\n(三)中型：因灾死亡3人以上10人以下或者直接经济损失100万元以上500万元以下的；\n(四)小型：因灾死亡3人以下或者直接经济损失100万元以下的。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/地质灾害防治条例/第004条.md",
       "has_lean_proof": true,
@@ -7410,7 +7682,7 @@
       "title_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外",
       "summary_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外。本行政法规（现行版本 2017-03-01）仍沿用 15 日旧复议期限，同时违背位阶保留（行政法规≠法律）与 60 日底线（15 < 60）；Z3 证成第 16 至第 60 日共 45 日直接冲突。",
       "summary_en": "Cross-tier limitation clash: this administrative regulation (2017-03-01) imposes a 15-day reconsideration limit, failing both the hierarchy ('法律' only) and 60-day floor ('> 60') of Administrative Reconsideration Law (2023) Art. 20; conflict window days [16, 60].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_reconsideration_law_days\": 60, \"conflict_window_days\": 45, \"max_conflict_day\": 60, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条复议期限为 15 日，而《行政复议法》基准期限为 60 日；当事人在第 16 至第 60 日（共 45 天窗口期）申请复议时，本条判定已超期，上位法仍允许受理。",
       "quote": "当事人对行政处罚决定不服的，可以自接到处罚通知之日起15日内，向作出处罚决定机关的上一级机关申请复议；",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/城市市容和环境卫生管理条例/第040条.md",
       "has_lean_proof": true,
@@ -7454,7 +7726,7 @@
       "title_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）",
       "summary_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）。本条（现行版本 2017-03-01）仍将直接向法院起诉的期限限定为 15 日，Z3 证成当事人在第 16 至第 180 日直接起诉时本条判定超期而上位法判定合法有效。",
       "summary_en": "Cross-tier direct-litigation clash: this administrative regulation (2017-03-01) restricts direct suit to 15 days, whereas Administrative Litigation Law Art. 46 guarantees 6 months (>= 180 days, national-law override only); conflict window days [16, 180].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_litigation_law_floor_days\": 180, \"conflict_window_days\": 165, \"max_conflict_day\": 180, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条直接起诉期限为 15 日，而《行政诉讼法》法定起诉期限为 6 个月（保守按 180 日计）；当事人在第 16 至第 180 日（共 165 天窗口期）起诉时，本条判定已超期，上位法判定有效。",
       "quote": "当事人也可以自接到处罚通知之日起15日内直接向人民法院起诉。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/城市市容和环境卫生管理条例/第040条.md",
       "has_lean_proof": true,
@@ -7498,7 +7770,7 @@
       "title_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外",
       "summary_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外。本行政法规（现行版本 1989-01-01）仍沿用 15 日旧复议期限，同时违背位阶保留（行政法规≠法律）与 60 日底线（15 < 60）；Z3 证成第 16 至第 60 日共 45 日直接冲突。",
       "summary_en": "Cross-tier limitation clash: this administrative regulation (1989-01-01) imposes a 15-day reconsideration limit, failing both the hierarchy ('法律' only) and 60-day floor ('> 60') of Administrative Reconsideration Law (2023) Art. 20; conflict window days [16, 60].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_reconsideration_law_days\": 60, \"conflict_window_days\": 45, \"max_conflict_day\": 60, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条复议期限为 15 日，而《行政复议法》基准期限为 60 日；当事人在第 16 至第 60 日（共 45 天窗口期）申请复议时，本条判定已超期，上位法仍允许受理。",
       "quote": "当事人对行政处罚决定不服的，可以在接到处罚通知次日起十五日内，向作出处罚决定机关的上一级机关申请复议；",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/城市节约用水管理规定/第020条.md",
       "has_lean_proof": true,
@@ -7542,7 +7814,7 @@
       "title_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外",
       "summary_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外。本行政法规（现行版本 1990-06-04）仍沿用 15 日旧复议期限，同时违背位阶保留（行政法规≠法律）与 60 日底线（15 < 60）；Z3 证成第 16 至第 60 日共 45 日直接冲突。",
       "summary_en": "Cross-tier limitation clash: this administrative regulation (1990-06-04) imposes a 15-day reconsideration limit, failing both the hierarchy ('法律' only) and 60-day floor ('> 60') of Administrative Reconsideration Law (2023) Art. 20; conflict window days [16, 60].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_reconsideration_law_days\": 60, \"conflict_window_days\": 45, \"max_conflict_day\": 60, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条复议期限为 15 日，而《行政复议法》基准期限为 60 日；当事人在第 16 至第 60 日（共 45 天窗口期）申请复议时，本条判定已超期，上位法仍允许受理。",
       "quote": "当事人对没收、罚款的行政处罚不服的，可以在接到处罚决定书之日起十五日内，向作出处罚决定机关的上一级机关申请复议，也可以直接向人民法院起诉。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/学校卫生工作条例/第037条.md",
       "has_lean_proof": true,
@@ -7586,7 +7858,7 @@
       "title_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）",
       "summary_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）。本条（现行版本 1990-06-04）仍将直接向法院起诉的期限限定为 15 日，Z3 证成当事人在第 16 至第 180 日直接起诉时本条判定超期而上位法判定合法有效。",
       "summary_en": "Cross-tier direct-litigation clash: this administrative regulation (1990-06-04) restricts direct suit to 15 days, whereas Administrative Litigation Law Art. 46 guarantees 6 months (>= 180 days, national-law override only); conflict window days [16, 180].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_litigation_law_floor_days\": 180, \"conflict_window_days\": 165, \"max_conflict_day\": 180, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条直接起诉期限为 15 日，而《行政诉讼法》法定起诉期限为 6 个月（保守按 180 日计）；当事人在第 16 至第 180 日（共 165 天窗口期）起诉时，本条判定已超期，上位法判定有效。",
       "quote": "当事人对没收、罚款的行政处罚不服的，可以在接到处罚决定书之日起十五日内，向作出处罚决定机关的上一级机关申请复议，也可以直接向人民法院起诉。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/学校卫生工作条例/第037条.md",
       "has_lean_proof": true,
@@ -7630,7 +7902,7 @@
       "title_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外",
       "summary_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外。本行政法规（现行版本 1990-02-01）仍沿用 15 日旧复议期限，同时违背位阶保留（行政法规≠法律）与 60 日底线（15 < 60）；Z3 证成第 16 至第 60 日共 45 日直接冲突。",
       "summary_en": "Cross-tier limitation clash: this administrative regulation (1990-02-01) imposes a 15-day reconsideration limit, failing both the hierarchy ('法律' only) and 60-day floor ('> 60') of Administrative Reconsideration Law (2023) Art. 20; conflict window days [16, 60].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_reconsideration_law_days\": 60, \"conflict_window_days\": 45, \"max_conflict_day\": 60, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条复议期限为 15 日，而《行政复议法》基准期限为 60 日；当事人在第 16 至第 60 日（共 45 天窗口期）申请复议时，本条判定已超期，上位法仍允许受理。",
       "quote": "当事人对行政处罚不服的，可以在接到处罚通知之日起十五日内，向作出处罚决定的机关的上一级机关申请复议，对复议决定不服的，可在接到复议决定之日起十五日内，向人民法院提起诉讼。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/幼儿园管理条例/第029条.md",
       "has_lean_proof": true,
@@ -7674,7 +7946,7 @@
       "title_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外",
       "summary_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外。本行政法规（现行版本 2023-07-20）仍沿用 15 日旧复议期限，同时违背位阶保留（行政法规≠法律）与 60 日底线（15 < 60）；Z3 证成第 16 至第 60 日共 45 日直接冲突。",
       "summary_en": "Cross-tier limitation clash: this administrative regulation (2023-07-20) imposes a 15-day reconsideration limit, failing both the hierarchy ('法律' only) and 60-day floor ('> 60') of Administrative Reconsideration Law (2023) Art. 20; conflict window days [16, 60].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_reconsideration_law_days\": 60, \"conflict_window_days\": 45, \"max_conflict_day\": 60, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条复议期限为 15 日，而《行政复议法》基准期限为 60 日；当事人在第 16 至第 60 日（共 45 天窗口期）申请复议时，本条判定已超期，上位法仍允许受理。",
       "quote": "当事人对公安机关作出的具体行政行为不服的，可以自得知该具体行政行为之日起15日内向上一级公安机关申请复议；",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/废旧金属收购业治安管理办法/第012条.md",
       "has_lean_proof": true,
@@ -8293,7 +8565,7 @@
       "title_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外",
       "summary_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外。本行政法规（现行版本 2018-09-18）仍沿用 15 日旧复议期限，同时违背位阶保留（行政法规≠法律）与 60 日底线（15 < 60）；Z3 证成第 16 至第 60 日共 45 日直接冲突。",
       "summary_en": "Cross-tier limitation clash: this administrative regulation (2018-09-18) imposes a 15-day reconsideration limit, failing both the hierarchy ('法律' only) and 60-day floor ('> 60') of Administrative Reconsideration Law (2023) Art. 20; conflict window days [16, 60].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_reconsideration_law_days\": 60, \"conflict_window_days\": 45, \"max_conflict_day\": 60, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条复议期限为 15 日，而《行政复议法》基准期限为 60 日；当事人在第 16 至第 60 日（共 45 天窗口期）申请复议时，本条判定已超期，上位法仍允许受理。",
       "quote": "当事人对广播电视行政管理部门的行政处罚决定不服的，可以在收到处罚决定书之日起15日内，向作出行政处罚决定的机关的上一级机关申请复议。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/有线电视管理暂行办法/第016条.md",
       "has_lean_proof": true,
@@ -8337,7 +8609,7 @@
       "title_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）",
       "summary_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）。本条（现行版本 1993-11-01）仍将直接向法院起诉的期限限定为 15 日，Z3 证成当事人在第 16 至第 180 日直接起诉时本条判定超期而上位法判定合法有效。",
       "summary_en": "Cross-tier direct-litigation clash: this administrative regulation (1993-11-01) restricts direct suit to 15 days, whereas Administrative Litigation Law Art. 46 guarantees 6 months (>= 180 days, national-law override only); conflict window days [16, 180].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_litigation_law_floor_days\": 180, \"conflict_window_days\": 165, \"max_conflict_day\": 180, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条直接起诉期限为 15 日，而《行政诉讼法》法定起诉期限为 6 个月（保守按 180 日计）；当事人在第 16 至第 180 日（共 165 天窗口期）起诉时，本条判定已超期，上位法判定有效。",
       "quote": "当事人也可以自接到处罚决定通知之日起十五日内，直接向人民法院起诉。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/村庄和集镇规划建设管理条例/第044条.md",
       "has_lean_proof": true,
@@ -8381,7 +8653,7 @@
       "title_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外",
       "summary_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外。本行政法规（现行版本 1993-11-01）仍沿用 15 日旧复议期限，同时违背位阶保留（行政法规≠法律）与 60 日底线（15 < 60）；Z3 证成第 16 至第 60 日共 45 日直接冲突。",
       "summary_en": "Cross-tier limitation clash: this administrative regulation (1993-11-01) imposes a 15-day reconsideration limit, failing both the hierarchy ('法律' only) and 60-day floor ('> 60') of Administrative Reconsideration Law (2023) Art. 20; conflict window days [16, 60].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_reconsideration_law_days\": 60, \"conflict_window_days\": 45, \"max_conflict_day\": 60, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条复议期限为 15 日，而《行政复议法》基准期限为 60 日；当事人在第 16 至第 60 日（共 45 天窗口期）申请复议时，本条判定已超期，上位法仍允许受理。",
       "quote": "当事人对行政处罚决定不服的，可以自接到处罚决定通知之日起十五日内，向作出处罚决定机关的上一级机关申请复议；",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/村庄和集镇规划建设管理条例/第044条.md",
       "has_lean_proof": true,
@@ -8563,7 +8835,7 @@
       "title_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）",
       "summary_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）。本条（现行版本 1987-06-15）仍将直接向法院起诉的期限限定为 15 日，Z3 证成当事人在第 16 至第 180 日直接起诉时本条判定超期而上位法判定合法有效。",
       "summary_en": "Cross-tier direct-litigation clash: this administrative regulation (1987-06-15) restricts direct suit to 15 days, whereas Administrative Litigation Law Art. 46 guarantees 6 months (>= 180 days, national-law override only); conflict window days [16, 180].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_litigation_law_floor_days\": 180, \"conflict_window_days\": 165, \"max_conflict_day\": 180, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条直接起诉期限为 15 日，而《行政诉讼法》法定起诉期限为 6 个月（保守按 180 日计）；当事人在第 16 至第 180 日（共 165 天窗口期）起诉时，本条判定已超期，上位法判定有效。",
       "quote": "当事人对行政处罚不服的，可在接到处罚通知之日起十五日内向人民法院起诉。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/核材料管制条例/第020条.md",
       "has_lean_proof": true,
@@ -8651,7 +8923,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款5万元至50万元，缺失小额兜底分界；基数为0元时最高可罚50万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 10万元)…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款5万元至50万元，缺失小额兜底分界；基数为0元时最高可罚50万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 10万元)全区间严格倒挂；且当基数低于1万元时，有基数最高罚反严格低于无基数最低罚5万元（全区间倒挂）；同句无基数“情节较重”档更升至50万元至100万元，加剧全区间倒挂。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 50万元 (floor 5万元), whereas a base of 1元 caps the fine at 5元 across (0元, 10万元).",
-      "counterexample_zh": "Z3 边界见证：{\"aggravated_zero_fallback\": [{\"fix_hi_fen\": 100000000, \"fix_lo_fen\": 50000000, \"fix_raw\": \"50万元以上100万元以下的罚款\"}], \"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"500\", \"heavier_or_high_floor_fen\": \"0\", \"lighter_or_low_ceil_fen\": 50000000, \"lighter_or_low_floor_fen\": 5000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 5 万元至 50 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 0 元至 5 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。同条加重情形的无基数兜底另规定为“50万元以上100万元以下的罚款”。",
       "quote": "存在本条例第四十二条、第四十三条第一款规定的价格违法行为的，依照价格管理有关法律、行政法规和规章给予处罚；有关法律、行政法规和规章没有规定的，由县级以上地方人民政府市场监管部门责令改正，没收违法所得，并处违法所得5倍以下的罚款；没有违法所得的，处5万元以上50万元以下的罚款，情节较重的处50万元以上100万元以下的罚款；情节严重的，并处责令停业整顿或者吊销营业执照。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/殡葬管理条例/第068条.md",
       "has_lean_proof": true,
@@ -8695,7 +8967,7 @@
       "title_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）",
       "summary_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）。本条（现行版本 1986-10-29）仍将直接向法院起诉的期限限定为 15 日，Z3 证成当事人在第 16 至第 180 日直接起诉时本条判定超期而上位法判定合法有效。",
       "summary_en": "Cross-tier direct-litigation clash: this administrative regulation (1986-10-29) restricts direct suit to 15 days, whereas Administrative Litigation Law Art. 46 guarantees 6 months (>= 180 days, national-law override only); conflict window days [16, 180].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_litigation_law_floor_days\": 180, \"conflict_window_days\": 165, \"max_conflict_day\": 180, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条直接起诉期限为 15 日，而《行政诉讼法》法定起诉期限为 6 个月（保守按 180 日计）；当事人在第 16 至第 180 日（共 165 天窗口期）起诉时，本条判定已超期，上位法判定有效。",
       "quote": "当事人对行政处罚不服的，可在接到处罚通知之日起十五日内向人民法院起诉。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/民用核设施安全监督管理条例/第022条.md",
       "has_lean_proof": true,
@@ -8739,7 +9011,7 @@
       "title_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外",
       "summary_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外。本行政法规（现行版本 1987-06-01）仍沿用 15 日旧复议期限，同时违背位阶保留（行政法规≠法律）与 60 日底线（15 < 60）；Z3 证成第 16 至第 60 日共 45 日直接冲突。",
       "summary_en": "Cross-tier limitation clash: this administrative regulation (1987-06-01) imposes a 15-day reconsideration limit, failing both the hierarchy ('法律' only) and 60-day floor ('> 60') of Administrative Reconsideration Law (2023) Art. 20; conflict window days [16, 60].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_reconsideration_law_days\": 60, \"conflict_window_days\": 45, \"max_conflict_day\": 60, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条复议期限为 15 日，而《行政复议法》基准期限为 60 日；当事人在第 16 至第 60 日（共 45 天窗口期）申请复议时，本条判定已超期，上位法仍允许受理。",
       "quote": "任何单位或者个人对民航局作出的罚款决定不服的，可以在接到罚款通知书之日起十五日内向民航局提请复议，也可以直接向人民法院起诉；",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/民用航空器适航管理条例/第026条.md",
       "has_lean_proof": true,
@@ -8783,7 +9055,7 @@
       "title_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）",
       "summary_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）。本条（现行版本 1987-06-01）仍将直接向法院起诉的期限限定为 15 日，Z3 证成当事人在第 16 至第 180 日直接起诉时本条判定超期而上位法判定合法有效。",
       "summary_en": "Cross-tier direct-litigation clash: this administrative regulation (1987-06-01) restricts direct suit to 15 days, whereas Administrative Litigation Law Art. 46 guarantees 6 months (>= 180 days, national-law override only); conflict window days [16, 180].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_litigation_law_floor_days\": 180, \"conflict_window_days\": 165, \"max_conflict_day\": 180, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条直接起诉期限为 15 日，而《行政诉讼法》法定起诉期限为 6 个月（保守按 180 日计）；当事人在第 16 至第 180 日（共 165 天窗口期）起诉时，本条判定已超期，上位法判定有效。",
       "quote": "任何单位或者个人对民航局作出的罚款决定不服的，可以在接到罚款通知书之日起十五日内向民航局提请复议，也可以直接向人民法院起诉；期满不提请复议也不起诉又不执行的，民航局可以申请人民法院强制执行。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/民用航空器适航管理条例/第026条.md",
       "has_lean_proof": true,
@@ -8920,7 +9192,7 @@
       "title_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）",
       "summary_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）。本条（现行版本 2019-03-02）仍将直接向法院起诉的期限限定为 15 日，Z3 证成当事人在第 16 至第 180 日直接起诉时本条判定超期而上位法判定合法有效。",
       "summary_en": "Cross-tier direct-litigation clash: this administrative regulation (2019-03-02) restricts direct suit to 15 days, whereas Administrative Litigation Law Art. 46 guarantees 6 months (>= 180 days, national-law override only); conflict window days [16, 180].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_litigation_law_floor_days\": 180, \"conflict_window_days\": 165, \"max_conflict_day\": 180, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条直接起诉期限为 15 日，而《行政诉讼法》法定起诉期限为 6 个月（保守按 180 日计）；当事人在第 16 至第 180 日（共 165 天窗口期）起诉时，本条判定已超期，上位法判定有效。",
       "quote": "当事人也可以自收到处罚通知书之日起十五日内，直接向人民法院提起诉讼。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/法规汇编编辑出版管理规定/第014条.md",
       "has_lean_proof": true,
@@ -8964,7 +9236,7 @@
       "title_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外",
       "summary_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外。本行政法规（现行版本 2019-03-02）仍沿用 15 日旧复议期限，同时违背位阶保留（行政法规≠法律）与 60 日底线（15 < 60）；Z3 证成第 16 至第 60 日共 45 日直接冲突。",
       "summary_en": "Cross-tier limitation clash: this administrative regulation (2019-03-02) imposes a 15-day reconsideration limit, failing both the hierarchy ('法律' only) and 60-day floor ('> 60') of Administrative Reconsideration Law (2023) Art. 20; conflict window days [16, 60].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_reconsideration_law_days\": 60, \"conflict_window_days\": 45, \"max_conflict_day\": 60, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条复议期限为 15 日，而《行政复议法》基准期限为 60 日；当事人在第 16 至第 60 日（共 45 天窗口期）申请复议时，本条判定已超期，上位法仍允许受理。",
       "quote": "当事人对出版行政管理部门或者工商行政管理部门的处罚决定不服的，可以在收到处罚通知书之日起十五日内，向上一级出版行政管理部门或者工商行政管理部门申请复议。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/法规汇编编辑出版管理规定/第014条.md",
       "has_lean_proof": true,
@@ -9096,7 +9368,7 @@
       "title_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）",
       "summary_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）。本条（现行版本 1993-02-01）仍将直接向法院起诉的期限限定为 15 日，Z3 证成当事人在第 16 至第 180 日直接起诉时本条判定超期而上位法判定合法有效。",
       "summary_en": "Cross-tier direct-litigation clash: this administrative regulation (1993-02-01) restricts direct suit to 15 days, whereas Administrative Litigation Law Art. 46 guarantees 6 months (>= 180 days, national-law override only); conflict window days [16, 180].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_litigation_law_floor_days\": 180, \"conflict_window_days\": 165, \"max_conflict_day\": 180, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条直接起诉期限为 15 日，而《行政诉讼法》法定起诉期限为 6 个月（保守按 180 日计）；当事人在第 16 至第 180 日（共 165 天窗口期）起诉时，本条判定已超期，上位法判定有效。",
       "quote": "当事人对罚款、扣留职务证书或者吊销职务证书的处罚决定不服的，可以自接到处罚决定通知之日起十五日内向中华人民共和国港务监督机构申请复议，也可以直接向人民法院提起诉讼；期满不申请复议也不提起诉讼又不履行的，作出处罚决定的主管机关可以申请人民法院强制执行。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/海上航行警告和航行通告管理规定/第021条.md",
       "has_lean_proof": true,
@@ -9140,7 +9412,7 @@
       "title_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外",
       "summary_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外。本行政法规（现行版本 1993-02-01）仍沿用 15 日旧复议期限，同时违背位阶保留（行政法规≠法律）与 60 日底线（15 < 60）；Z3 证成第 16 至第 60 日共 45 日直接冲突。",
       "summary_en": "Cross-tier limitation clash: this administrative regulation (1993-02-01) imposes a 15-day reconsideration limit, failing both the hierarchy ('法律' only) and 60-day floor ('> 60') of Administrative Reconsideration Law (2023) Art. 20; conflict window days [16, 60].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_reconsideration_law_days\": 60, \"conflict_window_days\": 45, \"max_conflict_day\": 60, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条复议期限为 15 日，而《行政复议法》基准期限为 60 日；当事人在第 16 至第 60 日（共 45 天窗口期）申请复议时，本条判定已超期，上位法仍允许受理。",
       "quote": "当事人对罚款、扣留职务证书或者吊销职务证书的处罚决定不服的，可以自接到处罚决定通知之日起十五日内向中华人民共和国港务监督机构申请复议，也可以直接向人民法院提起诉讼；",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/海上航行警告和航行通告管理规定/第021条.md",
       "has_lean_proof": true,
@@ -9228,7 +9500,7 @@
       "title_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）",
       "summary_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）。本条（现行版本 2019-03-02）仍将直接向法院起诉的期限限定为 15 日，Z3 证成当事人在第 16 至第 180 日直接起诉时本条判定超期而上位法判定合法有效。",
       "summary_en": "Cross-tier direct-litigation clash: this administrative regulation (2019-03-02) restricts direct suit to 15 days, whereas Administrative Litigation Law Art. 46 guarantees 6 months (>= 180 days, national-law override only); conflict window days [16, 180].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_litigation_law_floor_days\": 180, \"conflict_window_days\": 165, \"max_conflict_day\": 180, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条直接起诉期限为 15 日，而《行政诉讼法》法定起诉期限为 6 个月（保守按 180 日计）；当事人在第 16 至第 180 日（共 165 天窗口期）起诉时，本条判定已超期，上位法判定有效。",
       "quote": "当事人对渔政渔港监督管理机关作出的行政处罚决定不服的，可以在接到处罚通知之日起15日内向人民法院起诉；期满不起诉又不履行的，由渔政渔港监督管理机关申请人民法院强制执行。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/渔港水域交通安全管理条例/第024条.md",
       "has_lean_proof": true,
@@ -9361,7 +9633,7 @@
       "title_zh": "条文以1万元为定额与倍数罚则分界：基数为9,999元时适用定额档，法定罚款上限为10万元；基数增至1万元时切换为3倍至5倍，上限反骤降至5万元（倒挂5万元），整个[1万元…",
       "summary_zh": "条文以1万元为定额与倍数罚则分界：基数为9,999元时适用定额档，法定罚款上限为10万元；基数增至1万元时切换为3倍至5倍，上限反骤降至5万元（倒挂5万元），整个[1万元, 2万元)区间均严格低于低档上限。",
       "summary_en": "Threshold ceiling inversion at 1万元: below threshold the fixed cap is 10万元, whereas at 1万元 the 5倍 cap drops to 5万元 across [1万元, 2万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 1000000, \"ceiling_inversion\": true, \"complete_interval_inversion\": false, \"floor_inversion\": false, \"heavier_or_high_ceil_fen\": \"5000000\", \"heavier_or_high_floor_fen\": \"3000000\", \"lighter_or_low_ceil_fen\": 10000000, \"lighter_or_low_floor_fen\": 1000000, \"patch_monotone_verified\": true, \"subkind\": \"threshold_ceiling_inversion\", \"threshold_fen\": 1000000}",
+      "counterexample_zh": "反例情景：基数低于 1 万元时的低档法定罚款幅度为 1 万元至 10 万元，而基数增至 1 万元时切换为高档，法定罚款幅度反为 3 万元至 5 万元（法定罚款上限倒挂）。",
       "quote": "有本条例第五十八条第(二)、(三)、(四)项所列行为之一，扰乱电信市场秩序，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，由国务院信息产业主管部门或者省、自治区、直辖市电信管理机构依据职权责令改正，没收违法所得，处违法所得3倍以上5倍以下罚款；没有违法所得或者违法所得不足1万元的，处1万元以上10万元以下罚款。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/电信条例/第067条.md",
       "has_lean_proof": true,
@@ -9405,7 +9677,7 @@
       "title_zh": "条文以1万元为定额与倍数罚则分界：基数为9,999元时适用定额档，法定罚款上限为10万元；基数增至1万元时切换为3倍至5倍，上限反骤降至5万元（倒挂5万元），整个[1万元…",
       "summary_zh": "条文以1万元为定额与倍数罚则分界：基数为9,999元时适用定额档，法定罚款上限为10万元；基数增至1万元时切换为3倍至5倍，上限反骤降至5万元（倒挂5万元），整个[1万元, 2万元)区间均严格低于低档上限。",
       "summary_en": "Threshold ceiling inversion at 1万元: below threshold the fixed cap is 10万元, whereas at 1万元 the 5倍 cap drops to 5万元 across [1万元, 2万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 1000000, \"ceiling_inversion\": true, \"complete_interval_inversion\": false, \"floor_inversion\": false, \"heavier_or_high_ceil_fen\": \"5000000\", \"heavier_or_high_floor_fen\": \"3000000\", \"lighter_or_low_ceil_fen\": 10000000, \"lighter_or_low_floor_fen\": 1000000, \"patch_monotone_verified\": true, \"subkind\": \"threshold_ceiling_inversion\", \"threshold_fen\": 1000000}",
+      "counterexample_zh": "反例情景：基数低于 1 万元时的低档法定罚款幅度为 1 万元至 10 万元，而基数增至 1 万元时切换为高档，法定罚款幅度反为 3 万元至 5 万元（法定罚款上限倒挂）。",
       "quote": "违反本条例的规定，伪造、冒用、转让电信业务经营许可证、电信设备进网许可证或者编造在电信设备上标注的进网许可证编号的，由国务院信息产业主管部门或者省、自治区、直辖市电信管理机构依据职权没收违法所得，处违法所得3倍以上5倍以下罚款；没有违法所得或者违法所得不足1万元的，处1万元以上10万元以下罚款。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/电信条例/第068条.md",
       "has_lean_proof": true,
@@ -9449,7 +9721,7 @@
       "title_zh": "条文以5万元为定额与倍数罚则分界：基数为49,999元时适用定额档，法定罚款上限为100万元；基数增至5万元时切换为3倍至5倍，上限反骤降至25万元（倒挂75万元），整个…",
       "summary_zh": "条文以5万元为定额与倍数罚则分界：基数为49,999元时适用定额档，法定罚款上限为100万元；基数增至5万元时切换为3倍至5倍，上限反骤降至25万元（倒挂75万元），整个[5万元, 20万元)区间均严格低于低档上限。",
       "summary_en": "Threshold ceiling inversion at 5万元: below threshold the fixed cap is 100万元, whereas at 5万元 the 5倍 cap drops to 25万元 across [5万元, 20万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 5000000, \"ceiling_inversion\": true, \"complete_interval_inversion\": false, \"floor_inversion\": false, \"heavier_or_high_ceil_fen\": \"25000000\", \"heavier_or_high_floor_fen\": \"15000000\", \"lighter_or_low_ceil_fen\": 100000000, \"lighter_or_low_floor_fen\": 10000000, \"patch_monotone_verified\": true, \"subkind\": \"threshold_ceiling_inversion\", \"threshold_fen\": 5000000}",
+      "counterexample_zh": "反例情景：基数低于 5 万元时的低档法定罚款幅度为 10 万元至 100 万元，而基数增至 5 万元时切换为高档，法定罚款幅度反为 15 万元至 25 万元（法定罚款上限倒挂）。",
       "quote": "违反本条例规定，有下列行为之一的，由国务院信息产业主管部门或者省、自治区、直辖市电信管理机构依据职权责令改正，没收违法所得，处违法所得3倍以上5倍以下罚款；没有违法所得或者违法所得不足5万元的，处10万元以上100万元以下罚款；情节严重的，责令停业整顿：",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/电信条例/第069条.md",
       "has_lean_proof": true,
@@ -9493,7 +9765,7 @@
       "title_zh": "条文以1万元为定额与倍数罚则分界：基数为9,999元时适用定额档，法定罚款上限为10万元；基数增至1万元时切换为1倍至3倍，上限反骤降至3万元（倒挂7万元），整个[1万元…",
       "summary_zh": "条文以1万元为定额与倍数罚则分界：基数为9,999元时适用定额档，法定罚款上限为10万元；基数增至1万元时切换为1倍至3倍，上限反骤降至3万元（倒挂7万元），整个[1万元, 33,333.33元（精确值 100000/3 元）)区间均严格低于低档上限。",
       "summary_en": "Threshold ceiling inversion at 1万元: below threshold the fixed cap is 10万元, whereas at 1万元 the 3倍 cap drops to 3万元 across [1万元, 33,333.33元（精确值 100000/3 元）).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 1000000, \"ceiling_inversion\": true, \"complete_interval_inversion\": false, \"floor_inversion\": false, \"heavier_or_high_ceil_fen\": \"3000000\", \"heavier_or_high_floor_fen\": \"1000000\", \"lighter_or_low_ceil_fen\": 10000000, \"lighter_or_low_floor_fen\": 1000000, \"patch_monotone_verified\": true, \"subkind\": \"threshold_ceiling_inversion\", \"threshold_fen\": 1000000}",
+      "counterexample_zh": "反例情景：基数低于 1 万元时的低档法定罚款幅度为 1 万元至 10 万元，而基数增至 1 万元时切换为高档，法定罚款幅度反为 1 万元至 3 万元（法定罚款上限倒挂）。",
       "quote": "违反本条例的规定，有下列行为之一的，由国务院信息产业主管部门或者省、自治区、直辖市电信管理机构依据职权责令改正，没收违法所得，处违法所得1倍以上3倍以下罚款；没有违法所得或者违法所得不足1万元的，处1万元以上10万元以下罚款；情节严重的，责令停业整顿：",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/电信条例/第070条.md",
       "has_lean_proof": true,
@@ -9678,7 +9950,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款5万元至10万元，缺失小额兜底分界；基数为0元时最高可罚10万元，基数为1元时按10倍计罚，法定最高罚款反骤降至10元，(0元, 1万元…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款5万元至10万元，缺失小额兜底分界；基数为0元时最高可罚10万元，基数为1元时按10倍计罚，法定最高罚款反骤降至10元，(0元, 1万元)全区间严格倒挂；且当基数低于5,000元时，有基数最高罚反严格低于无基数最低罚5万元（全区间倒挂）。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 10万元 (floor 5万元), whereas a base of 1元 caps the fine at 10元 across (0元, 1万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"1000\", \"heavier_or_high_floor_fen\": \"500\", \"lighter_or_low_ceil_fen\": 10000000, \"lighter_or_low_floor_fen\": 5000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 5 万元至 10 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 5 元至 10 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。",
       "quote": "违反本条例规定，未取得省、自治区、直辖市人民政府卫生行政部门核发的《单采血浆许可证》，非法从事组织、采集、供应、倒卖原料血浆活动的，由县级以上地方人民政府卫生行政部门予以取缔，没收违法所得和从事违法活动的器材、设备，并处违法所得5倍以上10倍以下的罚款，没有违法所得的，并处5万元以上10万元以下的罚款；造成经血液途径传播的疾病传播、人身伤害等危害，构成犯罪的，依法追究刑事责任。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/血液制品管理条例/第034条.md",
       "has_lean_proof": true,
@@ -9722,7 +9994,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款1万元，缺失小额兜底分界；基数为0元时最高可罚1万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 2,000元)全区间严格倒挂",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款1万元，缺失小额兜底分界；基数为0元时最高可罚1万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 2,000元)全区间严格倒挂。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 1万元 (floor 0元), whereas a base of 1元 caps the fine at 5元 across (0元, 2,000元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": false, \"floor_inversion\": false, \"heavier_or_high_ceil_fen\": \"500\", \"heavier_or_high_floor_fen\": \"300\", \"lighter_or_low_ceil_fen\": 1000000, \"lighter_or_low_floor_fen\": 0, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 0 元至 1 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 3 元至 5 元（法定罚款上限倒挂）。",
       "quote": "涂改、伪造、转让《供血浆证》的，由县级人民政府卫生行政部门收缴《供血浆证》，没收违法所得，并处违法所得3倍以上5倍以下的罚款，没有违法所得的，并处1万元以下的罚款；构成犯罪的，依法追究刑事责任。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/血液制品管理条例/第037条.md",
       "has_lean_proof": true,
@@ -9766,7 +10038,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款5万元至10万元，缺失小额兜底分界；基数为0元时最高可罚10万元，基数为1元时按10倍计罚，法定最高罚款反骤降至10元，(0元, 1万元…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款5万元至10万元，缺失小额兜底分界；基数为0元时最高可罚10万元，基数为1元时按10倍计罚，法定最高罚款反骤降至10元，(0元, 1万元)全区间严格倒挂；且当基数低于5,000元时，有基数最高罚反严格低于无基数最低罚5万元（全区间倒挂）。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 10万元 (floor 5万元), whereas a base of 1元 caps the fine at 10元 across (0元, 1万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"1000\", \"heavier_or_high_floor_fen\": \"500\", \"lighter_or_low_ceil_fen\": 10000000, \"lighter_or_low_floor_fen\": 5000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 5 万元至 10 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 5 元至 10 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。",
       "quote": "血液制品生产单位违反本条例规定，擅自向其他单位出让、出租、出借以及与他人共用《药品生产企业许可证》、产品批准文号或者供应原料血浆的，由省级以上人民政府卫生行政部门没收违法所得，并处违法所得5倍以上10倍以下的罚款，没有违法所得的，并处5万元以上10万元以下的罚款。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/血液制品管理条例/第039条.md",
       "has_lean_proof": true,
@@ -10215,7 +10487,7 @@
       "title_zh": "条文同一分档对临界值 1万元 同时采用严格大于（“超过1万元”）与严格小于（“不足1万元”），Z3 求解证成当 x = 1万元 时两分支均不命中，落入字面规范真空",
       "summary_zh": "条文同一分档对临界值 1万元 同时采用严格大于（“超过1万元”）与严格小于（“不足1万元”），Z3 求解证成当 x = 1万元 时两分支均不命中，落入字面规范真空。",
       "summary_en": "Strict inequality gap at 1万元: neither '超过1万元' ('>') nor '不足1万元' ('<') covers x = 1万元 (Z3 counterexample verified).",
-      "counterexample_zh": "Z3 边界见证：{\"matched_tokens\": [\"超过1万元\", \"不足1万元\"], \"patch_gap_free_verified\": true, \"uncovered_value\": \"10000\", \"unit\": \"yuan\"}",
+      "counterexample_zh": "反例情景：当数值恰好等于临界点 1 万元时，条文中的“超过1万元”与“不足1万元”均未覆盖该点，落入字面规则空白。",
       "quote": "(一)未取得道路运输经营许可，擅自从事道路普通货物运输经营，违法所得超过1万元的，没收违法所得，处违法所得1倍以上5倍以下的罚款；没有违法所得或者违法所得不足1万元的，处3000元以上1万元以下的罚款，情节严重的，处1万元以上5万元以下的罚款；",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/道路运输条例/第063条.md",
       "has_lean_proof": true,
@@ -10259,7 +10531,7 @@
       "title_zh": "条文同一分档对临界值 2万元 同时采用严格大于（“超过2万元”）与严格小于（“不足2万元”），Z3 求解证成当 x = 2万元 时两分支均不命中，落入字面规范真空",
       "summary_zh": "条文同一分档对临界值 2万元 同时采用严格大于（“超过2万元”）与严格小于（“不足2万元”），Z3 求解证成当 x = 2万元 时两分支均不命中，落入字面规范真空。",
       "summary_en": "Strict inequality gap at 2万元: neither '超过2万元' ('>') nor '不足2万元' ('<') covers x = 2万元 (Z3 counterexample verified).",
-      "counterexample_zh": "Z3 边界见证：{\"matched_tokens\": [\"超过2万元\", \"不足2万元\"], \"patch_gap_free_verified\": true, \"uncovered_value\": \"20000\", \"unit\": \"yuan\"}",
+      "counterexample_zh": "反例情景：当数值恰好等于临界点 2 万元时，条文中的“超过2万元”与“不足2万元”均未覆盖该点，落入字面规则空白。",
       "quote": "(二)未取得道路运输经营许可，擅自从事道路客运经营，违法所得超过2万元的，没收违法所得，处违法所得2倍以上10倍以下的罚款；没有违法所得或者违法所得不足2万元的，处1万元以上10万元以下的罚款；",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/道路运输条例/第063条.md",
       "has_lean_proof": true,
@@ -10303,7 +10575,7 @@
       "title_zh": "条文同一分档对临界值 2万元 同时采用严格大于（“超过2万元”）与严格小于（“不足2万元”），Z3 求解证成当 x = 2万元 时两分支均不命中，落入字面规范真空",
       "summary_zh": "条文同一分档对临界值 2万元 同时采用严格大于（“超过2万元”）与严格小于（“不足2万元”），Z3 求解证成当 x = 2万元 时两分支均不命中，落入字面规范真空。",
       "summary_en": "Strict inequality gap at 2万元: neither '超过2万元' ('>') nor '不足2万元' ('<') covers x = 2万元 (Z3 counterexample verified).",
-      "counterexample_zh": "Z3 边界见证：{\"matched_tokens\": [\"超过2万元\", \"不足2万元\"], \"patch_gap_free_verified\": true, \"uncovered_value\": \"20000\", \"unit\": \"yuan\"}",
+      "counterexample_zh": "反例情景：当数值恰好等于临界点 2 万元时，条文中的“超过2万元”与“不足2万元”均未覆盖该点，落入字面规则空白。",
       "quote": "(三)未取得道路运输经营许可，擅自从事道路危险货物运输经营，违法所得超过2万元的，没收违法所得，处违法所得2倍以上10倍以下的罚款；没有违法所得或者违法所得不足2万元的，处3万元以上10万元以下的罚款。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/道路运输条例/第063条.md",
       "has_lean_proof": true,
@@ -10347,7 +10619,7 @@
       "title_zh": "条文以1万元为定额与倍数罚则分界：基数为9,999元时适用定额档，法定最低罚款为3万元；基数增至1万元时切换为2倍至10倍，法定最低罚款反由3万元降至2万元（下限倒挂1万…",
       "summary_zh": "条文以1万元为定额与倍数罚则分界：基数为9,999元时适用定额档，法定最低罚款为3万元；基数增至1万元时切换为2倍至10倍，法定最低罚款反由3万元降至2万元（下限倒挂1万元），整个[1万元, 15,000元)区间均出现最低罚款倒挂。",
       "summary_en": "Threshold floor inversion at 1万元: below threshold the fixed minimum fine is 3万元, whereas at 1万元 the 2倍 floor drops to 2万元 across [1万元, 15,000元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 1000000, \"ceiling_inversion\": false, \"complete_interval_inversion\": false, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"10000000\", \"heavier_or_high_floor_fen\": \"2000000\", \"lighter_or_low_ceil_fen\": 6000000, \"lighter_or_low_floor_fen\": 3000000, \"patch_monotone_verified\": true, \"subkind\": \"threshold_ceiling_inversion\", \"threshold_fen\": 1000000}",
+      "counterexample_zh": "反例情景：基数低于 1 万元时的低档法定罚款幅度为 3 万元至 6 万元，而基数增至 1 万元时切换为高档，法定罚款幅度反为 2 万元至 10 万元（法定罚款下限倒挂）。",
       "quote": "违反本条例的规定，外国国际道路运输经营者未按照规定的线路运输，擅自从事中国境内道路运输的，由省、自治区、直辖市人民政府交通运输主管部门责令停止运输；有违法所得的，没收违法所得，处违法所得2倍以上10倍以下的罚款；没有违法所得或者违法所得不足1万元的，处3万元以上6万元以下的罚款。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/道路运输条例/第074条.md",
       "has_lean_proof": true,
@@ -10391,7 +10663,7 @@
       "title_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）",
       "summary_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）。本条（现行版本 2011-01-08）仍将直接向法院起诉的期限限定为 15 日，Z3 证成当事人在第 16 至第 180 日直接起诉时本条判定超期而上位法判定合法有效。",
       "summary_en": "Cross-tier direct-litigation clash: this administrative regulation (2011-01-08) restricts direct suit to 15 days, whereas Administrative Litigation Law Art. 46 guarantees 6 months (>= 180 days, national-law override only); conflict window days [16, 180].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_litigation_law_floor_days\": 180, \"conflict_window_days\": 165, \"max_conflict_day\": 180, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条直接起诉期限为 15 日，而《行政诉讼法》法定起诉期限为 6 个月（保守按 180 日计）；当事人在第 16 至第 180 日（共 165 天窗口期）起诉时，本条判定已超期，上位法判定有效。",
       "quote": "当事人也可以在接到处罚通知之日起15日内，直接向人民法院起诉。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/防汛条例/第046条.md",
       "has_lean_proof": true,
@@ -10435,7 +10707,7 @@
       "title_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外",
       "summary_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外。本行政法规（现行版本 2011-01-08）仍沿用 15 日旧复议期限，同时违背位阶保留（行政法规≠法律）与 60 日底线（15 < 60）；Z3 证成第 16 至第 60 日共 45 日直接冲突。",
       "summary_en": "Cross-tier limitation clash: this administrative regulation (2011-01-08) imposes a 15-day reconsideration limit, failing both the hierarchy ('法律' only) and 60-day floor ('> 60') of Administrative Reconsideration Law (2023) Art. 20; conflict window days [16, 60].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_reconsideration_law_days\": 60, \"conflict_window_days\": 45, \"max_conflict_day\": 60, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条复议期限为 15 日，而《行政复议法》基准期限为 60 日；当事人在第 16 至第 60 日（共 45 天窗口期）申请复议时，本条判定已超期，上位法仍允许受理。",
       "quote": "当事人对行政处罚不服的，可以在接到处罚通知之日起15日内，向作出处罚决定机关的上一级机关申请复议；",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/防汛条例/第046条.md",
       "has_lean_proof": true,
@@ -10704,7 +10976,7 @@
       "title_zh": "条文同一分档对临界值 8公里 同时采用严格大于（“大于8公里”）与严格小于（“小于8公里”），Z3 求解证成当 x = 8公里 时两分支均不命中，落入字面规范真空",
       "summary_zh": "条文同一分档对临界值 8公里 同时采用严格大于（“大于8公里”）与严格小于（“小于8公里”），Z3 求解证成当 x = 8公里 时两分支均不命中，落入字面规范真空。",
       "summary_en": "Strict inequality gap at 8公里: neither '大于8公里' ('>') nor '小于8公里' ('<') covers x = 8公里 (Z3 counterexample verified).",
-      "counterexample_zh": "Z3 边界见证：{\"matched_tokens\": [\"大于8公里\", \"小于8公里\"], \"patch_gap_free_verified\": true, \"uncovered_value\": \"8\", \"unit\": \"公里\"}",
+      "counterexample_zh": "反例情景：当数值恰好等于临界点 8 公里时，条文中的“大于8公里”与“小于8公里”均未覆盖该点，落入字面规则空白。",
       "quote": "在与航路、固定航线交叉或者靠近的临时航线飞行时，飞行人员应当加强对空中的观察，防止与航路飞行的航空器相撞。当临时航线与航路、固定航线交叉时，水平能见度大于8公里的，应当按照规定的飞行高度通过；在云中飞行或者水平能见度小于8公里的，应当按照空中交通管制员或者飞行指挥员的指示通过。在靠近航路的航线上飞行时，应当与航路的边界保持规定的安全间隔。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/飞行基本规则/第072条.md",
       "has_lean_proof": true,
@@ -10883,7 +11155,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款2万元至5万元，缺失小额兜底分界；基数为0元时最高可罚5万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 1万元)全区间…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款2万元至5万元，缺失小额兜底分界；基数为0元时最高可罚5万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 1万元)全区间严格倒挂；且当基数低于4,000元时，有基数最高罚反严格低于无基数最低罚2万元（全区间倒挂）。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 5万元 (floor 2万元), whereas a base of 1元 caps the fine at 5元 across (0元, 1万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"500\", \"heavier_or_high_floor_fen\": \"200\", \"lighter_or_low_ceil_fen\": 5000000, \"lighter_or_low_floor_fen\": 2000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 2 万元至 5 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 2 元至 5 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。",
       "quote": "依法取得麻醉药品药用原植物种植或者麻醉药品和精神药品实验研究、生产、经营、使用、运输等资格的单位，倒卖、转让、出租、出借、涂改其麻醉药品和精神药品许可证明文件的，由原审批部门吊销相应许可证明文件，没收违法所得；情节严重的，处违法所得2倍以上5倍以下的罚款；没有违法所得的，处2万元以上5万元以下的罚款；构成犯罪的，依法追究刑事责任。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/麻醉药品和精神药品管理条例/第081条.md",
       "has_lean_proof": true,
@@ -10927,7 +11199,7 @@
       "title_zh": "一般情形法定定额罚款为5万元至10万元，而“情节严重”档按违法所得2倍至5倍计罚且未设保底兜底；按字面替换档位理解，当违法所得为1元时加重档上限反降至5元，在[0元, 2…",
       "summary_zh": "一般情形法定定额罚款为5万元至10万元，而“情节严重”档按违法所得2倍至5倍计罚且未设保底兜底；按字面替换档位理解，当违法所得为1元时加重档上限反降至5元，在[0元, 2万元)全区间出现轻重倒挂；且当违法所得低于1万元时，“情节严重”档法定最高罚款反严格低于一般档法定最低罚款5万元（全区间倒挂）。",
       "summary_en": "Severity-tier inversion: general conduct carries fixed fine [5万元, 10万元], while aggravated conduct uses 2倍-5倍 without a floor; at 1元 the aggravated cap drops to 5元 across [0元, 2万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"500\", \"heavier_or_high_floor_fen\": \"200\", \"lighter_or_low_ceil_fen\": 10000000, \"lighter_or_low_floor_fen\": 5000000, \"patch_monotone_verified\": true, \"subkind\": \"severity_tier_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：取计算基数 1 元时，较轻情形档法定罚款幅度为 5 万元至 10 万元，而较重情形档法定罚款幅度反为 2 元至 5 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。",
       "quote": "违反本条例的规定，致使麻醉药品和精神药品流入非法渠道造成危害，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，由县级以上公安机关处5万元以上10万元以下的罚款；有违法所得的，没收违法所得；情节严重的，处违法所得2倍以上5倍以下的罚款；由原发证部门吊销其药品生产、经营和使用许可证明文件。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/麻醉药品和精神药品管理条例/第082条.md",
       "has_lean_proof": true,
@@ -10971,7 +11243,7 @@
       "title_zh": "条文以50万元为定额与倍数罚则分界：基数为499,999元时适用定额档，法定罚款上限为300万元；基数增至50万元时切换为3倍至5倍，上限反骤降至250万元（倒挂50万元…",
       "summary_zh": "条文以50万元为定额与倍数罚则分界：基数为499,999元时适用定额档，法定罚款上限为300万元；基数增至50万元时切换为3倍至5倍，上限反骤降至250万元（倒挂50万元），整个[50万元, 60万元)区间均严格低于低档上限。",
       "summary_en": "Threshold ceiling inversion at 50万元: below threshold the fixed cap is 300万元, whereas at 50万元 the 5倍 cap drops to 250万元 across [50万元, 60万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 50000000, \"ceiling_inversion\": true, \"complete_interval_inversion\": false, \"floor_inversion\": false, \"heavier_or_high_ceil_fen\": \"250000000\", \"heavier_or_high_floor_fen\": \"150000000\", \"lighter_or_low_ceil_fen\": 300000000, \"lighter_or_low_floor_fen\": 30000000, \"patch_monotone_verified\": true, \"subkind\": \"threshold_ceiling_inversion\", \"threshold_fen\": 50000000}",
+      "counterexample_zh": "反例情景：基数低于 50 万元时的低档法定罚款幅度为 30 万元至 300 万元，而基数增至 50 万元时切换为高档，法定罚款幅度反为 150 万元至 250 万元（法定罚款上限倒挂）。",
       "quote": "国内进口经营者和最终用户违反其向国务院商务主管部门作出承诺的，给予警告，责令改正，没收违法所得，违法经营额50万元以上的，并处违法经营额3倍以上5倍以下罚款；没有违法经营额或者违法经营额不足50万元的，并处30万元以上300万元以下罚款。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/两用物项出口管制条例/第042条.md",
       "has_lean_proof": true,
@@ -11196,7 +11468,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款1万元至10万元，缺失小额兜底分界；基数为0元时最高可罚10万元，基数为1元时按3倍计罚，法定最高罚款反骤降至3元，(0元, 33,33…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款1万元至10万元，缺失小额兜底分界；基数为0元时最高可罚10万元，基数为1元时按3倍计罚，法定最高罚款反骤降至3元，(0元, 33,333.33元（精确值 100000/3 元）)全区间严格倒挂；且当基数低于3,333.33元（精确值 10000/3 元）时，有基数最高罚反严格低于无基数最低罚1万元（全区间倒挂）。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 10万元 (floor 1万元), whereas a base of 1元 caps the fine at 3元 across (0元, 33,333.33元（精确值 100000/3 元）).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"300\", \"heavier_or_high_floor_fen\": \"100\", \"lighter_or_low_ceil_fen\": 10000000, \"lighter_or_low_floor_fen\": 1000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 1 万元至 10 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 1 元至 3 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。",
       "quote": "印制人民币的企业和有关人员有下列情形之一的，由中国人民银行给予警告，没收违法所得，并处违法所得1倍以上3倍以下的罚款，没有违法所得的，处1万元以上10万元以下的罚款；对直接负责的主管人员和其他直接责任人员，依法给予纪律处分：",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/人民币管理条例/第039条.md",
       "has_lean_proof": true,
@@ -11240,7 +11512,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款2万元至20万元，缺失小额兜底分界；基数为0元时最高可罚20万元，基数为1元时按3倍计罚，法定最高罚款反骤降至3元，(0元, 66,66…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款2万元至20万元，缺失小额兜底分界；基数为0元时最高可罚20万元，基数为1元时按3倍计罚，法定最高罚款反骤降至3元，(0元, 66,666.67元（精确值 200000/3 元）)全区间严格倒挂；且当基数低于6,666.67元（精确值 20000/3 元）时，有基数最高罚反严格低于无基数最低罚2万元（全区间倒挂）。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 20万元 (floor 2万元), whereas a base of 1元 caps the fine at 3元 across (0元, 66,666.67元（精确值 200000/3 元）).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"300\", \"heavier_or_high_floor_fen\": \"100\", \"lighter_or_low_ceil_fen\": 20000000, \"lighter_or_low_floor_fen\": 2000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 2 万元至 20 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 1 元至 3 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。",
       "quote": "违反本条例第十三条规定的，由工商行政管理机关和其他有关行政执法机关给予警告，没收违法所得和非法财物，并处违法所得1倍以上3倍以下的罚款；没有违法所得的，处2万元以上20万元以下的罚款。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/人民币管理条例/第040条.md",
       "has_lean_proof": true,
@@ -11284,7 +11556,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款1,000元至5万元，缺失小额兜底分界；基数为0元时最高可罚5万元，基数为1元时按3倍计罚，法定最高罚款反骤降至3元，(0元, 16,6…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款1,000元至5万元，缺失小额兜底分界；基数为0元时最高可罚5万元，基数为1元时按3倍计罚，法定最高罚款反骤降至3元，(0元, 16,666.67元（精确值 50000/3 元）)全区间严格倒挂；且当基数低于333.33元（精确值 1000/3 元）时，有基数最高罚反严格低于无基数最低罚1,000元（全区间倒挂）。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 5万元 (floor 1,000元), whereas a base of 1元 caps the fine at 3元 across (0元, 16,666.67元（精确值 50000/3 元）).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"300\", \"heavier_or_high_floor_fen\": \"100\", \"lighter_or_low_ceil_fen\": 5000000, \"lighter_or_low_floor_fen\": 100000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 1,000 元至 5 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 1 元至 3 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。",
       "quote": "违反本条例第二十五条、第二十六条第一款第二项和第四项规定的，由工商行政管理机关和其他有关行政执法机关给予警告，没收违法所得和非法财物，并处违法所得1倍以上3倍以下的罚款；没有违法所得的，处1000元以上5万元以下的罚款。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/人民币管理条例/第043条.md",
       "has_lean_proof": true,
@@ -11374,7 +11646,7 @@
       "title_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外",
       "summary_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外。本行政法规（现行版本 1987-09-11）仍沿用 15 日旧复议期限，同时违背位阶保留（行政法规≠法律）与 60 日底线（15 < 60）；Z3 证成第 16 至第 60 日共 45 日直接冲突。",
       "summary_en": "Cross-tier limitation clash: this administrative regulation (1987-09-11) imposes a 15-day reconsideration limit, failing both the hierarchy ('法律' only) and 60-day floor ('> 60') of Administrative Reconsideration Law (2023) Art. 20; conflict window days [16, 60].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_reconsideration_law_days\": 60, \"conflict_window_days\": 45, \"max_conflict_day\": 60, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条复议期限为 15 日，而《行政复议法》基准期限为 60 日；当事人在第 16 至第 60 日（共 45 天窗口期）申请复议时，本条判定已超期，上位法仍允许受理。",
       "quote": "被处罚的单位和个人对处罚决定不服的，可以在收到处罚通知之日起十五日内，向上一级物价检查机构申请复议。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/价格管理条例/第032条.md",
       "has_lean_proof": true,
@@ -11418,7 +11690,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款10万元至100万元，缺失小额兜底分界；基数为0元时最高可罚100万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 20…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款10万元至100万元，缺失小额兜底分界；基数为0元时最高可罚100万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 20万元)全区间严格倒挂；且当基数低于2万元时，有基数最高罚反严格低于无基数最低罚10万元（全区间倒挂）。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 100万元 (floor 10万元), whereas a base of 1元 caps the fine at 5元 across (0元, 20万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"500\", \"heavier_or_high_floor_fen\": \"0\", \"lighter_or_low_ceil_fen\": 100000000, \"lighter_or_low_floor_fen\": 10000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 10 万元至 100 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 0 元至 5 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。",
       "quote": "经营者违反价格法第十四条的规定，有下列行为之一的，责令改正，没收违法所得，并处违法所得5倍以下的罚款；没有违法所得的，处10万元以上100万元以下的罚款；情节严重的，责令停业整顿，或者由工商行政管理机关吊销营业执照：",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/价格违法行为行政处罚规定/第004条.md",
       "has_lean_proof": true,
@@ -11462,7 +11734,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款10万元至100万元，缺失小额兜底分界；基数为0元时最高可罚100万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 20…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款10万元至100万元，缺失小额兜底分界；基数为0元时最高可罚100万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 20万元)全区间严格倒挂；且当基数低于2万元时，有基数最高罚反严格低于无基数最低罚10万元（全区间倒挂）；同句无基数“情节较重”档更升至100万元至500万元，加剧全区间倒挂。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 100万元 (floor 10万元), whereas a base of 1元 caps the fine at 5元 across (0元, 20万元).",
-      "counterexample_zh": "Z3 边界见证：{\"aggravated_zero_fallback\": [{\"fix_hi_fen\": 500000000, \"fix_lo_fen\": 100000000, \"fix_raw\": \"100万元以上500万元以下的罚款\"}], \"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"500\", \"heavier_or_high_floor_fen\": \"0\", \"lighter_or_low_ceil_fen\": 100000000, \"lighter_or_low_floor_fen\": 10000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 10 万元至 100 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 0 元至 5 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。同条加重情形的无基数兜底另规定为“100万元以上500万元以下的罚款”。",
       "quote": "经营者违反价格法第十四条的规定，相互串通，操纵市场价格，造成商品价格较大幅度上涨的，责令改正，没收违法所得，并处违法所得5倍以下的罚款；没有违法所得的，处10万元以上100万元以下的罚款，情节较重的处100万元以上500万元以下的罚款；情节严重的，责令停业整顿，或者由工商行政管理机关吊销营业执照。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/价格违法行为行政处罚规定/第005条.md",
       "has_lean_proof": true,
@@ -11506,7 +11778,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款5万元至50万元，缺失小额兜底分界；基数为0元时最高可罚50万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 10万元)…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款5万元至50万元，缺失小额兜底分界；基数为0元时最高可罚50万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 10万元)全区间严格倒挂；且当基数低于1万元时，有基数最高罚反严格低于无基数最低罚5万元（全区间倒挂）；同句无基数“情节较重”档更升至50万元至300万元，加剧全区间倒挂。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 50万元 (floor 5万元), whereas a base of 1元 caps the fine at 5元 across (0元, 10万元).",
-      "counterexample_zh": "Z3 边界见证：{\"aggravated_zero_fallback\": [{\"fix_hi_fen\": 300000000, \"fix_lo_fen\": 50000000, \"fix_raw\": \"50万元以上300万元以下的罚款\"}], \"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"500\", \"heavier_or_high_floor_fen\": \"0\", \"lighter_or_low_ceil_fen\": 50000000, \"lighter_or_low_floor_fen\": 5000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 5 万元至 50 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 0 元至 5 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。同条加重情形的无基数兜底另规定为“50万元以上300万元以下的罚款”。",
       "quote": "经营者违反价格法第十四条的规定，有下列推动商品价格过快、过高上涨行为之一的，责令改正，没收违法所得，并处违法所得5倍以下的罚款；没有违法所得的，处5万元以上50万元以下的罚款，情节较重的处50万元以上300万元以下的罚款；情节严重的，责令停业整顿，或者由工商行政管理机关吊销营业执照：",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/价格违法行为行政处罚规定/第006条.md",
       "has_lean_proof": true,
@@ -11550,7 +11822,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款5万元至50万元，缺失小额兜底分界；基数为0元时最高可罚50万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 10万元)…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款5万元至50万元，缺失小额兜底分界；基数为0元时最高可罚50万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 10万元)全区间严格倒挂；且当基数低于1万元时，有基数最高罚反严格低于无基数最低罚5万元（全区间倒挂）。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 50万元 (floor 5万元), whereas a base of 1元 caps the fine at 5元 across (0元, 10万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"500\", \"heavier_or_high_floor_fen\": \"0\", \"lighter_or_low_ceil_fen\": 50000000, \"lighter_or_low_floor_fen\": 5000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 5 万元至 50 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 0 元至 5 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。",
       "quote": "经营者违反价格法第十四条的规定，利用虚假的或者使人误解的价格手段，诱骗消费者或者其他经营者与其进行交易的，责令改正，没收违法所得，并处违法所得5倍以下的罚款；没有违法所得的，处5万元以上50万元以下的罚款；情节严重的，责令停业整顿，或者由工商行政管理机关吊销营业执照。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/价格违法行为行政处罚规定/第007条.md",
       "has_lean_proof": true,
@@ -11594,7 +11866,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款2万元至20万元，缺失小额兜底分界；基数为0元时最高可罚20万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 4万元)全…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款2万元至20万元，缺失小额兜底分界；基数为0元时最高可罚20万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 4万元)全区间严格倒挂；且当基数低于4,000元时，有基数最高罚反严格低于无基数最低罚2万元（全区间倒挂）。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 20万元 (floor 2万元), whereas a base of 1元 caps the fine at 5元 across (0元, 4万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"500\", \"heavier_or_high_floor_fen\": \"0\", \"lighter_or_low_ceil_fen\": 20000000, \"lighter_or_low_floor_fen\": 2000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 2 万元至 20 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 0 元至 5 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。",
       "quote": "经营者违反价格法第十四条的规定，采取抬高等级或者压低等级等手段销售、收购商品或者提供服务，变相提高或者压低价格的，责令改正，没收违法所得，并处违法所得5倍以下的罚款；没有违法所得的，处2万元以上20万元以下的罚款；情节严重的，责令停业整顿，或者由工商行政管理机关吊销营业执照。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/价格违法行为行政处罚规定/第008条.md",
       "has_lean_proof": true,
@@ -11638,7 +11910,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款5万元至50万元，缺失小额兜底分界；基数为0元时最高可罚50万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 10万元)…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款5万元至50万元，缺失小额兜底分界；基数为0元时最高可罚50万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 10万元)全区间严格倒挂；且当基数低于1万元时，有基数最高罚反严格低于无基数最低罚5万元（全区间倒挂）；同句无基数“情节较重”档更升至50万元至200万元，加剧全区间倒挂。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 50万元 (floor 5万元), whereas a base of 1元 caps the fine at 5元 across (0元, 10万元).",
-      "counterexample_zh": "Z3 边界见证：{\"aggravated_zero_fallback\": [{\"fix_hi_fen\": 200000000, \"fix_lo_fen\": 50000000, \"fix_raw\": \"50万元以上200万元以下的罚款\"}], \"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"500\", \"heavier_or_high_floor_fen\": \"0\", \"lighter_or_low_ceil_fen\": 50000000, \"lighter_or_low_floor_fen\": 5000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 5 万元至 50 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 0 元至 5 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。同条加重情形的无基数兜底另规定为“50万元以上200万元以下的罚款”。",
       "quote": "经营者不执行政府指导价、政府定价，有下列行为之一的，责令改正，没收违法所得，并处违法所得5倍以下的罚款；没有违法所得的，处5万元以上50万元以下的罚款，情节较重的处50万元以上200万元以下的罚款；情节严重的，责令停业整顿：",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/价格违法行为行政处罚规定/第009条.md",
       "has_lean_proof": true,
@@ -11682,7 +11954,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款10万元至100万元，缺失小额兜底分界；基数为0元时最高可罚100万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 20…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款10万元至100万元，缺失小额兜底分界；基数为0元时最高可罚100万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 20万元)全区间严格倒挂；且当基数低于2万元时，有基数最高罚反严格低于无基数最低罚10万元（全区间倒挂）；同句无基数“情节较重”档更升至100万元至500万元，加剧全区间倒挂。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 100万元 (floor 10万元), whereas a base of 1元 caps the fine at 5元 across (0元, 20万元).",
-      "counterexample_zh": "Z3 边界见证：{\"aggravated_zero_fallback\": [{\"fix_hi_fen\": 500000000, \"fix_lo_fen\": 100000000, \"fix_raw\": \"100万元以上500万元以下的罚款\"}], \"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"500\", \"heavier_or_high_floor_fen\": \"0\", \"lighter_or_low_ceil_fen\": 100000000, \"lighter_or_low_floor_fen\": 10000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 10 万元至 100 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 0 元至 5 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。同条加重情形的无基数兜底另规定为“100万元以上500万元以下的罚款”。",
       "quote": "经营者不执行法定的价格干预措施、紧急措施，有下列行为之一的，责令改正，没收违法所得，并处违法所得5倍以下的罚款；没有违法所得的，处10万元以上100万元以下的罚款，情节较重的处100万元以上500万元以下的罚款；情节严重的，责令停业整顿：",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/价格违法行为行政处罚规定/第010条.md",
       "has_lean_proof": true,
@@ -11847,6 +12119,48 @@
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%85%AC%E8%B7%AF%E6%B3%95%E3%80%8B%E7%AC%AC78%E6%9D%A1%E3%80%81%E7%AC%AC85%E6%9D%A1%20%288cda65e506bd%29",
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/NationalAudit/Economic.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:4da6ba8d3893",
+      "primary_id": "4da6ba8d3893",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "关于推动解决政府采购异常低价问题的通知",
+      "articles": [],
+      "citation_zh": "《关于推动解决政府采购异常低价问题的通知》",
+      "department": "经济法",
+      "department_en": "Economic Law",
+      "topic_class": "obligation_or_ambiguity_gap",
+      "topic_label_zh": "权利义务、解释口径或救济空白",
+      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
+      "priority": "high",
+      "title_zh": "次低报价是否去重会改变第 2 目触发结果",
+      "summary_zh": "次低报价是否去重会改变第 2 目触发结果。四份报价为 46、46、99、100， 按投标人计次时无一命中该项，按不同价格计次时两个 46 都低于 49.5。仅比较本项。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/Economic/GovernmentProcurement/Deepen/LowPrice.lean",
+      "lean_files": [
+        "CnLaw/Semantics/Economic/GovernmentProcurement/Deepen/LowPrice.lean"
+      ],
+      "lean_theorems": [
+        "RuleGauge.Deepen.LowPrice.tie_readings_diverge"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "4da6ba8d3893"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%85%B3%E4%BA%8E%E6%8E%A8%E5%8A%A8%E8%A7%A3%E5%86%B3%E6%94%BF%E5%BA%9C%E9%87%87%E8%B4%AD%E5%BC%82%E5%B8%B8%E4%BD%8E%E4%BB%B7%E9%97%AE%E9%A2%98%E7%9A%84%E9%80%9A%E7%9F%A5%E3%80%8B%20%284da6ba8d3893%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Economic/GovernmentProcurement/Deepen/LowPrice.lean"
     },
     {
       "id": "national_semantic_300:22653b4b0a82",
@@ -12394,7 +12708,7 @@
       "title_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外",
       "summary_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外。本行政法规（现行版本 2020-11-29）仍沿用 15 日旧复议期限，同时违背位阶保留（行政法规≠法律）与 60 日底线（15 < 60）；Z3 证成第 16 至第 60 日共 45 日直接冲突。",
       "summary_en": "Cross-tier limitation clash: this administrative regulation (2020-11-29) imposes a 15-day reconsideration limit, failing both the hierarchy ('法律' only) and 60-day floor ('> 60') of Administrative Reconsideration Law (2023) Art. 20; conflict window days [16, 60].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_reconsideration_law_days\": 60, \"conflict_window_days\": 45, \"max_conflict_day\": 60, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条复议期限为 15 日，而《行政复议法》基准期限为 60 日；当事人在第 16 至第 60 日（共 45 天窗口期）申请复议时，本条判定已超期，上位法仍允许受理。",
       "quote": "被处罚的单位和个人对依照本办法第三十一条、第三十二条规定作出的处罚决定不服的，可以在收到处罚通知之日起十五日内，向上一级国有资产管理行政主管部门申请复议。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/国有资产评估管理办法/第033条.md",
       "has_lean_proof": true,
@@ -12753,7 +13067,7 @@
       "title_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外",
       "summary_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外。本行政法规（现行版本 1987-12-01）仍沿用 15 日旧复议期限，同时违背位阶保留（行政法规≠法律）与 60 日底线（15 < 60）；Z3 证成第 16 至第 60 日共 45 日直接冲突。",
       "summary_en": "Cross-tier limitation clash: this administrative regulation (1987-12-01) imposes a 15-day reconsideration limit, failing both the hierarchy ('法律' only) and 60-day floor ('> 60') of Administrative Reconsideration Law (2023) Art. 20; conflict window days [16, 60].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_reconsideration_law_days\": 60, \"conflict_window_days\": 45, \"max_conflict_day\": 60, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条复议期限为 15 日，而《行政复议法》基准期限为 60 日；当事人在第 16 至第 60 日（共 45 天窗口期）申请复议时，本条判定已超期，上位法仍允许受理。",
       "quote": "广告客户和广告经营者对工商行政管理机关处罚决定不服的，可以在收到处罚通知之日起十五日内，向上一级工商行政管理机关申请复议。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/广告管理条例/第019条.md",
       "has_lean_proof": true,
@@ -12777,6 +13091,50 @@
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%B9%BF%E5%91%8A%E7%AE%A1%E7%90%86%E6%9D%A1%E4%BE%8B%E3%80%8B%EF%BC%881987-12-01%EF%BC%89%E7%AC%AC19%E6%9D%A1%E7%AC%AC1%E6%AC%BE%20%C3%97%20%E3%80%8A%E8%A1%8C%E6%94%BF%E5%A4%8D%E8%AE%AE%E6%B3%95%E3%80%8B%EF%BC%882024-01-01%EF%BC%89%E7%AC%AC20%E6%9D%A1%20%28573bfff190d3%29",
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/AdminRegsZ3Discoveries.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:ee076dd8886c",
+      "primary_id": "ee076dd8886c",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "政府采购法",
+      "articles": [
+        36
+      ],
+      "citation_zh": "《政府采购法》第36条",
+      "department": "经济法",
+      "department_en": "Economic Law",
+      "topic_class": "obligation_or_ambiguity_gap",
+      "topic_label_zh": "权利义务、解释口径或救济空白",
+      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
+      "priority": "high",
+      "title_zh": "《中华人民共和国政府采购法》第三十六条的实质响应家数存在口径分歧",
+      "summary_zh": "《中华人民共和国政府采购法》第三十六条的实质响应家数存在口径分歧。 与财政部令第 87 号的品牌规则衔接时，固定三份通过审查的投标和两种品牌。 仅比较单一产品货物的综合评分法，见复核编号 17。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/Economic/GovernmentProcurement/Readings.lean",
+      "lean_files": [
+        "CnLaw/Semantics/Economic/GovernmentProcurement/Readings.lean"
+      ],
+      "lean_theorems": [
+        "RuleGauge.Readings.brand_count"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "ee076dd8886c"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E6%94%BF%E5%BA%9C%E9%87%87%E8%B4%AD%E6%B3%95%E3%80%8B%E7%AC%AC36%E6%9D%A1%20%28ee076dd8886c%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Economic/GovernmentProcurement/Readings.lean"
     },
     {
       "id": "national_semantic_300:32d43b807ea8",
@@ -12830,6 +13188,138 @@
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E6%94%BF%E5%BA%9C%E9%87%87%E8%B4%AD%E6%B3%95%E3%80%8B%E7%AC%AC43%E6%9D%A1%20%2832d43b807ea8%29",
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/NationalAudit/Economic.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:86faff39e00b",
+      "primary_id": "86faff39e00b",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "政府采购法实施条例",
+      "articles": [
+        19
+      ],
+      "citation_zh": "《政府采购法实施条例》第19条",
+      "department": "经济法",
+      "department_en": "Economic Law",
+      "topic_class": "procedure_or_limitation_clash",
+      "topic_label_zh": "程序期限或救济衔接冲突",
+      "topic_label_en": "Procedural / Limitation Clash",
+      "priority": "high",
+      "title_zh": "第十九条第二款的禁入期满与重大违法记录回看",
+      "summary_zh": "第十九条第二款的禁入期满与重大违法记录回看。禁入至 2025-01-01、2024 年同一违法另处 300 万元罚款， 2026-06-01 起算时，本库读法判不合格，期满即可参加的读法判合格。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/Economic/GovernmentProcurement/Party/Qualification.lean",
+      "lean_files": [
+        "CnLaw/Semantics/Economic/GovernmentProcurement/Party/Qualification.lean"
+      ],
+      "lean_theorems": [
+        "RuleGauge.Party.expiry_readings_diverge"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "86faff39e00b"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E6%94%BF%E5%BA%9C%E9%87%87%E8%B4%AD%E6%B3%95%E5%AE%9E%E6%96%BD%E6%9D%A1%E4%BE%8B%E3%80%8B%E7%AC%AC19%E6%9D%A1%20%2886faff39e00b%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Economic/GovernmentProcurement/Party/Qualification.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:c03c6b53c06f",
+      "primary_id": "c03c6b53c06f",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "政府采购法实施条例",
+      "articles": [
+        25
+      ],
+      "citation_zh": "《政府采购法实施条例》第25条",
+      "department": "经济法",
+      "department_en": "Economic Law",
+      "topic_class": "obligation_or_ambiguity_gap",
+      "topic_label_zh": "权利义务、解释口径或救济空白",
+      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
+      "priority": "high",
+      "title_zh": "《中华人民共和国政府采购法实施条例》第二十五条所列工程采购方式存在口径分歧",
+      "summary_zh": "《中华人民共和国政府采购法实施条例》第二十五条所列工程采购方式存在口径分歧。 对照财库〔2014〕214号，讨论依法无须招标的工程，见复核编号 124。此处只比较能否列为备选方式，不推定项目满足各项资格条件。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/Economic/GovernmentProcurement/Readings.lean",
+      "lean_files": [
+        "CnLaw/Semantics/Economic/GovernmentProcurement/Readings.lean"
+      ],
+      "lean_theorems": [
+        "RuleGauge.Readings.works_consultation"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "c03c6b53c06f"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E6%94%BF%E5%BA%9C%E9%87%87%E8%B4%AD%E6%B3%95%E5%AE%9E%E6%96%BD%E6%9D%A1%E4%BE%8B%E3%80%8B%E7%AC%AC25%E6%9D%A1%20%28c03c6b53c06f%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Economic/GovernmentProcurement/Readings.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:6f276cb08c66",
+      "primary_id": "6f276cb08c66",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "政府采购法实施条例",
+      "articles": [
+        68
+      ],
+      "citation_zh": "《政府采购法实施条例》第68条",
+      "department": "经济法",
+      "department_en": "Economic Law",
+      "topic_class": "obligation_or_ambiguity_gap",
+      "topic_label_zh": "权利义务、解释口径或救济空白",
+      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
+      "priority": "high",
+      "title_zh": "《中华人民共和国政府采购法实施条例》第六十八条第八项的警告条件存在口径分歧",
+      "summary_zh": "《中华人民共和国政府采购法实施条例》第六十八条第八项的警告条件存在口径分歧。 与财政部令第 94 号的答复规则对照，固定超过答复期、无答复、无合理说明、情节不严重，见复核编号 52。 两条路径均明确给出结果，排除把待查当作不警告。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/Economic/GovernmentProcurement/Readings.lean",
+      "lean_files": [
+        "CnLaw/Semantics/Economic/GovernmentProcurement/Readings.lean"
+      ],
+      "lean_theorems": [
+        "RuleGauge.Readings.warning_for_silence"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "6f276cb08c66"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E6%94%BF%E5%BA%9C%E9%87%87%E8%B4%AD%E6%B3%95%E5%AE%9E%E6%96%BD%E6%9D%A1%E4%BE%8B%E3%80%8B%E7%AC%AC68%E6%9D%A1%20%286f276cb08c66%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Economic/GovernmentProcurement/Readings.lean"
     },
     {
       "id": "national_semantic_300:4f55cd5c2a78",
@@ -13556,7 +14046,7 @@
       "title_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款确立 60 日一般复议申请期限，且但书明文仅允许“法律规定的申请期限超过六十日的除外”（d > 60）",
       "summary_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款确立 60 日一般复议申请期限，且但书明文仅允许“法律规定的申请期限超过六十日的除外”（d > 60）。本条（固定镜像版本 2014-08-31）仍沿用 1990 年代 15 日短期限（15 < 60），Z3 证成当事人在第 16 至第 60 日内申请复议时，本条判定超期失权而《行政复议法》第20条判定合法有效，形成直接跨法期限冲突。",
       "summary_en": "Cross-statute limitation clash: this provision (2014-08-31 pinned edition) imposes a 15-day reconsideration deadline, violating Administrative Reconsideration Law (2023) Art. 20's 60-day floor (which allows overrides only for >60 days); conflict window days [16, 60].",
-      "counterexample_zh": "",
+      "counterexample_zh": "反例情景：本条复议期限为 15 日，而《行政复议法》基准期限为 60 日；当事人在第 16 至第 60 日（共 45 天窗口期）申请复议时，本条判定已超期，《行政复议法》仍允许受理。",
       "quote": "申请人有异议的，可以自收到通知之日起十五日内向国务院财政部门或者省、自治区、直辖市人民政府财政部门申请复议。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/法律/注册会计师法/第011条.md",
       "has_lean_proof": true,
@@ -13600,7 +14090,7 @@
       "title_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款确立 60 日一般复议申请期限，且但书明文仅允许“法律规定的申请期限超过六十日的除外”（d > 60）",
       "summary_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款确立 60 日一般复议申请期限，且但书明文仅允许“法律规定的申请期限超过六十日的除外”（d > 60）。本条（固定镜像版本 2014-08-31）仍沿用 1990 年代 15 日短期限（15 < 60），Z3 证成当事人在第 16 至第 60 日内申请复议时，本条判定超期失权而《行政复议法》第20条判定合法有效，形成直接跨法期限冲突。",
       "summary_en": "Cross-statute limitation clash: this provision (2014-08-31 pinned edition) imposes a 15-day reconsideration deadline, violating Administrative Reconsideration Law (2023) Art. 20's 60-day floor (which allows overrides only for >60 days); conflict window days [16, 60].",
-      "counterexample_zh": "",
+      "counterexample_zh": "反例情景：本条复议期限为 15 日，而《行政复议法》基准期限为 60 日；当事人在第 16 至第 60 日（共 45 天窗口期）申请复议时，本条判定已超期，《行政复议法》仍允许受理。",
       "quote": "被撤销注册的当事人有异议的，可以自接到撤销注册、收回注册会计师证书的通知之日起十五日内向国务院财政部门或者省、自治区、直辖市人民政府财政部门申请复议。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/法律/注册会计师法/第013条.md",
       "has_lean_proof": true,
@@ -13644,7 +14134,7 @@
       "title_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款确立 60 日一般复议申请期限，且但书明文仅允许“法律规定的申请期限超过六十日的除外”（d > 60）",
       "summary_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款确立 60 日一般复议申请期限，且但书明文仅允许“法律规定的申请期限超过六十日的除外”（d > 60）。本条（固定镜像版本 2014-08-31）仍沿用 1990 年代 15 日短期限（15 < 60），Z3 证成当事人在第 16 至第 60 日内申请复议时，本条判定超期失权而《行政复议法》第20条判定合法有效，形成直接跨法期限冲突。",
       "summary_en": "Cross-statute limitation clash: this provision (2014-08-31 pinned edition) imposes a 15-day reconsideration deadline, violating Administrative Reconsideration Law (2023) Art. 20's 60-day floor (which allows overrides only for >60 days); conflict window days [16, 60].",
-      "counterexample_zh": "",
+      "counterexample_zh": "反例情景：本条复议期限为 15 日，而《行政复议法》基准期限为 60 日；当事人在第 16 至第 60 日（共 45 天窗口期）申请复议时，本条判定已超期，《行政复议法》仍允许受理。",
       "quote": "当事人对行政处罚决定不服的，可以在接到处罚通知之日起十五日内向作出处罚决定的机关的上一级机关申请复议；当事人也可以在接到处罚决定通知之日起十五日内直接向人民法院起诉。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/法律/注册会计师法/第041条.md",
       "has_lean_proof": true,
@@ -13688,7 +14178,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款30万元，缺失小额兜底分界；基数为0元时最高可罚30万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 6万元)全区间严格倒挂",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款30万元，缺失小额兜底分界；基数为0元时最高可罚30万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 6万元)全区间严格倒挂。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 30万元 (floor 0元), whereas a base of 1元 caps the fine at 5元 across (0元, 6万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": false, \"floor_inversion\": false, \"heavier_or_high_ceil_fen\": \"500\", \"heavier_or_high_floor_fen\": \"100\", \"lighter_or_low_ceil_fen\": 30000000, \"lighter_or_low_floor_fen\": 0, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 0 元至 30 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 1 元至 5 元（法定罚款上限倒挂）。",
       "quote": "经营者违反本条例第十条至第十四条、第十六条、第十七条、第十九条至第二十一条规定，其他有关法律、法规对处罚机关和处罚方式有规定的，依照法律、法规的规定执行；法律、法规未作规定的，由市场监督管理部门或者其他有关行政部门责令改正，可以根据情节单处或者并处警告、没收违法所得、处以违法所得1倍以上5倍以下的罚款，没有违法所得的，处以30万元以下的罚款；情节严重的，责令停业整顿、吊销营业执照。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/消费者权益保护法实施条例/第050条.md",
       "has_lean_proof": true,
@@ -13732,7 +14222,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款50万元，缺失小额兜底分界；基数为0元时最高可罚50万元，基数为1元时按10倍计罚，法定最高罚款反骤降至10元，(0元, 5万元)全区间…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款50万元，缺失小额兜底分界；基数为0元时最高可罚50万元，基数为1元时按10倍计罚，法定最高罚款反骤降至10元，(0元, 5万元)全区间严格倒挂。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 50万元 (floor 0元), whereas a base of 1元 caps the fine at 10元 across (0元, 5万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": false, \"floor_inversion\": false, \"heavier_or_high_ceil_fen\": \"1000\", \"heavier_or_high_floor_fen\": \"100\", \"lighter_or_low_ceil_fen\": 50000000, \"lighter_or_low_floor_fen\": 0, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 0 元至 50 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 1 元至 10 元（法定罚款上限倒挂）。",
       "quote": "经营者违反本条例第二十二条规定的，由有关行政部门责令改正，可以根据情节单处或者并处警告、没收违法所得、处以违法所得1倍以上10倍以下的罚款，没有违法所得的，处以50万元以下的罚款；情节严重的，责令停业整顿、吊销营业执照。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/消费者权益保护法实施条例/第050条.md",
       "has_lean_proof": true,
@@ -13776,7 +14266,7 @@
       "title_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款确立 60 日一般复议申请期限，且但书明文仅允许“法律规定的申请期限超过六十日的除外”（d > 60）",
       "summary_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款确立 60 日一般复议申请期限，且但书明文仅允许“法律规定的申请期限超过六十日的除外”（d > 60）。本条（固定镜像版本 2015-04-24）仍沿用 1990 年代 15 日短期限（15 < 60），Z3 证成当事人在第 16 至第 60 日内申请复议时，本条判定超期失权而《行政复议法》第20条判定合法有效，形成直接跨法期限冲突。",
       "summary_en": "Cross-statute limitation clash: this provision (2015-04-24 pinned edition) imposes a 15-day reconsideration deadline, violating Administrative Reconsideration Law (2023) Art. 20's 60-day floor (which allows overrides only for >60 days); conflict window days [16, 60].",
-      "counterexample_zh": "",
+      "counterexample_zh": "反例情景：本条复议期限为 15 日，而《行政复议法》基准期限为 60 日；当事人在第 16 至第 60 日（共 45 天窗口期）申请复议时，本条判定已超期，《行政复议法》仍允许受理。",
       "quote": "当事人对烟草专卖行政主管部门和工商行政管理部门作出的行政处罚决定不服的，可以在接到处罚通知之日起十五日内向作出处罚决定的机关的上一级机关申请复议；当事人也可以在接到处罚通知之日起十五日内直接向人民法院起诉。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/法律/烟草专卖法/第041条.md",
       "has_lean_proof": true,
@@ -14347,7 +14837,7 @@
       "title_zh": "条文以50万元为定额与倍数罚则分界：基数为499,999元时适用定额档，法定罚款上限为200万元；基数增至50万元时切换为1倍至3倍，上限反骤降至150万元（倒挂50万元…",
       "summary_zh": "条文以50万元为定额与倍数罚则分界：基数为499,999元时适用定额档，法定罚款上限为200万元；基数增至50万元时切换为1倍至3倍，上限反骤降至150万元（倒挂50万元），整个[50万元, 666,666.67元（精确值 2000000/3 元）)区间均严格低于低档上限。",
       "summary_en": "Threshold ceiling inversion at 50万元: below threshold the fixed cap is 200万元, whereas at 50万元 the 3倍 cap drops to 150万元 across [50万元, 666,666.67元（精确值 2000000/3 元）).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 50000000, \"ceiling_inversion\": true, \"complete_interval_inversion\": false, \"floor_inversion\": false, \"heavier_or_high_ceil_fen\": \"150000000\", \"heavier_or_high_floor_fen\": \"50000000\", \"lighter_or_low_ceil_fen\": 200000000, \"lighter_or_low_floor_fen\": 0, \"patch_monotone_verified\": true, \"subkind\": \"threshold_ceiling_inversion\", \"threshold_fen\": 50000000}",
+      "counterexample_zh": "反例情景：基数低于 50 万元时的低档法定罚款幅度为 0 元至 200 万元，而基数增至 50 万元时切换为高档，法定罚款幅度反为 50 万元至 150 万元（法定罚款上限倒挂）。",
       "quote": "对违法从事涉外统计调查活动的单位、个人，由国家统计局或者省级人民政府统计机构责令改正或者责令停止调查，有违法所得的，没收违法所得；违法所得50万元以上的，并处违法所得1倍以上3倍以下的罚款；违法所得不足50万元或者没有违法所得的，处200万元以下的罚款；情节严重的，暂停或者取消涉外统计调查资格，撤销涉外社会调查项目批准决定；构成犯罪的，依法追究刑事责任。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/统计法实施条例/第054条.md",
       "has_lean_proof": true,
@@ -14798,7 +15288,7 @@
       "title_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款确立 60 日一般复议申请期限，且但书明文仅允许“法律规定的申请期限超过六十日的除外”（d > 60）",
       "summary_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款确立 60 日一般复议申请期限，且但书明文仅允许“法律规定的申请期限超过六十日的除外”（d > 60）。本条（固定镜像版本 2009-08-27）仍沿用 1990 年代 15 日短期限（15 < 60），Z3 证成当事人在第 16 至第 60 日内申请复议时，本条判定超期失权而《行政复议法》第20条判定合法有效，形成直接跨法期限冲突。",
       "summary_en": "Cross-statute limitation clash: this provision (2009-08-27 pinned edition) imposes a 15-day reconsideration deadline, violating Administrative Reconsideration Law (2023) Art. 20's 60-day floor (which allows overrides only for >60 days); conflict window days [16, 60].",
-      "counterexample_zh": "",
+      "counterexample_zh": "反例情景：本条复议期限为 15 日，而《行政复议法》基准期限为 60 日；当事人在第 16 至第 60 日（共 45 天窗口期）申请复议时，本条判定已超期，《行政复议法》仍允许受理。",
       "quote": "当事人对动植物检疫机关的处罚决定不服的，可以在接到处罚通知之日起十五日内向作出处罚决定的机关的上一级机关申请复议；当事人也可以在接到处罚通知之日起十五日内直接向人民法院起诉。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/法律/进出境动植物检疫法/第044条.md",
       "has_lean_proof": true,
@@ -14895,7 +15385,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款5万元至30万元，缺失小额兜底分界；基数为0元时最高可罚30万元，基数为1元时按3倍计罚，法定最高罚款反骤降至3元，(0元, 10万元)…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款5万元至30万元，缺失小额兜底分界；基数为0元时最高可罚30万元，基数为1元时按3倍计罚，法定最高罚款反骤降至3元，(0元, 10万元)全区间严格倒挂；且当基数低于16,666.67元（精确值 50000/3 元）时，有基数最高罚反严格低于无基数最低罚5万元（全区间倒挂）。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 30万元 (floor 5万元), whereas a base of 1元 caps the fine at 3元 across (0元, 10万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"300\", \"heavier_or_high_floor_fen\": \"100\", \"lighter_or_low_ceil_fen\": 30000000, \"lighter_or_low_floor_fen\": 5000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 5 万元至 30 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 1 元至 3 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。",
       "quote": "未经依法批准，金融机构擅自变更股东、转让股权或者调整股权结构的，给予警告，没收违法所得，并处违法所得1倍以上3倍以下的罚款，没有违法所得的，处5万元以上30万元以下的罚款；对该金融机构直接负责的高级管理人员，给予撤职直至开除的纪律处分。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/金融违法行为处罚办法/第007条.md",
       "has_lean_proof": true,
@@ -14939,7 +15429,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款10万元至50万元，缺失小额兜底分界；基数为0元时最高可罚50万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 10万元…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款10万元至50万元，缺失小额兜底分界；基数为0元时最高可罚50万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 10万元)全区间严格倒挂；且当基数低于2万元时，有基数最高罚反严格低于无基数最低罚10万元（全区间倒挂）。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 50万元 (floor 10万元), whereas a base of 1元 caps the fine at 5元 across (0元, 10万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"500\", \"heavier_or_high_floor_fen\": \"100\", \"lighter_or_low_ceil_fen\": 50000000, \"lighter_or_low_floor_fen\": 10000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 10 万元至 50 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 1 元至 5 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。",
       "quote": "金融机构超出中国人民银行批准的业务范围从事金融业务活动的，给予警告，没收违法所得，并处违法所得1倍以上5倍以下的罚款，没有违法所得的，处10万元以上50万元以下的罚款；对该金融机构直接负责的高级管理人员给予撤职直至开除的纪律处分，对其他直接负责的主管人员和直接责任人员给予记过直至开除的纪律处分；情节严重的，责令该金融机构停业整顿或者吊销经营金融业务许可证；构成非法经营罪或者其他罪的，依法追究刑事责任。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/金融违法行为处罚办法/第009条.md",
       "has_lean_proof": true,
@@ -14983,7 +15473,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款5万元至30万元，缺失小额兜底分界；基数为0元时最高可罚30万元，基数为1元时按3倍计罚，法定最高罚款反骤降至3元，(0元, 10万元)…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款5万元至30万元，缺失小额兜底分界；基数为0元时最高可罚30万元，基数为1元时按3倍计罚，法定最高罚款反骤降至3元，(0元, 10万元)全区间严格倒挂；且当基数低于16,666.67元（精确值 50000/3 元）时，有基数最高罚反严格低于无基数最低罚5万元（全区间倒挂）。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 30万元 (floor 5万元), whereas a base of 1元 caps the fine at 3元 across (0元, 10万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"300\", \"heavier_or_high_floor_fen\": \"100\", \"lighter_or_low_ceil_fen\": 30000000, \"lighter_or_low_floor_fen\": 5000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 5 万元至 30 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 1 元至 3 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。",
       "quote": "金融机构的代表机构经营金融业务的，给予警告，没收违法所得，并处违法所得1倍以上3倍以下的罚款，没有违法所得的，处5万元以上30万元以下的罚款；对该金融机构直接负责的高级管理人员给予撤职直至开除的纪律处分，对其他直接负责的主管人员和直接责任人员给予降级直至开除的纪律处分；情节严重的，撤销该代表机构。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/金融违法行为处罚办法/第010条.md",
       "has_lean_proof": true,
@@ -15027,7 +15517,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款10万元至50万元，缺失小额兜底分界；基数为0元时最高可罚50万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 10万元…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款10万元至50万元，缺失小额兜底分界；基数为0元时最高可罚50万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 10万元)全区间严格倒挂；且当基数低于2万元时，有基数最高罚反严格低于无基数最低罚10万元（全区间倒挂）。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 50万元 (floor 10万元), whereas a base of 1元 caps the fine at 5元 across (0元, 10万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"500\", \"heavier_or_high_floor_fen\": \"100\", \"lighter_or_low_ceil_fen\": 50000000, \"lighter_or_low_floor_fen\": 10000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 10 万元至 50 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 1 元至 5 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。",
       "quote": "金融机构违反前款规定的，给予警告，没收违法所得，并处违法所得1倍以上5倍以下的罚款，没有违法所得的，处10万元以上50万元以下的罚款；对该金融机构直接负责的高级管理人员、其他直接负责的主管人员和直接责任人员，给予开除的纪律处分；情节严重的，责令该金融机构停业整顿或者吊销经营金融业务许可证；构成用帐外客户资金非法拆借、发放贷款罪或者其他罪的，依法追究刑事责任。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/金融违法行为处罚办法/第011条.md",
       "has_lean_proof": true,
@@ -15071,7 +15561,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款10万元至50万元，缺失小额兜底分界；基数为0元时最高可罚50万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 10万元…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款10万元至50万元，缺失小额兜底分界；基数为0元时最高可罚50万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 10万元)全区间严格倒挂；且当基数低于2万元时，有基数最高罚反严格低于无基数最低罚10万元（全区间倒挂）。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 50万元 (floor 10万元), whereas a base of 1元 caps the fine at 5元 across (0元, 10万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"500\", \"heavier_or_high_floor_fen\": \"100\", \"lighter_or_low_ceil_fen\": 50000000, \"lighter_or_low_floor_fen\": 10000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 10 万元至 50 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 1 元至 5 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。",
       "quote": "金融机构弄虚作假，出具与事实不符的信用证、保函、票据、存单、资信证明等金融票证的，给予警告，没收违法所得，并处违法所得1倍以上5倍以下的罚款，没有违法所得的，处10万元以上50万元以下的罚款；对该金融机构直接负责的高级管理人员、其他直接负责的主管人员和直接责任人员，给予开除的纪律处分；构成非法出具金融票证罪或者其他罪的，依法追究刑事责任。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/金融违法行为处罚办法/第013条.md",
       "has_lean_proof": true,
@@ -15115,7 +15605,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款5万元至30万元，缺失小额兜底分界；基数为0元时最高可罚30万元，基数为1元时按3倍计罚，法定最高罚款反骤降至3元，(0元, 10万元)…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款5万元至30万元，缺失小额兜底分界；基数为0元时最高可罚30万元，基数为1元时按3倍计罚，法定最高罚款反骤降至3元，(0元, 10万元)全区间严格倒挂；且当基数低于16,666.67元（精确值 50000/3 元）时，有基数最高罚反严格低于无基数最低罚5万元（全区间倒挂）。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 30万元 (floor 5万元), whereas a base of 1元 caps the fine at 3元 across (0元, 10万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"300\", \"heavier_or_high_floor_fen\": \"100\", \"lighter_or_low_ceil_fen\": 30000000, \"lighter_or_low_floor_fen\": 5000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 5 万元至 30 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 1 元至 3 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。",
       "quote": "金融机构对违反票据法规定的票据，予以承兑、贴现、付款或者保证的，给予警告，没收违法所得，并处违法所得1倍以上3倍以下的罚款，没有违法所得的，处5万元以上30万元以下的罚款；对该金融机构直接负责的高级管理人员、其他直接负责的主管人员和直接责任人员，给予记大过直至开除的纪律处分；造成资金损失的，对该金融机构直接负责的高级管理人员，给予撤职直至开除的纪律处分；构成对违法票据承兑、付款、保证罪或者其他罪的，依法追究刑事责任。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/金融违法行为处罚办法/第014条.md",
       "has_lean_proof": true,
@@ -15159,7 +15649,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款5万元至30万元，缺失小额兜底分界；基数为0元时最高可罚30万元，基数为1元时按3倍计罚，法定最高罚款反骤降至3元，(0元, 10万元)…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款5万元至30万元，缺失小额兜底分界；基数为0元时最高可罚30万元，基数为1元时按3倍计罚，法定最高罚款反骤降至3元，(0元, 10万元)全区间严格倒挂；且当基数低于16,666.67元（精确值 50000/3 元）时，有基数最高罚反严格低于无基数最低罚5万元（全区间倒挂）。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 30万元 (floor 5万元), whereas a base of 1元 caps the fine at 3元 across (0元, 10万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"300\", \"heavier_or_high_floor_fen\": \"100\", \"lighter_or_low_ceil_fen\": 30000000, \"lighter_or_low_floor_fen\": 5000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 5 万元至 30 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 1 元至 3 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。",
       "quote": "金融机构有前款所列行为之一的，给予警告，没收违法所得，并处违法所得1倍以上3倍以下的罚款，没有违法所得的，处5万元以上30万元以下的罚款；对该金融机构直接负责的高级管理人员给予撤职直至开除的纪律处分，对其他直接负责的主管人员和直接责任人员给予降级直至开除的纪律处分；情节严重的，责令该金融机构停业整顿或者吊销经营金融业务许可证。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/金融违法行为处罚办法/第015条.md",
       "has_lean_proof": true,
@@ -15203,7 +15693,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款10万元至50万元，缺失小额兜底分界；基数为0元时最高可罚50万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 10万元…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款10万元至50万元，缺失小额兜底分界；基数为0元时最高可罚50万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 10万元)全区间严格倒挂；且当基数低于2万元时，有基数最高罚反严格低于无基数最低罚10万元（全区间倒挂）。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 50万元 (floor 10万元), whereas a base of 1元 caps the fine at 5元 across (0元, 10万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"500\", \"heavier_or_high_floor_fen\": \"100\", \"lighter_or_low_ceil_fen\": 50000000, \"lighter_or_low_floor_fen\": 10000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 10 万元至 50 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 1 元至 5 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。",
       "quote": "金融机构有前款所列行为之一的，给予警告，没收违法所得，并处违法所得1倍以上5倍以下的罚款，没有违法所得的，处10万元以上50万元以下的罚款；对该金融机构直接负责的高级管理人员、其他直接负责的主管人员和直接责任人员，给予撤职直至开除的纪律处分；情节严重的，责令该金融机构停业整顿或者吊销经营金融业务许可证；构成违法向关系人发放贷款罪、违法发放贷款罪或者其他罪的，依法追究刑事责任。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/金融违法行为处罚办法/第016条.md",
       "has_lean_proof": true,
@@ -15247,7 +15737,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款5万元至30万元，缺失小额兜底分界；基数为0元时最高可罚30万元，基数为1元时按3倍计罚，法定最高罚款反骤降至3元，(0元, 10万元)…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款5万元至30万元，缺失小额兜底分界；基数为0元时最高可罚30万元，基数为1元时按3倍计罚，法定最高罚款反骤降至3元，(0元, 10万元)全区间严格倒挂；且当基数低于16,666.67元（精确值 50000/3 元）时，有基数最高罚反严格低于无基数最低罚5万元（全区间倒挂）。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 30万元 (floor 5万元), whereas a base of 1元 caps the fine at 3元 across (0元, 10万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"300\", \"heavier_or_high_floor_fen\": \"100\", \"lighter_or_low_ceil_fen\": 30000000, \"lighter_or_low_floor_fen\": 5000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 5 万元至 30 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 1 元至 3 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。",
       "quote": "金融机构有前款所列行为之一的，暂停或者停止该项业务，没收违法所得，并处违法所得1倍以上3倍以下的罚款，没有违法所得的，处5万元以上30万元以下的罚款；对该金融机构直接负责的高级管理人员、其他直接负责的主管人员和直接责任人员，给予记大过直至开除的纪律处分。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/金融违法行为处罚办法/第017条.md",
       "has_lean_proof": true,
@@ -15291,7 +15781,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款10万元至50万元，缺失小额兜底分界；基数为0元时最高可罚50万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 10万元…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款10万元至50万元，缺失小额兜底分界；基数为0元时最高可罚50万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 10万元)全区间严格倒挂；且当基数低于2万元时，有基数最高罚反严格低于无基数最低罚10万元（全区间倒挂）。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 50万元 (floor 10万元), whereas a base of 1元 caps the fine at 5元 across (0元, 10万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"500\", \"heavier_or_high_floor_fen\": \"100\", \"lighter_or_low_ceil_fen\": 50000000, \"lighter_or_low_floor_fen\": 10000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 10 万元至 50 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 1 元至 5 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。",
       "quote": "金融机构违反前款规定的，给予警告，没收违法所得，并处违法所得1倍以上5倍以下的罚款，没有违法所得的，处10万元以上50万元以下的罚款；对该金融机构直接负责的高级管理人员给予开除的纪律处分，对其他直接负责的主管人员和直接责任人员给予撤职直至开除的纪律处分；情节严重的，责令该金融机构停业整顿或者吊销经营金融业务许可证；构成非法经营罪、违法发放贷款罪或者其他罪的，依法追究刑事责任。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/金融违法行为处罚办法/第018条.md",
       "has_lean_proof": true,
@@ -15335,7 +15825,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款5万元至30万元，缺失小额兜底分界；基数为0元时最高可罚30万元，基数为1元时按3倍计罚，法定最高罚款反骤降至3元，(0元, 10万元)…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款5万元至30万元，缺失小额兜底分界；基数为0元时最高可罚30万元，基数为1元时按3倍计罚，法定最高罚款反骤降至3元，(0元, 10万元)全区间严格倒挂；且当基数低于16,666.67元（精确值 50000/3 元）时，有基数最高罚反严格低于无基数最低罚5万元（全区间倒挂）。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 30万元 (floor 5万元), whereas a base of 1元 caps the fine at 3元 across (0元, 10万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"300\", \"heavier_or_high_floor_fen\": \"100\", \"lighter_or_low_ceil_fen\": 30000000, \"lighter_or_low_floor_fen\": 5000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 5 万元至 30 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 1 元至 3 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。",
       "quote": "金融机构违反中国人民银行有关资产负债比例管理规定的，给予警告，没收违法所得，并处违法所得1倍以上3倍以下的罚款，没有违法所得的，处5万元以上30万元以下的罚款；对该金融机构直接负责的高级管理人员，给予记大过直至开除的纪律处分。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/金融违法行为处罚办法/第021条.md",
       "has_lean_proof": true,
@@ -15379,7 +15869,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款5万元至30万元，缺失小额兜底分界；基数为0元时最高可罚30万元，基数为1元时按3倍计罚，法定最高罚款反骤降至3元，(0元, 10万元)…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款5万元至30万元，缺失小额兜底分界；基数为0元时最高可罚30万元，基数为1元时按3倍计罚，法定最高罚款反骤降至3元，(0元, 10万元)全区间严格倒挂；且当基数低于16,666.67元（精确值 50000/3 元）时，有基数最高罚反严格低于无基数最低罚5万元（全区间倒挂）。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 30万元 (floor 5万元), whereas a base of 1元 caps the fine at 3元 across (0元, 10万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"300\", \"heavier_or_high_floor_fen\": \"100\", \"lighter_or_low_ceil_fen\": 30000000, \"lighter_or_low_floor_fen\": 5000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 5 万元至 30 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 1 元至 3 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。",
       "quote": "金融机构占压财政存款或者资金的，给予警告，没收违法所得，并处违法所得1倍以上3倍以下的罚款，没有违法所得的，处5万元以上30万元以下的罚款；对该金融机构直接负责的高级管理人员给予撤职直至开除的纪律处分，对其他直接负责的主管人员和直接责任人员给予降级直至开除的纪律处分。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/金融违法行为处罚办法/第022条.md",
       "has_lean_proof": true,
@@ -15423,7 +15913,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款10万元至50万元，缺失小额兜底分界；基数为0元时最高可罚50万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 10万元…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款10万元至50万元，缺失小额兜底分界；基数为0元时最高可罚50万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 10万元)全区间严格倒挂；且当基数低于2万元时，有基数最高罚反严格低于无基数最低罚10万元（全区间倒挂）。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 50万元 (floor 10万元), whereas a base of 1元 caps the fine at 5元 across (0元, 10万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"500\", \"heavier_or_high_floor_fen\": \"100\", \"lighter_or_low_ceil_fen\": 50000000, \"lighter_or_low_floor_fen\": 10000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 10 万元至 50 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 1 元至 5 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。",
       "quote": "商业银行为证券、期货交易资金清算透支或者为新股申购透支的，给予警告，没收违法所得，并处违法所得1倍以上5倍以下的罚款，没有违法所得的，处10万元以上50万元以下的罚款；对该商业银行直接负责的高级管理人员给予开除的纪律处分，对其他直接负责的主管人员和直接责任人员给予撤职直至开除的纪律处分。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/金融违法行为处罚办法/第026条.md",
       "has_lean_proof": true,
@@ -15467,7 +15957,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款10万元至50万元，缺失小额兜底分界；基数为0元时最高可罚50万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 10万元…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款10万元至50万元，缺失小额兜底分界；基数为0元时最高可罚50万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 10万元)全区间严格倒挂；且当基数低于2万元时，有基数最高罚反严格低于无基数最低罚10万元（全区间倒挂）。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 50万元 (floor 10万元), whereas a base of 1元 caps the fine at 5元 across (0元, 10万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"500\", \"heavier_or_high_floor_fen\": \"100\", \"lighter_or_low_ceil_fen\": 50000000, \"lighter_or_low_floor_fen\": 10000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 10 万元至 50 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 1 元至 5 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。",
       "quote": "财务公司有前款所列行为之一的，给予警告，没收违法所得，并处违法所得1倍以上5倍以下的罚款，没有违法所得的，处10万元以上50万元以下的罚款；对该财务公司直接负责的高级管理人员、其他直接负责的主管人员和直接责任人员，给予记过直至开除的纪律处分；情节严重的，责令该财务公司停业整顿，对直接负责的高级管理人员给予撤职直至开除的纪律处分；构成非法吸收公众存款罪、擅自发行股票、公司企业债券罪或者其他罪的，依法追究刑事责任。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/金融违法行为处罚办法/第027条.md",
       "has_lean_proof": true,
@@ -15511,7 +16001,7 @@
       "title_zh": "条文仅对“无违法所得”设定定额罚款10万元至50万元，缺失小额兜底分界；基数为0元时最高可罚50万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 10万元…",
       "summary_zh": "条文仅对“无违法所得”设定定额罚款10万元至50万元，缺失小额兜底分界；基数为0元时最高可罚50万元，基数为1元时按5倍计罚，法定最高罚款反骤降至5元，(0元, 10万元)全区间严格倒挂；且当基数低于2万元时，有基数最高罚反严格低于无基数最低罚10万元（全区间倒挂）。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 50万元 (floor 10万元), whereas a base of 1元 caps the fine at 5元 across (0元, 10万元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": true, \"floor_inversion\": true, \"heavier_or_high_ceil_fen\": \"500\", \"heavier_or_high_floor_fen\": \"100\", \"lighter_or_low_ceil_fen\": 50000000, \"lighter_or_low_floor_fen\": 10000000, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 10 万元至 50 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 1 元至 5 元（区间整体倒挂：高档或较重档上限反低于低档或较轻档下限）。",
       "quote": "信托投资公司违反前款规定的，给予警告，没收违法所得，并处违法所得1倍以上5倍以下的罚款，没有违法所得的，处10万元以上50万元以下的罚款；对该信托投资公司直接负责的高级管理人员、其他直接负责的主管人员和直接责任人员，给予记大过直至开除的纪律处分；情节严重的，暂停或者停止该项业务，对直接负责的高级管理人员给予撤职直至开除的纪律处分；构成非法吸收公众存款罪、集资诈骗罪或者其他罪的，依法追究刑事责任。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/金融违法行为处罚办法/第028条.md",
       "has_lean_proof": true,
@@ -16242,7 +16732,7 @@
       "title_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外",
       "summary_zh": "《行政复议法》（2023修订，2024-01-01施行）第20条第1款规定行政复议申请期限为 60 日，且但书双重限定仅“法律”规定且“超过六十日”方可例外。本行政法规（现行版本 1987-12-03）仍沿用 15 日旧复议期限，同时违背位阶保留（行政法规≠法律）与 60 日底线（15 < 60）；Z3 证成第 16 至第 60 日共 45 日直接冲突。",
       "summary_en": "Cross-tier limitation clash: this administrative regulation (1987-12-03) imposes a 15-day reconsideration limit, failing both the hierarchy ('法律' only) and 60-day floor ('> 60') of Administrative Reconsideration Law (2023) Art. 20; conflict window days [16, 60].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_reconsideration_law_days\": 60, \"conflict_window_days\": 45, \"max_conflict_day\": 60, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条复议期限为 15 日，而《行政复议法》基准期限为 60 日；当事人在第 16 至第 60 日（共 45 天窗口期）申请复议时，本条判定已超期，上位法仍允许受理。",
       "quote": "当事人对处罚不服的，可在接到处罚通知之日起十五日内，向作出处理的部门的上级机关申请复议。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/尘肺病防治条例/第024条.md",
       "has_lean_proof": true,
@@ -16792,7 +17282,7 @@
       "title_zh": "条文同一分档对临界值 10万元 同时采用严格大于（“超过10万元”）与严格小于（“不足10万元”），Z3 求解证成当 x = 10万元 时两分支均不命中，落入字面规范真空",
       "summary_zh": "条文同一分档对临界值 10万元 同时采用严格大于（“超过10万元”）与严格小于（“不足10万元”），Z3 求解证成当 x = 10万元 时两分支均不命中，落入字面规范真空。",
       "summary_en": "Strict inequality gap at 10万元: neither '超过10万元' ('>') nor '不足10万元' ('<') covers x = 10万元 (Z3 counterexample verified).",
-      "counterexample_zh": "Z3 边界见证：{\"matched_tokens\": [\"超过10万元\", \"不足10万元\"], \"patch_gap_free_verified\": true, \"uncovered_value\": \"100000\", \"unit\": \"yuan\"}",
+      "counterexample_zh": "反例情景：当数值恰好等于临界点 10 万元时，条文中的“超过10万元”与“不足10万元”均未覆盖该点，落入字面规则空白。",
       "quote": "违反本办法第十二条、第十三条第二款规定的，由县级以上地方人民政府环境保护主管部门责令停止违法行为；有违法所得的，没收违法所得；违法所得超过10万元的，并处违法所得1倍以上2倍以下的罚款；没有违法所得或者违法所得不足10万元的，处5万元以上10万元以下的罚款。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/危险废物经营许可证管理办法/第023条.md",
       "has_lean_proof": true,
@@ -17462,7 +17952,7 @@
       "title_zh": "条文仅对“无捕获物”设定定额罚款1万元，缺失小额兜底分界；基数为0元时最高可罚1万元，基数为1元时按10倍计罚，法定最高罚款反骤降至10元，(0元, 1,000元)全区间…",
       "summary_zh": "条文仅对“无捕获物”设定定额罚款1万元，缺失小额兜底分界；基数为0元时最高可罚1万元，基数为1元时按10倍计罚，法定最高罚款反骤降至10元，(0元, 1,000元)全区间严格倒挂。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 1万元 (floor 0元), whereas a base of 1元 caps the fine at 10元 across (0元, 1,000元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": false, \"floor_inversion\": false, \"heavier_or_high_ceil_fen\": \"1000\", \"heavier_or_high_floor_fen\": \"0\", \"lighter_or_low_ceil_fen\": 1000000, \"lighter_or_low_floor_fen\": 0, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 0 元至 1 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 0 元至 10 元（法定罚款上限倒挂）。",
       "quote": "非法捕杀国家重点保护的水生野生动物的，依照刑法有关规定追究刑事责任；情节显著轻微危害不大的，或者犯罪情节轻微不需要判处刑罚的，由渔业行政主管部门没收捕获物、捕捉工具和违法所得，吊销特许捕捉证，并处以相当于捕获物价值10倍以下的罚款，没有捕获物的处以1万元以下的罚款。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/水生野生动物保护实施条例/第026条.md",
       "has_lean_proof": true,
@@ -17640,7 +18130,7 @@
       "title_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）",
       "summary_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）。本条（现行版本 2017-03-01）仍将直接向法院起诉的期限限定为 15 日，Z3 证成当事人在第 16 至第 180 日直接起诉时本条判定超期而上位法判定合法有效。",
       "summary_en": "Cross-tier direct-litigation clash: this administrative regulation (2017-03-01) restricts direct suit to 15 days, whereas Administrative Litigation Law Art. 46 guarantees 6 months (>= 180 days, national-law override only); conflict window days [16, 180].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_litigation_law_floor_days\": 180, \"conflict_window_days\": 165, \"max_conflict_day\": 180, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条直接起诉期限为 15 日，而《行政诉讼法》法定起诉期限为 6 个月（保守按 180 日计）；当事人在第 16 至第 180 日（共 165 天窗口期）起诉时，本条判定已超期，上位法判定有效。",
       "quote": "当事人对主管部门的处罚决定不服的，可以在收到处罚通知书之日起15日内，向人民法院起诉；期满不起诉又不履行处罚决定的，由主管部门申请人民法院强制执行。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/海洋倾废管理条例/第022条.md",
       "has_lean_proof": true,
@@ -18617,7 +19107,7 @@
       "title_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）",
       "summary_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）。本条（现行版本 1987-12-01）仍将直接向法院起诉的期限限定为 15 日，Z3 证成当事人在第 16 至第 180 日直接起诉时本条判定超期而上位法判定合法有效。",
       "summary_en": "Cross-tier direct-litigation clash: this administrative regulation (1987-12-01) restricts direct suit to 15 days, whereas Administrative Litigation Law Art. 46 guarantees 6 months (>= 180 days, national-law override only); conflict window days [16, 180].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_litigation_law_floor_days\": 180, \"conflict_window_days\": 165, \"max_conflict_day\": 180, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条直接起诉期限为 15 日，而《行政诉讼法》法定起诉期限为 6 个月（保守按 180 日计）；当事人在第 16 至第 180 日（共 165 天窗口期）起诉时，本条判定已超期，上位法判定有效。",
       "quote": "当事人对行政处罚决定不服的，可以在接到处罚决定书之日起十五日内向人民法院起诉；期满不起诉又不执行的，作出行政处罚决定的部门可以申请人民法院强制执行。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/野生药材资源保护管理条例/第022条.md",
       "has_lean_proof": true,
@@ -18661,7 +19151,7 @@
       "title_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）",
       "summary_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）。本条（现行版本 2017-03-01）仍将直接向法院起诉的期限限定为 15 日，Z3 证成当事人在第 16 至第 180 日直接起诉时本条判定超期而上位法判定合法有效。",
       "summary_en": "Cross-tier direct-litigation clash: this administrative regulation (2017-03-01) restricts direct suit to 15 days, whereas Administrative Litigation Law Art. 46 guarantees 6 months (>= 180 days, national-law override only); conflict window days [16, 180].",
-      "counterexample_zh": "Z3 边界见证：{\"admin_litigation_law_floor_days\": 180, \"conflict_window_days\": 165, \"max_conflict_day\": 180, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条直接起诉期限为 15 日，而《行政诉讼法》法定起诉期限为 6 个月（保守按 180 日计）；当事人在第 16 至第 180 日（共 165 天窗口期）起诉时，本条判定已超期，上位法判定有效。",
       "quote": "当事人对行政处罚决定不服的，可以在收到处罚决定通知之日起15日内，向人民法院起诉；期满不起诉又不履行的，由作出处罚决定的主管部门申请人民法院强制执行。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/防止拆船污染环境管理条例/第022条.md",
       "has_lean_proof": true,
@@ -18749,7 +19239,7 @@
       "title_zh": "条文仅对“无猎获物”设定定额罚款1万元，缺失小额兜底分界；基数为0元时最高可罚1万元，基数为1元时按10倍计罚，法定最高罚款反骤降至10元，(0元, 1,000元)全区间…",
       "summary_zh": "条文仅对“无猎获物”设定定额罚款1万元，缺失小额兜底分界；基数为0元时最高可罚1万元，基数为1元时按10倍计罚，法定最高罚款反骤降至10元，(0元, 1,000元)全区间严格倒挂。",
       "summary_en": "Missing small-base fallback: zero base allows fixed fine up to 1万元 (floor 0元), whereas a base of 1元 caps the fine at 10元 across (0元, 1,000元).",
-      "counterexample_zh": "Z3 边界见证：{\"base_x_fen\": 100, \"ceiling_inversion\": true, \"complete_interval_inversion\": false, \"floor_inversion\": false, \"heavier_or_high_ceil_fen\": \"1000\", \"heavier_or_high_floor_fen\": \"0\", \"lighter_or_low_ceil_fen\": 1000000, \"lighter_or_low_floor_fen\": 0, \"patch_monotone_verified\": true, \"subkind\": \"zero_fallback_inversion\", \"threshold_fen\": 0}",
+      "counterexample_zh": "反例情景：无基数（0 元）时兜底定额档法定罚款幅度为 0 元至 1 万元，而计算基数仅为 1 元时，按比例/倍数计罚档反为 0 元至 10 元（法定罚款上限倒挂）。",
       "quote": "非法捕杀国家重点保护野生动物的，依照刑法有关规定追究刑事责任；情节显著轻微危害不大的，或者犯罪情节轻微不需要判处刑罚的，由野生动物行政主管部门没收猎获物、猎捕工具和违法所得，吊销特许猎捕证，并处以相当于猎获物价值10倍以下的罚款，没有猎获物的处1万元以下罚款。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/陆生野生动物保护实施条例/第032条.md",
       "has_lean_proof": true,
@@ -18838,7 +19328,7 @@
       "title_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）",
       "summary_zh": "《行政诉讼法》（2017修正）第46条第1款确立直接起诉期限为 6 个月（保守下界 180 日），且仅允许“法律另有规定的除外”（行政法规无权克减）。本条（现行版本 2026-03-20）仍将直接向法院起诉的期限限定为 15 日，Z3 证成当事人在第 16 至第 180 日直接起诉时本条判定超期而上位法判定合法有效。（注：本条系参照《土地管理法》第83条责令限期拆除15日起诉条款拟定，涉违法占地拆除时可援引该上位法律依据，但对非土地类风景名胜区违建仍缺乏全国性法律明文授权，故克制定性为解释与衔接空白 `interpretiveGap`。）",
       "summary_en": "Cross-tier direct-litigation clash: this administrative regulation (2026-03-20) restricts direct suit to 15 days, whereas Administrative Litigation Law Art. 46 guarantees 6 months (>= 180 days, national-law override only); conflict window days [16, 180]. (Note: mirrors Land Administration Law Art. 83 for illegal land demolition; classified conservatively as interpretiveGap for non-land scenic structures.)",
-      "counterexample_zh": "Z3 边界见证：{\"admin_litigation_law_floor_days\": 180, \"conflict_window_days\": 165, \"max_conflict_day\": 180, \"min_conflict_day\": 16, \"norm_level\": \"adminRegulation\", \"proviso_requires_national_law\": true, \"special_reg_days\": 15}",
+      "counterexample_zh": "反例情景：本条直接起诉期限为 15 日，而《行政诉讼法》法定起诉期限为 6 个月（保守按 180 日计）；当事人在第 16 至第 180 日（共 165 天窗口期）起诉时，本条判定已超期，上位法判定有效。",
       "quote": "有关单位或者个人对责令限期拆除决定不服的，可以在接到责令限期拆除决定之日起15日内，向人民法院起诉；期满不起诉又不自行拆除的，由作出责令限期拆除决定的机关依法申请人民法院强制执行，费用由违法者承担。",
       "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/行政法规/风景名胜区条例/第051条.md",
       "has_lean_proof": true,

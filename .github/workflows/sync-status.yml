@@ -3,6 +3,10 @@ name: Sync Status & Generated Registries
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/CODEOWNERS"
+      - "scripts/tests/**"
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
@@ -98,6 +102,10 @@ jobs:
               "site/en/docs/dashboard.html",
               "site/defects/index.html",
               "site/en/defects/index.html",
+              "site/theorem-map/index.html",
+              "site/en/theorem-map/index.html",
+              "site/assets/theorem-map/progress-data.js",
+              "site/assets/theorem-map/explain-data.js",
               "results/unified_defects_ledger.json",
               "site/assets/defects_ledger.json",
               "site/index.html",
@@ -131,6 +139,10 @@ jobs:
             site/en/docs/dashboard.html \
             site/defects/index.html \
             site/en/defects/index.html \
+            site/theorem-map/index.html \
+            site/en/theorem-map/index.html \
+            site/assets/theorem-map/progress-data.js \
+            site/assets/theorem-map/explain-data.js \
             results/unified_defects_ledger.json \
             site/assets/defects_ledger.json \
             site/index.html \

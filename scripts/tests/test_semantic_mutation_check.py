@@ -23,6 +23,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import build_norm_verify  # noqa: E402
 import semantic_mutation_check as smc  # noqa: E402
 
 
@@ -163,6 +164,32 @@ class ScopeIsolationAndMaskingTests(unittest.TestCase):
         self.assertNotIn("200", masked)
         self.assertNotIn("<", masked)
         self.assertIn("x'", masked)
+
+    def test_raw_string_decoys_do_not_replace_real_mutation_targets(self) -> None:
+        src = (
+            'def eligible (n : Nat) : Bool :=\n'
+            '  let _note := r##"示例 "#\n'
+            'import CnLaw.Decoy\n'
+            'def phantom (m : Nat) := m < 99\n'
+            '"##\n'
+            '  decide (n < 3)\n'
+            'theorem boundary : eligible 3 = false := by decide\n'
+        )
+        decls, mutants = smc.generate_mutants_for_source(src, 'CnLaw/Raw.lean')
+        self.assertEqual([d.name for d in decls], ['eligible', 'boundary'])
+        self.assertFalse(smc._directly_imports(src, 'CnLaw.Decoy'))
+        self.assertEqual({(m.decl_name, m.line) for m in mutants}, {('eligible', 6)})
+        self.assertEqual({m.original for m in mutants}, {'<', '3'})
+        for m in mutants:
+            self.assertEqual(src[m.start_offset:m.end_offset], m.original)
+
+    def test_raw_string_delimiters_and_identifier_boundary(self) -> None:
+        for literal in ('r"end\\"', 'r#"" /- -- < 5"#', 'r###"a"##\nb"###'):
+            with self.subTest(literal=literal):
+                expected = ''.join('\n' if c == '\n' else ' ' for c in literal)
+                self.assertEqual(smc.mask_lean_source(literal + ' n < 3'), expected + ' n < 3')
+        self.assertEqual(smc.mask_lean_source('bar"a\\"b"'), 'bar' + ' ' * 6)
+        self.assertEqual(smc.mask_lean_source('r#"unfinished < 3'), ' ' * 17)
 
     def test_never_mutates_theorems_lemmas_examples_comments_strings_or_io_helpers(self) -> None:
         decls, mutants = smc.generate_mutants_for_source(SAMPLE_LEAN, "CnLaw/Demo.lean")
@@ -411,6 +438,14 @@ class MutationOperatorTests(unittest.TestCase):
 
 
 class DownstreamDiscoveryTests(unittest.TestCase):
+    def test_missing_import_avoids_lexing_but_candidates_are_checked(self):
+        with patch.object(smc, "mask_lean_source", wraps=smc.mask_lean_source) as mask:
+            self.assertFalse(smc._directly_imports("import Other", "Target"))
+            mask.assert_not_called()
+            self.assertFalse(smc._directly_imports("-- import Target", "Target"))
+            self.assertTrue(smc._directly_imports("import /- Other -/ Target", "Target"))
+            self.assertEqual(mask.call_count, 2)
+
     def test_real_bridge_uses_generated_witness_entry(self) -> None:
         self.assertEqual(
             smc.discover_direct_importers("CnLaw/Semantics/Shared/StatutoryTimePeriodBridge.lean"),
@@ -420,7 +455,15 @@ class DownstreamDiscoveryTests(unittest.TestCase):
     def test_fragment_body_is_checked_through_generated_entry(self) -> None:
         fragment = (ROOT / "scripts/norm_verify_witnesses.lean").read_text(encoding="utf-8")
         generated = (ROOT / "CnLaw/Generated/CivilCommercial/NormVerify.lean").read_text(encoding="utf-8")
-        self.assertIn(generated[generated.index("section\n"):], fragment)
+        # Discovered checks follow the witness sections in the generated entry.
+        names = ("NormSemanticsPilot", "NormSemanticsPilot.CrossProvision",
+                 "NormSemanticsPilot.ExactTimePeriod")
+        sections = build_norm_verify.reviewed_sections()
+        body = "\n\n".join(sections[name] for name in names) + "\n"
+        self.assertIn(body, fragment)
+        start = generated.index("section\n")
+        self.assertEqual(generated[start:start + len(body)], body)
+        self.assertEqual(generated.splitlines().count("section"), len(names))
         self.assertIn("def NormSemanticsPilot.civilCode", generated)
         self.assertNotIn("def NormSemanticsPilot.civilCode", fragment)
 

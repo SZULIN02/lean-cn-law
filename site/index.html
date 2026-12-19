@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LEAN-CHINA-LAW — 中国法律体系形式化建模与立法验证</title>
-  <meta name="author" content="余荫铠 (Yin-Kai Yu)">
+  <meta name="author" content="中国法律形式化开源社区（Lean CN Law）">
   <meta name="description" content="LEAN-CHINA-LAW 是中国首个面向成文法体系的开源 Lean 4 形式化与机器验证项目，致力于构建覆盖中国完整法律体系的形式化建模与立法验证基础设施，提供面向广泛大众的分期公众报告与面向法学与立法界的分期研究报告。">
   <link rel="canonical" href="https://lean-cn-law.com/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=20261213reader">
+  <link rel="stylesheet" href="assets/style.css?v=20261217contrib">
 </head>
 <body>
   <div class="progress-bar" id="progressBar"></div>
@@ -33,6 +33,7 @@
         <a href="docs/about-lean.html">认识 Lean</a>
         <a href="public/index.html">公众报告</a>
         <a href="research/index.html">研究报告</a>
+        <a href="theorem-map/index.html">定理地图</a>
         <a href="docs/roadmap.html">演进路线</a>
         <a href="docs/dashboard.html">进度仪表盘</a>
         <a href="defects/index.html">复核中心</a>
@@ -119,59 +120,86 @@
               <div class="progress-ledger-track" aria-hidden="true"><span class="progress-ledger-fill" style="width:100.0%"></span></div>
               <span class="progress-ledger-pct">100%</span>
             </div>
-            <p class="progress-ledger-detail">全部 300 / 300 部现行全国性法律完成基础形式化与全网体检（覆盖 23,256 条实质条文、48,546 条逐字核验规则，完成静态、双模型语义与 Z3 数值全扫），并完成 584 部现行国务院行政法规静态体检基线</p>
+            <p class="progress-ledger-detail">全部 300 / 300 部现行全国性法律完成结构化建模与全网排查（覆盖 23,256 条法条、48,546 条规则），同步完成 584 部国务院行政法规排查</p>
           </div>
         </div>
         <div class="progress-ledger-row">
-          <div class="progress-ledger-label">深度语义建模（Lean 4）</div>
+          <div class="progress-ledger-label">专题深度建模（Lean 4）</div>
           <div class="progress-ledger-body">
             <div class="progress-ledger-meter">
-              <div class="progress-ledger-track" aria-hidden="true"><span class="progress-ledger-fill is-teal" style="width:73.0%"></span></div>
-              <span class="progress-ledger-pct">73.0%</span>
+              <div class="progress-ledger-track" aria-hidden="true"><span class="progress-ledger-fill is-teal" style="width:97.7%"></span></div>
+              <span class="progress-ledger-pct">97.7%</span>
             </div>
-            <p class="progress-ledger-detail">219 / 300 部全国性法律已有至少一个专题的规则模型和数学证明。每部法律只计一次，逐条完成度另计。核心库还收录了 36 件司法解释、16 部行政法规和 38 件部门规章与地方细则。核心库共有 12,819 项公开的 Lean 证明。</p>
+            <p class="progress-ledger-detail">293 / 300 部全国性法律已有至少一个专题的规则模型与数学证明（每部法律只计一次），另覆盖 36 件司法解释、18 部行政法规与 39 件部门规章与地方细则，累计 24,444 项公开 Lean 证明。</p>
           </div>
         </div>
         <div class="progress-ledger-row">
-          <div class="progress-ledger-label">NormVerify 条文覆盖率</div>
+          <div class="progress-ledger-label">逐条机器对齐核验</div>
           <div class="progress-ledger-body">
             <div class="progress-ledger-meter">
               <div class="progress-ledger-track" aria-hidden="true"><span class="progress-ledger-fill is-teal" style="width:0.3527033420792292%"></span></div>
               <span class="progress-ledger-pct">0.35%</span>
             </div>
-            <p class="progress-ledger-detail">上次机器核验快照 5ff488f5：82 / 23,249 条原文映射与已选结构化投影完整覆盖，已检查 96 个条文/版别组；部分或证据不足不计，不代表全部法律判断已核验。</p>
+            <p class="progress-ledger-detail">已完成 82 / 23,249 条现行法条的逐条原文对照与规则核验（已检视 134 组条文；仅计完整通过项，不含部分通过或待确认条文）。</p>
           </div>
         </div>
         <div class="progress-ledger-row">
-          <div class="progress-ledger-label">法律漏洞发现与人工复核</div>
+          <div class="progress-ledger-label">疑似漏洞发现与人工复核</div>
           <div class="progress-ledger-body">
             <div class="progress-ledger-meter">
               <div class="progress-ledger-track" aria-hidden="true"><span class="progress-ledger-fill is-crimson" style="width:3.0%"></span></div>
               <span class="progress-ledger-pct">2.2%</span>
             </div>
-            <p class="progress-ledger-detail">已人工复核实锤 16 项 · 机器筛出待人工复核 710 项（其中 500 项已附 Lean 4 数学证明）——<a href="docs/dashboard.html">详细进度仪表盘 →</a> · <a href="defects/index.html">疑似漏洞复核中心 →</a></p>
+            <p class="progress-ledger-detail">已人工复核确认 16 项 · 机器筛出待复核 721 项（其中 511 项已附 Lean 4 证明）——<a href="docs/dashboard.html">详细进度仪表盘 →</a> · <a href="defects/index.html">疑似漏洞复核中心 →</a></p>
           </div>
         </div>
       </div>
       <div class="review-callout"><span class="review-callout-copy"><strong>想先试手参与法学复核？</strong>无需懂代码，按问题浏览待核条文，或直接抽三题体验一轮。</span><span class="review-callout-links"><a href="pilot.html">按问题「抽三题试试」→</a><a href="review.html">按问题浏览全部任务 →</a></span></div>
-      <section class="practice-overview"><h3>实务判定 · 726 / 726</h3>
+      <section class="practice-overview"><h3>实务判定 · 726 / 737</h3>
         <div class="practice-counts"><a href="defects/index.html?practice=exploited"><strong>0</strong>已被利用</a>
           <a href="defects/index.html?practice=failed"><strong>2</strong>利用失败</a>
           <a href="defects/index.html?practice=closed"><strong>113</strong>已被封堵</a>
           <a href="defects/index.html?practice=false-positive"><strong>13</strong>模型误报</a>
           <a href="defects/index.html?practice=risk"><strong>69</strong>风险仍存</a>
-          <a href="defects/index.html?practice=insufficient"><strong>529</strong>证据不足</a></div>
+          <a href="defects/index.html?practice=insufficient"><strong>529</strong>证据不足</a>
+          <a href="defects/index.html?practice=missing"><strong>11</strong>暂无记录</a></div>
         <p>仅针对所查情形。利用失败不推定主观意图，已被封堵仅指该分支已有处理路径。AI 辅助整理，仍需独立法学复核。</p></section>
 <!-- portal-progress:end -->
       </details>
     </section>
 
+    <div class="reading-paths join-paths" id="join">
+      <section id="legal-review">
+        <div class="section-header">
+          <h2 class="section-title">法学复核</h2>
+        </div>
+        <p>熟悉法条或实务？来给模型把关：按部门法浏览待核线索，指出误报、已填补情形或立法有意留白。<strong>不需要写代码。</strong></p>
+        <div class="join-actions">
+          <a class="action-primary" href="defects/index.html?bucket=candidate_to_review">进入复核中心 →</a>
+          <div class="join-links"><a href="review.html">按问题复核 →</a><a href="pilot.html">抽三题试试 →</a></div>
+        </div>
+      </section>
+      <section id="agent-contribute">
+        <div class="section-header">
+          <h2 class="section-title">用 AI 助手参与</h2>
+          <a href="docs/contributing.html">完整指南 →</a>
+        </div>
+        <p>点下面这个按钮，一行提示词就进了剪贴板，粘贴给能读取仓库的 AI 助手（如 Claude Code、Codex、Cursor）即可开工。它会查重、选一个专题做完并验证，需要你判断时才问你。<strong>不懂法律、不会编程也没关系。</strong><noscript>复制按钮需要 JavaScript，请改用上方「完整指南」里的三句话原文。</noscript></p>
+        <div class="prompt-copy join-prompt">
+          <div class="prompt-copy-bar">
+            <button class="prompt-copy-btn" type="button" data-copy-line="请读 https://github.com/lean-cn-law/lean-cn-law 最新 main 的 AGENTS.md 和 .agents/skills/lean-cn-law-start/SKILL.md。结合路线图和社区进展，查重后直接做完并验证一个有价值的专题，只有部分材料也请先交付能核对的结果。需要我判断时再问，代我公开发布前先确认。">复制一行提示词给 Agent</button>
+            <span class="prompt-copy-status" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+    </div>
+
     <section class="reader-resources" id="project">
       <div id="community">
         <h2 class="section-title">有想核对的问题？</h2>
         <p>分享一个具体情形，告诉我们哪一步算出的结果和你的预期不同。无需编程。</p>
-        <a href="docs/contributing.html">提交问题或参与共建 →</a>
         <a href="wechat/index.html">加入微信群 →</a>
+        <a href="mailto:hello@lean-cn-law.com">写信给社区 →</a>
       </div>
       <div>
         <h2 class="section-title">项目资料</h2>
@@ -214,6 +242,6 @@
     </div>
   </footer>
 
-  <script src="assets/app.js?v=20261210a"></script>
+  <script src="assets/app.js?v=20261217contrib"></script>
 </body>
 </html>
