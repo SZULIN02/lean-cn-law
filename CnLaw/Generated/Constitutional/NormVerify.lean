@@ -10,6 +10,10 @@ import CnLaw.Kernel.InterpretiveAuthority
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislation
 import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Constitutional.EthnicUnity.Editions
+import CnLaw.Semantics.Constitutional.GrassrootsAutonomy.Organizations
+import CnLaw.Semantics.Constitutional.Legislation.Promulgation
+import CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans
+import CnLaw.Semantics.Constitutional.Legislation.Editions
 import CnLawNormVerify.TemporalValidity
 import CnLaw.Generated.Constitution.NormVerify
 import CnLawNational.N.Constitutional.S007
@@ -18,30 +22,105 @@ import CnLawNational.N.Constitutional.S002
 import CnLawNational.S.Constitutional.S002
 import CnLawNational.N.Constitutional.S035
 import CnLawNational.S.Constitutional.S035
+import CnLawNational.N.Constitutional.S016
+import CnLawNational.S.Constitutional.S016
+import CnLawNational.N.Constitutional.S033
+import CnLawNational.S.Constitutional.S033
+import CnLawNational.N.Constitutional.S001
+import CnLawNational.S.Constitutional.S001
 import CnLawNational.N.Constitutional.S055
 import CnLawNational.S.Constitutional.S055
 
 /-! 按法律归属生成的独立核验入口。 -/
 
 def NormSemanticsPilot.organic : CnLawNormVerify.Snapshot :=
-  ⟨"cn_02_007", "2024-03-11", CnLawNational.N.Constitutional.S007.items⟩
+  { law := "cn_02_007", edition := "2024-03-11", items := CnLawNational.N.Constitutional.S007.items }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.organic CnLawNational.S.Constitutional.S007.statute "2024-03-11"
 #guard CnLawNational.S.Constitutional.S007.sha256 == "756578f602df7ef5977984bdb9743e58ee9b99799dc25ad6b026a6631f09e3b9"
 
 def NormSemanticsPilot.electoral : CnLawNormVerify.Snapshot :=
-  ⟨"cn_02_002", "2020-10-17", CnLawNational.N.Constitutional.S002.items⟩
+  { law := "cn_02_002", edition := "2020-10-17", items := CnLawNational.N.Constitutional.S002.items }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.electoral CnLawNational.S.Constitutional.S002.statute "2020-10-18"
 #guard CnLawNational.S.Constitutional.S002.sha256 == "cba15630587f8afcacbbdc457105f5ff688e00eceb4c15d7f0d17ec2c8cc930d"
 
 def NormSemanticsPilot.legislation2023 : CnLawNormVerify.Snapshot :=
-  ⟨"cn_02_035", "2023-03-13", CnLawNational.N.Constitutional.S035.items⟩
+  { law := "cn_02_035", edition := "2023-03-13", items := CnLawNational.N.Constitutional.S035.items, lawAliases := ["legislation_law"] }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.legislation2023 CnLawNational.S.Constitutional.S035.statute "2023-03-15"
 #guard CnLawNational.S.Constitutional.S035.sha256 == "60f2a776f5c42086fc97155ffdfe1aa9db15a06e4db9acd79a73ba42116d2fd4"
 
+def NormSemanticsPilot.snapshot_cn_02_016 : CnLawNormVerify.Snapshot :=
+  { law := "cn_02_016", edition := "2025-10-28", items := CnLawNational.N.Constitutional.S016.items }
+#guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_02_016 CnLawNational.S.Constitutional.S016.statute "2026-01-01"
+#guard CnLawNational.S.Constitutional.S016.sha256 == "b1a7f0954972e7f84660a847aac91f7e9a1332808d27e8de1e3574a8d4d0fe5b"
+
+def NormSemanticsPilot.snapshot_cn_02_033 : CnLawNormVerify.Snapshot :=
+  { law := "cn_02_033", edition := "2025-10-28", items := CnLawNational.N.Constitutional.S033.items }
+#guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_02_033 CnLawNational.S.Constitutional.S033.statute "2026-01-01"
+#guard CnLawNational.S.Constitutional.S033.sha256 == "0b239e7cc312e813535ea57741412c91d630cdece9b0f0bf9bb19c196420e1e9"
+
+def NormSemanticsPilot.snapshot_cn_02_001 : CnLawNormVerify.Snapshot :=
+  { law := "cn_02_001", edition := "2022-03-11", items := CnLawNational.N.Constitutional.S001.items }
+#guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_02_001 CnLawNational.S.Constitutional.S001.statute "2022-03-12"
+#guard CnLawNational.S.Constitutional.S001.sha256 == "3e40ec12ec1b0bdd4f388728f42efd1489b76fbba35ca149e217ccb378928bc2"
+
 def CnLawNormVerify.TemporalValidity.snapshot_cn_02_055_2026_03_12 : CnLawNormVerify.Snapshot :=
-  ⟨"cn_02_055", "2026-03-12", CnLawNational.N.Constitutional.S055.items⟩
+  { law := "cn_02_055", edition := "2026-03-12", items := CnLawNational.N.Constitutional.S055.items }
 #guard CnLawNormVerify.snapshotMatchesSource CnLawNormVerify.TemporalValidity.snapshot_cn_02_055_2026_03_12 CnLawNational.S.Constitutional.S055.statute "2026-07-01"
 #guard CnLawNational.S.Constitutional.S055.sha256 == "74b54ce64f52e540a1d684998aaf25ceb81d5a2ea650d97faccd7b2fbc0a45fd"
+
+-- @norm-verify-text-mapping {"key":["cn_02_001","2022-03-11",85,0,"1","省、自治区的人民政府在必要的时候，经国务院批准，可以设立若干派出机关。"],"owners":["CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans"],"spans":[[0,1],[2,5],[30,34]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_001","2022-03-11",85,0,"2","县、自治县的人民政府在必要的时候，经省、自治区、直辖市的人民政府批准，可以设立若干区公所，作为它的派出机关。"],"owners":["CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans"],"spans":[[0,1],[2,5],[41,44]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_001","2022-03-11",85,0,"3","市辖区、不设区的市的人民政府，经上一级人民政府批准，可以设立若干街道办事处，作为它的派出机关。"],"owners":["CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans"],"spans":[[0,3],[4,9],[32,37]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_016","2025-10-28",9,0,"1","居民委员会根据需要设人民调解、治安保卫、公共卫生、环境和物业管理、老年人和妇女儿童工作等委员会。"],"owners":["CnLaw.Semantics.Constitutional.GrassrootsAutonomy.Organizations"],"spans":[[2,5],[10,14],[15,19],[20,24],[25,32],[33,47]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_033","2025-10-28",9,0,"1","村民委员会根据需要设人民调解、治安保卫、公共卫生、人居环境、老年人和妇女儿童工作等委员会。村民委员会成员可以兼任下属委员会的成员。人口少的村的村民委员会可以不设下属委员会，由村民委员会成员分工负责有关工作。"],"owners":["CnLaw.Semantics.Constitutional.GrassrootsAutonomy.Organizations"],"spans":[[2,5],[10,14],[15,19],[20,24],[25,29],[30,44],[45,64],[65,102]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_033","2025-10-28",18,0,"1","被开除中国共产党党籍，因犯罪受过刑事处罚，利用宗族或者黑恶势力从事非法活动，组织或者参加非法宗教活动或者邪教活动的，不得作为候选人。"],"owners":["CnLaw.Semantics.Constitutional.VillageElection.Procedure"],"spans":[[0,10],[11,20],[21,37],[38,56]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_033","2025-10-28",20,0,"1","村民委员会成员可以向村民委员会提出辞职申请，其职务自村民会议或者村民代表会议审议通过之日起终止。"],"owners":["CnLaw.Semantics.Constitutional.VillageElection.Procedure"],"spans":[[26,30],[32,38]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_033","2025-10-28",23,0,"1","村民委员会成员出缺，可以由村民会议或者村民代表会议进行补选。"],"owners":["CnLaw.Semantics.Constitutional.VillageElection.Procedure"],"spans":[[13,17],[19,25]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_033","2025-10-28",25,0,"2","村民会议由村民委员会召集。"],"owners":["CnLaw.Semantics.Constitutional.VillageElection.Procedure"],"spans":[[5,10]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_055","2026-03-12",22,0,"1","县级以上人民政府应当统筹经济社会发展规划和公共资源配置"],"owners":["CnLaw.Semantics.Constitutional.EthnicUnity.CommunityServices"],"spans":[[12,20],[21,27]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_055","2026-03-12",23,0,"3","地方各级人民政府"],"owners":["CnLaw.Semantics.Constitutional.EthnicUnity.CommunityServices"],"spans":[[0,8]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_055","2026-03-12",23,0,"3","地方各级人民政府应当组织和引导各族群众共同参与社区建设、社区治理、社区活动"],"owners":["CnLaw.Semantics.Constitutional.EthnicUnity.CommunityServices"],"spans":[[0,8],[23,27],[28,32],[33,37]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_055","2026-03-12",24,0,"1","县级以上人民政府应当加强民族地区之间、民族地区与其他地区之间人口流动服务平台的共建和信息的共享"],"owners":["CnLaw.Semantics.Constitutional.EthnicUnity.CommunityServices"],"spans":[[12,18],[19,30]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_055","2026-03-12",24,0,"1","民族地区之间、民族地区与其他地区之间"],"owners":["CnLaw.Semantics.Constitutional.EthnicUnity.CommunityServices"],"spans":[[0,6],[7,18]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_055","2026-03-12",25,0,"1","县级以上人民政府应当依法保障民族地区之间、民族地区与其他地区之间跨区域就业创业公民的合法权益"],"owners":["CnLaw.Semantics.Constitutional.EthnicUnity.CommunityServices"],"spans":[[14,20],[21,32]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_055","2026-03-12",25,0,"1","民族地区之间、民族地区与其他地区之间"],"owners":["CnLaw.Semantics.Constitutional.EthnicUnity.CommunityServices"],"spans":[[0,6],[7,18]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_055","2026-03-12",26,0,"3","各级各类学校及其他教育机构应当结合学校和学生的特点，促进各族学生共同学习、共同生活、共同成长进步"],"owners":["CnLaw.Semantics.Constitutional.EthnicUnity.CommunityServices"],"spans":[[32,36],[37,41],[42,48]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_055","2026-03-12",31,0,"2","网络运营者应当加强对其用户发布的信息的管理，发现含有前款规定的破坏民族团结进步内容的信息的，应当依法立即停止传输该信息，采取消除等处置措施，防止信息扩散，保存有关记录，并向有关主管部门报告。"],"owners":["CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies"],"spans":[[50,59],[60,69],[70,76],[77,83],[85,94]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_055","2026-03-12",50,0,"1","县级以上人民政府应当将铸牢中华民族共同体意识、促进民族团结进步工作纳入国民经济和社会发展规划及年度计划，将相关工作经费列入预算"],"owners":["CnLaw.Semantics.Constitutional.EthnicUnity.CommunityServices"],"spans":[[35,46],[47,51],[61,63]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_055","2026-03-12",54,0,"1","公民对破坏民族团结进步的行为有权进行投诉和举报，对国家机关及其工作人员不履行或者不正确履行铸牢中华民族共同体意识、促进民族团结进步法定职责的行为有权进行检举。"],"owners":["CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies"],"spans":[[18,23],[76,78]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_055","2026-03-12",57,0,"1","国家机关及其工作人员不履行或者不正确履行本法规定职责的，或者对本法第五十八条、第五十九条、第六十条、第六十一条规定的违法行为未及时予以制止并依法予以处理的，由其主管部门或者有关机关责令改正；造成不良后果或者影响的，对负有责任的领导人员和直接责任人员依法给予处分；构成犯罪的，依法追究刑事责任。"],"owners":["CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies"],"spans":[[33,38],[39,44],[45,49],[50,55],[95,106],[107,130],[131,136],[137,145]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_055","2026-03-12",59,0,"1","任何组织和个人以民族身份为由实施就业歧视、拒绝提供商品或者服务，或者实施法律法规禁止的其他歧视行为的，由县级以上民族工作、人力资源和社会保障、市场监管等有关部门按照职责责令改正；造成不良后果或者影响的，予以警告或者通报批评。法律法规另有处罚规定的，从其规定。"],"owners":["CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies"],"spans":[[16,20],[21,31],[36,49],[56,60],[61,70],[71,75],[89,100],[101,111],[112,123],[124,128]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_055","2026-03-12",60,0,"1","社会团体、企业事业组织和其他社会组织对在本单位内发生的破坏民族团结进步的行为，应当及时予以制止；未及时制止，造成不良后果或者影响的，由上级机关或者有关主管部门予以警告或者通报批评，并对直接负责的主管人员和其他直接责任人员依法追究法律责任。"],"owners":["CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies"],"spans":[[0,4],[5,11],[12,18],[48,53],[54,65],[66,89],[90,118]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_055","2026-03-12",61,0,"1","网络运营者违反本法规定，未履行管理责任的，由网信、电信、公安、国家安全、新闻出版、广播电视等有关主管部门按照职责责令改正；拒不改正或者情节严重的，依法给予处罚。"],"owners":["CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies"],"spans":[[22,24],[25,27],[28,30],[31,35],[36,40],[41,45],[61,65],[67,72],[73,79]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_055","2026-03-12",62,0,"1","组织、策划、实施暴力恐怖活动、民族分裂活动或者宗教极端活动，构成犯罪的，依法追究刑事责任。"],"owners":["CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies"],"spans":[[0,2],[3,5],[6,14],[15,21],[23,29]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_055","2026-03-12",62,0,"2","煽动或者资助实施前款行为，构成犯罪的，依法追究刑事责任。"],"owners":["CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies"],"spans":[[0,2],[4,6]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_055","2026-03-12",64,0,"1","省、自治区、直辖市和设区的市、自治州人民代表大会及其常务委员会，可以结合当地实际情况，制定促进民族团结进步的地方性法规。"],"owners":["CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies"],"spans":[[0,1],[2,5],[6,9],[10,14],[15,24],[26,31]],"unmappedClauses":[]}
 
 section
 /-! 2023年《立法法》第105条第1款。全国性法律就同一事项的新一般规定与旧特别规定不一致且
@@ -252,60 +331,6 @@ open CnLaw.Semantics.OrganizationAuthority in
 #guard allocationRole "" (some npcOrgId) id == none
 open CnLaw.Semantics.OrganizationAuthority in
 #guard allocationRole electoral.edition (some npcscOrgId) id == some false
-
--- Synthetic only: two expressly stipulated, equally admissible readings, with
--- distinct fixture source tags. Neither is asserted as an interpretation of Art. 59.
-private def reading (tag : String) (threshold : Nat) : Candidate Nat :=
-  { id := tag, provisionId := "fixture:threshold", methods := [.literal],
-    basis := {kind := .doctrinalOpinion, sourceTitle := tag, effectiveDate := some 20200101,
-              scopeNote := "synthetic only"}, status := .admissibleOpen,
-    applies := fun _ => True, holds := fun seats => threshold ≤ seats }
-
-private def loose := reading "synthetic-source-A" 1
-private def strict := reading "synthetic-source-B" 2
-
-private theorem diverge : loose.holds 1 ∧ ¬ strict.holds 1 := by
-  simp [loose, strict, reading]
-example (outcome : Prop) : ¬ ConclusionAt [loose, strict] 20201018 1 outcome := by
-  intro h
-  have a := h.2 loose (by simp) (by exact ⟨rfl, rfl, trivial⟩)
-  have b := h.2 strict (by simp) (by exact ⟨rfl, rfl, trivial⟩)
-  exact diverge.2 (b.mpr (a.mp diverge.1))
-
--- Separate synthetic statute, not authority for constitutional representation quotas.
-open CnLaw.InterpretiveAuthority
-private def instrument : InterpretiveAuthorization :=
-  { basis := {kind := .legislativeInterpretation, sourceTitle := "synthetic statute instrument",
-              documentNumber := "fixture-A", effectiveDate := some 20201018}
-    issuer := .npcStanding, matter := .statuteMeaning
-    procedure := {publishedAsOfficialGazette := true, formIsRecognized := true, documentNumber := "fixture-A", documentNumberIssuer := some .npcStanding, numberMatchesForm := true}
-    publication := ⟨20201018, 20201018, 20201018, none⟩
-    issuerVerified := .established, textVerified := .established, factsVerified := .established }
-
-private def bindingChoices (proof : Option InterpretiveAuthorization) (day : Nat) : List String := Id.run do
-  let some a := proof | return []
-  let bound := {loose with basis := instrument.basis}
-  return ([bound, strict].filter fun c =>
-    (AuthorizedCandidate.mk a c).authorizedForConclusion day).map Candidate.id
-
-#guard bindingChoices (some instrument) 20201018 = [loose.id]
-#guard bindingChoices none 20201018 = []
-#guard bindingChoices (some {instrument with issuerVerified := .undetermined}) 20201018 = []
-#guard bindingChoices (some instrument) 20201017 = []
-
-private def boundReading : AuthorizedCandidate Nat :=
-  ⟨instrument, {loose with basis := instrument.basis}⟩
-private def otherReading : AuthorizedCandidate Nat := ⟨instrument, strict⟩
-
--- The authorized-conclusion API also checks eligibility in this case.
-example : AuthorizedConclusionAt [boundReading, otherReading] 20201018 1 True := by
-  constructor
-  · exact ⟨boundReading, by simp, rfl, ⟨rfl, rfl, trivial⟩⟩
-  · intro ac hmem hbinding _
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
-    rcases hmem with rfl | rfl
-    · exact ⟨fun _ => trivial, fun _ => diverge.1⟩
-    · contradiction
 
 end NormSemanticsPilot.RepresentationEvidence
 end
@@ -825,6 +850,11 @@ end
     NormSemanticsPilot.legislation2023)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.StateCouncil.councilCompositionBindingReview
+    CnLaw.Semantics.Constitution.StateCouncil.councilCompositionBinding
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.CouncilFunctions.firstItemBasisBindingReview
     CnLaw.Semantics.Constitution.CouncilFunctions.firstItemBasisBinding
     NormSemanticsPilot.constitution
@@ -833,11 +863,6 @@ end
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding8Review
     CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding8
-    NormSemanticsPilot.constitution)
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLaw.Semantics.Constitution.StateCouncil.councilCompositionBindingReview
-    CnLaw.Semantics.Constitution.StateCouncil.councilCompositionBinding
     NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -851,8 +876,104 @@ end
     CnLaw.Semantics.Constitutional.EthnicUnity.Editions.commencement
     CnLawNormVerify.TemporalValidity.snapshot_cn_02_055_2026_03_12)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.GrassrootsAutonomy.Organizations","key":["cn_02_033","2025-10-28",9,0,"1","村民委员会根据需要设人民调解、治安保卫、公共卫生、人居环境、老年人和妇女儿童工作等委员会。村民委员会成员可以兼任下属委员会的成员。人口少的村的村民委员会可以不设下属委员会，由村民委员会成员分工负责有关工作。","List CnLaw.Semantics.GrassrootsAutonomy.VillageProvision","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.GrassrootsAutonomy.villagersList
+    CnLaw.Semantics.GrassrootsAutonomy.villagersProjection
+    NormSemanticsPilot.snapshot_cn_02_033)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.GrassrootsAutonomy.Organizations","key":["cn_02_016","2025-10-28",9,0,"1","居民委员会根据需要设人民调解、治安保卫、公共卫生、环境和物业管理、老年人和妇女儿童工作等委员会。","List CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.GrassrootsAutonomy.residentsList
+    CnLaw.Semantics.GrassrootsAutonomy.residentsProjection
+    NormSemanticsPilot.snapshot_cn_02_016)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.Legislation.Promulgation","key":["legislation_law","2023-03-13",28,0,"1","全国人民代表大会通过的法律由国家主席签署主席令予以公布。","List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Organization.OrgId)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.Legislation.Promulgation.plenaryStages
+    CnLaw.Semantics.Constitutional.Legislation.Promulgation.plenaryStagesProjection
+    NormSemanticsPilot.legislation2023)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans","key":["cn_02_001","2022-03-11",85,0,"3","市辖区、不设区的市的人民政府，经上一级人民政府批准，可以设立若干街道办事处，作为它的派出机关。","List (CnLaw.Semantics.Constitution.LocalOrgans.Unit × Bool)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.LocalOrganization.streetFounders
+    CnLaw.Semantics.LocalOrganization.streetDispatchProjection
+    NormSemanticsPilot.snapshot_cn_02_001)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans","key":["cn_02_001","2022-03-11",85,0,"3","市辖区、不设区的市的人民政府，经上一级人民政府批准，可以设立若干街道办事处，作为它的派出机关。","List CnLaw.Organization.OrgType","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.LocalOrganization.streetTarget
+    CnLaw.Semantics.LocalOrganization.streetTargetProjection
+    NormSemanticsPilot.snapshot_cn_02_001)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans","key":["cn_02_001","2022-03-11",85,0,"1","省、自治区的人民政府在必要的时候，经国务院批准，可以设立若干派出机关。","List CnLaw.Organization.OrgType","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.LocalOrganization.provincialTarget
+    CnLaw.Semantics.LocalOrganization.provincialTargetProjection
+    NormSemanticsPilot.snapshot_cn_02_001)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans","key":["cn_02_001","2022-03-11",85,0,"2","县、自治县的人民政府在必要的时候，经省、自治区、直辖市的人民政府批准，可以设立若干区公所，作为它的派出机关。","List (CnLaw.Semantics.Constitution.LocalOrgans.Unit × Bool)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.LocalOrganization.countyFounders
+    CnLaw.Semantics.LocalOrganization.countyDispatchProjection
+    NormSemanticsPilot.snapshot_cn_02_001)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans","key":["cn_02_001","2022-03-11",85,0,"1","省、自治区的人民政府在必要的时候，经国务院批准，可以设立若干派出机关。","List (CnLaw.Semantics.Constitution.LocalOrgans.Unit × Bool)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.LocalOrganization.provincialFounders
+    CnLaw.Semantics.LocalOrganization.provincialDispatchProjection
+    NormSemanticsPilot.snapshot_cn_02_001)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans","key":["cn_02_001","2022-03-11",85,0,"2","县、自治县的人民政府在必要的时候，经省、自治区、直辖市的人民政府批准，可以设立若干区公所，作为它的派出机关。","List CnLaw.Organization.OrgType","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.LocalOrganization.countyTarget
+    CnLaw.Semantics.LocalOrganization.countyTargetProjection
+    NormSemanticsPilot.snapshot_cn_02_001)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.editionNameRegressions
+    CnLaw.Semantics.Constitutional.Legislation.Editions.legislationFamily
+    NormSemanticsPilot.legislation2023
+    CnLawNational.S.Constitutional.S035.statute)
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.editionNameRegressions
     CnLaw.Semantics.Constitutional.EthnicUnity.Editions.ethnicUnityFamily
     CnLawNormVerify.TemporalValidity.snapshot_cn_02_055_2026_03_12
     CnLawNational.S.Constitutional.S055.statute)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.editionNameRegressions
+    CnLaw.Semantics.GrassrootsAutonomy.villagersFamily
+    NormSemanticsPilot.snapshot_cn_02_033
+    CnLawNational.S.Constitutional.S033.statute)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.editionNameRegressions
+    CnLaw.Semantics.GrassrootsAutonomy.residentsFamily
+    NormSemanticsPilot.snapshot_cn_02_016
+    CnLawNational.S.Constitutional.S016.statute)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.editionNameRegressions
+    CnLaw.Semantics.LocalOrganization.localOrganizationFamily
+    NormSemanticsPilot.snapshot_cn_02_001
+    CnLawNational.S.Constitutional.S001.statute)

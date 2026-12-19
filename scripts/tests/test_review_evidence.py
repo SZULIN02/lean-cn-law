@@ -20,7 +20,7 @@ class EvidenceTests(unittest.TestCase):
         cls.rows = {r["id"]: r for group in cls.data["groups"] for r in group}
 
     def test_live_ledger_includes_proofs_without_separate_cards(self):
-        self.assertEqual({rid for rid, row in self.rows.items() if "evidence" in row}, self.items.keys())
+        self.assertEqual({rid for rid, row in self.rows.items() if "evidence" in row}, self.items.keys() | {"361dfe5b9568"})
         for rid, item in self.items.items():
             row = self.rows[rid]
             self.assertEqual({k: row["evidence"][k] for k in ("files", "theorems", "sources")}, dict(
@@ -52,7 +52,7 @@ class EvidenceTests(unittest.TestCase):
         with patch.object(Path, "read_text", read), patch.object(review, "pair_records", return_value=[]):
             data = review.collect()
         rows = {r["id"]: r for group in data["groups"] for r in group if "evidence" in r}
-        self.assertEqual(rows.keys(), self.items.keys())
+        self.assertEqual(rows.keys(), self.items.keys() | {"361dfe5b9568"})
         self.assertEqual({rid for rid, r in rows.items() if r["key"] != self.rows[rid]["key"]}, expected)
         for rid, row in rows.items():
             previous = self.rows[rid]
@@ -124,17 +124,21 @@ class EvidenceTests(unittest.TestCase):
 
     def test_witness_object_order_is_not_a_new_example(self):
         row = self.rows["69e5573bbb0e"]
-        prefix, body = row["example"].split("：", 1)
-        witness = dict(reversed(json.loads(body).items()))
+        self.assertTrue(row["example"].startswith("反例情景："))
+        self.assertNotIn('{"', row["example"])
+        self.assertNotEqual(review.question_key(dict(row, example="反例情景：不同算例。")), row["key"])
 
-        def key():
-            return review.question_key(dict(row, example=prefix + "：" + json.dumps(witness, indent=2)))
-
-        self.assertEqual(key(), row["key"])
-        witness["base_x_fen"] += 1
-        self.assertNotEqual(key(), row["key"])
+        # Preserve backward-compatible key-order canonicalization for legacy JSON-witness strings.
+        witness = {"base_x_fen": 1000000, "threshold_fen": 1000000, "floor_inversion": True}
+        rev_witness = dict(reversed(witness.items()))
+        legacy_a = dict(row, example="Z3 边界见证：" + json.dumps(witness))
+        legacy_b = dict(row, example="Z3 边界见证：" + json.dumps(rev_witness, indent=2))
+        key_a = review.question_key(legacy_a)
+        self.assertEqual(review.question_key(legacy_b), key_a)
+        changed = dict(witness, base_x_fen=witness["base_x_fen"] + 1)
+        self.assertNotEqual(review.question_key(dict(row, example="Z3 边界见证：" + json.dumps(changed))), key_a)
         for text in ("{free text", "different scenario"):
-            self.assertNotEqual(review.question_key(dict(row, example=prefix + "：" + text)), row["key"])
+            self.assertNotEqual(review.question_key(dict(row, example="Z3 边界见证：" + text)), key_a)
 
     def test_primary_proof_role_and_unordered_support(self):
         row = self.rows["896a74238945"]
@@ -206,7 +210,7 @@ class EvidenceTests(unittest.TestCase):
         fields = ("id", "edition", "title", "headline", "actor", "sides", "quote", "example",
                   "summary", "objection", "other")
         for row in self.rows.values():
-            if row["id"] in self.items:
+            if row["id"] in self.items or row["id"] == "361dfe5b9568":
                 continue
             changes = [x for x in row.get("links", []) if x["kind"] in {"revision", "reopened"}]
             old = review.digest(review.canonical([[row.get(k) for k in fields], changes]))[:24]

@@ -2,7 +2,7 @@
    - Reading progress hairline
    - Scroll-driven morphing wordmark: LEAN-CHINA-LAW <-> LEAN-CN-LAW
    - Pneuma (芒) / Ousia (荒) light/dark reading theme toggle (desktop + mobile)
-   - Mobile navigation drawer (with 1-tap EN/中文 switcher) & collapsible mobile article TOC
+   - Responsive navigation with report and project disclosures & collapsible mobile article TOC
    - Active section highlight in sticky TOC
    - Quiet Fontaine Easter Egg drawer (3-scene Neuvillette & Furina tribute) */
 
@@ -14,20 +14,14 @@
   function syncThemeButtons(mode) {
     var btns = document.querySelectorAll(".theme-toggle");
     Array.prototype.forEach.call(btns, function (btn) {
-      var label = btn.querySelector(".arkhe-label");
-      if (label) {
-        if (isEn) {
-          label.textContent = mode === "ousia" ? "Ousia" : "Pneuma";
-        } else {
-          label.textContent = mode === "ousia" ? "荒" : "芒";
-        }
-      }
-      btn.setAttribute(
-        "aria-label",
-        isEn
-          ? (mode === "ousia" ? "Switch to light mode (Pneuma)" : "Switch to dark mode (Ousia)")
-          : (mode === "ousia" ? "切换为日间浅色阅读（芒）" : "切换为夜间深蓝阅读（荒）")
-      );
+      const dark = mode === "ousia";
+      const current = isEn ? (dark ? "Ousia" : "Pneuma") : (dark ? "荒" : "芒");
+      const action = isEn
+        ? (dark ? "Switch to light mode (Pneuma)" : "Switch to dark mode (Ousia)")
+        : (dark ? "切换为日间浅色阅读（芒）" : "切换为夜间深蓝阅读（荒）");
+      btn.querySelector(".arkhe-label").textContent = current;
+      btn.setAttribute("aria-label", current + (isEn ? ", " : "，") + action);
+      btn.title = action;
     });
   }
 
@@ -56,67 +50,201 @@
     applyTheme(saved);
   }
 
+  // Enhance the existing links, including older report headers with fewer destinations.
+  function setupNavigation(header) {
+    const nav = header.querySelector(".header-nav");
+    const theme = header.querySelector(".theme-toggle");
+    const brand = header.querySelector(".brand-link");
+    if (!nav || !theme || !brand) return;
+    const links = Array.from(nav.querySelectorAll("a:not(.lang-switch)"));
+    const home = links.find(link => link.href === brand.href);
+    if (!home) return;
+    const tools = document.createElement("div");
+    tools.className = "nav-tools";
+    const compact = window.matchMedia("(max-width: 960px)");
+
+    function icon(path) {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("aria-hidden", "true");
+      const stroke = document.createElementNS(svg.namespaceURI, "path");
+      stroke.setAttribute("d", path);
+      svg.append(stroke);
+      return svg;
+    }
+
+    // Identify by destination, not translated text or position. Portable review pages use absolute URLs.
+    function item(target, path, hint) {
+      const link = links.find(a => target.test(a.pathname));
+      if (link) {
+        link.prepend(icon(path));
+        if (hint) {
+          const detail = document.createElement("small");
+          detail.textContent = hint;
+          link.append(detail);
+        }
+      }
+      return link;
+    }
+    home.textContent = isEn ? "Home" : "首页";
+    // Both wordmarks label the home link as the header folds on scroll.
+    brand.setAttribute("aria-label", "LEAN-CHINA-LAW · LEAN-CN-LAW " + home.textContent);
+    home.prepend(icon("M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"));
+    const reports = [
+      item(/\/public\/(?:index|phase-1)\.html$/, "M5 3h14v18H5z M9 7h6 M9 11h6 M9 15h3",
+        isEn ? "Charts and everyday examples" : "用图表和生活案例读懂法律"),
+      item(/\/research\/(?:index|phase-1)\.html$/, "M14 3H5v18h14V8z M14 3v5h5 M9 16v-2 M12 16v-5 M15 16v-3",
+        isEn ? "Models, proofs and findings" : "查阅模型、证明与研究发现")
+    ];
+    const project = [
+      item(/\/docs\/about-lean\.html$/, "m2 9 10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v7",
+        isEn ? "How Lean checks proofs" : "了解 Lean 如何检验证明"),
+      item(/\/theorem-map\/index\.html$/, "M4 12h5 M15 12h5 M9 7l6 10 M15 7 9 17 M3 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M17 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
+        isEn ? "Proof network and statute map" : "查看证明网络与法条地图"),
+      item(/\/docs\/roadmap\.html$/, "m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2z M9 3v16 M15 5v16",
+        isEn ? "Milestones and next steps" : "查看阶段目标与后续计划"),
+      item(/\/docs\/dashboard\.html$/, "M3 3h7v10H3z M14 3h7v6h-7z M3 17h7v4H3z M14 13h7v8h-7z",
+        isEn ? "Coverage and review progress" : "追踪法律覆盖与复核进度")
+    ];
+    const review = item(/\/defects\/index\.html$/, "M9 5H5v16h14V5h-4 M9 3h6v4H9z M9 14l2 2 4-5");
+    const contribute = item(/\/docs\/contributing\.html$/, "M4 12h16 M14 6l6 6-6 6");
+    if (contribute) contribute.classList.add("nav-join");
+    // Keep new destinations reachable until they have a dedicated placement.
+    const placed = new Set([home, ...reports, ...project, review, contribute]);
+    project.push(...links.filter(link => !placed.has(link)));
+    if (review && /\/(review|pilot)\.html$/.test(location.pathname)) {
+      review.setAttribute("aria-current", "location");
+    }
+
+    const language = nav.querySelector(".lang-switch");
+    if (language) {
+      language.prepend(icon("M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M3 12h18 M12 3q-8 9 0 18 8-9 0-18"));
+      tools.append(language);
+    }
+    const menu = document.createElement("button");
+    menu.className = "menu-toggle";
+    menu.type = "button";
+    menu.innerHTML = "<span></span><span></span>";
+    nav.id = "primary-navigation";
+    menu.setAttribute("aria-controls", nav.id);
+    tools.append(theme, menu);
+    nav.after(tools);
+
+    function group(title, path, entries) {
+      const details = document.createElement("details");
+      details.name = "primary-sections";
+      const summary = document.createElement("summary");
+      summary.append(icon(path), title, icon("m6 9 6 6 6-6"));
+      const panel = document.createElement("div");
+      panel.className = "nav-panel";
+      panel.append(...entries.filter(Boolean));
+      details.append(summary, panel);
+      if (panel.querySelector("[aria-current]")) summary.classList.add("is-current");
+      return details;
+    }
+
+    function showMenu(open) {
+      nav.hidden = compact.matches && !open;
+      menu.setAttribute("aria-expanded", String(open));
+      menu.setAttribute("aria-label", isEn ? (open ? "Close menu" : "Open menu") : (open ? "关闭导航" : "展开导航"));
+    }
+
+    function layout() {
+      const mobile = compact.matches;
+      header.classList.toggle("nav-compact", mobile);
+      menu.hidden = !mobile;
+      showMenu(false);
+      if (mobile) {
+        tools.after(nav);
+        nav.replaceChildren(...links);
+      } else {
+        tools.before(nav);
+        nav.replaceChildren(home,
+          group(isEn ? "Reports" : "报告", "M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14", reports),
+          group(isEn ? "Project" : "项目", "m2 7 10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5", project));
+        if (review) nav.append(review);
+        if (contribute) tools.append(contribute);
+      }
+    }
+    layout();
+    compact.addEventListener("change", layout);
+    header.classList.add("nav-ready");
+
+    function dismiss(event) {
+      const active = nav.querySelector("details[open]");
+      const escape = event.key === "Escape";
+      const follow = event.type === "click" && event.target.closest("a");
+      if (active && (escape || follow || !active.contains(event.target))) {
+        active.open = false;
+        if (escape) active.querySelector("summary").focus();
+      }
+      if (compact.matches && !nav.hidden && (escape || follow ||
+          (!nav.contains(event.target) && !menu.contains(event.target)))) {
+        showMenu(false);
+        if (escape) menu.focus();
+      }
+    }
+    menu.addEventListener("click", () => showMenu(nav.hidden));
+    document.addEventListener("click", dismiss);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") dismiss(event);
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     var currentMode = root.getAttribute("data-theme") === "ousia" ? "ousia" : "pneuma";
     var header = document.querySelector(".site-header");
-    var headerInner = header ? header.querySelector(".header-inner") : null;
-    var desktopNav = header ? header.querySelector(".header-nav") : null;
-
-    // Build mobile header controls (1-tap language switch + theme toggle + 2-line menu drawer)
-    if (header && headerInner && desktopNav) {
-      var controls = document.createElement("div");
-      controls.className = "header-mobile-controls";
-
-      var desktopLang = desktopNav.querySelector(".lang-switch");
-      if (desktopLang) {
-        controls.appendChild(desktopLang.cloneNode(true));
-      }
-
-      var mobileThemeBtn = document.createElement("button");
-      mobileThemeBtn.className = "theme-toggle";
-      mobileThemeBtn.type = "button";
-      mobileThemeBtn.innerHTML =
-        '<span class="arkhe-dot"></span><span class="arkhe-label">' + (isEn ? "Pneuma" : "芒") + "</span>";
-      mobileThemeBtn.addEventListener("click", toggleTheme);
-
-      var menuBtn = document.createElement("button");
-      menuBtn.className = "menu-toggle";
-      menuBtn.type = "button";
-      menuBtn.setAttribute("aria-label", isEn ? "Open navigation menu" : "展开导航菜单");
-      menuBtn.setAttribute("aria-expanded", "false");
-      menuBtn.innerHTML = "<span></span><span></span>";
-
-      controls.appendChild(mobileThemeBtn);
-      controls.appendChild(menuBtn);
-      headerInner.appendChild(controls);
-
-      var drawer = document.createElement("nav");
-      drawer.className = "mobile-nav-drawer";
-      drawer.setAttribute("aria-label", isEn ? "Mobile navigation" : "移动端导航");
-      var drawerInner = document.createElement("div");
-      drawerInner.className = "mobile-nav-inner";
-      Array.prototype.forEach.call(desktopNav.querySelectorAll("a:not(.lang-switch)"), function (a) {
-        var clone = a.cloneNode(true);
-        clone.addEventListener("click", function () {
-          header.classList.remove("is-menu-open");
-          menuBtn.setAttribute("aria-expanded", "false");
-        });
-        drawerInner.appendChild(clone);
-      });
-      drawer.appendChild(drawerInner);
-      header.appendChild(drawer);
-
-      menuBtn.addEventListener("click", function () {
-        var open = header.classList.toggle("is-menu-open");
-        menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
-      });
-    }
-
-    var desktopToggle = document.getElementById("themeToggle");
-    if (desktopToggle) {
-      desktopToggle.addEventListener("click", toggleTheme);
+    if (header) setupNavigation(header);
+    var themeToggle = document.getElementById("themeToggle");
+    if (themeToggle) {
+      themeToggle.addEventListener("click", toggleTheme);
     }
     applyTheme(currentMode);
+
+    // One-line prompt copy button for fenced blocks preceded by <!-- copy-line-prompt -->
+    Array.prototype.forEach.call(document.querySelectorAll(".prompt-copy"), function (box) {
+      var btn = box.querySelector("[data-copy-line]");
+      var status = box.querySelector(".prompt-copy-status");
+      if (!btn || !status) return;
+      var text = btn.getAttribute("data-copy-line") || "";
+      var manual = null;
+      var reset = null;
+      function report(copied) {
+        if (copied) {
+          status.textContent = isEn ? "Copied. Paste it into your AI assistant." : "已复制，可直接粘贴给 AI 助手。";
+          if (manual) manual.hidden = true;
+        } else {
+          status.textContent = isEn ? "Please copy the full text below." : "请手动复制以下全文。";
+          if (!manual) {
+            manual = document.createElement("textarea");
+            manual.className = "prompt-copy-manual";
+            manual.rows = 3;
+            manual.readOnly = true;
+            manual.setAttribute("aria-label", isEn ? "One-line prompt" : "一行提示词");
+            box.appendChild(manual);
+          }
+          manual.hidden = false;
+          manual.value = text;
+          manual.focus();
+          manual.select();
+        }
+        if (reset) window.clearTimeout(reset);
+        reset = window.setTimeout(function () { status.textContent = ""; }, 6000);
+      }
+      btn.addEventListener("click", function () {
+        if (!text) { status.textContent = isEn ? "No prompt to copy." : "没有可复制的提示词。"; return; }
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () { report(true); }, function () { report(false); });
+          } else {
+            report(false);
+          }
+        } catch (error) {
+          report(false);
+        }
+      });
+    });
 
     // Collapsible mobile TOC right below article header (visible <= 1024px)
     var asideToc = document.querySelector(".article-toc .toc-list");
@@ -293,12 +421,25 @@
         })
         .then(function (data) {
           if (!data || !Array.isArray(data.contributors) || data.contributors.length === 0) return;
-          Array.prototype.forEach.call(contributorBoxes, function (box) {
+          var validContributors = data.contributors.filter(function (c) {
+            return c && typeof c.login === "string" && c.login.trim().length > 0;
+          });
+          if (validContributors.length === 0) return;
+
+          function computeInitials(login) {
+            var cleaned = login.replace(/^[^a-zA-Z0-9]+/, "");
+            var parts = cleaned.split(/[-_]/).filter(Boolean);
+            if (parts.length >= 2) return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+            var caps = cleaned.match(/[A-Z]/g);
+            if (caps && caps.length >= 2) return (caps[0] + caps[1]).slice(0, 2);
+            return (cleaned.slice(0, 2) || login.slice(0, 2)).toUpperCase();
+          }
+
+          Array.prototype.forEach.call(contributorBoxes, function (box, boxIndex) {
+            var count = validContributors.length;
             var frag = document.createDocumentFragment();
-            data.contributors.forEach(function (c) {
-              if (!c || typeof c.login !== "string") return;
+            validContributors.forEach(function (c) {
               var login = c.login.trim();
-              if (!login) return;
               var href =
                 typeof c.html_url === "string" && c.html_url.indexOf("https://github.com/") === 0
                   ? c.html_url
@@ -308,19 +449,31 @@
               chip.href = href;
               chip.target = "_blank";
               chip.rel = "noopener";
+              chip.setAttribute("aria-label", "@" + login);
+              chip.title = "@" + login;
 
               if (typeof c.avatar_url === "string" && c.avatar_url.indexOf("https://") === 0) {
                 var img = document.createElement("img");
                 var sep = c.avatar_url.indexOf("?") >= 0 ? "&" : "?";
-                img.src = c.avatar_url + sep + "s=64";
-                img.alt = login;
-                img.width = 24;
-                img.height = 24;
+                img.src = c.avatar_url + sep + "s=96";
+                img.alt = "";
+                img.width = 32;
+                img.height = 32;
                 img.loading = "lazy";
+                img.decoding = "async";
+                img.addEventListener("error", function () {
+                  chip.classList.add("is-avatar-fallback");
+                  chip.setAttribute("data-initial", computeInitials(login));
+                  if (img.parentNode === chip) chip.removeChild(img);
+                });
                 chip.appendChild(img);
+              } else {
+                chip.classList.add("is-avatar-fallback");
+                chip.setAttribute("data-initial", computeInitials(login));
               }
 
               var span = document.createElement("span");
+              span.className = "contributor-handle";
               span.textContent = "@" + login;
               chip.appendChild(span);
               frag.appendChild(chip);
@@ -335,15 +488,87 @@
               allLink.className = "contributor-all";
               allLink.target = "_blank";
               allLink.rel = "noopener";
-              allLink.textContent = isEn ? "All contributors →" : "全部贡献者 →";
             }
             allLink.href = wallUrl;
-            frag.appendChild(allLink);
+            allLink.textContent = isEn ? "GitHub wall →" : "GitHub 名录 →";
 
             while (box.firstChild) {
               box.removeChild(box.firstChild);
             }
             box.appendChild(frag);
+            box.classList.add("is-avatars");
+            box.classList.remove("is-chips");
+            if (!box.id) {
+              box.id = "footer-contributors-wall-" + boxIndex;
+            }
+
+            // Promote to full-width footer band cleanly (works identically on frozen archive HTMLs)
+            var footerInner = box.closest(".footer-inner");
+            var parentCol = box.parentElement;
+            if (footerInner && parentCol && parentCol.parentElement === footerInner) {
+              var prevP = box.previousElementSibling;
+              var descText = isEn
+                ? "Co-built equally by the open-source community — commits, PRs, reviews, issues, and Discussions are credited alphabetically."
+                : "本项目由开源社区平等共建，提交、PR、评审、Issue 与讨论参与一律按字母序同等致谢。";
+              if (prevP && prevP.tagName === "P" && prevP.querySelector("strong")) {
+                prevP.parentNode.removeChild(prevP);
+              }
+
+              var band = document.createElement("section");
+              band.className = "footer-contributors-band";
+              band.setAttribute("aria-label", isEn ? "Contributors" : "共建贡献者");
+
+              var head = document.createElement("div");
+              head.className = "contributors-head";
+
+              var heading = document.createElement("div");
+              heading.className = "contributors-heading";
+              var titleSpan = document.createElement("span");
+              titleSpan.className = "contributors-title";
+              titleSpan.textContent = isEn ? "Contributors" : "共建贡献者";
+              var countPill = document.createElement("span");
+              countPill.className = "contributors-count";
+              countPill.textContent = isEn ? String(count) : count + " 位";
+              var desc = document.createElement("p");
+              desc.className = "contributors-desc";
+              desc.textContent = descText;
+              heading.appendChild(titleSpan);
+              heading.appendChild(countPill);
+              heading.appendChild(desc);
+
+              var actions = document.createElement("div");
+              actions.className = "contributors-actions";
+              var toggleBtn = document.createElement("button");
+              toggleBtn.type = "button";
+              toggleBtn.className = "contributors-toggle";
+              toggleBtn.setAttribute("aria-expanded", "false");
+              toggleBtn.setAttribute("aria-controls", box.id);
+              toggleBtn.textContent = isEn
+                ? "Show full list (" + count + ")"
+                : "展开全部名单（" + count + " 人）";
+              toggleBtn.addEventListener("click", function () {
+                var expanded = toggleBtn.getAttribute("aria-expanded") === "true";
+                var next = !expanded;
+                toggleBtn.setAttribute("aria-expanded", String(next));
+                box.classList.toggle("is-avatars", !next);
+                box.classList.toggle("is-chips", next);
+                toggleBtn.textContent = next
+                  ? (isEn ? "Compact avatars" : "收起为头像墙")
+                  : (isEn ? "Show full list (" + count + ")" : "展开全部名单（" + count + " 人）");
+              });
+
+              actions.appendChild(toggleBtn);
+              actions.appendChild(allLink);
+              head.appendChild(heading);
+              head.appendChild(actions);
+              band.appendChild(head);
+              band.appendChild(box);
+              footerInner.insertBefore(band, footerInner.firstChild);
+            } else {
+              box.classList.remove("is-avatars");
+              box.classList.add("is-chips");
+              box.appendChild(allLink);
+            }
           });
         })
         .catch(function () {

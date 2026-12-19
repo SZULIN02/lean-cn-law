@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import build_defect_ledger
 import build_review
 import build_site
+import practice_portal
 import sync_registry
 
 
@@ -31,6 +32,8 @@ class TopicBaseValidationTests(unittest.TestCase):
         self.git("init", "--quiet", "--object-format=sha1")
         for rel in ("corpus/manifest.json", "reports/skeleton_audit.json", "results/summary.json"):
             self.write(rel, "{}\n")
+        self.write(practice_portal.REPORT, "")
+        self.write("site/assets/practice.json", "{}\n")
         for rel, start, end in (
             (SNAPSHOT, sync_registry.STATUS_START, sync_registry.STATUS_END),
             ("docs/en/STATUS.md", sync_registry.STATUS_START, sync_registry.STATUS_END),
@@ -52,7 +55,10 @@ class TopicBaseValidationTests(unittest.TestCase):
             self.write(rel, self.original(rel))
         for rel in ("site/en/research/phase-3.html", "site/docs/dashboard.html",
                     "site/en/docs/dashboard.html", "site/defects/index.html",
-                    "site/en/defects/index.html", "site/assets/defects_ledger.json"):
+                    "site/en/defects/index.html", "site/assets/defects_ledger.json",
+                    "site/theorem-map/index.html", "site/en/theorem-map/index.html",
+                    "site/assets/theorem-map/progress-data.js",
+                    "site/assets/theorem-map/explain-data.js"):
             self.write(rel, f"base {rel}\n")
         self.base = self.commit()
 
@@ -86,14 +92,21 @@ class TopicBaseValidationTests(unittest.TestCase):
                 stack.enter_context(patch.multiple(
                     build_site, ROOT=self.root, SITE_DIR=self.root / "site",
                     EN_SITE_DIR=self.root / "site/en", ARCHIVE_DIGESTS={},
-                    ZH_DOC_SPECS=[], EN_DOC_SPECS=[], REDIRECT_SPECS=[],
+                    ZH_DOC_SPECS=[], EN_DOC_SPECS=[], REDIRECT_SPECS=[], RESEARCH_TOPICS={},
                 ))
+                self.write("site/sitemap.xml", build_site.render_sitemap())
                 stack.enter_context(patch.object(build_review, "render_outputs", return_value=[]))
                 stack.enter_context(patch.object(build_site, "_load_dashboard_data"))
                 stack.enter_context(patch.object(build_site, "render_phase3_research",
                                                 side_effect=lambda lang: f"<html>fresh {lang}</html>\n"))
                 stack.enter_context(patch.object(build_site, "render_dashboard_page", return_value="fresh\n"))
                 stack.enter_context(patch.object(build_site, "render_defects_center_page", return_value="fresh\n"))
+                stack.enter_context(patch.object(
+                    build_site, "_build_theorem_map",
+                    return_value=([(self.root / "site/assets/theorem-map/progress-data.js", "fresh\n"),
+                                   (self.root / "site/assets/theorem-map/explain-data.js", "fresh\n")], {}),
+                ))
+                stack.enter_context(patch.object(build_site, "render_theorem_map_page", return_value="fresh\n"))
                 rc = build_site.main(args)
             else:
                 check_topic = sync_registry.check_topic

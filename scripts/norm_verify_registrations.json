@@ -58,6 +58,72 @@
       "statute": "CnLawNational.S.Constitutional.S035.statute",
       "fingerprint": "CnLawNational.S.Constitutional.S035.sha256",
       "sha256": "60f2a776f5c42086fc97155ffdfe1aa9db15a06e4db9acd79a73ba42116d2fd4"
+    },
+    {
+      "declaration": "NormSemanticsPilot.laborContractLaw",
+      "owner": "CnLaw.Generated.Social.NormVerify",
+      "law": "cn_06_018",
+      "edition": "2012-12-28",
+      "effective": "2013-07-01",
+      "items": "CnLawNational.N.Social.S018.items",
+      "statute": "CnLawNational.S.Social.S018.statute",
+      "fingerprint": "CnLawNational.S.Social.S018.sha256",
+      "sha256": "43d7b7b136747dac1c9dfde637ad1235ebad4979e6c88f5e12ab4206a48d3c62"
+    },
+    {
+      "declaration": "NormSemanticsPilot.snapshot_cn_09_009",
+      "owner": "CnLaw.Generated.Procedural.NormVerify",
+      "law": "cn_09_009",
+      "edition": "2010-08-28",
+      "effective": "2011-01-01",
+      "items": "CnLawNational.N.Procedural.S009.items",
+      "statute": "CnLawNational.S.Procedural.S009.statute",
+      "fingerprint": "CnLawNational.S.Procedural.S009.sha256",
+      "sha256": "2173d9c8edce2ac733646105ba9745162f9dae22f5ae36afcede97b50d817c23"
+    },
+    {
+      "declaration": "NormSemanticsPilot.snapshot_cn_02_016",
+      "owner": "CnLaw.Generated.Constitutional.NormVerify",
+      "law": "cn_02_016",
+      "edition": "2025-10-28",
+      "effective": "2026-01-01",
+      "items": "CnLawNational.N.Constitutional.S016.items",
+      "statute": "CnLawNational.S.Constitutional.S016.statute",
+      "fingerprint": "CnLawNational.S.Constitutional.S016.sha256",
+      "sha256": "b1a7f0954972e7f84660a847aac91f7e9a1332808d27e8de1e3574a8d4d0fe5b"
+    },
+    {
+      "declaration": "NormSemanticsPilot.snapshot_cn_02_033",
+      "owner": "CnLaw.Generated.Constitutional.NormVerify",
+      "law": "cn_02_033",
+      "edition": "2025-10-28",
+      "effective": "2026-01-01",
+      "items": "CnLawNational.N.Constitutional.S033.items",
+      "statute": "CnLawNational.S.Constitutional.S033.statute",
+      "fingerprint": "CnLawNational.S.Constitutional.S033.sha256",
+      "sha256": "0b239e7cc312e813535ea57741412c91d630cdece9b0f0bf9bb19c196420e1e9"
+    },
+    {
+      "declaration": "NormSemanticsPilot.snapshot_cn_02_001",
+      "owner": "CnLaw.Generated.Constitutional.NormVerify",
+      "law": "cn_02_001",
+      "edition": "2022-03-11",
+      "effective": "2022-03-12",
+      "items": "CnLawNational.N.Constitutional.S001.items",
+      "statute": "CnLawNational.S.Constitutional.S001.statute",
+      "fingerprint": "CnLawNational.S.Constitutional.S001.sha256",
+      "sha256": "3e40ec12ec1b0bdd4f388728f42efd1489b76fbba35ca149e217ccb378928bc2"
+    },
+    {
+      "declaration": "NormSemanticsPilot.companyLaw",
+      "owner": "CnLaw.Generated.CivilCommercial.NormVerify",
+      "law": "cn_03_007",
+      "edition": "2023-12-29",
+      "effective": "2024-07-01",
+      "items": "CnLawNational.N.CivilCommercial.S007.items",
+      "statute": "CnLawNational.S.CivilCommercial.S007.statute",
+      "fingerprint": "CnLawNational.S.CivilCommercial.S007.sha256",
+      "sha256": "e424c4b58fe9ef2c6a68fb830244f500894b4df3f3842330f162f7f7434fca34"
     }
   ],
   "groups": [
@@ -458,8 +524,14 @@
       "imports": [
         "CnLaw.Semantics.CivilCommercial.GeneralProvisions.CivilTimeLimits",
         "CnLaw.Semantics.CivilCommercial.GeneralProvisions.PrescriptionSuspensionWindow",
+        "CnLaw.Semantics.CivilCommercial.Contracts.PropertyBinding",
+        "CnLaw.Semantics.CivilCommercial.Contracts.PropertyDelegation",
+        "CnLaw.Semantics.CivilCommercial.Contracts.PropertyRenewal",
+        "CnLaw.Semantics.CivilCommercial.Contracts.PropertyTransition",
         "CnLaw.Semantics.Shared.StatutoryTimePeriodBridge",
-        "CnLaw.Semantics.Shared.ComparisonConditions"
+        "CnLaw.Semantics.Shared.ComparisonConditions",
+        "CnLaw.Semantics.CivilCommercial.Company.ReductionRepurchase",
+        "CnLawNormVerify.ReductionRepurchase"
       ],
       "checks": [],
       "witnesses": [
@@ -468,7 +540,8 @@
         "NormSemanticsPilot.ExactTimePeriod"
       ],
       "sources": [
-        "NormSemanticsPilot.civilCode"
+        "NormSemanticsPilot.civilCode",
+        "NormSemanticsPilot.companyLaw"
       ]
     },
     {
@@ -559,7 +632,40 @@
         "NormSemanticsPilot.constitution",
         "NormSemanticsPilot.organic",
         "NormSemanticsPilot.electoral",
-        "NormSemanticsPilot.legislation2023"
+        "NormSemanticsPilot.legislation2023",
+        "NormSemanticsPilot.snapshot_cn_02_016",
+        "NormSemanticsPilot.snapshot_cn_02_033",
+        "NormSemanticsPilot.snapshot_cn_02_001"
+      ]
+    },
+    {
+      "module": "CnLaw.Generated.Procedural.NormVerify",
+      "imports": [],
+      "checks": [],
+      "witnesses": [],
+      "sources": [
+        "NormSemanticsPilot.snapshot_cn_09_009"
+      ]
+    },
+    {
+      "module": "CnLaw.Generated.Social.NormVerify",
+      "imports": [
+        "CnLaw.Semantics.Social.LaborContract.FirstHireDoubleWage",
+        "CnLawNormVerify.LaborContractPilot"
+      ],
+      "checks": [
+        {
+          "function": "CnLawNormVerify.LaborContractPilot.firstHireChecks",
+          "arguments": [
+            {
+              "declaration": "NormSemanticsPilot.laborContractLaw"
+            }
+          ]
+        }
+      ],
+      "witnesses": [],
+      "sources": [
+        "NormSemanticsPilot.laborContractLaw"
       ]
     }
   ]
