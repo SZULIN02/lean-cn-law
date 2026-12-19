@@ -1,0 +1,13 @@
+## Fund investment scope, subscription caps, fund categories and penalty routing
+
+The [model](../../../CnLaw/Semantics/CivilCommercial/SecuritiesFunds/FundLimitsSupplement.lean) supplements Article 72 and Article 130 of the Securities Investment Fund Law (2015 amendment) and Articles 30, 31, 32(1)(3), 54 and 56 of the Measures for the Operation of Publicly Offered Securities Investment Funds. Ratio limits, holdings in other funds, leverage and liquidity floors are covered by the [InvestmentLimits model](../../../CnLaw/Semantics/CivilCommercial/SecuritiesFunds/InvestmentLimits.lean); the build-up period and passive breach adjustment are covered by the [AdjustmentPeriods model](../../../CnLaw/Semantics/CivilCommercial/SecuritiesFunds/AdjustmentPeriods.lean). The [registration shard](../../../data/semantic_coverage/fund-limits-supplement.json) registers the corresponding provisions.
+
+| Source | Rule | Lean proof |
+|---|---|---|
+| Fund Law Art. 72 | Fund assets are invested in listed stocks and bonds or other securities and derivatives designated by the CSRC; unlisted other targets outside the list are excluded. | `art72_excludes_unlisted`, `art72_covers_listed` |
+| Measures Art. 32(1)(3) | For a stock offering subscription, the amount subscribed may not exceed the fund's total assets and the shares subscribed may not exceed the offering size; the denominator is total assets, not NAV. | `subscription_cap_uses_total_assets`, `subscription_nav_implies_total` |
+| Measures Art. 30 | Funds with 80% or more of assets in stocks, bonds or other fund shares are stock funds, bond funds and fund-of-funds respectively; a fund meeting none of the three is a mixed fund; under the same asset base stock and bond funds, and stock funds and fund-of-funds, are mutually exclusive. | `stock_bond_exclusive`, `stock_fof_exclusive`, `mixed_fund_witness` |
+| Measures Art. 31 | Where the fund name shows an investment direction, 80% or more of non-cash fund assets must belong to that direction; the denominator is not total assets. | `direction_floor_ignores_cash`, `direction_one_fen_short` |
+| Measures Arts. 54, 56 and Fund Law Art. 130 | A serious breach of Article 32 or a related-party breach of Article 33 routes to Fund Law Article 130; liquidity breaches route to Measures Article 56(8); build-up and adjustment duties route to Article 56(9); a non-serious Article 32 breach has no named route. | `art32_severity_split`, `art32_ordinary_breach_has_no_named_route`, `adjustment_route_not_art32_route`, `liquidity_route_is_administrative_measure`, `art73_item6_route_is_fund_law_130`, `only_minor_art32_is_unaddressed` |
+
+Amounts are in RMB fen; ratios use cross-multiplied integer comparisons, "exceeds" excludes the boundary and "80% or more" includes it.
