@@ -682,6 +682,39 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                   if field not in ("unresolvedMappingPaths", "unresolvedMappingRanges")}
         self.assertEqual(complete_article_errors([], [legacy], {"Fixture"}), [])
 
+    def test_unresolved_ranges_use_pinned_paragraphs_even_with_repeated_text(self):
+        from generation.build_norm_verify import complete_article_errors, full_article_conclusion
+        units = parsed_article_units("第一条 甲。\n乙甲。")
+        records = [dict(path=p, quote=units[p], verified=False) for p in ("1", "2")]
+        missing = dict(key=["fixture", "v1", 1, 0, "1", "丙"], spans=[[0, 1]])
+        second = dict(key=["fixture", "v1", 1, 0, "2", units["2"]], spans=[[0, 1]])
+        for mappings in ([missing], [missing, second]):
+            with self.subTest(mappings=mappings):
+                result = full_article_conclusion(units, mappings, records, [])
+                self.assertEqual(result["unresolvedMappingRanges"], [dict(path="1", start=0, end=2)])
+                row = dict(result, law="fixture", edition="v1", article=1, suffix=0, owners=["F"])
+                error, = complete_article_errors([], [row], {"F"})
+                if len(mappings) == 1:
+                    self.assertEqual(error["reason"], "definite omission")
+                    self.assertEqual([o["path"] for o in error["omissions"]], ["2"])
+                else:
+                    self.assertEqual(error["reason"], "definite source mapping gap")
+                    self.assertEqual(error["sourceGaps"], [dict(start=4, end=5, text="甲")])
+
+    def test_unresolved_item_and_incomplete_paragraph_structure(self):
+        from generation.build_norm_verify import complete_article_errors, full_article_conclusion
+        units = parsed_article_units("第一条 甲：\n（一）通知。\n（二）公开。\n乙。\n丙。")
+        records = [dict(path=p, quote=units[p], verified=False) for p in ("1.2", "2", "3")]
+        missing = [dict(key=["fixture", "v1", 1, 0, "1.1", "丁"], spans=[[0, 1]])]
+        result = full_article_conclusion(units, missing, records, [])
+        self.assertEqual(result["unresolvedMappingRanges"], [dict(path="1.1", start=0, end=len(units["1"]))])
+        self.assertEqual([o["path"] for o in result["definiteOmissions"]], ["2", "3"])
+        del units["2"]
+        result = full_article_conclusion(units, missing, records, [])
+        self.assertEqual(result["unresolvedMappingRanges"], [dict(path="1.1", start=0, end=len(units["0"]))])
+        row = dict(result, law="fixture", edition="v1", article=1, suffix=0, owners=["F"])
+        self.assertEqual(complete_article_errors([], [row], {"F"}), [])
+
     def test_nested_role_terms_disambiguate_without_crediting_repeated_independent_sites(self):
         from generation.build_norm_verify import mapped_text_coverage
         one = mapped_text_coverage("主任、副主任",["主任","副主任"])

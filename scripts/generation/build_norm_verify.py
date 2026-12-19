@@ -1345,33 +1345,17 @@ def full_article_conclusion(units: dict[str,str], mappings: list[dict], records:
                 if not candidate:
                     unresolved_paths.add(path)
     unresolved_location = bool(unresolved_paths)
-    # A repeated or unlocatable citation only suspends the paragraph it was
-    # registered for. Pin every unit's exact coordinates once, so a definite
-    # gap in another paragraph is still reported; a unit without a unique
-    # location keeps the article-wide conservative suppression.
-    unit_ranges: dict[str,tuple[int,int]] = {}
-    for path, unit in units.items():
-        if unit and unit in whole and whole.find(unit) == whole.rfind(unit):
-            start = whole.index(unit)
-            unit_ranges[path] = (start,start+len(unit))
+    # The pinned paragraph sequence, not text uniqueness across the article,
+    # locates a citation. A child shares its parent's uncertainty boundary.
+    # Without a trusted address neither kind of gap can be called definite.
     unresolved_ranges = []
+    unresolved_positions = set()
     for path in sorted(unresolved_paths):
-        prefix = path.rsplit(".",1)[0] if "." in path else None
-        related = [unit_ranges[other] for other in unit_ranges
-                   if other == path or other.startswith(path+".")
-                   or path.startswith(other+".")]
-        if related and not (prefix and prefix not in unit_ranges):
-            start = min(bounds[0] for bounds in related)
-            end = max(bounds[1] for bounds in related)
-        else:
-            start, end = 0, len(whole)
+        paragraph = path.partition(".")[0] if path in unit_offsets and units[path] else "0"
+        start = unit_offsets[paragraph]
+        end = start + len(units[paragraph])
         unresolved_ranges.append({"path":path,"start":start,"end":end})
-    bound_to_paragraph = all(path in unit_ranges for path in unresolved_paths)
-    def unresolved_here(path):
-        if not bound_to_paragraph:
-            return True
-        return any(other in ("0",path) or path.startswith(other+".")
-                   or other.startswith(path+".") for other in unresolved_paths)
+        unresolved_positions.update(range(start, end))
     extracted = set()
     definite = []
     for record in records:
@@ -1385,8 +1369,8 @@ def full_article_conclusion(units: dict[str,str], mappings: list[dict], records:
         # account for it. Partial or ambiguous spans alone are review
         # candidates, not automatic legal disagreement.
         substantial = located & material
-        if (substantial and not record["verified"] and not unresolved_here(record["path"])
-                and not (substantial & (mapped | possible))):
+        if (substantial and not record["verified"]
+                and not (substantial & (mapped | possible | unresolved_positions))):
             definite.append({"path":record["path"],"quote":record["quote"],
                              "reason":"whole actual record lacks mapped material"})
     checked_mapping_positions = set()
@@ -1662,7 +1646,7 @@ def complete_article_errors(previous: list[dict], current: list[dict], affected:
         # extraction defect may explain absent structured evidence, but never
         # silently excuses unmapped source words. Ambiguous placement remains
         # a separate review finding, with no claim of complete coverage.
-# Bounded candidates exclude only their own coordinates; the unresolved
+        # Bounded candidates exclude only their own coordinates; the unresolved
         # flag is reserved for placement that cannot even be bounded this way.
         # Only the paragraphs whose own citation placement is unresolved are
         # excused; reports that predate the per-paragraph ranges keep the
