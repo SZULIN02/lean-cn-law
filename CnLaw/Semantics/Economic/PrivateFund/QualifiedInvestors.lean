@@ -129,6 +129,11 @@ theorem statutory_iff_numeric (i : Investor) : statutory i ↔
     subscriptionFloor ≤ i.amount ∧ (entityStandard i ∨ individualStandard i) :=
   Iff.rfl
 
+@[legal_auxiliary "法定三个数值要件的可判定性实例"]
+instance statutoryDecidable (i : Investor) : Decidable (statutory i) := by
+  unfold statutory entityStandard individualStandard
+  infer_instance
+
 /-- 金额要件是必要的：资产再厚，认购金额不够仍不合格。 -/
 theorem subscription_necessary (i : Investor) (h : statutory i) : subscriptionFloor ≤ i.amount :=
   h.1
@@ -327,32 +332,95 @@ theorem split_ten : splitShare 1000000 10 = 100000 := by
 theorem split_share_below_floor : ¬ statutory (person (splitShare 1000000 10) 50000000 0) := by
   decide
 
-/-- 一名持有人退出、`k` 名受让人进入后的人数。 -/
-@[legal_model] def afterTransfer (n k : Nat) : Nat := n - 1 + k
+/-- 新增受让人名单按投资者事实去重后的计数：同一投资者重复出现只计一人。 -/
+@[legal_auxiliary "对受让人名单按投资者事实去重计数的辅助函数"]
+def uniqueCount : List Investor → Nat
+  | [] => 0
+  | b :: rest => (if b ∈ rest then 0 else 1) + uniqueCount rest
 
-/-- 一对一转让不改变人数，第十一条第二款的人数条件自动满足。 -/
-theorem transfer_one_keeps_count (n : Nat) (h : 1 ≤ n) : afterTransfer n 1 = n := by
-  unfold afterTransfer
+/-- 转让后人数：转让人完整退出（减一），再加上去重后的新增受让人人数。 -/
+@[legal_auxiliary "计算转让后投资者人数的算术辅助函数，转让人完整退出且新增受让人去重"]
+def transferCount (n : Nat) (buyers : List Investor) : Nat :=
+  n - 1 + uniqueCount buyers
+
+/-- 转让须有真实双方：至少一名原投资者（转让人）和至少一名受让人。 -/
+@[legal_auxiliary "表述转让双方存在性的辅助谓词"]
+abbrev transferPartiesPresent (n : Nat) (buyers : List Investor) : Prop :=
+  1 ≤ n ∧ 0 < buyers.length
+
+/-- 按给定受让人资格布尔谓词核验转让：双方存在、逐名受让人合格、转让后人数符合组织形式上限。 -/
+@[legal_auxiliary "按传入资格谓词统一核验转让条件的参数化辅助函数"]
+abbrev transferOKWith (eligible : Investor → Bool) (form : FundForm)
+    (n : Nat) (buyers : List Investor) : Prop :=
+  transferPartiesPresent n buyers ∧
+    buyers.all eligible = true ∧
+    withinForm form (transferCount n buyers)
+
+/-- 第十一条第二款的转让条件（法定合格口径）：受让人须逐名为法定合格投资者，且转让人完整退出、
+新增受让人去重后的人数符合组织形式对应的上限。 -/
+@[legal_model] abbrev transferOK (form : FundForm) (n : Nat) (buyers : List Investor) : Prop :=
+  transferOKWith (fun b => decide (statutory b)) form n buyers
+
+/-- 无转让人：原投资者人数为零，转让不成立（不靠截断减法把空输入算成合规）。 -/
+theorem transfer_no_transferor_rejected (form : FundForm) (buyers : List Investor) :
+    ¬ transferOK form 0 buyers := by
+  intro h
+  have hpos : 1 ≤ 0 := h.1.1
   omega
 
-/-- 满员时把一份份额转给两个人：二百零一人，越线。 -/
-theorem transfer_two_at_cap : ¬ withinCeiling (afterTransfer 200 2) := by
+/-- 无受让人：受让人名单为空，转让不成立。 -/
+theorem transfer_no_transferee_rejected (form : FundForm) (n : Nat) :
+    ¬ transferOK form n [] := by
+  intro h
+  have hlen : 0 < ([] : List Investor).length := h.1.2
+  simp at hlen
+
+/-- 一名持有人退出、另一名去重后仅计一人的受让人进入，人数不变。 -/
+theorem transfer_one_keeps_count (n : Nat) (h : 1 ≤ n) (b : Investor) :
+    transferCount n [b] = n := by
+  unfold transferCount uniqueCount
+  simp
+  exact Nat.sub_add_cancel h
+
+/-- 同一受让人重复列入名单时去重，只计一人。 -/
+theorem transfer_duplicate_buyer_count (n : Nat) (h : 1 ≤ n) (b : Investor) :
+    transferCount n [b, b] = n := by
+  unfold transferCount uniqueCount
+  simp
+  exact Nat.sub_add_cancel h
+
+/-- 合伙型基金满五十人时，一名退出、两名不同合格受让人加入后变五十一人，转让不成立。 -/
+theorem transfer_partnership_two_at_cap_not_ok :
+    ¬ transferOK .limitedPartnership 50
+      [person 1000000 3000000 0, person 1100000 3000000 0] := by
   decide
 
-/-- 一百九十九人时转给两个人：正好二百人，合规。 -/
-theorem transfer_two_below_ok : withinCeiling (afterTransfer 199 2) := by
+/-- 相同人数与受让人放在上限二百人的契约型基金上则成立。 -/
+theorem transfer_contractual_two_at_cap_ok :
+    transferOK .contractual 50
+      [person 1000000 3000000 0, person 1100000 3000000 0] := by
   decide
 
-/-- 第十一条第二款的转让条件：受让人须为合格投资者，且转让后人数合规。 -/
-@[legal_model] abbrev transferOK (buyer : Investor) (n k : Nat) : Prop :=
-  statutory buyer ∧ withinCeiling (afterTransfer n k)
+/-- 两名受让人中第一名合格、第二名不合格：即便人数未超限，转让也拒绝。 -/
+theorem transfer_second_buyer_unqualified_rejected :
+    ¬ transferOK .contractual 50
+      [person 1000000 3000000 0, person 500000 5000000 0] := by
+  decide
 
-/-- 合格的受让人、一对一转让：成立。 -/
-theorem transfer_ok_example : transferOK (person 1000000 3000000 0) 200 1 := by
+/-- 同一名受让人重复出现按一人去重，五十人合伙型基金满员时一对一转让仍合规。 -/
+theorem transfer_duplicate_buyer_at_partnership_cap_ok :
+    transferOK .limitedPartnership 50
+      [person 1000000 3000000 0, person 1000000 3000000 0] := by
+  decide
+
+/-- 合格的受让人、契约型基金一对一转让：成立。 -/
+theorem transfer_ok_example :
+    transferOK .contractual 200 [person 1000000 3000000 0] := by
   decide
 
 /-- 受让人只认购五十万元：即使人数不变，转让也不成立。 -/
-theorem transfer_below_floor_not_ok : ¬ transferOK (person 500000 5000000 0) 200 1 := by
+theorem transfer_below_floor_not_ok :
+    ¬ transferOK .contractual 200 [person 500000 5000000 0] := by
   decide
 
 /-! ## 八、视为合格投资者的两处解释空间 -/
@@ -424,10 +492,93 @@ theorem qualifiedA_imp_qualifiedB (i : Investor) (h : qualifiedA i) :
     | none => statutory i)
   exact match_imp_qualifiedB i.deemed i h
 
+@[legal_auxiliary "读法 A 的可判定性实例"]
+instance qualifiedADecidable (i : Investor) : Decidable (qualifiedA i) := by
+  unfold qualifiedA
+  split <;> infer_instance
+
+@[legal_auxiliary "读法 B 的可判定性实例"]
+instance qualifiedBDecidable (i : Investor) : Decidable (qualifiedB i) := by
+  unfold qualifiedB
+  split <;> infer_instance
+
+/-- 读法 A 下的转让核验：逐名受让人须符合 `qualifiedA`。 -/
+@[legal_model] abbrev transferOKA (form : FundForm) (n : Nat)
+    (buyers : List Investor) : Prop :=
+  transferOKWith (fun b => decide (qualifiedA b)) form n buyers
+
+/-- 读法 B 下的转让核验：逐名受让人须符合 `qualifiedB`。 -/
+@[legal_model] abbrev transferOKB (form : FundForm) (n : Nat)
+    (buyers : List Investor) : Prop :=
+  transferOKWith (fun b => decide (qualifiedB b)) form n buyers
+
+/-- 管理人从业人员认购一百万元：按法定口径仍不具备合格投资者资格，十五人一对一转让被拒。 -/
+theorem deemed_transfer_statutory_rejected :
+    ¬ transferOK .contractual 15 [deemedInvestor DeemedKind.managerAndStaff 1000000] := by
+  decide
+
+/-- 同一视为合格投资者事实在两种读法下均可作为受让人通过十五人一对一转让。 -/
+theorem deemed_transfer_readings_accept :
+    transferOKA .contractual 15 [deemedInvestor DeemedKind.managerAndStaff 1000000] ∧
+      transferOKB .contractual 15 [deemedInvestor DeemedKind.managerAndStaff 1000000] := by
+  decide
+
+/-- 综合入口输入：单名投资者事实、组织形式、转让前人数、受让人名单、穿透汇集人数与是否穿透、
+穿透豁免类别。 -/
+@[legal_model] structure QualifiedCase where
+  /-- 用于核验三要件及两种视为合格读法的投资者事实。 -/
+  investor : Investor
+  /-- 基金组织形式，决定人数上限。 -/
+  form : FundForm
+  /-- 转让前投资者人数。 -/
+  investorCount : Nat
+  /-- 新增受让人名单，按投资者事实去重。 -/
+  transferees : List Investor
+  /-- 非法人载体汇集的最终投资者人数。 -/
+  pooledMembers : Nat
+  /-- 是否穿透核查并合并计算人数。 -/
+  penetrate : Bool
+  /-- 用于核对第十三条第二款穿透豁免名单的类别。 -/
+  exemptionKind : DeemedKind
+  deriving DecidableEq, Repr
+
+/-- 综合入口输出：各项资格、转让、组织形式上限、穿透人数及豁免结果。 -/
+@[legal_model] structure QualifiedAssessment where
+  statutoryOK : Bool
+  generalCeiling : Nat
+  withinCeilingOK : Bool
+  formCeiling : Nat
+  withinFormOK : Bool
+  transfereeCount : Nat
+  transferStatutoryOK : Bool
+  transferReadingAOK : Bool
+  transferReadingBOK : Bool
+  pooledInvestors : Nat
+  readingAOK : Bool
+  readingBOK : Bool
+  exemption : Bool
+  deriving DecidableEq, Repr
+
+/-- 综合评估函数：把组织形式、转让参与者与穿透事实接入同一入口。 -/
+@[legal_model] def assessQualified (c : QualifiedCase) : QualifiedAssessment :=
+  { statutoryOK := decide (statutory c.investor)
+    generalCeiling := investorCeiling
+    withinCeilingOK := decide (withinCeiling c.investorCount)
+    formCeiling := ceilingFor c.form
+    withinFormOK := decide (withinForm c.form c.investorCount)
+    transfereeCount := transferCount c.investorCount c.transferees
+    transferStatutoryOK := decide (transferOK c.form c.investorCount c.transferees)
+    transferReadingAOK := decide (transferOKA c.form c.investorCount c.transferees)
+    transferReadingBOK := decide (transferOKB c.form c.investorCount c.transferees)
+    pooledInvestors := pooledCount c.pooledMembers c.penetrate
+    readingAOK := decide (qualifiedA c.investor)
+    readingBOK := decide (qualifiedB c.investor)
+    exemption := penetrationExempt c.exemptionKind }
+
 /-- 私募合格投资者综合解释模型：覆盖三要件数值门槛、人数上限与组织形式差异、
-穿透合并、转让条件、视为合格投资者的两处解释分歧及穿透豁免名单。 -/
-@[legal_model] def qualifiedRule :
-    LegalModel (Investor → Prop × Prop × Nat × Prop × Nat × Nat × Prop × Prop × Prop × Bool) :=
+穿透合并、转让双方与逐名受让人核验、视为合格投资者的两处解释分歧及穿透豁免名单，
+并接收组织形式、受让人名单、穿透事实与豁免类别作为输入。 -/
+@[legal_model] def qualifiedRule : LegalModel (QualifiedCase → QualifiedAssessment) :=
   ⟨{ source := ⟨⟨.pending "private_fund_interim_measures" "私募投资基金监督管理暂行办法",
          "2014-08-21", ArticleId.ordinary 12, "0"⟩,
        "第十二条 私募基金的合格投资者是指具备相应风险识别能力和风险承担能力，投资于单只私募基金的金额不低于100万元且符合下列相关标准的单位和个人：\n（一）净资产不低于1000万元的单位；\n（二）金融资产不低于300万元或者最近三年个人年均收入不低于50万元的个人。\n前款所称金融资产包括银行存款、股票、债券、基金份额、资产管理计划、银行理财产品、信托计划、保险产品、期货权益等。"⟩
@@ -443,15 +594,69 @@ theorem qualifiedA_imp_qualifiedB (i : Investor) (h : qualifiedA i) :
        ⟨⟨⟨.registered "cn_03_018", "2015-04-24", ArticleId.ordinary 87, "1"⟩,
        "第八十七条 非公开募集的基金应当向合格投资者募集，合格投资者累计不得超过二百人。"⟩,
        .relatedProvision, "证券投资基金法第八十七条规定契约型基金合格投资者累计不得超过二百人并授权具体标准。"⟩]
-     conclusion := "合格投资者须同时满足单只基金认购金额不低于一百万元及单位净资产一千万元，或个人金融资产三百万元或最近三年年均收入五十万元；人数上限依组织形式分别为契约型二百人、有限合伙型与有限责任公司型五十人；第十三条四类主体视为合格投资者，其是否仍受金额要件约束及第（三）项是否穿透存在两种并列读法。"
-     scopeNote := "只核验金额、资产收入门槛、人数上限、穿透计数与转让人数，不判断风险测评问卷、备案、托管、代持或罚则。"
+     conclusion := "合格投资者须同时满足单只基金认购金额不低于一百万元及单位净资产一千万元，或个人金融资产三百万元或最近三年年均收入五十万元；人数上限依组织形式分别为契约型二百人、有限合伙型与有限责任公司型五十人；第十三条四类主体视为合格投资者，其是否仍受金额要件约束及第（三）项是否穿透存在两种并列读法；转让按组织形式、去重后的新增受让人名单及三种资格口径分别核验。"
+     scopeNote := "只核验金额、资产收入门槛、人数上限、逐名受让人资格、穿透计数、转让后人数与豁免类别，不判断风险测评问卷、备案、托管、代持或罚则。"
      assumptions := ["金额、净资产、金融资产与年均收入均由外部核实，模型只作整数比较。",
        "第十三条第一款视为合格投资者是否一并免除金额要件有两种文义读法，模型并列保留且展示分歧实例。",
-       "第十三条第二款仅明文豁免第（一）（二）（四）项的穿透核查；第（三）项是否具有可穿透结构留待解释。"]
-     externalFacts := ["投资者身份与单只基金认购金额、净资产、金融资产、最近三年年均收入、是否属于第十三条列举及基金组织形式。"] },
-   fun i => (statutory i, withinCeiling 0, ceilingFor .contractual,
-     withinForm .contractual 0, pooledCount 0 false, afterTransfer 0 0,
-     transferOK i 0 0, qualifiedA i, qualifiedB i, penetrationExempt .pensionOrCharity)⟩
+       "第十三条第二款仅明文豁免第（一）（二）（四）项的穿透核查；第（三）项是否具有可穿透结构留待解释。",
+       "转让按一名转让人完整退出计算人数；受让人名单按投资者事实去重，视作新增投资者，受让人是否已属原有其他投资者由外部核实。",
+       "组织形式人数上限：契约型二百人，有限合伙型与有限责任公司型各五十人；转让后人数不得超过该上限。"]
+     externalFacts := ["投资者身份与单只基金认购金额、净资产、金融资产、最近三年年均收入、是否属于第十三条列举；基金组织形式、转让前人数与新增受让人名单、非法人载体汇集人数与是否穿透、豁免类别。"] },
+   assessQualified⟩
+
+/-- 合伙型基金满员且两名不同合格受让人加入的综合入口测试案例。 -/
+@[legal_auxiliary "构造合伙型满员转让案例的测试辅助构造器"]
+def partnershipTransferCase : QualifiedCase :=
+  { investor := person 1000000 3000000 0
+    form := FundForm.limitedPartnership
+    investorCount := 50
+    transferees := [person 1000000 3000000 0, person 1100000 3000000 0]
+    pooledMembers := 50
+    penetrate := true
+    exemptionKind := DeemedKind.managerAndStaff }
+
+/-- 契约型基金中第二名受让人不合格的综合入口测试案例。 -/
+@[legal_auxiliary "构造第二名受让人不合格案例的测试辅助构造器"]
+def secondBuyerBadCase : QualifiedCase :=
+  { partnershipTransferCase with
+    form := FundForm.contractual
+    transferees := [person 1000000 3000000 0, person 500000 5000000 0] }
+
+/-- 管理人从业人员认购一百万元、十五人一对一转让的综合入口测试案例。 -/
+@[legal_auxiliary "构造视为合格投资者转让案例的测试辅助构造器"]
+def deemedTransferCase : QualifiedCase :=
+  { investor := deemedInvestor DeemedKind.managerAndStaff 1000000
+    form := FundForm.contractual
+    investorCount := 15
+    transferees := [deemedInvestor DeemedKind.managerAndStaff 1000000]
+    pooledMembers := 1
+    penetrate := false
+    exemptionKind := DeemedKind.managerAndStaff }
+
+/-- 从综合入口回归：合伙型基金满员时两名受让人导致五十一人，转让判定为假。 -/
+theorem qualified_entry_partnership_transfer_rejected :
+    (qualifiedRule.expected partnershipTransferCase).transfereeCount = 51 ∧
+      (qualifiedRule.expected partnershipTransferCase).transferStatutoryOK = false := by
+  decide
+
+/-- 从综合入口回归：第二名受让人不合格，转让判定为假。 -/
+theorem qualified_entry_second_buyer_rejected :
+    (qualifiedRule.expected secondBuyerBadCase).transferStatutoryOK = false := by
+  decide
+
+/-- 从综合入口回归：视为合格投资者在法定口径下转让被拒，在读法 A、B 下均通过。 -/
+theorem qualified_entry_deemed_transfer_readings :
+    (qualifiedRule.expected deemedTransferCase).transferStatutoryOK = false ∧
+      (qualifiedRule.expected deemedTransferCase).transferReadingAOK = true ∧
+      (qualifiedRule.expected deemedTransferCase).transferReadingBOK = true := by
+  decide
+
+/-- 从综合入口回归：组织形式上限与穿透计数均来自输入而非写死常数。 -/
+theorem qualified_entry_form_and_penetration_inputs :
+    (qualifiedRule.expected partnershipTransferCase).formCeiling = 50 ∧
+      (qualifiedRule.expected partnershipTransferCase).pooledInvestors = 50 ∧
+      (qualifiedRule.expected { partnershipTransferCase with penetrate := false }).pooledInvestors = 1 := by
+  decide
 
 /-- 分歧实例：管理人从业人员认购五十万元。读法 B 合格，读法 A 不合格。 -/
 theorem deemed_amount_readings_diverge :

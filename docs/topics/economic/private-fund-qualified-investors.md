@@ -66,11 +66,11 @@
 
 **穿透合并。** 暂行办法第十三条第二款要求：以合伙企业、契约等非法人形式汇集多数投资者资金直接或者间接投资的，应当穿透核查最终投资者是否为合格投资者，并合并计算人数。模型用一个参数区分两种算法：穿透按实际人数计，不穿透按一名投资者计（`pooled_fifty`、`pooled_one`、`non_penetration_hides`）。差距有多大？二百个各汇集五十人的载体，不穿透只算二百人，穿透合并是一万人（`penetration_capacity`）。
 
-**转让。** 一对一转让不改变人数（`transfer_one_keeps_count`），所以第十一条第二款的人数条件在等量转让下自动满足，真正的门槛是受让人资格（`transfer_ok_example`、`transfer_below_floor_not_ok`）。但满员时把一份份额转给两个人，人数从二百变二百零一（`transfer_two_at_cap`），一百九十九人时同样操作正好二百（`transfer_two_below_ok`）——拆分转让的问题在这里和人数上限接上了。
+**转让。** `transferOK form n buyers` 把组织形式、转让前人数和受让人名单放在一起算：转让人完整退出且至少一名原投资者，受让人名单非空并逐名核验资格，人数按 `n - 1 + uniqueCount buyers` 计算并对同一受让人去重（`transfer_one_keeps_count`、`transfer_duplicate_buyer_count`）；没有转让人或者没有受让人都直接拒绝，不再靠自然数截断减法通过（`transfer_no_transferor_rejected`、`transfer_no_transferee_rejected`）。同一组事实放在五十人合伙型基金，一名退出、两名不同合格受让人加入后变五十一人，转让不成立（`transfer_partnership_two_at_cap_not_ok`）；放在二百人契约型基金则成立（`transfer_contractual_two_at_cap_ok`）。第一名受让人合格、第二名不合格，即使人数未超限也被拒（`transfer_second_buyer_unqualified_rejected`）；同一受让人重复列入名单按一人去重（`transfer_duplicate_buyer_at_partnership_cap_ok`）。综合入口 `qualifiedRule` 也直接接收组织形式、受让人名单、穿透事实与豁免类别，并从入口回归这些情形（`qualified_entry_partnership_transfer_rejected`、`qualified_entry_second_buyer_rejected`、`qualified_entry_form_and_penetration_inputs`）。
 
 ## 六、条文没写透的两处，两种读法并列
 
-**其一，视为合格投资者还要不要满足一百万元？** 第十三条说这四类"视为合格投资者"，没说是否连金额要件一起免。读法 A（`qualifiedA`）认为免掉资产与收入要件，金额仍要满足；读法 B（`qualifiedB`）认为整体视为合格，金额一并免。`deemed_amount_readings_diverge` 给出分歧实例：管理人从业人员认购五十万元，读法 B 合格，读法 A 不合格。这不是纸面问题——员工跟投的金额经常在五十万元上下。
+**其一，视为合格投资者还要不要满足一百万元？** 第十三条说这四类"视为合格投资者"，没说是否连金额要件一起免。读法 A（`qualifiedA`）认为免掉资产与收入要件，金额仍要满足；读法 B（`qualifiedB`）认为整体视为合格，金额一并免。`deemed_amount_readings_diverge` 给出分歧实例：管理人从业人员认购五十万元，读法 B 合格，读法 A 不合格。这不是纸面问题——员工跟投的金额经常在五十万元上下。这组分歧也进入转让：`deemed_transfer_statutory_rejected` 显示同一管理人从业人员认购一百万元、十五人一对一时法定口径仍拒绝，`deemed_transfer_readings_accept` 显示读法 A、B 均通过；`qualified_entry_deemed_transfer_readings` 从综合入口再核一遍。
 
 **其二，第（三）项要不要穿透？** 第十三条第二款明文只豁免第（一）（二）（四）项的穿透核查与合并计算，第（三）项（管理人与从业人员）不在名单里（`exempt_three`、`manager_staff_not_exempt`）。但第（三）项描述的是自有资金投资，本身没有"汇集多数投资者"的结构，穿透没有对象。所以字面读法要求穿透，目的读法认为无需穿透，两者在"从业人员通过一个持股载体间接跟投"这个构造上结论不同。
 
@@ -90,6 +90,6 @@ lake build CnLaw.Semantics.Economic.PrivateFund.QualifiedInvestors
 lake env lean CnLaw/Semantics/Economic/PrivateFund/QualifiedInvestors.lean
 ```
 
-四十三条定理（其中两条是私有引理），全部编译通过；对每条定理跑 `#print axioms`，结果是不依赖任何公理（连 `propext` 都没用上），也没有 `sorry`。手算可以核的两处：`1200000 / 3 = 400000`、`200 × 50 = 10000`。
+全部定理（含私有引理）编译通过；对每条定理跑 `#print axioms`，结果是不依赖任何公理（连 `propext` 都没用上），也没有 `sorry`。手算可以核的两处：`1200000 / 3 = 400000`、`200 × 50 = 10000`。
 
 法条原文的抓取地址都在本文开头的链接里；第八十七条在2012年原文中是第八十八条，2015年修正后条号前移一位，引用时注意版本。
