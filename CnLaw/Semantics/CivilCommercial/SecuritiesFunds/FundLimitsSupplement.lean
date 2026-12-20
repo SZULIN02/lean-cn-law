@@ -124,81 +124,119 @@ theorem subscription_nav_implies_total {a nav total : Nat} (h : nav ≤ total) (
 
 /-! ## 三、基金类别与投资方向（第 30、31 条） -/
 
-/-- 第 30 条第（一）项：百分之八十以上的基金资产投资于股票的，为股票基金。 -/
-@[legal_model] def stockFund (stock assets : Nat) : Bool :=
-  decide (4 * assets ≤ 5 * stock)
+/-- 比例是否达到百分之八十；分母为零时返回无法计算。 -/
+@[legal_auxiliary "股票、债券、基金份额和投资方向共用的比例门槛算术辅助，分母为零时显式返回 none"]
+def ratioAtLeast80 (part whole : Nat) : Option Bool :=
+  if whole = 0 then none else some (decide (4 * whole ≤ 5 * part))
 
-/-- 第 30 条第（二）项：百分之八十以上的基金资产投资于债券的，为债券基金。 -/
-@[legal_model] def bondFund (bond assets : Nat) : Bool :=
-  decide (4 * assets ≤ 5 * bond)
+/-- 零分母无法计算，正分母时按交叉相乘判定。 -/
+@[legal_auxiliary "百分之八十比例辅助函数的零分母与正分母算术引理，不单独表达法律判断"]
+theorem ratioAtLeast80_none_iff (part whole : Nat) :
+    ratioAtLeast80 part whole = none ↔ whole = 0 := by
+  unfold ratioAtLeast80
+  by_cases h : whole = 0 <;> simp [h]
 
-/-- 第 30 条第（四）项：百分之八十以上的基金资产投资于其他基金份额的，为基金中基金。 -/
-@[legal_model] def fofFund (fundShares assets : Nat) : Bool :=
-  decide (4 * assets ≤ 5 * fundShares)
+@[legal_auxiliary "百分之八十比例辅助函数在正分母下的计算式，不单独表达法律判断"]
+theorem ratioAtLeast80_some_of_pos (part whole : Nat) (h : 0 < whole) :
+    ratioAtLeast80 part whole = some (decide (4 * whole ≤ 5 * part)) := by
+  have hne : whole ≠ 0 := by omega
+  simp [ratioAtLeast80, hne]
 
-/-- 第 30 条第（五）项：不符合股票、债券、基金中基金三项比例标准的为混合基金。 -/
-@[legal_model] def mixedFund (stock bond fundShares assets : Nat) : Bool :=
-  !stockFund stock assets && !bondFund bond assets && !fofFund fundShares assets
+/-- 第 30 条第（一）项：百分之八十以上的基金资产投资于股票的，为股票基金；资产为零时无法计算。 -/
+@[legal_model] def stockFund (stock assets : Nat) : Option Bool :=
+  ratioAtLeast80 stock assets
 
-/-- 第 31 条：名称显示投资方向的，百分之八十以上非现金基金资产属于该方向。 -/
-@[legal_model] def directionFloor (directed nonCash : Nat) : Bool :=
-  decide (4 * nonCash ≤ 5 * directed)
+/-- 第 30 条第（二）项：百分之八十以上的基金资产投资于债券的，为债券基金；资产为零时无法计算。 -/
+@[legal_model] def bondFund (bond assets : Nat) : Option Bool :=
+  ratioAtLeast80 bond assets
 
-@[legal_model] def fundCategoryRule : LegalModel (Nat × Nat × Nat × Nat → Bool × Bool × Bool) :=
+/-- 第 30 条第（四）项：百分之八十以上的基金资产投资于其他基金份额的，为基金中基金；资产为零时无法计算。 -/
+@[legal_model] def fofFund (fundShares assets : Nat) : Option Bool :=
+  ratioAtLeast80 fundShares assets
+
+/-- 第 30 条第（一）（二）（四）项三项比例条件均未达到；仅在资产总额为正且三项均有确定结果时给出结果。 -/
+@[legal_model] def threeRatiosUnmet (stock bond fundShares assets : Nat) : Option Bool :=
+  match stockFund stock assets, bondFund bond assets, fofFund fundShares assets with
+  | some s, some b, some f => some (!s && !b && !f)
+  | _, _, _ => none
+
+/-- 第 31 条：名称显示投资方向的，百分之八十以上非现金基金资产属于该方向；非现金资产为零时无法计算。 -/
+@[legal_model] def directionFloor (directed nonCash : Nat) : Option Bool :=
+  ratioAtLeast80 directed nonCash
+
+@[legal_model] def fundCategoryRule :
+    LegalModel (Nat × Nat × Nat × Nat → Option Bool × Option Bool × Option Bool) :=
   ⟨{ source := measuresArt30
      methods := [.literal]
-     conclusion := "基金资产百分之八十以上投资于股票的为股票基金，百分之八十以上投资于债券的为债券基金，百分之八十以上投资于其他基金份额的为基金中基金；三项均不符合的为混合基金。"
-     scopeNote := "只核验第 30 条前三类与混合基金的百分比边界，不判断货币市场基金与证监会规定的其他类别。"
-     assumptions := ["同一资产口径下股票、债券、基金份额合计不超过基金资产；比例门槛为百分之八十含本数。"]
-     externalFacts := ["基金资产总额及股票、债券、其他基金份额的投资金额。"] },
+     conclusion := "按第 30 条第（一）（二）（四）项分别判断股票、债券、基金份额是否达到基金资产百分之八十；基金资产总额为零时返回无法计算。"
+     scopeNote := "只核验第 30 条股票基金、债券基金、基金中基金三项比例门槛，不判断货币市场基金、第（五）项实际投向及证监会规定的其他类别。"
+     assumptions := ["同一资产口径下股票、债券、基金份额合计不超过基金资产；比例门槛为百分之八十含本数；资产总额为零时无法计算。"]
+     externalFacts := ["基金资产总额及股票、债券、其他基金份额的投资金额；若需完整分类还须实际投向、货币市场工具占比及证监会规定的其他类别。"] },
    fun p => (stockFund p.1 p.2.2.2, bondFund p.2.1 p.2.2.2, fofFund p.2.2.1 p.2.2.2)⟩
 
-@[legal_model] def mixedFundRule : LegalModel (Nat × Nat × Nat × Nat → Bool) :=
+@[legal_model] def threeRatiosUnmetRule : LegalModel (Nat × Nat × Nat × Nat → Option Bool) :=
   ⟨{ source := measuresArt30
      methods := [.literal]
-     conclusion := "不符合股票基金、债券基金、基金中基金比例标准的，属于混合基金。"
-     scopeNote := "只核验第（五）项兜底分类，不判断第（三）项货币市场基金与第（六）项其他基金类别。"
-     assumptions := ["分类按第 30 条各项顺序判断，先判断前三项比例标准。"]
-     externalFacts := ["基金资产总额及股票、债券、其他基金份额的投资金额。"] },
-   fun p => mixedFund p.1 p.2.1 p.2.2.1 p.2.2.2⟩
+     conclusion := "第 30 条第（一）（二）（四）项三项比例条件均未达到时返回 true；仅表示三项比例均未达到，不单独认定第（五）项混合基金，也不排除第（三）项货币市场基金或第（六）项其他类别。"
+     scopeNote := "只作三项比例条件的筛查，不把结果当作完整基金类别结论；实际投向构成、货币市场工具占比或条项重叠时仍须另行核对。"
+     assumptions := ["基金资产总额为零时无法计算并返回 none。"]
+     externalFacts := ["基金资产总额及股票、债券、其他基金份额的投资金额；实际投向构成及货币市场工具占比。"] },
+   fun p => threeRatiosUnmet p.1 p.2.1 p.2.2.1 p.2.2.2⟩
 
-@[legal_model] def directionRule : LegalModel (Nat × Nat → Bool) :=
+@[legal_model] def directionRule : LegalModel (Nat × Nat → Option Bool) :=
   ⟨{ source := measuresArt31
      methods := [.literal]
-     conclusion := "基金名称显示投资方向的，非现金基金资产中属于该方向的比例不得低于百分之八十。"
+     conclusion := "基金名称显示投资方向的，非现金基金资产中属于该方向的比例不得低于百分之八十；非现金基金资产为零时无法计算。"
      scopeNote := "只核验第 31 条比例下限，分母为非现金基金资产而非基金总资产或净值。"
-     assumptions := ["「百分之八十以上」含本数；分母为非现金基金资产。"]
+     assumptions := ["「百分之八十以上」含本数；分母为非现金基金资产；分母为零时返回无法计算。"]
      externalFacts := ["基金名称显示的投资方向及归属于该方向的非现金基金资产金额、非现金基金资产总额。"] },
    fun p => directionFloor p.1 p.2⟩
 
+theorem zero_assets_categories_unavailable (stock bond fundShares : Nat) :
+    stockFund stock 0 = none ∧ bondFund bond 0 = none ∧ fofFund fundShares 0 = none := by
+  simp [stockFund, bondFund, fofFund, ratioAtLeast80]
+
 theorem stock_bond_exclusive {stock bond assets : Nat} (hpos : 0 < assets)
-    (hs : stockFund stock assets = true) (hb : bondFund bond assets = true)
+    (hs : stockFund stock assets = some true) (hb : bondFund bond assets = some true)
     (h : stock + bond ≤ assets) : False := by
-  unfold stockFund at hs
-  unfold bondFund at hb
-  simp only [decide_eq_true_eq] at hs hb
+  have hne : assets ≠ 0 := by omega
+  simp [stockFund, bondFund, ratioAtLeast80, hne] at hs hb
   omega
 
 theorem stock_fof_exclusive {stock fundShares assets : Nat} (hpos : 0 < assets)
-    (hs : stockFund stock assets = true) (hf : fofFund fundShares assets = true)
+    (hs : stockFund stock assets = some true) (hf : fofFund fundShares assets = some true)
     (h : stock + fundShares ≤ assets) : False := by
-  unfold stockFund at hs
-  unfold fofFund at hf
-  simp only [decide_eq_true_eq] at hs hf
+  have hne : assets ≠ 0 := by omega
+  simp [stockFund, fofFund, ratioAtLeast80, hne] at hs hf
   omega
 
-theorem mixed_fund_witness :
-    mixedFund 500_000 300_000 100_000 1_000_000 = true := by decide
+theorem bond_fof_exclusive {bond fundShares assets : Nat} (hpos : 0 < assets)
+    (hb : bondFund bond assets = some true) (hf : fofFund fundShares assets = some true)
+    (h : bond + fundShares ≤ assets) : False := by
+  have hne : assets ≠ 0 := by omega
+  simp [bondFund, fofFund, ratioAtLeast80, hne] at hb hf
+  omega
+
+theorem three_ratios_unmet_witness :
+    threeRatiosUnmet 45 55 0 100 = some true := by decide
+
+theorem three_ratios_unmet_zero_assets_unavailable :
+    threeRatiosUnmet 0 0 0 0 = none := rfl
 
 /-- 第 31 条的分母是非现金基金资产：总资产一亿、现金两千万、方向资产六千四百万时，
 非现金资产八千万的八成恰好达标，但按总资产仅六成四。 -/
 theorem direction_floor_ignores_cash :
-    directionFloor 64_000_000 80_000_000 = true ∧
+    directionFloor 64_000_000 80_000_000 = some true ∧
       (4 * 100_000_000 ≤ 5 * 64_000_000) = false := by decide
 
 /-- 方向比例差一分钱即不达标。 -/
 theorem direction_one_fen_short :
-    directionFloor 63_999_999 80_000_000 = false := by decide
+    directionFloor 63_999_999 80_000_000 = some false := by decide
+
+/-- 非现金资产为零时无法计算，不把空分母判为达标。 -/
+theorem direction_zero_denominator_unavailable (directed : Nat) :
+    directionFloor directed 0 = none := by
+  simp [directionFloor, ratioAtLeast80]
 
 /-! ## 四、罚则衔接（办法第 54、56 条与基金法第 130 条） -/
 
