@@ -41,6 +41,12 @@ private theorem ite_true_of {p : Prop} [Decidable p] {α : Type} {a b : α} (h :
     (if p then a else b) = a := by
   simp [h]
 
+@[legal_auxiliary "布尔值不等于真即等于假的纯布尔辅助引理"]
+private theorem bool_false_of_not_true (b : Bool) (h : ¬ b = true) : b = false := by
+  cases b
+  · rfl
+  · exact absurd rfl h
+
 /-! ## 一、门槛常量 -/
 
 /-- 第五条第四项：累计出境不满十万人（不含敏感个人信息）。 -/
@@ -84,6 +90,9 @@ theorem boundary_inclusive (threshold : Nat) :
   ciio : Bool
   /-- 出境数据是否属于已被告知或者公开发布的重要数据。 -/
   importantData : Bool
+  /-- 是否属于第三条、第四条、第五条第一至三项、第六条等优先适用的免予办理情形（外部核实；
+  第五条第四项的人数豁免由下方非敏感人数分支处理）。 -/
+  exceptionApplies : Bool := false
   /-- 自当年 1 月 1 日起累计出境的非敏感个人信息人数。 -/
   nonSensitive : Nat
   /-- 自当年 1 月 1 日起累计出境的敏感个人信息人数。 -/
@@ -95,7 +104,7 @@ theorem boundary_inclusive (threshold : Nat) :
 /-- 非关键信息基础设施运营者、且不含重要数据的普通情形。 -/
 @[legal_auxiliary "由三个计数构造普通非关键信息基础设施运营者、不含重要数据事实的测试辅助构造器"]
 def ordinary (nonSensitive sensitive held : Nat) : Facts :=
-  { ciio := false, importantData := false
+  { ciio := false, importantData := false, exceptionApplies := false
     nonSensitive := nonSensitive, sensitive := sensitive, held := held }
 
 /-- 三条分支：免予办理、订立标准合同或通过认证、申报安全评估。 -/
@@ -134,22 +143,35 @@ def ordinary (nonSensitive sensitive held : Nat) : Facts :=
     distinctValues := by decide
     complete := by decide }
 
-/-- 2024 年规定的评估触发条件（第七条第一项、第二项）。 -/
-@[legal_model] abbrev triggered2024 (f : Facts) : Prop :=
-  f.ciio = true ∨ f.importantData = true ∨
-    sensitiveAssessmentFloor ≤ f.sensitive ∨ assessmentFloor ≤ f.nonSensitive
+/-- 2024 年规定第七条两项的原始触发条件：关键信息基础设施运营者向境外提供个人信息或者
+重要数据；非关键信息基础设施运营者向境外提供重要数据，或者累计非敏感一百万人以上、
+敏感一万人以上。CIIO 在两类人数均为零且无重要数据时，不触发第七条第一项。 -/
+@[legal_model] abbrev article7Trigger (f : Facts) : Prop :=
+  (f.ciio = true ∧
+    (f.importantData = true ∨ 0 < f.nonSensitive ∨ 0 < f.sensitive)) ∨
+  (f.ciio = false ∧
+    (f.importantData = true ∨ sensitiveAssessmentFloor ≤ f.sensitive ∨
+      assessmentFloor ≤ f.nonSensitive))
 
-/-- 现行分支判定：先看是否申报评估；未触发评估时，非敏感累计不满十万人的按第五条第四项
-免予办理，其余落入第八条的标准合同或者认证。 -/
+/-- 现行评估触发：排除第三条、第四条、第五条第一至三项、第六条优先适用的免予办理情形后，
+符合第七条原始触发条件。 -/
+@[legal_model] abbrev triggered2024 (f : Facts) : Prop :=
+  f.exceptionApplies = false ∧ article7Trigger f
+
+/-- 现行分支判定：先适用第三条、第四条、第五条第一至三项、第六条的例外（免予办理优先）；
+无例外时再看是否触发评估；未触发评估时，非敏感累计不满十万人的按第五条第四项免予办理，
+其余落入第八条的标准合同或者认证。 -/
 @[legal_model] def regime2024 (f : Facts) : Regime :=
-  if triggered2024 f then .assessment
+  if f.exceptionApplies = true then .exempt
+  else if article7Trigger f then .assessment
   else if f.nonSensitive < exemptCeiling then .exempt
   else .standardContract
 
 /-- 另一种读法：第五条第四项只免除非敏感部分，敏感个人信息即使不满一万人仍须订立标准合同
-或者通过认证（第八条）。 -/
+或者通过认证（第八条）。同样先适用第三条、第四条、第五条第一至三项、第六条的例外。 -/
 @[legal_model] def regime2024Separate (f : Facts) : Regime :=
-  if triggered2024 f then .assessment
+  if f.exceptionApplies = true then .exempt
+  else if article7Trigger f then .assessment
   else if 0 < f.sensitive then .standardContract
   else if f.nonSensitive < exemptCeiling then .exempt
   else .standardContract
@@ -162,51 +184,98 @@ def ordinary (nonSensitive sensitive held : Nat) : Facts :=
 
 /-! ## 四、分支划分完备互斥 -/
 
-/-- 触发评估当且仅当属于第七条的两项情形。 -/
+/-- 触发评估当且仅当不存在优先适用的例外且符合第七条两项情形。 -/
 theorem regime2024_assessment_iff (f : Facts) :
     regime2024 f = .assessment ↔ triggered2024 f := by
-  unfold regime2024
-  by_cases h : triggered2024 f
-  · simp [h]
-  · rw [ite_false_of_not h]
-    split <;> simp [h]
+  constructor
+  · intro h
+    unfold regime2024 at h
+    by_cases he : f.exceptionApplies = true
+    · rw [ite_true_of he] at h; simp at h
+    · have hef : f.exceptionApplies = false := bool_false_of_not_true f.exceptionApplies he
+      rw [ite_false_of_not he] at h
+      by_cases hr : article7Trigger f
+      · rw [ite_true_of hr] at h
+        exact ⟨hef, hr⟩
+      · rw [ite_false_of_not hr] at h
+        split at h <;> simp at h
+  · rintro ⟨hef, hr⟩
+    unfold regime2024
+    have he : ¬ f.exceptionApplies = true := by simp [hef]
+    rw [ite_false_of_not he, ite_true_of hr]
 
-/-- 免予办理当且仅当未触发评估且非敏感累计不满十万人。 -/
+/-- 免予办理：或者存在优先适用的第三至六条例外，或者未触发评估且非敏感累计不满十万人。 -/
 theorem regime2024_exempt_iff (f : Facts) :
-    regime2024 f = .exempt ↔ ¬ triggered2024 f ∧ f.nonSensitive < exemptCeiling := by
-  unfold regime2024
-  by_cases h : triggered2024 f
-  · simp [h]
-  · rw [ite_false_of_not h]
-    by_cases h2 : f.nonSensitive < exemptCeiling
-    · rw [ite_true_of h2]; simp [h, h2]
-    · rw [ite_false_of_not h2]; simp [h, h2]
+    regime2024 f = .exempt ↔
+      f.exceptionApplies = true ∨ (¬ triggered2024 f ∧ f.nonSensitive < exemptCeiling) := by
+  constructor
+  · intro h
+    unfold regime2024 at h
+    by_cases he : f.exceptionApplies = true
+    · exact Or.inl he
+    · have hef : f.exceptionApplies = false := bool_false_of_not_true f.exceptionApplies he
+      rw [ite_false_of_not he] at h
+      by_cases hr : article7Trigger f
+      · rw [ite_true_of hr] at h; simp at h
+      · rw [ite_false_of_not hr] at h
+        have hnt : ¬ triggered2024 f := by unfold triggered2024; simp [hef, hr]
+        by_cases h2 : f.nonSensitive < exemptCeiling
+        · rw [ite_true_of h2] at h
+          exact Or.inr ⟨hnt, h2⟩
+        · rw [ite_false_of_not h2] at h; simp at h
+  · rintro (he | ⟨hnt, h2⟩)
+    · unfold regime2024
+      rw [ite_true_of he]
+    · by_cases he : f.exceptionApplies = true
+      · unfold regime2024
+        rw [ite_true_of he]
+      · have hef : f.exceptionApplies = false := bool_false_of_not_true f.exceptionApplies he
+        have hnr : ¬ article7Trigger f := by
+          intro hr
+          exact hnt ⟨hef, hr⟩
+        unfold regime2024
+        rw [ite_false_of_not he, ite_false_of_not hnr, ite_true_of h2]
 
-/-- 适用标准合同或者认证当且仅当未触发评估、且非敏感累计已达十万人。 -/
+/-- 适用标准合同或者认证当且仅当没有优先适用的例外、未触发评估、且非敏感累计已达十万人。 -/
 theorem regime2024_standardContract_iff (f : Facts) :
     regime2024 f = .standardContract ↔
-      ¬ triggered2024 f ∧ exemptCeiling ≤ f.nonSensitive := by
-  unfold regime2024
-  by_cases h : triggered2024 f
-  · simp [h]
-  · rw [ite_false_of_not h]
-    by_cases h2 : f.nonSensitive < exemptCeiling
-    · rw [ite_true_of h2]
-      have h3 : ¬ exemptCeiling ≤ f.nonSensitive := by omega
-      simp [h, h3]
-    · rw [ite_false_of_not h2]
-      have h3 : exemptCeiling ≤ f.nonSensitive := by omega
-      simp [h, h3]
+      f.exceptionApplies = false ∧ ¬ triggered2024 f ∧ exemptCeiling ≤ f.nonSensitive := by
+  constructor
+  · intro h
+    unfold regime2024 at h
+    by_cases he : f.exceptionApplies = true
+    · rw [ite_true_of he] at h; simp at h
+    · have hef : f.exceptionApplies = false := bool_false_of_not_true f.exceptionApplies he
+      rw [ite_false_of_not he] at h
+      by_cases hr : article7Trigger f
+      · rw [ite_true_of hr] at h; simp at h
+      · rw [ite_false_of_not hr] at h
+        have hnt : ¬ triggered2024 f := by unfold triggered2024; simp [hef, hr]
+        by_cases h2 : f.nonSensitive < exemptCeiling
+        · rw [ite_true_of h2] at h; simp at h
+        · rw [ite_false_of_not h2] at h
+          have h3 : exemptCeiling ≤ f.nonSensitive := by omega
+          exact ⟨hef, hnt, h3⟩
+  · rintro ⟨hef, hnt, h3⟩
+    have he : ¬ f.exceptionApplies = true := by simp [hef]
+    have hnr : ¬ article7Trigger f := by
+      intro hr
+      exact hnt ⟨hef, hr⟩
+    have h2 : ¬ f.nonSensitive < exemptCeiling := by omega
+    unfold regime2024
+    rw [ite_false_of_not he, ite_false_of_not hnr, ite_false_of_not h2]
 
 /-- 三条分支穷尽且互不重叠：任意情形恰有一条。 -/
 theorem regime2024_exhaustive (f : Facts) :
-    (regime2024 f = .exempt ∧ ¬ triggered2024 f ∧ f.nonSensitive < exemptCeiling) ∨
-    (regime2024 f = .standardContract ∧ ¬ triggered2024 f ∧
+    (regime2024 f = .exempt ∧
+      (f.exceptionApplies = true ∨ (¬ triggered2024 f ∧ f.nonSensitive < exemptCeiling))) ∨
+    (regime2024 f = .standardContract ∧ f.exceptionApplies = false ∧ ¬ triggered2024 f ∧
       exemptCeiling ≤ f.nonSensitive) ∨
     (regime2024 f = .assessment ∧ triggered2024 f) := by
   rcases hr : regime2024 f with _ | _ | _
   · exact Or.inl ⟨rfl, (regime2024_exempt_iff f).mp hr⟩
-  · exact Or.inr (Or.inl ⟨rfl, (regime2024_standardContract_iff f).mp hr⟩)
+  · rcases (regime2024_standardContract_iff f).mp hr with ⟨he, hnt, hle⟩
+    exact Or.inr (Or.inl ⟨rfl, he, hnt, hle⟩)
   · exact Or.inr (Or.inr ⟨rfl, (regime2024_assessment_iff f).mp hr⟩)
 
 /-! ## 五、普通情形下三条分支的判定引理 -/
@@ -215,38 +284,36 @@ theorem regime2024_exhaustive (f : Facts) :
 theorem regime_ordinary_exempt (ns s : Nat) (h1 : ns < 100000) (h2 : s < 10000) :
     regime2024 (ordinary ns s 0) = .exempt := by
   rw [regime2024_exempt_iff]
-  refine ⟨?_, h1⟩
-  unfold triggered2024
-  simp only [ordinary, sensitiveAssessmentFloor, assessmentFloor, Bool.false_eq_true,
-    false_or, not_or]
-  exact ⟨by omega, by omega⟩
+  refine Or.inr ⟨?_, h1⟩
+  intro htr
+  unfold triggered2024 article7Trigger at htr
+  simp [ordinary, sensitiveAssessmentFloor, assessmentFloor] at htr
+  omega
 
 /-- 非敏感累计十万人以上不满一百万人、敏感不足一万人：订立标准合同或通过认证。 -/
 theorem regime_ordinary_contract (ns s : Nat) (h1 : 100000 ≤ ns) (h2 : ns < 1000000)
     (h3 : s < 10000) :
     regime2024 (ordinary ns s 0) = .standardContract := by
   rw [regime2024_standardContract_iff]
-  refine ⟨?_, h1⟩
-  unfold triggered2024
-  simp only [ordinary, sensitiveAssessmentFloor, assessmentFloor, Bool.false_eq_true,
-    false_or, not_or]
-  exact ⟨by omega, by omega⟩
+  refine ⟨rfl, ?_, h1⟩
+  intro htr
+  unfold triggered2024 article7Trigger at htr
+  simp [ordinary, sensitiveAssessmentFloor, assessmentFloor] at htr
+  omega
 
 /-- 非敏感累计一百万人以上：申报安全评估。 -/
 theorem regime_ordinary_assessment (ns s : Nat) (h : 1000000 ≤ ns) :
     regime2024 (ordinary ns s 0) = .assessment := by
   rw [regime2024_assessment_iff]
-  unfold triggered2024
-  simp only [ordinary, sensitiveAssessmentFloor, assessmentFloor, Bool.false_eq_true, false_or]
-  exact Or.inr h
+  refine ⟨rfl, Or.inr ⟨rfl, Or.inr (Or.inr ?_)⟩⟩
+  simpa [ordinary, assessmentFloor] using h
 
 /-- 敏感累计一万人以上：申报安全评估。 -/
 theorem regime_ordinary_assessment_sensitive (ns s : Nat) (h : 10000 ≤ s) :
     regime2024 (ordinary ns s 0) = .assessment := by
   rw [regime2024_assessment_iff]
-  unfold triggered2024
-  simp only [ordinary, sensitiveAssessmentFloor, assessmentFloor, Bool.false_eq_true, false_or]
-  exact Or.inl h
+  refine ⟨rfl, Or.inr ⟨rfl, Or.inr (Or.inl ?_)⟩⟩
+  simpa [ordinary, sensitiveAssessmentFloor] using h
 
 /-! ## 六、临界值：一人之差的分支切换 -/
 
@@ -275,18 +342,19 @@ theorem boundary_sensitive_assessment_10000 :
     regime2024 (ordinary 0 10000 0) = .assessment :=
   regime_ordinary_assessment_sensitive 0 10000 (by decide)
 
-/-- 办理路径的法定耗时：免予办理 0 日；标准合同自生效之日起 10 个工作日内备案（2023 年办法
-第七条）；安全评估 45 个工作日（2022 年办法第十二条，另加省级 5 个工作日完备性查验与
-国家网信部门 7 个工作日受理）。 -/
-@[legal_model] def handlingWorkdays : Regime → Nat
-  | .exempt => 0
-  | .standardContract => 10
-  | .assessment => 45
+/-- 2023 年办法第七条规定的基本期限数值：个人信息处理者自标准合同生效之日起 10 个工作日内
+向所在地省级网信部门备案。该数值只表示这一项期限，不是跨流程总耗时。 -/
+@[legal_model] def standardContractFilingWorkdays : Nat := 10
 
-/-- 数据出境人数门槛的综合解释模型：同时覆盖现行两条读法、2022 年评估触发对照、
-办理耗时以及「以上／不满」的含本数口径。 -/
+/-- 2022 年办法第十二条规定的基本期限数值：国家网信部门自发出书面受理通知书之日起 45 个
+工作日内完成评估，情况复杂或需补充、更正材料可适当延长并告知预计延长时间。该数值只表示
+这一项期限，不表示从申报到评估结束的总工作日。 -/
+@[legal_model] def securityAssessmentWorkdays : Nat := 45
+
+/-- 数据出境人数门槛的综合解释模型：同时覆盖现行两条读法、例外优先、2022 年评估触发对照、
+CIIO 评估前提、两项基本工作日以及「以上／不满」的含本数口径。 -/
 @[legal_model] def thresholdRule :
-    LegalModel (Facts → Regime × Regime × Prop × Nat × Prop × Prop) :=
+    LegalModel (Facts → Regime × Regime × Prop × Prop × Nat × Nat × Prop × Prop) :=
   ⟨{ source := ⟨⟨.pending "cac_cross_border_flows_2024" "促进和规范数据跨境流动规定",
          "2024-03-22", ArticleId.ordinary 7, "0"⟩,
        "第七条 数据处理者向境外提供数据，符合下列条件之一的，应当通过所在地省级网信部门向国家网信部门申报数据出境安全评估：\n（一）关键信息基础设施运营者向境外提供个人信息或者重要数据；\n（二）关键信息基础设施运营者以外的数据处理者向境外提供重要数据，或者自当年1月1日起累计向境外提供100万人以上个人信息（不含敏感个人信息）或者1万人以上敏感个人信息。\n属于本规定第三条、第四条、第五条、第六条规定情形的，从其规定。"⟩
@@ -299,28 +367,93 @@ theorem boundary_sensitive_assessment_10000 :
          "2024-03-22", ArticleId.ordinary 5, "0"⟩,
        "第五条 数据处理者向境外提供个人信息，符合下列条件之一的，免予申报数据出境安全评估、订立个人信息出境标准合同、通过个人信息保护认证：\n（一）为订立、履行个人作为一方当事人的合同，如跨境购物、跨境寄递、跨境汇款、跨境支付、跨境开户、机票酒店预订、签证办理、考试服务等，确需向境外提供个人信息的；\n（二）按照依法制定的劳动规章制度和依法签订的集体合同实施跨境人力资源管理，确需向境外提供员工个人信息的；\n（三）紧急情况下为保护自然人的生命健康和财产安全，确需向境外提供个人信息的；\n（四）关键信息基础设施运营者以外的数据处理者自当年1月1日起累计向境外提供不满10万人个人信息（不含敏感个人信息）的。\n前款所称向境外提供的个人信息，不包括重要数据。"⟩,
        .relatedProvision, "第五条第四项规定非敏感不满十万人的免予办理情形，其与第八条的优先关系存在两种文义读法。"⟩]
-     conclusion := "现行规则先按第七条触发评估；未触发时按第五条第四项与第八条分流：吸收读法下非敏感不满十万人即免办，分离读法下敏感个人信息一至九千九百九十九人仍须订立标准合同或通过认证。另保留 2022 年办法按持仓人数与较低门槛触发评估的对照，以及「以上」含本数、「不满」不含本数的口径。"
-     scopeNote := "只核验人数门槛、触发评估与办理路径，不判断具体行业豁免、告知同意或备案材料是否齐备。"
+     conclusion := "现行规则先适用第三条、第四条、第五条第一至三项、第六条的免予办理例外；无例外时按第七条触发评估（CIIO 须向境外提供个人信息或者重要数据，人数为零且无重要数据不触发），未触发时按第五条第四项与第八条分流：吸收读法下非敏感不满十万人即免办，分离读法下敏感个人信息一至九千九百九十九人仍须订立标准合同或通过认证。另保留 2022 年办法对照、「以上」含本数与「不满」不含本数的口径，并只比较标准合同备案 10 个工作日与安全评估 45 个工作日两项各自起算的基本期限，不推断跨流程总耗时。"
+     scopeNote := "只核验人数门槛、触发评估与办理路径，不判断具体行业豁免、告知同意、认证程序或备案材料是否齐备；工作日只列各自法定期限，不计算总办理时长。"
      assumptions := ["非敏感与敏感人数均为自当年 1 月 1 日起累计向境外提供的自然数人数。",
        "2022 年办法第四条的旧门槛按十万人以上理解，仅用于对照区间，不主张现行适用。",
+       "第三条、第四条、第五条第一至三项、第六条豁免由外部核实并优先于第七条评估与第八条标准合同或认证；第五条第四项按人数分支处理。",
+       "CIIO 适用第七条第一项须存在向境外提供的个人信息或重要数据；累计人数为零且无重要数据不触发。",
+       "2023 年办法第七条 10 个工作日自标准合同生效之日起由个人信息处理者备案；2022 年办法第十二条 45 个工作日自发出书面受理通知书之日起由网信部门评估且可适当延长；2024 年规定第八条允许选择认证，本模型不赋统一认证期限。",
        "第五条第四项与第八条在敏感个人信息上未定优先顺序，两种读法并列保留且分歧不被隐去。"]
-     externalFacts := ["是否关键信息基础设施运营者、是否属于已被告知或者公开发布的重要数据、当年累计非敏感与敏感人数、处理的个人信息人数。"] },
-   fun f => (regime2024 f, regime2024Separate f, triggered2022 f,
-     handlingWorkdays (regime2024 f), atLeast f.nonSensitive exemptCeiling,
+     externalFacts := ["是否关键信息基础设施运营者、是否属于已被告知或者公开发布的重要数据、是否属于第三至六条优先适用的免予办理例外、当年累计非敏感与敏感人数、处理的个人信息人数。"] },
+   fun f => (regime2024 f, regime2024Separate f, triggered2024 f, triggered2022 f,
+     standardContractFilingWorkdays,
+     securityAssessmentWorkdays,
+     atLeast f.nonSensitive exemptCeiling,
      lessThan f.nonSensitive exemptCeiling)⟩
-/-- 一个人之差即把办理路径从 10 个工作日推到 45 个工作日。 -/
-theorem one_person_cost_cliff :
-    handlingWorkdays (regime2024 (ordinary 999999 0 0)) = 10 ∧
-      handlingWorkdays (regime2024 (ordinary 1000000 0 0)) = 45 := by
-  rw [boundary_contract_999999, boundary_assessment_1000000]
-  exact ⟨rfl, rfl⟩
+
+/-- 两项基本工作日数值：标准合同备案 10 个工作日（自合同生效日起由处理者备案）、安全评估
+45 个工作日（自书面受理通知书起算且可延长）；不把它们相加为总耗时，也不为认证或免办设定
+统一固定期限。 -/
+theorem statutory_basic_period_values :
+    standardContractFilingWorkdays = 10 ∧
+      securityAssessmentWorkdays = 45 := by
+  decide
+
+/-- 非敏感累计一人之差：九十九万九千九百九十九人走标准合同或认证路径，一百万人触发评估。 -/
+theorem one_person_route_cliff :
+    regime2024 (ordinary 999999 0 0) = .standardContract ∧
+      regime2024 (ordinary 1000000 0 0) = .assessment := by
+  exact ⟨boundary_contract_999999, boundary_assessment_1000000⟩
+
+/-- 敏感个人信息九千九百九十九人与一万人：吸收读法下分别为免予办理与评估，分离读法下
+九千九百九十九人须订立标准合同或通过认证；保留两种读法的不同结论。 -/
+theorem sensitive_one_person_readings_cliff :
+    regime2024 (ordinary 0 9999 0) = .exempt ∧
+      regime2024Separate (ordinary 0 9999 0) = .standardContract ∧
+      regime2024 (ordinary 0 10000 0) = .assessment := by
+  refine ⟨boundary_sensitive_exempt_9999, ?_, boundary_sensitive_assessment_10000⟩
+  decide
+
+/-- 普通非个人数据：非 CIIO、无重要数据、两类人数均为零，不触发评估。 -/
+theorem ordinary_non_personal_not_triggered :
+    ¬ triggered2024 (ordinary 0 0 0) := by
+  unfold triggered2024 article7Trigger
+  simp [ordinary, sensitiveAssessmentFloor, assessmentFloor]
+
+/-- CIIO 未向境外提供个人信息或重要数据：不触发第七条第一项。 -/
+theorem ciio_without_personal_or_important_not_triggered :
+    ¬ triggered2024 { ordinary 0 0 0 with ciio := true } := by
+  unfold triggered2024 article7Trigger
+  simp [ordinary, sensitiveAssessmentFloor, assessmentFloor]
+
+/-- CIIO 向境外提供一人个人信息：触发评估。 -/
+theorem ciio_one_person_triggers :
+    triggered2024 { ordinary 1 0 0 with ciio := true } := by
+  unfold triggered2024 article7Trigger
+  simp [ordinary, sensitiveAssessmentFloor, assessmentFloor]
+
+/-- CIIO 向境外提供重要数据：即使两类人数为零也触发评估。 -/
+theorem ciio_important_data_triggers :
+    triggered2024 { ordinary 0 0 0 with ciio := true, importantData := true } := by
+  unfold triggered2024 article7Trigger
+  simp [ordinary, sensitiveAssessmentFloor, assessmentFloor]
+
+/-- 非 CIIO 向境外提供一人个人信息：未触发评估，落入人数分支免予办理。 -/
+theorem ordinary_one_person_not_triggered :
+    ¬ triggered2024 (ordinary 1 0 0) ∧
+      regime2024 (ordinary 1 0 0) = .exempt := by
+  constructor
+  · unfold triggered2024 article7Trigger
+    simp [ordinary, sensitiveAssessmentFloor, assessmentFloor]
+  · exact regime_ordinary_exempt 1 0 (by decide) (by decide)
+
+/-- 第三至六条免予办理例外优先：即使原始评估条件成立，例外成立时两种读法均免予办理且有效
+评估触发为假。 -/
+theorem exception_overrides_assessment :
+    article7Trigger { ordinary 1000000 0 0 with exceptionApplies := true } ∧
+      regime2024 { ordinary 1000000 0 0 with exceptionApplies := true } = .exempt ∧
+      regime2024Separate { ordinary 1000000 0 0 with exceptionApplies := true } = .exempt ∧
+      ¬ triggered2024 { ordinary 1000000 0 0 with exceptionApplies := true } := by
+  simp [article7Trigger, triggered2024, regime2024, regime2024Separate, ordinary,
+    sensitiveAssessmentFloor, assessmentFloor]
 
 /-! ## 七、2024 年规定相对 2022 年办法的门槛位移 -/
 
 /-- 在同一累计人数上代入两部规范，结论不同的情形恰为两段：十万人以上不满一百万人；以及
 出境人数不足十万人但持有个人信息已达一百万人。 -/
 theorem superseded_zone (f : Facts) (hc : f.ciio = false) (hi : f.importantData = false)
-    (hs : f.sensitive = 0) :
+    (hs : f.sensitive = 0) (he : f.exceptionApplies = false) :
     (triggered2022 f ∧ regime2024 f ≠ .assessment) ↔
       (exemptCeiling ≤ f.nonSensitive ∧ f.nonSensitive < assessmentFloor) ∨
         (f.nonSensitive < exemptCeiling ∧ heldFloor ≤ f.held) := by
@@ -339,8 +472,8 @@ theorem superseded_zone (f : Facts) (hc : f.ciio = false) (hi : f.importantData 
       · exact Or.inl h
   have h2024 : regime2024 f = .assessment ↔ assessmentFloor ≤ f.nonSensitive := by
     rw [regime2024_assessment_iff]
-    unfold triggered2024
-    rw [hc, hi, hs]
+    unfold triggered2024 article7Trigger
+    rw [he, hc, hi, hs]
     simp [sensitiveAssessmentFloor]
   constructor
   · rintro ⟨h1, h2⟩
@@ -408,9 +541,8 @@ theorem single_year_monotone (a b : Nat) (h : a ≤ b)
     (ha : regime2024 (ordinary a 0 0) = .assessment) :
     regime2024 (ordinary b 0 0) = .assessment := by
   rw [regime2024_assessment_iff] at ha ⊢
-  unfold triggered2024 at ha ⊢
-  simp only [ordinary, sensitiveAssessmentFloor, assessmentFloor, Bool.false_eq_true,
-    false_or] at ha ⊢
+  unfold triggered2024 article7Trigger at ha ⊢
+  simp [ordinary, sensitiveAssessmentFloor, assessmentFloor] at ha ⊢
   omega
 
 /-! ## 九、敏感个人信息的循环豁免 -/
@@ -421,10 +553,11 @@ theorem single_year_monotone (a b : Nat) (h : a ≤ b)
          "2024-03-22", ArticleId.ordinary 5, "0"⟩,
        "第五条 数据处理者向境外提供个人信息，符合下列条件之一的，免予申报数据出境安全评估、订立个人信息出境标准合同、通过个人信息保护认证：\n（一）为订立、履行个人作为一方当事人的合同，如跨境购物、跨境寄递、跨境汇款、跨境支付、跨境开户、机票酒店预订、签证办理、考试服务等，确需向境外提供个人信息的；\n（二）按照依法制定的劳动规章制度和依法签订的集体合同实施跨境人力资源管理，确需向境外提供员工个人信息的；\n（三）紧急情况下为保护自然人的生命健康和财产安全，确需向境外提供个人信息的；\n（四）关键信息基础设施运营者以外的数据处理者自当年1月1日起累计向境外提供不满10万人个人信息（不含敏感个人信息）的。\n前款所称向境外提供的个人信息，不包括重要数据。"⟩
      methods := [.literal, .systematic]
-     conclusion := "第五条第四项的免予办理以非敏感个人信息不满十万人为限，按字面不另设敏感个人信息条件；未触发第七条评估时，非敏感不满十万人即免予办理。"
+     conclusion := "先适用第三条、第四条、第五条第一至三项、第六条的例外；无例外且未触发第七条评估时，第五条第四项的免予办理以非敏感个人信息不满十万人为限，按字面不另设敏感个人信息条件，非敏感不满十万人即免予办理。"
      scopeNote := "仅保留第五条第四项与第八条优先关系的一种文义读法，不主张其为唯一有权解释。"
-     assumptions := ["第五条第四项与第八条之间没有第三句明文规定优先顺序。"]
-     externalFacts := ["当年累计非敏感与敏感个人信息人数、是否触发评估。"] },
+     assumptions := ["不存在第三条、第四条、第五条第一至三项、第六条的优先例外。",
+       "第五条第四项与第八条之间没有第三句明文规定优先顺序。"]
+     externalFacts := ["是否落入第三至六条优先例外、当年累计非敏感与敏感个人信息人数、是否触发评估。"] },
    fun f => regime2024 f = .exempt⟩
 
 /-- 第八条优先读法：敏感个人信息另按一万人线单独判断，非敏感部分清零不吸收敏感部分。 -/
@@ -433,10 +566,11 @@ theorem single_year_monotone (a b : Nat) (h : a ≤ b)
          "2024-03-22", ArticleId.ordinary 8, "0"⟩,
        "第八条 关键信息基础设施运营者以外的数据处理者自当年1月1日起累计向境外提供10万人以上、不满100万人个人信息（不含敏感个人信息）或者不满1万人敏感个人信息的，应当依法与境外接收方订立个人信息出境标准合同或者通过个人信息保护认证。\n属于本规定第三条、第四条、第五条、第六条规定情形的，从其规定。"⟩
      methods := [.purposive, .systematic]
-     conclusion := "第八条对不满一万人敏感个人信息另设标准合同或者认证要求；非敏感部分不满十万人不吸收敏感部分，只要敏感人数大于零且不满一万人，仍须订立标准合同或者通过认证。"
+     conclusion := "先适用第三条、第四条、第五条第一至三项、第六条的例外；无例外且未触发第七条评估时，第八条对不满一万人敏感个人信息另设标准合同或者认证要求，非敏感部分不满十万人不吸收敏感部分，只要敏感人数大于零且不满一万人，仍须订立标准合同或者通过认证。"
      scopeNote := "仅保留第五条第四项与第八条优先关系的另一种目的解释读法，不主张其为唯一有权解释。"
-     assumptions := ["第八条的敏感个人信息分支独立于第五条第四项的非敏感人数分支。"]
-     externalFacts := ["当年累计非敏感与敏感个人信息人数、是否触发评估。"] },
+     assumptions := ["不存在第三条、第四条、第五条第一至三项、第六条的优先例外。",
+       "第八条的敏感个人信息分支独立于第五条第四项的非敏感人数分支。"]
+     externalFacts := ["是否落入第三至六条优先例外、当年累计非敏感与敏感个人信息人数、是否触发评估。"] },
    fun f => regime2024Separate f = .exempt⟩
 
 /-- 五千名敏感个人信息、无非敏感出境：字面读法免予办理。 -/
@@ -447,13 +581,13 @@ theorem sensitive_exempt_literal : regime2024 (ordinary 0 5000 0) = .exempt :=
 theorem regime_separate_contract (ns s : Nat) (h0 : 0 < s) (h3 : s < 10000)
     (h2 : ns < 1000000) :
     regime2024Separate (ordinary ns s 0) = .standardContract := by
-  have hnt : ¬ triggered2024 (ordinary ns s 0) := by
-    unfold triggered2024
-    simp only [ordinary, sensitiveAssessmentFloor, assessmentFloor, Bool.false_eq_true,
-      false_or, not_or]
-    exact ⟨by omega, by omega⟩
+  have hraw : ¬ article7Trigger (ordinary ns s 0) := by
+    unfold article7Trigger
+    simp [ordinary, sensitiveAssessmentFloor, assessmentFloor]
+    omega
   unfold regime2024Separate
-  rw [ite_false_of_not hnt]
+  have hex : ¬ (ordinary ns s 0).exceptionApplies = true := by simp [ordinary]
+  rw [ite_false_of_not hex, ite_false_of_not hraw]
   have hpos : 0 < (ordinary ns s 0).sensitive := h0
   rw [ite_true_of hpos]
 
@@ -474,25 +608,26 @@ theorem sensitive_readings_disagree :
 /-- 分歧区间的一般刻画：非敏感累计不满十万人、敏感累计在一人至九千九百九十九人之间时，
 两种读法分别给出免予办理与标准合同。 -/
 theorem sensitive_absorption_zone (f : Facts) (hc : f.ciio = false)
-    (hi : f.importantData = false) (hns : f.nonSensitive < exemptCeiling)
+    (hi : f.importantData = false) (he : f.exceptionApplies = false)
+    (hns : f.nonSensitive < exemptCeiling)
     (hpos : 0 < f.sensitive) (hlt : f.sensitive < sensitiveAssessmentFloor) :
     regime2024 f = .exempt ∧ regime2024Separate f = .standardContract := by
-  have h1 : ¬ triggered2024 f := by
-    unfold triggered2024
+  have hraw : ¬ article7Trigger f := by
+    unfold article7Trigger
     rw [hc, hi]
-    rintro (h | h | h | h)
-    · simp at h
-    · simp at h
+    simp only [Bool.false_eq_true, false_and, false_or, true_and]
+    rintro (h | h)
     · exact not_ge_of_lt hlt h
     · have hle : f.nonSensitive < assessmentFloor := by
         have hstep : exemptCeiling ≤ assessmentFloor := by decide
         omega
       exact not_ge_of_lt hle h
+  have hex : ¬ f.exceptionApplies = true := by simp [he]
   constructor
   · unfold regime2024
-    rw [ite_false_of_not h1, ite_true_of hns]
+    rw [ite_false_of_not hex, ite_false_of_not hraw, ite_true_of hns]
   · unfold regime2024Separate
-    rw [ite_false_of_not h1, ite_true_of hpos]
+    rw [ite_false_of_not hex, ite_false_of_not hraw, ite_true_of hpos]
 
 /-! ## 十、重要数据以“被告知或公开发布”为前提 -/
 

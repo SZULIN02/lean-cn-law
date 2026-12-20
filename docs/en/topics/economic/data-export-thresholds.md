@@ -1,18 +1,25 @@
 # Data export: three headcount thresholds, their boundaries, the calendar-year reset and sensitive-data absorption
 
-The model rests on the [Provisions on Promoting and Regulating Cross-Border Data Flows](https://www.cac.gov.cn/2024-03/22/c_1712776611775634.htm) (CAC Order No. 16, published and effective 22 March 2024, 14 articles), Articles 5(4), 7(2) and 8, read together with the [Regulations on the Administration of Network Data Security](https://www.gov.cn/zhengce/content/202409/content_6977766.htm) (State Council Order No. 790, effective 1 January 2025), Articles 35 and 37, the [Measures for Security Assessment of Data Exports](https://www.cac.gov.cn/2022-07/07/c_1658811536396503.htm) (Order No. 11, effective 1 September 2022), Articles 4 and 12, and the [Measures for Standard Contracts for Personal Information Exports](https://www.cac.gov.cn/2023-02/24/c_1678884830036813.htm) (Order No. 13, effective 1 June 2023), Articles 4 and 7. Counts are persons. The model does not address data volume, data categories or the recipient's jurisdiction.
+The model rests on the [Provisions on Promoting and Regulating Cross-Border Data Flows](https://www.cac.gov.cn/2024-03/22/c_1712776611775634.htm) (CAC Order No. 16, published and effective 22 March 2024, 14 articles), Articles 3–8, read together with the [Regulations on the Administration of Network Data Security](https://www.gov.cn/zhengce/content/202409/content_6977766.htm) (State Council Order No. 790, effective 1 January 2025), Articles 35 and 37, the [Measures for Security Assessment of Data Exports](https://www.cac.gov.cn/2022-07/07/c_1658811536396503.htm) (Order No. 11, effective 1 September 2022), Articles 7 and 12, and the [Measures for Standard Contracts for Personal Information Exports](https://www.cac.gov.cn/2023-02/24/c_1678884830036813.htm) (Order No. 13, effective 1 June 2023), Article 7. Counts are persons. The model does not address data volume, data categories or the recipient's jurisdiction.
 
 Article 13 of the 2024 Provisions gives them precedence where the 2022 and 2023 Measures differ, so only the 2024 thresholds are current. The older thresholds appear here solely for comparison.
 
-## Current thresholds
+## Current thresholds: exceptions first, then three bands
 
-For an operator that is not a critical information infrastructure operator (CIIO) and whose export contains no important data:
+The model first takes whether an exemption under Articles 3, 4, 5(1)–(3) or 6 applies as the external input `exceptionApplies`. When true, the exemption takes priority and the export is exempt from assessment and from the standard-contract or certification route (`exception_overrides_assessment`). The headcount exemption in Article 5(4) is handled by the non-sensitive branch below.
 
-- fewer than 100,000 non-sensitive personal information subjects in the calendar year: exempt from assessment, standard contract and certification (Article 5(4));
+Absent a priority exemption, the two raw triggers in Article 7 (`article7Trigger`) are:
+
+- a critical information infrastructure operator (CIIO) exporting personal information or important data (Article 7(1)). With zero subjects in both categories and no important data the trigger is false (`ciio_without_personal_or_important_not_triggered`); exporting one person's personal information triggers it (`ciio_one_person_triggers`), and important data alone also triggers it (`ciio_important_data_triggers`);
+- any other operator exporting important data, or cumulatively 1,000,000 or more non-sensitive subjects or 10,000 or more sensitive subjects in the calendar year (Article 7(2)).
+
+For an operator that is not a CIIO, has no priority exemption and exports no important data, and when assessment is not triggered:
+
+- fewer than 100,000 non-sensitive subjects in the calendar year: exempt from assessment, standard contract and certification (Article 5(4));
 - 100,000 or more but fewer than 1,000,000: standard contract or certification (Article 8);
 - 1,000,000 or more, or 10,000 or more sensitive subjects: security assessment (Article 7(2)).
 
-A CIIO exporting any personal information or important data always files for assessment (Article 7(1)); Article 5(4) does not apply to it. Important data follows the same path (Article 7(2), Regulations Article 37), except that data neither notified nor publicly listed as important need not be filed as such (Regulations Article 37, second sentence; 2024 Provisions Article 2).
+Ordinary non-personal data (not a CIIO, no important data, zero subjects in both categories) does not trigger assessment (`ordinary_non_personal_not_triggered`); a non-CIIO exporting one person's personal information also does not trigger assessment and falls into the headcount exemption (`ordinary_one_person_not_triggered`). Important data requires notification or public listing (Regulations Article 37, second sentence; 2024 Provisions Article 2); data neither notified nor publicly listed need not be filed as important data.
 
 "以上" includes the stated number and "不满" excludes it, per Article 1259 of the Civil Code. The model proves the two readings are exact complements, so the three bands neither overlap nor leave a gap (`atLeast_iff_not_lessThan`, `boundary_inclusive`, `regime2024_exhaustive`).
 
@@ -24,14 +31,22 @@ A CIIO exporting any personal information or important data always files for ass
 | 100,000 non-sensitive | standard contract or certification | `boundary_contract_100000` |
 | 999,999 non-sensitive | standard contract or certification | `boundary_contract_999999` |
 | 1,000,000 non-sensitive | assessment | `boundary_assessment_1000000` |
-| 9,999 sensitive | exempt (literal reading, see below) | `boundary_sensitive_exempt_9999` |
-| 10,000 sensitive | assessment | `boundary_sensitive_assessment_10000` |
+| 9,999 sensitive | exempt under the absorbing reading; standard contract or certification under the separate reading (`boundary_sensitive_exempt_9999`, `sensitive_one_person_readings_cliff`) |
+| 10,000 sensitive | assessment (`boundary_sensitive_assessment_10000`) |
 
-The last two differ by one person and by 35 working days: filing a standard contract takes 10 working days (2023 Measures Article 7), while assessment takes 45 working days at the national level (2022 Measures Article 12), plus five working days of completeness review and seven working days for acceptance. `one_person_cost_cliff` states this formally.
+The 9,999 and 10,000 sensitive rows are fixed by `sensitive_one_person_readings_cliff`: under the absorbing reading they are exempt and assessment respectively, while under the separate reading 9,999 sensitive subjects still require a standard contract or certification. The theorem keeps the two readings' different outcomes and no longer derives an “actually 35 extra days” conclusion.
+
+`statutory_basic_period_values` compares only the basic period figures in two different instruments; they do not describe one common process:
+
+- 2023 Measures Article 7: the personal information processor must file with the provincial cyberspace administration within 10 working days from the effective date of the standard contract; the clock starts at contract effectiveness and the duty lies on the processor.
+- 2022 Measures Article 12: the national cyberspace administration completes assessment within 45 working days from issuing the written acceptance notice; where the case is complex or supplementary or corrected materials are needed, the period may be extended with notice of the expected extension. The clock starts at the written acceptance notice, the duty lies on the national authority and extension is available.
+- 2024 Provisions Article 8 allows certification as an alternative to a standard contract; the model does not equate certification with standard-contract filing and assigns no uniform statutory period to certification. Exemption does not enter either procedure.
+
+`one_person_route_cliff` fixes the switch between 999,999 and 1,000,000 non-sensitive subjects; it records a move from the standard-contract-or-certification route to the assessment route, not a subtraction of 35 working days between the two procedures.
 
 ## The old thresholds still circulate
 
-Comparing the 2022 Measures Article 4 with the 2024 Provisions on the same headcount, the outcomes differ in exactly two ranges (`superseded_zone`): between 100,000 and 1,000,000 (assessment before, standard contract now; 900,000 is a concrete case, `shift_at_900k`), and below 100,000 exports where the operator holds 1,000,000 or more subjects (assessment before, exempt now, `held_million_export_small`). The 1,000,000 line is unchanged (`unchanged_at_million`). Two further changes matter: assessment results now last three years rather than two (2024 Provisions Article 9), and the counting window is the calendar year rather than the preceding year onward.
+Comparing the 2022 Measures Article 4 with the 2024 Provisions on the same headcount, where no priority exemption under Articles 3–6 applies (`exceptionApplies = false`), the outcomes differ in exactly two ranges (`superseded_zone`): between 100,000 and 1,000,000 (assessment before, standard contract now; 900,000 is a concrete case, `shift_at_900k`), and below 100,000 exports where the operator holds 1,000,000 or more subjects (assessment before, exempt now, `held_million_export_small`). The 1,000,000 line is unchanged (`unchanged_at_million`). Two further changes matter: assessment results now last three years rather than two (2024 Provisions Article 9), and the counting window is the calendar year rather than the preceding year onward.
 
 ## Calendar-year reset
 
@@ -60,12 +75,15 @@ Important data is treated separately: it must pass assessment (Regulations Artic
 
 ## Scope and article coverage
 
-Only headcounts and the three branches are modelled. Data volume, data categories, the recipient's jurisdiction, the free trade zone negative list (Article 6) and separate consent are out of scope. Whether data is important data is an input, not a conclusion.
+Only headcount thresholds, exception priority and the three branches are modelled. Data volume, data categories, the recipient's jurisdiction, the content of the free trade zone negative list (Article 6 is folded into the external input `exceptionApplies`) and separate consent are out of scope. Article 9's extended validity is cited only in the background note and is not formalised; Article 10's notification and impact assessment are also outside the model. Whether data is important data is an input, not a conclusion.
 
 | Provision | Modelled |
 | --- | --- |
 | 2024 Provisions Art. 2, 5(4), 7, 8, 13; Regulations Art. 35 (item 8), 37 | yes |
-| 2024 Provisions Art. 3, 4, 5(1)–(3), 6, 10–12; Regulations Art. 36, 38, 28, 62(8) | no, with reasons in the Chinese note |
-| 2024 Provisions Art. 9 (three-year validity) | cited for timing only |
+| 2024 Provisions Art. 3, 4, 5(1)–(3), 6 | folded into the external input `exceptionApplies` with priority (`exception_overrides_assessment`); the facts are verified externally |
+| 2024 Provisions Art. 7(1) CIIO precondition | yes (`article7Trigger`, `ciio_without_personal_or_important_not_triggered`, `ciio_one_person_triggers`, `ciio_important_data_triggers`) |
+| 2024 Provisions Art. 7(2) ordinary trigger tests | yes (`ordinary_non_personal_not_triggered`, `ordinary_one_person_not_triggered`) |
+| 2024 Provisions Art. 9 (three-year validity) | cited in the background note only, not formalised |
+| 2024 Provisions Art. 10–12; Regulations Art. 36, 38, 28, 62(8) | no; Article 12 assessment period is cited only for the basic-period comparison, with reasons in the Chinese note |
 
 Model and proofs: [`CnLaw/Semantics/Economic/DataExport/Thresholds.lean`](../../../CnLaw/Semantics/Economic/DataExport/Thresholds.lean)
