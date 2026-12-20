@@ -621,41 +621,55 @@ theorem warranty_start_missing_days (installed : FactStatus) :
     warrantyStartWithin.expected installed none (some 1) (some 1) = .undetermined := by
   cases installed <;> decide
 
-/-- 更换义务履行后，更换、修理等义务的有效期限自更换完成之日重新计算。 -/
+/-- 更换义务履行后，更换、修理等义务的有效期限自更换完成之日重新计算；未更换时仍按原法定起算点。 -/
 @[legal_model] def warrantyReplacementWithin :
-    LegalModel (FactStatus → Option Nat → Option Nat → Option Nat → FactStatus) :=
+    LegalModel (FactStatus → FactStatus → Option Nat → Option Nat → Option Nat → Option Nat →
+      FactStatus) :=
   ⟨{ source := .inEdition ⟨"consumer_protection_impl", "2024-03-15"⟩ (ArticleId.ordinary 18) "1"
         "经营者向消费者履行更换义务后，承担更换、修理等义务的有效期限自更换完成之日起重新计算。"
-     methods := [.literal]
-     conclusion := "已更换的按更换完成日起算日数，未更换的按原交付起算日数；超过约定期限则不成立。"
-     scopeNote := "只核更换后的期限重新计算，不核修理时间扣除与期限下限。"
+     methods := [.literal, .systematic]
+     supporting := [⟨.inEdition ⟨"consumer_protection_impl", "2024-03-15"⟩ (ArticleId.ordinary 18) "1"
+        "有效期限自经营者向消费者交付商品或者提供服务完结之日起计算，需要经营者另行安装的商品，有效期限自商品安装完成之日起计算。",
+       .relatedProvision, "未发生更换时，有效期限起算点沿用前句关于交付或安装完成的规定。"⟩]
+     conclusion := "已更换的按更换完成日起算；未更换的按原适用起算点（需另行安装的从安装完成起算，否则从交付起算）；超过约定期限则不成立。"
+     scopeNote := "只核更换后的期限重新计算与未更换时的原起算点衔接，不核修理时间扣除与期限下限。"
      assumptions := ["已过日数以日计，含约定期限届满日。"]
-     externalFacts := ["是否已履行更换、约定有效期限日数、自更换完成起已过日数、自原交付起已过日数。"] },
-   fun replaced agreed fromReplacement fromDelivery =>
+     externalFacts := ["是否已履行更换、是否需要另行安装、约定有效期限日数、自更换完成起已过日数、自安装完成起已过日数、自原交付起已过日数。"] },
+   fun replaced installed agreed fromReplacement fromInstall fromDelivery =>
      match replaced with
      | .established =>
        match agreed, fromReplacement with
        | some a, some d => .ofBool (decide (d ≤ a))
        | _, _ => .undetermined
      | .negated =>
-       match agreed, fromDelivery with
-       | some a, some d => .ofBool (decide (d ≤ a))
-       | _, _ => .undetermined
+       warrantyStartWithin.expected installed agreed fromDelivery fromInstall
      | .undetermined => .undetermined⟩
 
 theorem warranty_replacement_restarts (a d : Nat) :
-    warrantyReplacementWithin.expected .established (some a) (some d) none = .established ↔
+    warrantyReplacementWithin.expected .established .negated (some a) (some d) none none = .established ↔
       d ≤ a := by
   by_cases h : d ≤ a <;> simp [warrantyReplacementWithin, FactStatus.ofBool, h]
 
 theorem warranty_no_replacement_uses_delivery (a d : Nat) :
-    warrantyReplacementWithin.expected .negated (some a) none (some d) = .established ↔
+    warrantyReplacementWithin.expected .negated .negated (some a) none none (some d) = .established ↔
       d ≤ a := by
-  by_cases h : d ≤ a <;> simp [warrantyReplacementWithin, FactStatus.ofBool, h]
+  by_cases h : d ≤ a <;> simp [warrantyReplacementWithin, warrantyStartWithin, FactStatus.ofBool, h]
+
+theorem warranty_no_replacement_installed_uses_install :
+    warrantyReplacementWithin.expected .negated .established (some 30) none (some 26) (some 31) =
+        .established ∧
+    warrantyReplacementWithin.expected .negated .established (some 30) none (some 30) (some 31) =
+        .established ∧
+    warrantyReplacementWithin.expected .negated .established (some 30) none (some 31) (some 10) =
+        .negated := by
+  decide
 
 theorem warranty_replacement_unknown_blocks (a d : Nat) :
-    warrantyReplacementWithin.expected .undetermined (some a) (some 1) (some d) = .undetermined := by
-  rfl
+    warrantyReplacementWithin.expected .undetermined .negated (some a) (some 1) none (some d) =
+        .undetermined ∧
+    warrantyReplacementWithin.expected .negated .established (some a) none none (some d) =
+        .undetermined := by
+  constructor <;> rfl
 
 /-- 修理时间不计入有效期限。时钟日数减去修理日数后比较约定期限。 -/
 @[legal_model] def warrantyRepairExcludedWithin :
@@ -813,7 +827,7 @@ theorem confirmed_exception_lawful_refusal (operator : FactStatus) :
      methods := [.literal]
      conclusion := "远程销售中商品完好，因查验开包装或合理调试且不影响原有品质功能外观，经营者仍拒绝退货时违反条件成立。"
      scopeNote := "只核查验开包装或合理调试后的退货义务；商品不完好或已影响原有状态时本句不直接适用。"
-     externalFacts := ["经营者身份、远程销售、消费者已退货、商品完好、基于查验打开包装或为确认品质功能合理调试、未影响原有品质功能和外观、经营者拒绝退货。"] },
+     externalFacts := ["经营者身份、远程销售、消费者已退货、商品完好、基于查验打开包装或为确认品质功能合理调试、是否影响原有品质功能和外观、经营者拒绝退货。"] },
    fun operator remote returned intact openedOrTested affectsOriginal refused =>
      operator.and (remote.and (returned.and (intact.and (
        openedOrTested.and (affectsOriginal.not.and refused)))))⟩
@@ -828,6 +842,8 @@ theorem opened_goods_return_breach_iff
   simp [openedGoodsReturnBreach, FactStatus.and_eq_established_iff, not_eq_established_iff]
 
 theorem opened_goods_affect_excludes_sentence :
+    openedGoodsReturnBreach.expected .established .established .established .established
+      .established .negated .established = .established ∧
     openedGoodsReturnBreach.expected .established .established .established .established
       .established .established .established = .negated ∧
     openedGoodsReturnBreach.expected .established .established .established .established
@@ -982,32 +998,37 @@ theorem prepayment_performance_breach_iff
 /-- 未按约定提供时的消费者选择权：要求履行或要求退还预付款。输出为违反条件。 -/
 @[legal_model] def prepaymentRemedyBreach :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus →
-      FactStatus → FactStatus) :=
+      FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"consumer_protection_impl", "2024-03-15"⟩ (ArticleId.ordinary 22) "2"
         "经营者未按照约定提供商品或者服务的，应当按照消费者的要求履行约定或者退还预付款。"
      methods := [.literal]
-     conclusion := "收取预付款且未按约定提供，消费者要求履行而未履行，或要求退款而未退款时，违反条件成立。"
-     scopeNote := "消费者选择履行或退款，二者不要求同时主张；未提出对应要求时本项不直接成立。"
-     externalFacts := ["经营者身份、已收取预付款、消费者要求履行约定、消费者要求退还预付款、已履行、已退款。"] },
-   fun operator collected demandedPerformance demandedRefund performed refunded =>
-     operator.and (collected.and ((demandedPerformance.and performed.not).or (
-       demandedRefund.and refunded.not)))⟩
+     conclusion := "收取预付款且原未按约定提供，消费者要求履行而未履行，或要求退款而未退款时，违反条件成立。"
+     scopeNote := "先有未按约定提供，消费者才可选择履行或退款；二者不要求同时主张，未提出对应要求时本项不直接成立。"
+     externalFacts := ["经营者身份、已收取预付款、未按约定提供商品或服务、消费者要求履行约定、消费者要求退还预付款、要求履行后已履行、已退款。"] },
+   fun operator collected failedToProvide demandedPerformance demandedRefund performed refunded =>
+     operator.and (collected.and (failedToProvide.and ((demandedPerformance.and performed.not).or (
+       demandedRefund.and refunded.not))))⟩
 
 theorem prepayment_remedy_breach_iff
-    (operator collected demandedPerformance demandedRefund performed refunded : FactStatus) :
-    prepaymentRemedyBreach.expected operator collected demandedPerformance demandedRefund
-        performed refunded = .established ↔
-      operator = .established ∧ collected = .established ∧
+    (operator collected failedToProvide demandedPerformance demandedRefund performed refunded :
+      FactStatus) :
+    prepaymentRemedyBreach.expected operator collected failedToProvide demandedPerformance
+        demandedRefund performed refunded = .established ↔
+      operator = .established ∧ collected = .established ∧ failedToProvide = .established ∧
         ((demandedPerformance = .established ∧ performed = .negated) ∨
           (demandedRefund = .established ∧ refunded = .negated)) := by
   simp [prepaymentRemedyBreach, FactStatus.and_eq_established_iff,
     or_eq_established_iff, not_eq_established_iff]
 
 theorem prepayment_only_remedy_missing :
-    prepaymentRemedyBreach.expected .established .established .negated .negated .negated
-      .negated = .negated ∧
-    prepaymentRemedyBreach.expected .established .established .undetermined .negated .negated
-      .negated = .undetermined := by
+    prepaymentRemedyBreach.expected .established .established .established
+      .negated .negated .negated .negated = .negated ∧
+    prepaymentRemedyBreach.expected .established .established .established
+      .undetermined .negated .negated .negated = .undetermined ∧
+    prepaymentRemedyBreach.expected .established .established .negated
+      .negated .established .established .negated = .negated ∧
+    prepaymentRemedyBreach.expected .established .established .undetermined
+      .negated .established .established .negated = .undetermined := by
   decide
 
 /-- 出现重大经营风险时停止收取预付款。输出为违反条件。 -/
