@@ -76,19 +76,19 @@ inductive PenaltyChannel where
 @[legal_model] def article130AppliesTo (s : Article130Subject) : Bool :=
   s.isResponsiblePerson
 
-/-- 罚则通道综合解释模型。 -/
+/-- 罚则通道综合解释模型。主体范围由 `article130AppliesTo` 和 `article130Rule` 单独承担。 -/
 @[legal_model] def penaltyChannelRule :
-    LegalModel (ProhibitedKind → PenaltyChannel × PenaltyChannel × Bool) :=
+    LegalModel (ProhibitedKind → PenaltyChannel × PenaltyChannel) :=
   ⟨{ source := fundLawArt129
      methods := [.literal, .systematic, .purposive]
      supporting :=
        [⟨fundLawArt130, .relatedProvision,
          "第 130 条只点名第 73 条第 1 款第（六）项，并明确在证券法处罚之外另对责任人员作资格处分。"⟩]
-     conclusion := "第 129 条第 1 款覆盖第 73 条第 1 款第（一）至（五）、（七）项及违反第 2 款的行为；第 130 条只覆盖第 73 条第 1 款第（六）项，且责任主体为责任人员。"
-     scopeNote := "只核对罚则条文通道与责任主体，不评价具体行政处罚裁量。"
+     conclusion := "第 129 条第 1 款覆盖第 73 条第 1 款第（一）至（五）、（七）项及违反第 2 款的行为；第 130 条只覆盖第 73 条第 1 款第（六）项。"
+     scopeNote := "只核对罚则条文通道，不评价具体行政处罚裁量；责任人员主体范围由 article130AppliesTo 与 article130Rule 承担。"
      assumptions := ["第 73 条各项归类沿用 ProhibitedActs 的 ProhibitedKind 枚举。"]
-     externalFacts := ["被指控行为所属的第 73 条项次或是否违反第 2 款，以及受罚主体是否为责任人员。"] },
-   fun k => (penaltyChannel k, relatedPartyPenaltyChannel, article130AppliesTo ⟨true⟩)⟩
+     externalFacts := ["被指控行为所属的第 73 条项次或是否违反第 2 款。"] },
+   fun k => (penaltyChannel k, relatedPartyPenaltyChannel)⟩
 
 /-- 第 130 条后果与主体综合解释模型。 -/
 @[legal_model] def article130Rule :
@@ -163,6 +163,13 @@ theorem article130_requires_both :
       article130Complete ⟨true, true⟩ = true := by
   refine ⟨rfl, rfl, rfl⟩
 
+/-- 第 130 条对任意输入返回真，当且仅当两项后果均为真。 -/
+theorem article130_complete_iff (o : Article130Outcome) :
+    article130Complete o = true ↔
+      o.securitiesLawPenalty = true ∧ o.qualificationSanction = true := by
+  rcases o with ⟨securitiesLawPenalty, qualificationSanction⟩
+  cases securitiesLawPenalty <;> cases qualificationSanction <;> simp [article130Complete]
+
 /-- 基金管理人本身不落入第 130 条责任人员主体。 -/
 theorem article130_not_for_manager_entity :
     article130AppliesTo ⟨false⟩ = false := rfl
@@ -194,8 +201,8 @@ theorem entity_floor_above_person_floor :
     withinPersonFineBand 3_000_000 = true ∧ withinEntityFineBand 3_000_000 = false := by
   decide
 
-/-- 条文对两项通道均未规定整改期限，只规定罚款与资格处分。 -/
-theorem no_remediation_deadline_in_penalty_articles :
+/-- 第（六）项与承销行为分别走第 130 条与第 129 条通道。 -/
+theorem insider_and_underwriting_use_distinct_channels :
     penaltyChannel .insiderOrManipulation = .article130 ∧
       penaltyChannel .underwriting = .article129 := by
   decide

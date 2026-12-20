@@ -9,6 +9,6 @@
     "law_id": "cn_03_018",
     "article": "130",
     "module": "CnLaw.Semantics.CivilCommercial.SecuritiesFunds.FundPenaltyLiability",
-    "theorem": "CnLaw.Semantics.SecuritiesFunds.FundPenaltyLiability.article130_requires_both"
+    "theorem": "CnLaw.Semantics.SecuritiesFunds.FundPenaltyLiability.article130_complete_iff"
   }
 ]
