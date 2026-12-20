@@ -20,9 +20,13 @@ import CnLaw.Kernel.Interpretation
 5. 第十九条、第二十二条第（一）（三）（五）项把不匹配销售切成"可以卖 / 警示后可以卖 / 禁止"
    三个出口，其中主动推介与投资者主动要求走不同出口，准入不达标与最低类别投资者没有出口。
 
-版本提示：条文取证监会规章库公布的 2020 年修正文本。证监会令第 202 号（2022-08-12）的修改
-涉及第一条、第二条第二款、第三十八条至第四十条、第四十一条第（十）项，本模块所引条文不在
-修改范围内；以重新公布的 2022 年修正文本逐字复核仍应由维护者确认（见专题笔记）。
+版本提示：分类与销售规则在 2017 年公布、2020 年第一次修正（证监会令第 177 号）和
+2022 年第二次修正（证监会令第 202 号）文本中相同；罚则模型逐版登记 2020 与 2022 两个文本。
+第 202 号令（2022-08-12）修改第一条、第二条第二款、第三十八条至第四十条、第四十一条第（十）项，
+其中本模块建模的第三十九、四十、四十一条第（十）项在 2022 年文本中均增加了《期货和衍生品法》
+第一百三十五条作为处理依据，罚则覆盖的义务条文清单本身不变。经核对第 202 号令附件 1.1 第 89 页
+影像及 2022 年合并文本，第四十条均写“第二十二条第（一）项至第（二）项”，未把疑似的“第二十三条”
+印文静默写入模型；如另有文本异文，交法学复核。
 
 金额一律为整数元，经历按完整年计。零 `sorry`、零 `native_decide`、零自定义公理。
 -/
@@ -263,7 +267,7 @@ theorem status_only_not_numeric : numericProfessional .entity licensedPro = fals
   decide (convIndividualFinAssets ≤ i.finAssets ∨ convIndividualIncome ≤ i.avg3Income) &&
     decide (convExperienceYears ≤ i.investYears ∨ convExperienceYears ≤ i.financeWorkYears)
 
-/-- 第十一条第三款：普通投资者申请转为专业投资者的较低门槛。 -/
+/-- 第十一条第三款的数值门槛：只判断资产与经历要件是否达标，不含普通投资者身份、申请或同意。 -/
 @[legal_model] def conversionApplication (k : Kind) (i : Investor) : Bool :=
   match k with
   | .entity => conversionEntity i
@@ -275,17 +279,20 @@ theorem conversionApplication_entity (i : Investor) :
 theorem conversionApplication_individual (i : Investor) :
     conversionApplication .individual i = conversionIndividual i := rfl
 
-/-- 第十一条第三款的程序：申请、评估、经营机构自主决定。 -/
-@[legal_model] structure Decision where
+/-- 类别转化程序状态：升级申请、机构同意与降级书面告知分别记录。 -/
+@[legal_model] structure ConversionState where
   /-- 第十二条：普通投资者以书面形式提出申请。 -/
   applied : Bool
   /-- 第十一条第三款：经营机构有权自主决定是否同意其转化。 -/
   approved : Bool
+  /-- 第十一条第二款：专业投资者书面告知经营机构选择成为普通投资者。 -/
+  notice : Bool
   deriving DecidableEq, Repr
 
-/-- 转化是否完成：申请条件、申请行为、机构同意三项同时成立。 -/
-@[legal_model] def converted (k : Kind) (i : Investor) (d : Decision) : Bool :=
-  conversionApplication k i && d.applied && d.approved
+/-- 转化是否完成：普通投资者身份、数值门槛达标、书面申请、机构同意四项同时成立。
+`conversionApplication` 只表示数值门槛达标，`ordinary` 只表示普通投资者身份。 -/
+@[legal_model] def converted (k : Kind) (i : Investor) (s : ConversionState) : Bool :=
+  ordinary k i && conversionApplication k i && s.applied && s.approved
 
 /-- 第八条第（四）项的门槛严于第十一条第三款第（一）项，所以已有的专业资格足以支撑申请。 -/
 theorem entity_professional_implies_application (i : Investor)
@@ -327,20 +334,40 @@ theorem application_not_professional :
     conversionApplication .entity convEntityWitness = true ∧
       numericProfessional .entity convEntityWitness = false := by decide
 
-theorem conversion_needs_application_and_approval (k : Kind) (i : Investor) (d : Decision) :
-    converted k i d = true ↔
-      conversionApplication k i = true ∧ d.applied = true ∧ d.approved = true := by
+theorem conversion_needs_application_and_approval (k : Kind) (i : Investor) (s : ConversionState) :
+    converted k i s = true ↔
+      ordinary k i = true ∧ conversionApplication k i = true ∧
+        s.applied = true ∧ s.approved = true := by
   simp [converted, and_assoc]
 
-theorem no_approval_no_conversion (k : Kind) (i : Investor) (d : Decision)
-    (h : d.approved = false) : converted k i d = false := by
+theorem no_approval_no_conversion (k : Kind) (i : Investor) (s : ConversionState)
+    (h : s.approved = false) : converted k i s = false := by
   simp [converted, h]
 
-/-- 同一名符合第（四）项的法人：告知即降级，申请但未获同意仍不升级。 -/
+/-- 已经是专业投资者的人，即使提交申请并获同意，也不能被算作完成“普通转专业”。 -/
+theorem professional_never_converted (k : Kind) (i : Investor) (s : ConversionState)
+    (h : ordinary k i = false) : converted k i s = false := by
+  simp [converted, h]
+
+theorem professional_with_application_not_converted :
+    ordinary .entity entityAtFloor = false ∧
+      converted .entity entityAtFloor ⟨true, true, true⟩ = false := by
+  decide
+
+/-- 普通投资者 `convEntityWitness` 数值达标、书面申请且获同意，才是完成升级。 -/
+theorem ordinary_witness_can_convert :
+    ordinary .entity convEntityWitness = true ∧
+      conversionApplication .entity convEntityWitness = true ∧
+        converted .entity convEntityWitness ⟨true, true, false⟩ = true := by
+  decide
+
+/-- 同一名符合第（四）项的法人：告知即降级；原本已是专业投资者，不能再被计为完成升级。
+普通投资者 `convEntityWitness` 申请但未获同意不升级，申请且获同意才升级。 -/
 theorem conversion_asymmetric :
     downgraded .entity entityAtFloor true = true ∧
-      converted .entity entityAtFloor ⟨true, false⟩ = false ∧
-        converted .entity entityAtFloor ⟨true, true⟩ = true := by
+      converted .entity entityAtFloor ⟨true, true, true⟩ = false ∧
+        converted .entity convEntityWitness ⟨true, false, false⟩ = false ∧
+          converted .entity convEntityWitness ⟨true, true, false⟩ = true := by
   decide
 
 /-- 第（一）项金融机构不能按第十一条第二款选择成为普通投资者。 -/
@@ -418,9 +445,11 @@ inductive Verdict where
   else if c == .recommend then .allowed
   else .forbidden
 
-/-- 投资者分类与类别转化综合解释模型：覆盖专业/普通二分、两套数值口径、降级与升级条件及转换结果。 -/
+/-- 投资者分类与类别转化综合解释模型：覆盖专业/普通二分、两套数值口径、降级与升级条件及转换结果。
+申请、同意与书面告知由调用方按实际状态传入，模型不写死。 -/
 @[legal_model] def suitabilityRule :
-    LegalModel (Kind → Investor → Bool × Bool × Bool × Bool × Bool × Bool × Bool × Bool × Bool × Bool × Bool × Bool) :=
+    LegalModel (Kind → Investor → ConversionState →
+      Bool × Bool × Bool × Bool × Bool × Bool × Bool × Bool × Bool × Bool × Bool × Bool) :=
   ⟨{ source := ⟨⟨.pending "securities_futures_investor_suitability_measures" "证券期货投资者适当性管理办法",
          "2017-07-01", ArticleId.ordinary 8, "0"⟩,
        "第八条 符合下列条件之一的是专业投资者：\n（一）经有关金融监管部门批准设立的金融机构，包括证券公司、期货公司、基金管理公司及其子公司、商业银行、保险公司、信托公司、财务公司等；经行业协会备案或者登记的证券公司子公司、期货公司子公司、私募基金管理人。\n（二）上述机构面向投资者发行的理财产品，包括但不限于证券公司资产管理产品、基金管理公司及其子公司产品、期货公司资产管理产品、银行理财产品、保险产品、信托产品、经行业协会备案的私募基金。\n（三）社会保障基金、企业年金等养老基金，慈善基金等社会公益基金，合格境外机构投资者（QFII）、人民币合格境外机构投资者（RQFII）。\n（四）同时符合下列条件的法人或者其他组织：1.最近1年末净资产不低于2000万元；2.最近1年末金融资产不低于1000万元；3.具有2年以上证券、基金、期货、黄金、外汇等投资经历。\n（五）同时符合下列条件的自然人：1.金融资产不低于500万元，或者最近3年个人年均收入不低于50万元；2.具有2年以上证券、基金、期货、黄金、外汇等投资经历，或者具有2年以上金融产品设计、投资、风险管理及相关工作经历，或者属于本条第（一）项规定的专业投资者的高级管理人员、获得职业资格认证的从事金融相关业务的注册会计师和律师。\n前款所称金融资产，是指银行存款、股票、债券、基金份额、资产管理计划、银行理财产品、信托计划、保险产品、期货及其他衍生产品等。"⟩
@@ -429,15 +458,16 @@ inductive Verdict where
          "2017-07-01", ArticleId.ordinary 10, "0"⟩,
        "第十条 专业投资者之外的投资者为普通投资者。\n经营机构应当按照有效维护投资者合法权益的要求，综合考虑收入来源、资产状况、债务、投资知识和经验、风险偏好、诚信状况等因素，确定普通投资者的风险承受能力，对其进行细化分类和管理。"⟩,
        .relatedProvision, "第十条把专业投资者之外的投资者界定为普通投资者，两类互补。"⟩]
-     conclusion := "专业投资者包括第八条第（一）至（三）项身份型与第（四）（五）项数值型，数值口径按法人或其他组织与自然人分别适用；第十条把其余投资者划为普通投资者；类别转化中只有数值型专业投资者可书面告知降级，普通投资者升格须满足第十一条第三款门槛并经营业机构同意。"
+     conclusion := "专业投资者包括第八条第（一）至（三）项身份型与第（四）（五）项数值型，数值口径按法人或其他组织与自然人分别适用；第十条把其余投资者划为普通投资者；类别转化中只有数值型专业投资者可书面告知降级，普通投资者升格须同时具备普通身份、第十一条第三款数值门槛、书面申请与经营机构同意，原本已是专业投资者的不能计为完成升级。"
      scopeNote := "只核验分类、类别转化及转化申请条件，不展开风险测评问卷、录音录像、适当性匹配意见或处罚幅度。"
      assumptions := ["金额、收入与投资经历年限均由外部核实，经历按完整年计。",
        "第八条身份型专业投资者不看数值；第十一条第二款降级只适用于第（四）（五）项数值型专业投资者。",
-       "第十一条第三款转化申请未列从业资格一支，仅以投资经历或金融相关工作经历年限判断。"]
-     externalFacts := ["投资者身份类型、净资产、金融资产、最近三年年均收入、投资经历年数、金融工作经历年数、是否高管或持证专业人士、是否属于第八条第（一）至（三）项身份，以及申请与机构同意情况。"] },
-   fun k i => (numericProfessional k i, professional k i, ordinary k i,
-     canDowngrade k i, downgraded k i false, conversionApplication k i,
-     converted k i ⟨true, true⟩, entityNumeric i, individualFinancial i,
+       "第十一条第三款转化申请未列从业资格一支，仅以投资经历或金融相关工作经历年限判断。",
+       "申请、机构同意与降级书面告知均为外部传入的实际状态，不把数值达标当作完成转化。"]
+     externalFacts := ["投资者身份类型、净资产、金融资产、最近三年年均收入、投资经历年数、金融工作经历年数、是否高管或持证专业人士、是否属于第八条第（一）至（三）项身份，以及类别转化的申请、机构同意与书面告知状态。"] },
+   fun k i s => (numericProfessional k i, professional k i, ordinary k i,
+     canDowngrade k i, downgraded k i s.notice, conversionApplication k i,
+     converted k i s, entityNumeric i, individualFinancial i,
      individualExperience i, conversionEntity i, conversionIndividual i)⟩
 
 /-- 不匹配销售与名录下限综合解释模型：覆盖风险比较、名录下限与三个销售出口。 -/
@@ -534,26 +564,164 @@ theorem catalogue_floor_flips_verdict :
 /-- 第四十一条第（一）至（九）项点名的条文。 -/
 @[legal_model] def art41ItemisedArticles : List Nat := [10, 11, 12, 13, 15, 16, 17, 25, 29, 30, 32]
 
-/-- 第三十九条至第四十一条罚则条文覆盖清单模型。 -/
-@[legal_model] def penaltyRule :
-    LegalModel (List Nat × List Nat × List Nat × List Nat × List Nat × List Nat) :=
-  ⟨{ source := ⟨⟨.pending "securities_futures_investor_suitability_measures" "证券期货投资者适当性管理办法",
-         "2017-07-01", ArticleId.ordinary 39, "0"⟩,
-       "第三十九条 违反本办法第六条、第十八条、第十九条、第二十条、第二十一条、第二十二条第（三）项至第（六）项、第二十三条、第二十四条、第三十三条规定的，按照《证券法》第一百九十八条、《证券投资基金法》第一百三十七条、《证券公司监督管理条例》第八十四条、《期货交易管理条例》第六十七条予以处理。"⟩
-     methods := [.literal, .systematic]
-     conclusion := "第三十九条覆盖第六条、第十八至第二十一条、第二十二条第（三）至（六）项、第二十三条、第二十四条与第三十三条；第四十条覆盖第二十六、二十七条与第二十二条第（一）（二）项；第四十一条第（十）项兜底清单覆盖第六条、第十八至第二十四条、第二十六、二十七条与第三十三条。"
-     scopeNote := "只核对罚则条文清单覆盖关系，不判断具体处罚幅度、责任主体或程序。"
-     assumptions := ["第三十九、四十、四十一条的条文清单以现行修正文本为准，条文交叉引用按项拆分第二十二条。"]
-     externalFacts := ["违规行为对应的义务条文编号及第二十二条具体项次。"] },
-   (art39Articles, art39Art22Items, art40Articles, art40Art22Items,
-     art41ResidualArticles, art41ItemisedArticles)⟩
+/-- 罚则逐版登记使用的两个修正文本版别。 -/
+@[legal_auxiliary "罚则清单按证监会令第177号、第202号两个修正文本分别登记"]
+inductive PenaltyEdition where
+  | v2020
+  | v2022
+  deriving DecidableEq, Repr
 
+/-- 罚则条文援引的处理依据中的法律、行政法规。 -/
+@[legal_auxiliary "罚则条文援引的处理依据编码，仅用于逐版清单比对"]
+inductive EnforcementStatute where
+  | securitiesLaw
+  | securitiesInvestmentFundLaw
+  | futuresAndDerivativesLaw
+  | securitiesCompanyRegulation
+  | futuresTradingRegulation
+  deriving DecidableEq, Repr
+
+/-- 一条处理依据：法律或行政法规及其具体条号。 -/
+@[legal_model] structure EnforcementBasis where
+  statute : EnforcementStatute
+  article : Nat
+  deriving DecidableEq, Repr
+
+/-- 2020 年第一次修正文本第三十九条的处理依据。 -/
+@[legal_model] def art39Bases2020 : List EnforcementBasis :=
+  [⟨.securitiesLaw, 198⟩, ⟨.securitiesInvestmentFundLaw, 137⟩,
+    ⟨.securitiesCompanyRegulation, 84⟩, ⟨.futuresTradingRegulation, 67⟩]
+
+/-- 2022 年第二次修正文本第三十九条的处理依据。 -/
+@[legal_model] def art39Bases2022 : List EnforcementBasis :=
+  [⟨.securitiesLaw, 198⟩, ⟨.securitiesInvestmentFundLaw, 137⟩,
+    ⟨.futuresAndDerivativesLaw, 135⟩, ⟨.securitiesCompanyRegulation, 84⟩,
+    ⟨.futuresTradingRegulation, 67⟩]
+
+/-- 2020 年第一次修正文本第四十条的处理依据。 -/
+@[legal_model] def art40Bases2020 : List EnforcementBasis :=
+  [⟨.securitiesInvestmentFundLaw, 135⟩, ⟨.securitiesCompanyRegulation, 83⟩,
+    ⟨.futuresTradingRegulation, 66⟩]
+
+/-- 2022 年第二次修正文本第四十条的处理依据。 -/
+@[legal_model] def art40Bases2022 : List EnforcementBasis :=
+  [⟨.securitiesInvestmentFundLaw, 135⟩, ⟨.futuresAndDerivativesLaw, 135⟩,
+    ⟨.securitiesCompanyRegulation, 83⟩, ⟨.futuresTradingRegulation, 66⟩]
+
+/-- 2020 年第一次修正文本第四十一条第（十）项“未构成”条款所列处理依据。 -/
+@[legal_model] def art41Item10Bases2020 : List EnforcementBasis :=
+  [⟨.securitiesLaw, 198⟩, ⟨.securitiesInvestmentFundLaw, 135⟩,
+    ⟨.securitiesInvestmentFundLaw, 137⟩, ⟨.securitiesCompanyRegulation, 83⟩,
+    ⟨.securitiesCompanyRegulation, 84⟩, ⟨.futuresTradingRegulation, 66⟩,
+    ⟨.futuresTradingRegulation, 67⟩]
+
+/-- 2022 年第二次修正文本第四十一条第（十）项“未构成”条款所列处理依据。 -/
+@[legal_model] def art41Item10Bases2022 : List EnforcementBasis :=
+  [⟨.securitiesLaw, 198⟩, ⟨.securitiesInvestmentFundLaw, 135⟩,
+    ⟨.securitiesInvestmentFundLaw, 137⟩, ⟨.futuresAndDerivativesLaw, 135⟩,
+    ⟨.securitiesCompanyRegulation, 83⟩, ⟨.securitiesCompanyRegulation, 84⟩,
+    ⟨.futuresTradingRegulation, 66⟩, ⟨.futuresTradingRegulation, 67⟩]
+
+/-- 某一版罚则的条文清单与处理依据。 -/
+@[legal_model] structure PenaltyCoverage where
+  art39Articles : List Nat
+  art39Art22Items : List Nat
+  art40Articles : List Nat
+  art40Art22Items : List Nat
+  art41ResidualArticles : List Nat
+  art41ItemisedArticles : List Nat
+  art39Bases : List EnforcementBasis
+  art40Bases : List EnforcementBasis
+  art41Item10Bases : List EnforcementBasis
+  deriving DecidableEq, Repr
+
+/-- 2020 年第一次修正文本的罚则覆盖。 -/
+@[legal_model] def penaltyCoverage2020 : PenaltyCoverage :=
+  { art39Articles := art39Articles, art39Art22Items := art39Art22Items,
+    art40Articles := art40Articles, art40Art22Items := art40Art22Items,
+    art41ResidualArticles := art41ResidualArticles,
+    art41ItemisedArticles := art41ItemisedArticles,
+    art39Bases := art39Bases2020, art40Bases := art40Bases2020,
+    art41Item10Bases := art41Item10Bases2020 }
+
+/-- 2022 年第二次修正文本的罚则覆盖。 -/
+@[legal_model] def penaltyCoverage2022 : PenaltyCoverage :=
+  { art39Articles := art39Articles, art39Art22Items := art39Art22Items,
+    art40Articles := art40Articles, art40Art22Items := art40Art22Items,
+    art41ResidualArticles := art41ResidualArticles,
+    art41ItemisedArticles := art41ItemisedArticles,
+    art39Bases := art39Bases2022, art40Bases := art40Bases2022,
+    art41Item10Bases := art41Item10Bases2022 }
+
+/-- 第三十九条至第四十一条罚则条文覆盖与处理依据模型：按 2020、2022 两个修正文本逐版登记。 -/
+@[legal_model] def penaltyRule :
+    LegalModel (PenaltyEdition → PenaltyCoverage) :=
+  ⟨{ source := ⟨⟨.pending "securities_futures_investor_suitability_measures" "证券期货投资者适当性管理办法",
+         "2022-08-12", ArticleId.ordinary 39, "0"⟩,
+       "第三十九条 违反本办法第六条、第十八条、第十九条、第二十条、第二十一条、第二十二条第（三）项至第（六）项、第二十三条、第二十四条、第三十三条规定的，按照《证券法》第一百九十八条、《证券投资基金法》第一百三十七条、《期货和衍生品法》第一百三十五条、《证券公司监督管理条例》第八十四条、《期货交易管理条例》第六十七条予以处理。"⟩
+     methods := [.literal, .systematic, .historical]
+     supporting := [
+       ⟨⟨⟨.pending "securities_futures_investor_suitability_measures" "证券期货投资者适当性管理办法",
+         "2022-08-12", ArticleId.ordinary 40, "0"⟩,
+       "第四十条 违反本办法第二十二条第（一）项至第（二）项、第二十六条、第二十七条规定的，按照《证券投资基金法》第一百三十五条、《期货和衍生品法》第一百三十五条、《证券公司监督管理条例》第八十三条、《期货交易管理条例》第六十六条予以处理。"⟩,
+       .relatedProvision, "2022 年修正文本第四十条增加《期货和衍生品法》第一百三十五条，仍援引第二十二条第（一）至（二）项。"⟩,
+       ⟨⟨⟨.pending "securities_futures_investor_suitability_measures" "证券期货投资者适当性管理办法",
+         "2022-08-12", ArticleId.ordinary 41, "0"⟩,
+       "第四十一条第（十）项：违反本办法第六条、第十八条至第二十四条、第二十六条、第二十七条、第三十三条规定，未构成《证券法》第一百九十八条，《证券投资基金法》第一百三十五条、第一百三十七条，《期货和衍生品法》第一百三十五条，《证券公司监督管理条例》第八十三条、第八十四条，《期货交易管理条例》第六十六条、第六十七条规定情形的。"⟩,
+       .relatedProvision, "2022 年修正文本第四十一条第（十）项增加《期货和衍生品法》第一百三十五条，兜底条文清单不变。"⟩,
+       ⟨⟨⟨.pending "securities_futures_investor_suitability_measures" "证券期货投资者适当性管理办法",
+         "2020-10-30", ArticleId.ordinary 39, "0"⟩,
+       "第三十九条 违反本办法第六条、第十八条、第十九条、第二十条、第二十一条、第二十二条第（三）项至第（六）项、第二十三条、第二十四条、第三十三条规定的，按照《证券法》第一百九十八条、《证券投资基金法》第一百三十七条、《证券公司监督管理条例》第八十四条、《期货交易管理条例》第六十七条予以处理。"⟩,
+       .historicalText, "2020 年第一次修正文本第三十九条，处理依据未列《期货和衍生品法》。"⟩,
+       ⟨⟨⟨.pending "securities_futures_investor_suitability_measures" "证券期货投资者适当性管理办法",
+         "2020-10-30", ArticleId.ordinary 40, "0"⟩,
+       "第四十条 违反本办法第二十二条第（一）项至第（二）项、第二十六条、第二十七条规定的，按照《证券投资基金法》第一百三十五条、《证券公司监督管理条例》第八十三条、《期货交易管理条例》第六十六条予以处理。"⟩,
+       .historicalText, "2020 年第一次修正文本第四十条，处理依据未列《期货和衍生品法》。"⟩,
+       ⟨⟨⟨.pending "securities_futures_investor_suitability_measures" "证券期货投资者适当性管理办法",
+         "2020-10-30", ArticleId.ordinary 41, "0"⟩,
+       "第四十一条第（十）项：违反本办法第六条、第十八条至第二十四条、第二十六条、第二十七条、第三十三条规定，未构成《证券法》第一百九十八条，《证券投资基金法》第一百三十五条、第一百三十七条，《证券公司监督管理条例》第八十三条、第八十四条，《期货交易管理条例》第六十六条、第六十七条规定情形的。"⟩,
+       .historicalText, "2020 年第一次修正文本第四十一条第（十）项，处理依据未列《期货和衍生品法》。"⟩]
+     conclusion := "2020 与 2022 两个修正文本的第三十九、四十、四十一条第（十）项覆盖的义务条文和项次相同；2022 年文本在三条的处理依据中均增加《期货和衍生品法》第一百三十五条。第四十条在两个文本中均援引第二十二条第（一）项至第（二）项。"
+     scopeNote := "只逐版核对罚则条文覆盖与处理依据，不判断具体处罚幅度、责任主体或程序；如另有印制文本差异，保留原文交法学复核，不静默改字。"
+     assumptions := ["2020 版据证监会令第177号修正文本；2022 版据证监会令第202号修改决定及证监会规章库 2022 年修正合并文本。",
+       "两版第二十二条均按第（一）（二）项与第（三）至（六）项拆分，第四十一条第（十）项均写“第十八条至第二十四条”。",
+       "证监会令第202号附件 1.1 第 89 页影像经核对，第四十条为“第二十二条第（一）项至第（二）项”，未见“第二十三条”印文；该点不作为版本异文写入模型。"]
+     externalFacts := ["违规行为对应的义务条文编号、第二十二条具体项次及所适用的修正文本版别。"] },
+   fun
+     | .v2020 => penaltyCoverage2020
+     | .v2022 => penaltyCoverage2022⟩
 
 /-- 第二十二条六个款项被第三十九条、第四十条各分走一半，没有重叠。 -/
 theorem art22_items_split :
     art39Art22Items ++ art40Art22Items = [3, 4, 5, 6, 1, 2] ∧
       art40Art22Items.all (fun n => !art39Art22Items.contains n) = true := by
   unfold art39Art22Items art40Art22Items
+  decide
+
+/-- 两个修正文本的罚则覆盖条文清单与第二十二条项次拆分相同。 -/
+theorem penalty_articles_same_across_editions :
+    (penaltyRule.expected .v2020).art39Articles = (penaltyRule.expected .v2022).art39Articles ∧
+      (penaltyRule.expected .v2020).art39Art22Items = (penaltyRule.expected .v2022).art39Art22Items ∧
+        (penaltyRule.expected .v2020).art40Articles = (penaltyRule.expected .v2022).art40Articles ∧
+          (penaltyRule.expected .v2020).art40Art22Items = (penaltyRule.expected .v2022).art40Art22Items ∧
+            (penaltyRule.expected .v2020).art41ResidualArticles = (penaltyRule.expected .v2022).art41ResidualArticles ∧
+              (penaltyRule.expected .v2020).art41ItemisedArticles = (penaltyRule.expected .v2022).art41ItemisedArticles := by
+  decide
+
+/-- 2022 年文本在第三十九、四十、四十一条第（十）项均增加《期货和衍生品法》第一百三十五条，2020 年文本没有。 -/
+theorem penalty_2022_adds_futures_law :
+    (⟨.futuresAndDerivativesLaw, 135⟩ ∈ (penaltyRule.expected .v2022).art39Bases) ∧
+      (⟨.futuresAndDerivativesLaw, 135⟩ ∉ (penaltyRule.expected .v2020).art39Bases) ∧
+        (⟨.futuresAndDerivativesLaw, 135⟩ ∈ (penaltyRule.expected .v2022).art40Bases) ∧
+          (⟨.futuresAndDerivativesLaw, 135⟩ ∉ (penaltyRule.expected .v2020).art40Bases) ∧
+            (⟨.futuresAndDerivativesLaw, 135⟩ ∈ (penaltyRule.expected .v2022).art41Item10Bases) ∧
+              (⟨.futuresAndDerivativesLaw, 135⟩ ∉ (penaltyRule.expected .v2020).art41Item10Bases) := by
+  decide
+
+/-- 第四十条在两个修正文本中都援引第二十二条第（一）项至第（二）项。 -/
+theorem art40_cross_reference_stable :
+    (penaltyRule.expected .v2020).art40Art22Items = [1, 2] ∧
+      (penaltyRule.expected .v2022).art40Art22Items = [1, 2] := by
   decide
 
 /-- 第四十一条第（十）项的兜底清单正好等于第三十九条与第四十条点名条文的并集加上第二十二条。 -/
@@ -583,10 +751,12 @@ example : professional .individual { individualByAssets with status := some .iss
     true := by decide
 example : ordinary .individual individualByAssets = false := by decide
 example : ordinary .individual ⟨0, 0, 0, 0, 0, false, none⟩ = true := by decide
-example : converted .individual ⟨0, 3000000, 0, 1, 0, false, none⟩ ⟨true, true⟩ = true := by
+example : converted .individual ⟨0, 3000000, 0, 1, 0, false, none⟩ ⟨true, true, false⟩ = true := by
   decide
-example : converted .individual ⟨0, 2999999, 0, 1, 0, false, none⟩ ⟨true, true⟩ = false := by
+example : converted .individual ⟨0, 2999999, 0, 1, 0, false, none⟩ ⟨true, true, false⟩ = false := by
   decide
+example : converted .entity entityAtFloor ⟨true, true, true⟩ = false := by decide
+example : converted .entity convEntityWitness ⟨true, true, false⟩ = true := by decide
 example : catalogueFloor 4 2 = 4 := by decide
 example : verdict ⟨3, false, true, true, true, 3⟩ .recommend false false = .allowed := by decide
 example : verdict ⟨1, false, false, true, true, 3⟩ .request true true = .allowedAfterWarning := by
