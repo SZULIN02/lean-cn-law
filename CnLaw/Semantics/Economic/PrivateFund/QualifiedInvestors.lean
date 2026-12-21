@@ -93,9 +93,16 @@ inductive Kind where
     distinctValues := by decide
     complete := by decide }
 
-/-- 一名投资者在单只基金上的可核对事实。金额、净资产、金融资产、年均收入都由外部核实，
-模型不负责判断它们的真实性（第十六条至第十八条的问卷与承诺程序不在本模块内）。 -/
+/-- 匿名主体标识：同一主体在不同记录中保持相同，财务资料变化不改变身份。 -/
+@[legal_auxiliary "匿名主体标识，仅用于区分不同投资者，不承载财务或资格事实"]
+abbrev SubjectId := Nat
+
+/-- 一名投资者在单只基金上的身份标识与可核对事实。金额、净资产、金融资产、年均收入都由外部
+核实，模型不负责判断它们的真实性（第十六条至第十八条的问卷与承诺程序不在本模块内）。
+主体身份与财务事实分开：人数按 `subjectId` 统计，资格只看财务与身份字段。 -/
 @[legal_model] structure Investor where
+  /-- 匿名主体标识；同一主体不同财务记录共用同一标识。 -/
+  subjectId : SubjectId
   /-- 单位还是个人。 -/
   kind : Kind
   /-- 投资于单只私募基金的金额。 -/
@@ -145,56 +152,61 @@ theorem standards_exclusive (i : Investor) : ¬ (entityStandard i ∧ individual
 
 /-- 净资产充足的单位。 -/
 @[legal_auxiliary "构造净资产充足单位的测试辅助构造器"]
-def richEntity (amount : Nat) : Investor :=
-  { kind := Kind.entity, amount := amount, netWorth := 50000000
+def richEntity (subjectId : SubjectId) (amount : Nat) : Investor :=
+  { subjectId := subjectId, kind := Kind.entity, amount := amount, netWorth := 50000000
     finAssets := 0, income3yAvg := 0, deemed := none }
 
-/-- 给定金额、金融资产与年均收入的个人。 -/
-@[legal_auxiliary "按金额、金融资产与年均收入构造个人投资者的测试辅助构造器"]
-def person (amount finAssets income3yAvg : Nat) : Investor :=
-  { kind := Kind.individual, amount := amount, netWorth := 0
+/-- 给定匿名主体标识、金额、金融资产与年均收入的个人。 -/
+@[legal_auxiliary "按主体标识、金额、金融资产与年均收入构造个人投资者的测试辅助构造器"]
+def person (subjectId : SubjectId) (amount finAssets income3yAvg : Nat) : Investor :=
+  { subjectId := subjectId, kind := Kind.individual, amount := amount, netWorth := 0
     finAssets := finAssets, income3yAvg := income3yAvg, deemed := none }
 
 /-! ## 三、一百万元只是三要件之一 -/
 
+/-- 匿名主体标识不影响资格判定：同一财务事实换一个主体标识，法定合格结果不变。 -/
+theorem statutory_ignores_subject_id (i : Investor) (id : SubjectId) :
+    statutory { i with subjectId := id } ↔ statutory i :=
+  Iff.rfl
+
 /-- 认购九十九万九千九百九十九元：净资产五千万也不合格。 -/
-theorem subscription_999999_not_qualified : ¬ statutory (richEntity 999999) := by
+theorem subscription_999999_not_qualified : ¬ statutory (richEntity 1 999999) := by
   decide
 
 /-- 认购一百万元：同一单位合格。 -/
-theorem subscription_1000000_qualified : statutory (richEntity 1000000) := by
+theorem subscription_1000000_qualified : statutory (richEntity 1 1000000) := by
   decide
 
 /-- 一元之差就是合格与不合格的分界。 -/
 theorem one_yuan_cliff :
-    ¬ statutory (richEntity 999999) ∧ statutory (richEntity 1000000) := by
+    ¬ statutory (richEntity 1 999999) ∧ statutory (richEntity 1 1000000) := by
   decide
 
 /-- 个人走金融资产路径：三百万元达标。 -/
-theorem individual_asset_path : statutory (person 1000000 3000000 0) := by
+theorem individual_asset_path : statutory (person 1 1000000 3000000 0) := by
   decide
 
 /-- 金融资产差一元，但年均收入五十万元达标，仍然合格（两条路径是"或"）。 -/
-theorem individual_income_path : statutory (person 1000000 2999999 500000) := by
+theorem individual_income_path : statutory (person 1 1000000 2999999 500000) := by
   decide
 
 /-- 金融资产与收入都不达标：不合格。 -/
-theorem individual_neither_path : ¬ statutory (person 1000000 2999999 499999) := by
+theorem individual_neither_path : ¬ statutory (person 1 1000000 2999999 499999) := by
   decide
 
 /-- 金融资产一千万元，但只认购九十九万元：不合格。 -/
-theorem individual_amount_short : ¬ statutory (person 999999 10000000 1000000) := by
+theorem individual_amount_short : ¬ statutory (person 1 999999 10000000 1000000) := by
   decide
 
 /-- 名下房产五千万不计入金融资产：个人口径看金融资产，不看净资产。 -/
 theorem individual_net_worth_irrelevant :
-    ¬ statutory { kind := Kind.individual, amount := 1000000, netWorth := 50000000
+    ¬ statutory { subjectId := 1, kind := Kind.individual, amount := 1000000, netWorth := 50000000
                   finAssets := 2999999, income3yAvg := 499999, deemed := none } := by
   decide
 
 /-- 金融资产五千万但净资产差一元：单位口径只看净资产。 -/
 theorem entity_fin_assets_irrelevant :
-    ¬ statutory { kind := Kind.entity, amount := 1000000, netWorth := 9999999
+    ¬ statutory { subjectId := 1, kind := Kind.entity, amount := 1000000, netWorth := 9999999
                   finAssets := 50000000, income3yAvg := 0, deemed := none } := by
   decide
 
@@ -210,11 +222,11 @@ theorem avg3_lumpy : avg3 800000 200000 200000 = 400000 := by
 
 /-- 有一年收入八十万元（超过五十万），但三年年均只有四十万元：不合格。 -/
 theorem single_year_high_not_enough :
-    ¬ statutory (person 1000000 0 (avg3 800000 200000 200000)) := by
+    ¬ statutory (person 1 1000000 0 (avg3 800000 200000 200000)) := by
   decide
 
 /-- 三年收入六十万、五十万、四十万，年均恰好五十万元：合格。 -/
-theorem avg3_even_ok : statutory (person 1000000 0 (avg3 600000 500000 400000)) := by
+theorem avg3_even_ok : statutory (person 1 1000000 0 (avg3 600000 500000 400000)) := by
   decide
 
 /-! ## 五、二百人是单只基金口径 -/
@@ -329,17 +341,18 @@ theorem split_ten : splitShare 1000000 10 = 100000 := by
   decide
 
 /-- 拆份额救不了资格：金融资产五千万的人，只买十万元一份，仍不合格（第十八条第三款）。 -/
-theorem split_share_below_floor : ¬ statutory (person (splitShare 1000000 10) 50000000 0) := by
+theorem split_share_below_floor : ¬ statutory (person 1 (splitShare 1000000 10) 50000000 0) := by
   decide
 
-/-- 新增受让人名单按投资者事实去重后的计数：同一投资者重复出现只计一人。 -/
-@[legal_auxiliary "对受让人名单按投资者事实去重计数的辅助函数"]
+/-- 新增受让人名单按匿名主体标识去重后的计数：同一主体重复出现或资料变化只计一人。 -/
+@[legal_auxiliary "对受让人名单按匿名主体标识去重计数的辅助函数"]
 def uniqueCount : List Investor → Nat
   | [] => 0
-  | b :: rest => (if b ∈ rest then 0 else 1) + uniqueCount rest
+  | b :: rest =>
+      (if rest.any (fun c => c.subjectId == b.subjectId) then 0 else 1) + uniqueCount rest
 
-/-- 转让后人数：转让人完整退出（减一），再加上去重后的新增受让人人数。 -/
-@[legal_auxiliary "计算转让后投资者人数的算术辅助函数，转让人完整退出且新增受让人去重"]
+/-- 转让后人数：转让人完整退出（减一），再加上按匿名主体标识去重后的新增受让人人数。 -/
+@[legal_auxiliary "计算转让后投资者人数的算术辅助函数，转让人完整退出且新增受让人按主体标识去重"]
 def transferCount (n : Nat) (buyers : List Investor) : Nat :=
   n - 1 + uniqueCount buyers
 
@@ -389,46 +402,77 @@ theorem transfer_duplicate_buyer_count (n : Nat) (h : 1 ≤ n) (b : Investor) :
   simp
   exact Nat.sub_add_cancel h
 
-/-- 合伙型基金满五十人时，一名退出、两名不同合格受让人加入后变五十一人，转让不成立。 -/
+/-- 主体标识相同而财务资料变化，仍按同一主体只计一人。 -/
+theorem transfer_same_subject_changed_facts_count_once :
+    uniqueCount [person 1 1000000 3000000 0, person 1 1100000 5000000 0] = 1 ∧
+      transferCount 50 [person 1 1000000 3000000 0, person 1 1100000 5000000 0] = 50 := by
+  decide
+
+/-- 两名不同主体即使认购额、金融资产和收入完全相同，也按两人计数。 -/
+theorem distinct_subjects_same_financials_count_two :
+    uniqueCount [person 1 1000000 3000000 0, person 2 1000000 3000000 0] = 2 ∧
+      transferCount 50 [person 1 1000000 3000000 0, person 2 1000000 3000000 0] = 51 := by
+  decide
+
+/-- 合伙型基金满五十人时，一名退出、两名不同但财务资料完全相同的合格受让人加入，
+按两人计数后变五十一人，转让不成立。 -/
 theorem transfer_partnership_two_at_cap_not_ok :
     ¬ transferOK .limitedPartnership 50
-      [person 1000000 3000000 0, person 1100000 3000000 0] := by
+      [person 1 1000000 3000000 0, person 2 1100000 3000000 0] := by
+  decide
+
+/-- 两名不同主体财务资料完全相同的情形在上限二百人的契约型基金上则成立。 -/
+theorem transfer_distinct_same_financials_contractual_ok :
+    transferOK .contractual 50
+      [person 1 1000000 3000000 0, person 2 1000000 3000000 0] := by
   decide
 
 /-- 相同人数与受让人放在上限二百人的契约型基金上则成立。 -/
 theorem transfer_contractual_two_at_cap_ok :
     transferOK .contractual 50
-      [person 1000000 3000000 0, person 1100000 3000000 0] := by
+      [person 1 1000000 3000000 0, person 2 1100000 3000000 0] := by
   decide
 
-/-- 两名受让人中第一名合格、第二名不合格：即便人数未超限，转让也拒绝。 -/
+/-- 两名不同主体中第一名合格、第二名不合格：即便人数未超限，转让也拒绝。 -/
 theorem transfer_second_buyer_unqualified_rejected :
     ¬ transferOK .contractual 50
-      [person 1000000 3000000 0, person 500000 5000000 0] := by
+      [person 1 1000000 3000000 0, person 2 500000 5000000 0] := by
   decide
 
-/-- 同一名受让人重复出现按一人去重，五十人合伙型基金满员时一对一转让仍合规。 -/
+/-- 同一名受让人重复出现按主体标识只计一人，五十人合伙型基金一对一转让仍合规。 -/
 theorem transfer_duplicate_buyer_at_partnership_cap_ok :
     transferOK .limitedPartnership 50
-      [person 1000000 3000000 0, person 1000000 3000000 0] := by
+      [person 1 1000000 3000000 0, person 1 1000000 3000000 0] := by
+  decide
+
+/-- 同一主体资料变化仍只计一人，满员合伙型基金一对一转让仍合规。 -/
+theorem transfer_same_subject_changed_facts_partnership_ok :
+    transferOK .limitedPartnership 50
+      [person 1 1000000 3000000 0, person 1 1100000 5000000 0] := by
+  decide
+
+/-- 同一主体重复出现时，每条记录仍逐条核验资格；其中一条不合格即拒绝。 -/
+theorem transfer_duplicate_subject_unqualified_record_rejected :
+    ¬ transferOK .contractual 50
+      [person 1 1000000 3000000 0, person 1 500000 5000000 0] := by
   decide
 
 /-- 合格的受让人、契约型基金一对一转让：成立。 -/
 theorem transfer_ok_example :
-    transferOK .contractual 200 [person 1000000 3000000 0] := by
+    transferOK .contractual 200 [person 1 1000000 3000000 0] := by
   decide
 
 /-- 受让人只认购五十万元：即使人数不变，转让也不成立。 -/
 theorem transfer_below_floor_not_ok :
-    ¬ transferOK .contractual 200 [person 500000 5000000 0] := by
+    ¬ transferOK .contractual 200 [person 1 500000 5000000 0] := by
   decide
 
 /-! ## 八、视为合格投资者的两处解释空间 -/
 
 /-- 落入第十三条列举的投资者。 -/
-@[legal_auxiliary "构造第十三条列举投资者的测试辅助构造器"]
-def deemedInvestor (k : DeemedKind) (amount : Nat) : Investor :=
-  { kind := Kind.entity, amount := amount, netWorth := 0
+@[legal_auxiliary "按主体标识构造第十三条列举投资者的测试辅助构造器"]
+def deemedInvestor (subjectId : SubjectId) (k : DeemedKind) (amount : Nat) : Investor :=
+  { subjectId := subjectId, kind := Kind.entity, amount := amount, netWorth := 0
     finAssets := 0, income3yAvg := 0, deemed := some k }
 
 /-- 第十三条第二款明文豁免穿透核查与合并计算人数的三类。 -/
@@ -514,13 +558,13 @@ instance qualifiedBDecidable (i : Investor) : Decidable (qualifiedB i) := by
 
 /-- 管理人从业人员认购一百万元：按法定口径仍不具备合格投资者资格，十五人一对一转让被拒。 -/
 theorem deemed_transfer_statutory_rejected :
-    ¬ transferOK .contractual 15 [deemedInvestor DeemedKind.managerAndStaff 1000000] := by
+    ¬ transferOK .contractual 15 [deemedInvestor 1 DeemedKind.managerAndStaff 1000000] := by
   decide
 
 /-- 同一视为合格投资者事实在两种读法下均可作为受让人通过十五人一对一转让。 -/
 theorem deemed_transfer_readings_accept :
-    transferOKA .contractual 15 [deemedInvestor DeemedKind.managerAndStaff 1000000] ∧
-      transferOKB .contractual 15 [deemedInvestor DeemedKind.managerAndStaff 1000000] := by
+    transferOKA .contractual 15 [deemedInvestor 1 DeemedKind.managerAndStaff 1000000] ∧
+      transferOKB .contractual 15 [deemedInvestor 1 DeemedKind.managerAndStaff 1000000] := by
   decide
 
 /-- 综合入口输入：单名投资者事实、组织形式、转让前人数、受让人名单、穿透汇集人数与是否穿透、
@@ -532,7 +576,7 @@ theorem deemed_transfer_readings_accept :
   form : FundForm
   /-- 转让前投资者人数。 -/
   investorCount : Nat
-  /-- 新增受让人名单，按投资者事实去重。 -/
+  /-- 新增受让人名单，按匿名主体标识去重，每条记录仍逐名核验资格。 -/
   transferees : List Investor
   /-- 非法人载体汇集的最终投资者人数。 -/
   pooledMembers : Nat
@@ -594,23 +638,23 @@ theorem deemed_transfer_readings_accept :
        ⟨⟨⟨.registered "cn_03_018", "2015-04-24", ArticleId.ordinary 87, "1"⟩,
        "第八十七条 非公开募集的基金应当向合格投资者募集，合格投资者累计不得超过二百人。"⟩,
        .relatedProvision, "证券投资基金法第八十七条规定契约型基金合格投资者累计不得超过二百人并授权具体标准。"⟩]
-     conclusion := "合格投资者须同时满足单只基金认购金额不低于一百万元及单位净资产一千万元，或个人金融资产三百万元或最近三年年均收入五十万元；人数上限依组织形式分别为契约型二百人、有限合伙型与有限责任公司型五十人；第十三条四类主体视为合格投资者，其是否仍受金额要件约束及第（三）项是否穿透存在两种并列读法；转让按组织形式、去重后的新增受让人名单及三种资格口径分别核验。"
+     conclusion := "合格投资者须同时满足单只基金认购金额不低于一百万元及单位净资产一千万元，或个人金融资产三百万元或最近三年年均收入五十万元；人数上限依组织形式分别为契约型二百人、有限合伙型与有限责任公司型五十人；第十三条四类主体视为合格投资者，其是否仍受金额要件约束及第（三）项是否穿透存在两种并列读法；转让按组织形式、按匿名主体标识去重后的新增受让人名单及三种资格口径分别核验。"
      scopeNote := "只核验金额、资产收入门槛、人数上限、逐名受让人资格、穿透计数、转让后人数与豁免类别，不判断风险测评问卷、备案、托管、代持或罚则。"
      assumptions := ["金额、净资产、金融资产与年均收入均由外部核实，模型只作整数比较。",
        "第十三条第一款视为合格投资者是否一并免除金额要件有两种文义读法，模型并列保留且展示分歧实例。",
        "第十三条第二款仅明文豁免第（一）（二）（四）项的穿透核查；第（三）项是否具有可穿透结构留待解释。",
-       "转让按一名转让人完整退出计算人数；受让人名单按投资者事实去重，视作新增投资者，受让人是否已属原有其他投资者由外部核实。",
+       "转让按一名转让人完整退出计算人数；受让人名单按稳定的匿名主体标识去重，同一主体资料变化仍只计一人，每条记录仍逐条核验资格；受让人视作新增投资者，是否已属原有其他投资者由外部核实。",
        "组织形式人数上限：契约型二百人，有限合伙型与有限责任公司型各五十人；转让后人数不得超过该上限。"]
-     externalFacts := ["投资者身份与单只基金认购金额、净资产、金融资产、最近三年年均收入、是否属于第十三条列举；基金组织形式、转让前人数与新增受让人名单、非法人载体汇集人数与是否穿透、豁免类别。"] },
+     externalFacts := ["投资者匿名主体标识、单位或个人身份与单只基金认购金额、净资产、金融资产、最近三年年均收入、是否属于第十三条列举；基金组织形式、转让前人数与新增受让人名单、非法人载体汇集人数与是否穿透、豁免类别。"] },
    assessQualified⟩
 
 /-- 合伙型基金满员且两名不同合格受让人加入的综合入口测试案例。 -/
 @[legal_auxiliary "构造合伙型满员转让案例的测试辅助构造器"]
 def partnershipTransferCase : QualifiedCase :=
-  { investor := person 1000000 3000000 0
+  { investor := person 1 1000000 3000000 0
     form := FundForm.limitedPartnership
     investorCount := 50
-    transferees := [person 1000000 3000000 0, person 1100000 3000000 0]
+    transferees := [person 1 1000000 3000000 0, person 2 1100000 3000000 0]
     pooledMembers := 50
     penetrate := true
     exemptionKind := DeemedKind.managerAndStaff }
@@ -620,15 +664,15 @@ def partnershipTransferCase : QualifiedCase :=
 def secondBuyerBadCase : QualifiedCase :=
   { partnershipTransferCase with
     form := FundForm.contractual
-    transferees := [person 1000000 3000000 0, person 500000 5000000 0] }
+    transferees := [person 1 1000000 3000000 0, person 2 500000 5000000 0] }
 
 /-- 管理人从业人员认购一百万元、十五人一对一转让的综合入口测试案例。 -/
 @[legal_auxiliary "构造视为合格投资者转让案例的测试辅助构造器"]
 def deemedTransferCase : QualifiedCase :=
-  { investor := deemedInvestor DeemedKind.managerAndStaff 1000000
+  { investor := deemedInvestor 1 DeemedKind.managerAndStaff 1000000
     form := FundForm.contractual
     investorCount := 15
-    transferees := [deemedInvestor DeemedKind.managerAndStaff 1000000]
+    transferees := [deemedInvestor 1 DeemedKind.managerAndStaff 1000000]
     pooledMembers := 1
     penetrate := false
     exemptionKind := DeemedKind.managerAndStaff }
@@ -660,8 +704,8 @@ theorem qualified_entry_form_and_penetration_inputs :
 
 /-- 分歧实例：管理人从业人员认购五十万元。读法 B 合格，读法 A 不合格。 -/
 theorem deemed_amount_readings_diverge :
-    qualifiedB (deemedInvestor DeemedKind.managerAndStaff 500000) ∧
-      ¬ qualifiedA (deemedInvestor DeemedKind.managerAndStaff 500000) := by
+    qualifiedB (deemedInvestor 1 DeemedKind.managerAndStaff 500000) ∧
+      ¬ qualifiedA (deemedInvestor 1 DeemedKind.managerAndStaff 500000) := by
   refine ⟨trivial, ?_⟩
   intro h
   have h' : 1000000 ≤ 500000 := h
