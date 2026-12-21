@@ -702,7 +702,7 @@ theorem qualified_entry_form_and_penetration_inputs :
       (qualifiedRule.expected { partnershipTransferCase with penetrate := false }).pooledInvestors = 1 := by
   decide
 
-/-- 分歧实例：管理人从业人员认购五十万元。读法 B 合格，读法 A 不合格。 -/
+/-- 解释差异示例：管理人从业人员认购五十万元。读法 B 合格，读法 A 不合格。两种读法均为条文解释空间，不构成合规或者违法结论，不作为立法漏洞入库。 -/
 theorem deemed_amount_readings_diverge :
     qualifiedB (deemedInvestor 1 DeemedKind.managerAndStaff 500000) ∧
       ¬ qualifiedA (deemedInvestor 1 DeemedKind.managerAndStaff 500000) := by

@@ -11,35 +11,35 @@
     }
   },
   "summary": {
-    "total_deduplicated": 738,
+    "total_deduplicated": 737,
     "confirmed_total": 16,
     "confirmed_by_taxonomy": {
       "legislativeDefect": 4,
       "interpretiveGap": 7,
       "constructiveLeave": 5
     },
-    "candidate_to_review_total": 722,
-    "candidate_with_lean_proof": 512,
+    "candidate_to_review_total": 721,
+    "candidate_with_lean_proof": 511,
     "candidate_doctrinal_only": 210,
-    "total_with_lean_proof": 528,
+    "total_with_lean_proof": 527,
     "review_progress_pct": 2.17,
     "raw_channel_counts": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 36,
       "national_static_300": 137,
-      "deep_semantics_exposed": 50,
+      "deep_semantics_exposed": 49,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
-    "raw_total_before_dedup": 813,
+    "raw_total_before_dedup": 812,
     "deduplicated_merged_count": 75,
     "channel_dedup_presence": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 32,
       "national_static_300": 134,
-      "deep_semantics_exposed": 44,
+      "deep_semantics_exposed": 43,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
@@ -49,8 +49,8 @@
     "admin_regs_z3_proved_raw": 95,
     "ji_static_proved_raw": 71,
     "ji_static_mechanical_raw": 9,
-    "deep_semantics_exposed_scanned": 50,
-    "deep_semantics_exposed_new_unique": 22
+    "deep_semantics_exposed_scanned": 49,
+    "deep_semantics_exposed_new_unique": 21
   },
   "by_department": [
     {
@@ -107,10 +107,10 @@
       "slug": "economic",
       "issue_number": 445,
       "issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
-      "total": 167,
+      "total": 166,
       "confirmed": 2,
-      "candidate_to_review": 165,
-      "candidate_with_lean_proof": 120,
+      "candidate_to_review": 164,
+      "candidate_with_lean_proof": 119,
       "candidate_doctrinal_only": 45
     },
     {
@@ -15042,56 +15042,6 @@
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E8%88%B9%E8%88%B6%E5%90%A8%E7%A8%8E%E6%B3%95%E3%80%8B%E7%AC%AC4%E6%9D%A1%E3%80%81%E7%AC%AC9%E6%9D%A1%20%28eb896b5298ab%29",
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/NationalAudit/Economic.lean"
-    },
-    {
-      "id": "deep_semantics_exposed:81b613f7ae18",
-      "primary_id": "81b613f7ae18",
-      "review_bucket": "candidate_to_review",
-      "taxonomy": null,
-      "law": "证券投资基金法",
-      "articles": [
-        11,
-        12,
-        13,
-        18,
-        42,
-        61,
-        87
-      ],
-      "citation_zh": "《证券投资基金法》第11条、第12条、第13条、第18条、第42条、第61条、第87条",
-      "department": "经济法",
-      "department_en": "Economic Law",
-      "topic_class": "obligation_or_ambiguity_gap",
-      "topic_label_zh": "权利义务、解释口径或救济空白",
-      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
-      "priority": "high",
-      "title_zh": "分歧实例：管理人从业人员认购五十万元",
-      "summary_zh": "分歧实例：管理人从业人员认购五十万元。读法 B 合格，读法 A 不合格。",
-      "summary_en": "",
-      "counterexample_zh": "",
-      "quote": "",
-      "official_url": "",
-      "has_lean_proof": true,
-      "lean_file": "CnLaw/Semantics/Economic/PrivateFund/QualifiedInvestors.lean",
-      "lean_files": [
-        "CnLaw/Semantics/Economic/PrivateFund/QualifiedInvestors.lean"
-      ],
-      "lean_theorems": [
-        "CnLaw.Semantics.PrivateFund.deemed_amount_readings_diverge"
-      ],
-      "source_channels": [
-        "deep_semantics_exposed"
-      ],
-      "source_ids": [
-        {
-          "channel": "deep_semantics_exposed",
-          "id": "81b613f7ae18"
-        }
-      ],
-      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
-      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
-      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E6%B3%95%E3%80%8B%E7%AC%AC11%E6%9D%A1%E3%80%81%E7%AC%AC12%E6%9D%A1%E3%80%81%E7%AC%AC13%E6%9D%A1%E3%80%81%E7%AC%AC18%E6%9D%A1%E3%80%81%E7%AC%AC42%E6%9D%A1%E3%80%81%E7%AC%AC61%E6%9D%A1%E3%80%81%E7%AC%AC87%E6%9D%A1%20%2881b613f7ae18%29",
-      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Economic/PrivateFund/QualifiedInvestors.lean"
     },
     {
       "id": "national_semantic_300:7245bf6bdbe8",
