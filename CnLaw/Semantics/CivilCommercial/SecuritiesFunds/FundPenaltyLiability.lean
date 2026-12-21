@@ -174,6 +174,30 @@ theorem article130_complete_iff (o : Article130Outcome) :
 theorem article130_not_for_manager_entity :
     article130AppliesTo ⟨false⟩ = false := rfl
 
+/-- 第 130 条主体判断对任意输入返回真，当且仅当该主体是责任人员。 -/
+theorem article130_applies_iff (s : Article130Subject) :
+    article130AppliesTo s = true ↔ s.isResponsiblePerson = true := by
+  rcases s with ⟨isResponsiblePerson⟩
+  cases isResponsiblePerson <;> simp [article130AppliesTo]
+
+/-- 第 129 条两档罚款的四个法定数值边界。 -/
+theorem fine_band_constants :
+    entityFineFloor = 10_000_000 ∧ entityFineCeiling = 100_000_000 ∧
+      personFineFloor = 3_000_000 ∧ personFineCeiling = 30_000_000 := by
+  decide
+
+/-- 单位罚款区间对任意分值成立，当且仅当分值落在法定十万元至一百万元之间。 -/
+theorem entity_fine_band_iff (fen : Nat) :
+    withinEntityFineBand fen = true ↔ 10_000_000 ≤ fen ∧ fen ≤ 100_000_000 := by
+  unfold withinEntityFineBand entityFineFloor entityFineCeiling
+  simp only [decide_eq_true_eq]
+
+/-- 责任人员罚款区间对任意分值成立，当且仅当分值落在法定三万元至三十万元之间。 -/
+theorem person_fine_band_iff (fen : Nat) :
+    withinPersonFineBand fen = true ↔ 3_000_000 ≤ fen ∧ fen ≤ 30_000_000 := by
+  unfold withinPersonFineBand personFineFloor personFineCeiling
+  simp only [decide_eq_true_eq]
+
 /-- 单位罚款区间含两端。 -/
 theorem fine_band_includes_lower_bound : withinEntityFineBand 10_000_000 = true := by decide
 
