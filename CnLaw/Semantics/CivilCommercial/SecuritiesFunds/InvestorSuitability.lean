@@ -3,7 +3,7 @@ import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Interpretation
 
 /-!
-# 证券期货投资者适当性：分类、类别转化与不匹配销售的三个出口
+# 证券期货投资者适当性：分类、类别转化与不匹配销售的出口边界
 
 《证券期货投资者适当性管理办法》（证监会令第 130 号，2017-07-01 施行；经证监会令第 177 号、
 第 202 号两次修正）第七条至第十三条、第十五条至第二十二条、第三十六条第二款、第三十九条至
@@ -12,15 +12,17 @@ import CnLaw.Kernel.Interpretation
 1. 普通投资者与专业投资者是按第八条数值条件互补划分的，"专业"不看身份就看数字，
    而两套数值口径（法人及其他组织 / 自然人）互不借用；
 2. 类别转化是单向不对称的：专业转普通只要书面告知，普通转专业要申请、要评估、还要经营机构
-   同意；并且第八条第（一）至（三）项的专业投资者既不能按第十一条第二款选择转普通，
-   也不适用第十一条第三款的转化申请；
+   同意；仅凭第八条第（一）至（三）项身份而不满足第（四）（五）项数值条件的专业投资者不能
+   按第十一条第二款选择转普通，但身份与第（四）（五）项数值条件同时满足的重叠输入保留，
+   仍可依第（四）（五）项书面告知降级；仅凭身份者也不适用第十一条第三款的转化申请；
 3. 自然人"从业资格"这一支只补投资经历、不补资产收入，而第十一条第三款没有这一支，
    所以靠注册会计师、律师身份进来的专业投资者，反而不满足转化申请的年限要件；
 4. 第三十六条第二款的名录等级是下限，机构自评低于名录等级会把"必须先警示"看成"可以直接卖"；
 5. 第十九条、第二十二条第（一）（三）（五）项把不匹配销售切成"可以卖 / 警示后可以卖 / 禁止"
-   三个出口，其中主动推介与投资者主动要求走不同出口，准入不达标与最低类别投资者没有出口。
+   不匹配销售区分特定禁止、第十九条完整程序后的法定许可，以及仅未命中特定禁令但尚无许可
+   的边界；主动推介与投资者主动要求走不同出口，准入不达标与最低类别投资者没有出口。
 
-版本提示：分类与销售规则在 2017 年公布、2020 年第一次修正（证监会令第 177 号）和
+版本提示：分类与销售规则在 2016 年公布、2020 年第一次修正（证监会令第 177 号）和
 2022 年第二次修正（证监会令第 202 号）文本中相同；罚则模型逐版登记 2020 与 2022 两个文本。
 第 202 号令（2022-08-12）修改第一条、第二条第二款、第三十八条至第四十条、第四十一条第（十）项，
 其中本模块建模的第三十九、四十、四十一条第（十）项在 2022 年文本中均增加了《期货和衍生品法》
@@ -251,8 +253,13 @@ theorem status_only_not_numeric : numericProfessional .entity licensedPro = fals
 /-! ## 四、第十一条至第十二条：类别转化的不对称 -/
 
 /-- 第十一条第二款：符合第八条第（四）（五）项的专业投资者可以书面告知转为普通投资者。
-条文只点这两项，身份型专业投资者不在其中。 -/
+判断标准只是第（四）（五）项数值条件是否满足；仅凭第（一）至（三）项身份且不满足数值条件
+者不在其中，但身份与数值条件同时满足的重叠输入仍可依第（四）（五）项降级。 -/
 @[legal_model] def canDowngrade (k : Kind) (i : Investor) : Bool := numericProfessional k i
+
+/-- 降级资格只取决于第（四）（五）项数值条件，不因身份标记而扩张或剥夺重叠输入。 -/
+theorem canDowngrade_iff_numeric (k : Kind) (i : Investor) :
+    canDowngrade k i = true ↔ numericProfessional k i = true := Iff.rfl
 
 /-- 第十一条第二款的转化：只有书面告知，条文没有给经营机构同意权。 -/
 @[legal_model] def downgraded (k : Kind) (i : Investor) (notice : Bool) : Bool := canDowngrade k i && notice
@@ -370,11 +377,17 @@ theorem conversion_asymmetric :
           converted .entity convEntityWitness ⟨true, true, false⟩ = true := by
   decide
 
-/-- 第（一）项金融机构不能按第十一条第二款选择成为普通投资者。 -/
+/-- 仅凭第（一）项金融机构身份、数值条件不满足者，不能按第十一条第二款选择成为普通投资者。 -/
 theorem institutional_cannot_choose_ordinary :
     canDowngrade .entity licensedPro = false := by decide
 
-/-- 它也不满足第十一条第三款"普通投资者"这一前提。 -/
+/-- 重叠输入：既具备金融机构身份又达到第（四）项数值门槛的法人，仍可依第（四）项书面告知降级。 -/
+theorem status_and_numeric_can_downgrade :
+    canDowngrade .entity { entityAtFloor with status := some .licensedInstitution } = true ∧
+      downgraded .entity { entityAtFloor with status := some .licensedInstitution } true = true := by
+  decide
+
+/-- 仅凭身份者不满足普通身份前提，不能走第十一条第三款升级申请。 -/
 theorem professional_cannot_apply_upgrade : ordinary .entity licensedPro = false := by decide
 
 /-! ## 五、第三十六条第二款：名录等级是下限 -/
@@ -414,7 +427,7 @@ theorem exceeds_iff (s : Sale) : exceeds s = true ↔ s.capacity < s.level := by
 theorem matched_iff (s : Sale) : exceeds s = false ↔ s.level ≤ s.capacity := by
   simp [exceeds]
 
-/-! ## 六、第十九条与第二十二条：不匹配销售的三个出口 -/
+/-! ## 六、第十九条与第二十二条：不匹配销售的出口与边界 -/
 
 /-- 销售情形：经营机构主动推介，或者投资者主动要求。 -/
 @[legal_auxiliary "将主动推介与投资者主动要求区分为两个销售渠道输入的枚举编码，具体出口由 verdict 承担"]
@@ -425,25 +438,42 @@ inductive Channel where
   | request
   deriving DecidableEq, Repr
 
-/-- 结论三个出口：可以直接卖、经特别书面风险警示后可以卖、禁止。 -/
-@[legal_auxiliary "不匹配销售核验结果的三值出口编码，具体规则由 verdict 模型承担"]
+/-- 结论四个出口：匹配范围内可售、经第十九条完整程序后可以卖、禁止，以及仅未命中特定禁令但
+尚未取得法定许可（不得表述为可直接销售）。 -/
+@[legal_auxiliary "不匹配销售核验结果的四值出口编码，具体规则由 verdict 模型承担"]
 inductive Verdict where
   | allowed
   | allowedAfterWarning
   | forbidden
+  | noSpecificProhibition
+  deriving DecidableEq, Repr
+
+/-- 第十九条投资者主动要求的完整程序状态。先行告知先于投资者主动要求，特别书面警示在确认
+不属于最低类别之后、投资者坚持购买之前；三者分别记录，不由模型猜测。 -/
+@[legal_model] structure RequestProcedure where
+  /-- 第十九条先行告知：经营机构已告知投资者不适合购买相关产品或者接受相关服务。 -/
+  priorNotice : Bool
+  /-- 第十九条特别书面风险警示：就风险高于承受能力作出特别书面风险警示。 -/
+  specialWrittenWarning : Bool
+  /-- 投资者在特别书面警示后仍坚持购买。 -/
+  insisted : Bool
   deriving DecidableEq, Repr
 
 /-- 第二十二条第（一）项的准入要求、第（三）项的主动推介、第（五）项的最低类别，
-以及第十九条的特别程序。`warning` 是第十九条的特别书面风险警示，`insisted` 是投资者仍坚持购买。 -/
-@[legal_model] def verdict (s : Sale) (c : Channel) (warning insisted : Bool) : Verdict :=
+以及第十九条的完整程序。`p.priorNotice` 是先行告知不适合，`p.specialWrittenWarning` 是
+特别书面风险警示，`p.insisted` 是仍坚持购买。风险等级超标时，只有投资者主动要求且三项
+程序状态全部满足才走第十九条出口；其余未命中第二十二条特定禁令的情形单列为
+`.noSpecificProhibition`，不冒充法定许可。 -/
+@[legal_model] def verdict (s : Sale) (c : Channel) (p : RequestProcedure) : Verdict :=
   if !s.admitted then .forbidden
   else if !exceeds s then
     (if (c == .recommend) && s.ordinary && !s.objective then .forbidden else .allowed)
   else if (c == .recommend) && s.ordinary then .forbidden
   else if s.lowest then .forbidden
-  else if (c == .request) && warning && insisted then .allowedAfterWarning
-  else if c == .recommend then .allowed
-  else .forbidden
+  else if c == .request then
+    if p.priorNotice && p.specialWrittenWarning && p.insisted then .allowedAfterWarning
+    else .noSpecificProhibition
+  else .noSpecificProhibition
 
 /-- 投资者分类与类别转化综合解释模型：覆盖专业/普通二分、两套数值口径、降级与升级条件及转换结果。
 申请、同意与书面告知由调用方按实际状态传入，模型不写死。 -/
@@ -458,10 +488,10 @@ inductive Verdict where
          "2017-07-01", ArticleId.ordinary 10, "0"⟩,
        "第十条 专业投资者之外的投资者为普通投资者。\n经营机构应当按照有效维护投资者合法权益的要求，综合考虑收入来源、资产状况、债务、投资知识和经验、风险偏好、诚信状况等因素，确定普通投资者的风险承受能力，对其进行细化分类和管理。"⟩,
        .relatedProvision, "第十条把专业投资者之外的投资者界定为普通投资者，两类互补。"⟩]
-     conclusion := "专业投资者包括第八条第（一）至（三）项身份型与第（四）（五）项数值型，数值口径按法人或其他组织与自然人分别适用；第十条把其余投资者划为普通投资者；类别转化中只有数值型专业投资者可书面告知降级，普通投资者升格须同时具备普通身份、第十一条第三款数值门槛、书面申请与经营机构同意，原本已是专业投资者的不能计为完成升级。"
+     conclusion := "专业投资者包括第八条第（一）至（三）项身份型与第（四）（五）项数值型，数值口径按法人或其他组织与自然人分别适用；第十条把其余投资者划为普通投资者；类别转化中，仅凭身份而不满足第（四）（五）项数值条件者不可书面告知降级，同时满足第（四）（五）项数值条件的重叠输入可以书面告知降级；普通投资者升格须同时具备普通身份、第十一条第三款数值门槛、书面申请与经营机构同意，原本已是专业投资者的不能计为完成升级。"
      scopeNote := "只核验分类、类别转化及转化申请条件，不展开风险测评问卷、录音录像、适当性匹配意见或处罚幅度。"
      assumptions := ["金额、收入与投资经历年限均由外部核实，经历按完整年计。",
-       "第八条身份型专业投资者不看数值；第十一条第二款降级只适用于第（四）（五）项数值型专业投资者。",
+       "第八条身份型专业投资者不看数值；第十一条第二款降级按第（四）（五）项数值条件判断，仅凭身份而不满足数值条件者不适用，身份与数值条件同时满足的重叠输入保留可降级。",
        "第十一条第三款转化申请未列从业资格一支，仅以投资经历或金融相关工作经历年限判断。",
        "申请、机构同意与降级书面告知均为外部传入的实际状态，不把数值达标当作完成转化。"]
      externalFacts := ["投资者身份类型、净资产、金融资产、最近三年年均收入、投资经历年数、金融工作经历年数、是否高管或持证专业人士、是否属于第八条第（一）至（三）项身份，以及类别转化的申请、机构同意与书面告知状态。"] },
@@ -472,7 +502,7 @@ inductive Verdict where
 
 /-- 不匹配销售与名录下限综合解释模型：覆盖风险比较、名录下限与三个销售出口。 -/
 @[legal_model] def saleRule :
-    LegalModel (Sale → Channel → Bool → Bool → Verdict × Nat × Bool) :=
+    LegalModel (Sale → Channel → RequestProcedure → Verdict × Nat × Bool) :=
   ⟨{ source := ⟨⟨.pending "securities_futures_investor_suitability_measures" "证券期货投资者适当性管理办法",
          "2017-07-01", ArticleId.ordinary 22, "0"⟩,
        "第二十二条 禁止经营机构进行下列销售产品或者提供服务的活动：\n（一）向不符合准入要求的投资者销售产品或者提供服务；\n（二）向投资者就不确定事项提供确定性的判断，或者告知投资者有可能使其误认为具有确定性的意见；\n（三）向普通投资者主动推介风险等级高于其风险承受能力的产品或者服务；\n（四）向普通投资者主动推介不符合其投资目标的产品或者服务；\n（五）向风险承受能力最低类别的投资者销售或者提供风险等级高于其风险承受能力的产品或者服务；\n（六）其他违背适当性要求，损害投资者合法权益的行为。"⟩
@@ -480,68 +510,101 @@ inductive Verdict where
      supporting := [⟨⟨⟨.pending "securities_futures_investor_suitability_measures" "证券期货投资者适当性管理办法",
          "2017-07-01", ArticleId.ordinary 19, "0"⟩,
        "第十九条 经营机构告知投资者不适合购买相关产品或者接受相关服务后，投资者主动要求购买风险等级高于其风险承受能力的产品或者接受相关服务的，经营机构在确认其不属于风险承受能力最低类别的投资者后，应当就产品或者服务风险高于其承受能力进行特别的书面风险警示，投资者仍坚持购买的，可以向其销售相关产品或者提供相关服务。"⟩,
-       .relatedProvision, "第十九条为投资者主动要求时规定特别书面风险警示与坚持购买两个前提。"⟩,
+       .relatedProvision, "第十九条要求先行告知不适合、确认不属于最低类别、特别书面风险警示与仍坚持购买，依次作为投资者主动要求出口的程序前提。"⟩,
        ⟨⟨⟨.pending "securities_futures_investor_suitability_measures" "证券期货投资者适当性管理办法",
          "2017-07-01", ArticleId.ordinary 36, "2"⟩,
        "经营机构评估相关产品或者服务的风险等级不得低于名录规定的风险等级。"⟩,
        .relatedProvision, "第三十六条第二款末句规定名录等级是风险等级评估的下限。"⟩]
-     conclusion := "风险等级高于投资者承受能力时，普通投资者被主动推介、属于最低类别投资者或不符合准入要求的销售禁止；仅投资者主动要求、经营机构已作特别书面风险警示且投资者仍坚持购买且不属于最低类别时可以销售；名录等级构成评估等级下限。"
-     scopeNote := "只核验销售渠道、风险等级匹配与三个出口，不判断风险测评程序、告知留痕或处罚幅度。"
+     conclusion := "风险等级高于投资者承受能力时，普通投资者被主动推介、属于最低类别投资者或不符合准入要求的销售禁止；仅投资者主动要求、经营机构先行告知不适合、确认不属于最低类别、作出特别书面风险警示且投资者仍坚持购买时，才走第十九条出口；向专业投资者主动推介超标产品或其他未走完第十九条程序的情形只表示未命中第二十二条特定禁令，不表示取得可直接销售的法定许可；名录等级构成评估等级下限。"
+     scopeNote := "只核验销售渠道、风险等级匹配、特定禁止与第十九条程序出口，不判断风险测评程序、告知留痕、其他法律义务或处罚幅度。"
      assumptions := ["风险承受能力与产品风险等级均以整数刻度表示，等级越高风险越高。",
        "最低类别投资者的认定由行业协会名录与经营机构确认，模型只接收布尔标记。",
-       "第十九条特别程序不适用于不满足第十四条准入要求或属于风险承受能力最低类别的投资者。"]
-     externalFacts := ["投资者承受能力等级、是否最低类别、是否普通投资者、准入要求是否满足、投资目标是否匹配、产品风险等级与销售渠道。"] },
-   fun s c w ins => (verdict s c w ins, catalogueFloor s.level 0, exceeds s)⟩
+       "第十九条先行告知、特别书面风险警示与坚持购买状态由外部按实际顺序传入，先行告知先于投资者主动要求；缺任一状态不能走 allowedAfterWarning 出口。",
+       "不满足第十四条准入要求或属于风险承受能力最低类别的投资者不适用第十九条出口。"]
+     externalFacts := ["投资者承受能力等级、是否最低类别、是否普通投资者、准入要求是否满足、投资目标是否匹配、产品风险等级、销售渠道及第十九条先行告知、特别书面警示、坚持购买状态。"] },
+   fun s c p => (verdict s c p, catalogueFloor s.level 0, exceeds s)⟩
+
+/-- 综合入口与独立判定入口使用同一 `verdict`。 -/
+theorem saleRule_matches_verdict (s : Sale) (c : Channel) (p : RequestProcedure) :
+    (saleRule.expected s c p).1 = verdict s c p := rfl
 
 /-- 第二十二条第（一）项没有例外：准入不达标，警示与坚持都不改变结论。 -/
-theorem admission_blocks (s : Sale) (c : Channel) (w i : Bool) (h : s.admitted = false) :
-    verdict s c w i = .forbidden := by
+theorem admission_blocks (s : Sale) (c : Channel) (p : RequestProcedure)
+    (h : s.admitted = false) : verdict s c p = .forbidden := by
   simp [verdict, h]
 
 /-- 第二十二条第（五）项没有例外：最低类别投资者，风险等级高于承受能力即禁止，
 第十九条的特别程序救不回来。 -/
-theorem lowest_blocks (s : Sale) (c : Channel) (w i : Bool)
+theorem lowest_blocks (s : Sale) (c : Channel) (p : RequestProcedure)
     (hadm : s.admitted = true) (hx : exceeds s = true) (hl : s.lowest = true) :
-    verdict s c w i = .forbidden := by
+    verdict s c p = .forbidden := by
   cases hc : c
   · simp [verdict, hadm, hx, hl]
   · simp [verdict, hadm, hx, hl]
 
-/-- 同一人、同一产品：主动推介禁止，投资者主动要求且经警示坚持则可以卖。 -/
+/-- 同一人、同一产品：主动推介禁止，即使程序状态齐全也不能走第十九条；投资者主动要求且
+先行告知、特别书面警示、仍坚持购买三项齐全时才可走警示后销售出口。 -/
 theorem recommend_forbidden_request_saved :
-    verdict ⟨2, false, true, true, true, 3⟩ .recommend true true = .forbidden ∧
-      verdict ⟨2, false, true, true, true, 3⟩ .request true true = .allowedAfterWarning := by
+    verdict ⟨2, false, true, true, true, 3⟩ .recommend ⟨true, true, true⟩ = .forbidden ∧
+      verdict ⟨2, false, true, true, true, 3⟩ .request ⟨true, true, true⟩ =
+        .allowedAfterWarning := by
   decide
 
 /-- 只看第十九条会以为"主动要求就能买"，最低类别是它的例外。 -/
 theorem lowest_never_saved :
-    verdict ⟨2, true, true, true, true, 3⟩ .request true true = .forbidden := by decide
+    verdict ⟨2, true, true, true, true, 3⟩ .request ⟨true, true, true⟩ = .forbidden := by decide
 
-/-- 主动要求但没有特别书面警示，仍然不构成第十九条的出口。 -/
+/-- 缺少先行告知不适合，即使有特别书面警示且投资者坚持，也不能走第十九条出口。 -/
+theorem request_without_prior_notice :
+    verdict ⟨2, false, true, true, true, 3⟩ .request ⟨false, true, true⟩ =
+        .noSpecificProhibition ∧
+      verdict ⟨2, false, true, true, true, 3⟩ .request ⟨false, true, true⟩ ≠
+        .allowedAfterWarning := by
+  decide
+
+/-- 主动要求且有先行告知，但没有特别书面风险警示，不能走第十九条出口。 -/
 theorem request_without_warning :
-    verdict ⟨2, false, true, true, true, 3⟩ .request false true = .forbidden := by decide
+    verdict ⟨2, false, true, true, true, 3⟩ .request ⟨true, false, true⟩ =
+      .noSpecificProhibition := by decide
 
-/-- 警示了但没有坚持，同样不行。 -/
+/-- 有先行告知与特别警示，但投资者没有坚持购买，同样不能走该出口。 -/
 theorem request_without_insistence :
-    verdict ⟨2, false, true, true, true, 3⟩ .request true false = .forbidden := by decide
+    verdict ⟨2, false, true, true, true, 3⟩ .request ⟨true, true, false⟩ =
+      .noSpecificProhibition := by decide
+
+/-- 第十九条完整程序的正例：先行告知、特别警示与坚持购买齐全。 -/
+theorem request_full_procedure_allowed :
+    verdict ⟨2, false, true, true, true, 3⟩ .request ⟨true, true, true⟩ =
+      .allowedAfterWarning := by decide
 
 /-- 准入不达标时，第十九条的门槛条件全部满足也没有出口。 -/
 theorem admission_short_witness :
-    verdict ⟨2, false, true, false, true, 3⟩ .request true true = .forbidden := by decide
+    verdict ⟨2, false, true, false, true, 3⟩ .request ⟨true, true, true⟩ = .forbidden := by decide
 
-/-- 第二十二条第（三）项限的是普通投资者：同一超标产品推介给专业投资者，条文没有这一禁令。 -/
-theorem professional_recommend_not_forbidden :
-    verdict ⟨2, false, false, true, true, 3⟩ .recommend true true = .allowed := by decide
+/-- 第二十二条第（三）项限的是普通投资者：同一超标产品推介给专业投资者，只是未命中该项
+特定禁令，不等于取得可直接销售的法定许可。 -/
+theorem professional_recommend_no_specific_prohibition :
+    verdict ⟨2, false, false, true, true, 3⟩ .recommend ⟨false, false, false⟩ =
+        .noSpecificProhibition ∧
+      verdict ⟨2, false, false, true, true, 3⟩ .recommend ⟨false, false, false⟩ ≠ .allowed := by
+  decide
+
+/-- 综合销售入口对同一专业推介情形给出同一结论。 -/
+theorem professional_recommend_sale_rule_no_specific_prohibition :
+    (saleRule.expected ⟨2, false, false, true, true, 3⟩ .recommend
+      ⟨false, false, false⟩).1 = .noSpecificProhibition := by
+  decide
 
 /-- 第二十二条第（四）项：风险等级匹配但不符合投资目标的主动推介，仍然禁止。 -/
 theorem objective_mismatch_forbidden :
-    verdict ⟨5, false, true, true, false, 3⟩ .recommend false false = .forbidden := by decide
+    verdict ⟨5, false, true, true, false, 3⟩ .recommend ⟨false, false, false⟩ =
+      .forbidden := by decide
 
 /-- 机构自评二级、名录三级：按自评可以直接卖，按名录下限必须先走第十九条。 -/
 theorem catalogue_floor_flips_verdict :
-    verdict ⟨2, false, true, true, true, 2⟩ .request true true = .allowed ∧
-      verdict ⟨2, false, true, true, true, catalogueFloor 2 3⟩ .request true true =
-        .allowedAfterWarning := by
+    verdict ⟨2, false, true, true, true, 2⟩ .request ⟨true, true, true⟩ = .allowed ∧
+      verdict ⟨2, false, true, true, true, catalogueFloor 2 3⟩ .request
+        ⟨true, true, true⟩ = .allowedAfterWarning := by
   decide
 
 /-! ## 七、第三十九条至第四十一条：罚则对义务条文的覆盖 -/
@@ -691,7 +754,7 @@ inductive EnforcementStatute where
      | .v2020 => penaltyCoverage2020
      | .v2022 => penaltyCoverage2022⟩
 
-/-- 第二十二条六个款项被第三十九条、第四十条各分走一半，没有重叠。 -/
+/-- 第二十二条六个款项分别由第三十九条、第四十条覆盖，没有重叠。 -/
 theorem art22_items_split :
     art39Art22Items ++ art40Art22Items = [3, 4, 5, 6, 1, 2] ∧
       art40Art22Items.all (fun n => !art39Art22Items.contains n) = true := by
@@ -758,8 +821,12 @@ example : converted .individual ⟨0, 2999999, 0, 1, 0, false, none⟩ ⟨true, 
 example : converted .entity entityAtFloor ⟨true, true, true⟩ = false := by decide
 example : converted .entity convEntityWitness ⟨true, true, false⟩ = true := by decide
 example : catalogueFloor 4 2 = 4 := by decide
-example : verdict ⟨3, false, true, true, true, 3⟩ .recommend false false = .allowed := by decide
-example : verdict ⟨1, false, false, true, true, 3⟩ .request true true = .allowedAfterWarning := by
+example : verdict ⟨3, false, true, true, true, 3⟩ .recommend ⟨false, false, false⟩ = .allowed := by decide
+example : verdict ⟨1, false, false, true, true, 3⟩ .request ⟨true, true, true⟩ = .allowedAfterWarning := by
   decide
+example : verdict ⟨2, false, true, true, true, 3⟩ .request ⟨false, true, true⟩ =
+    .noSpecificProhibition := by decide
+example : verdict ⟨2, false, false, true, true, 3⟩ .recommend ⟨false, false, false⟩ =
+    .noSpecificProhibition := by decide
 
 end CnLaw.Semantics.SecuritiesFunds.InvestorSuitability
