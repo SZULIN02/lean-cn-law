@@ -1,6 +1,6 @@
 ## Penalty routing and fine bands for prohibited fund-asset conduct
 
-The [model](../../../CnLaw/Semantics/CivilCommercial/SecuritiesFunds/FundPenaltyLiability.lean) adds the division of work between Article 129(1) and Article 130 of the Securities Investment Fund Law (2015 amendment) for Article 73 items and paragraph 2, together with the fine bands. The underlying prohibitions and related-party procedure live in the [ProhibitedActs model](../../../CnLaw/Semantics/CivilCommercial/SecuritiesFunds/ProhibitedActs.lean). The [registration shard](../../../data/semantic_coverage/fund-penalty-liability.json) registers Articles 129 and 130.
+The [model](../../../../CnLaw/Semantics/CivilCommercial/SecuritiesFunds/FundPenaltyLiability.lean) adds the division of work between Article 129(1) and Article 130 of the Securities Investment Fund Law (2015 amendment) for Article 73 items and paragraph 2, together with the fine bands. The underlying prohibitions and related-party procedure live in the [ProhibitedActs model](../../../../CnLaw/Semantics/CivilCommercial/SecuritiesFunds/ProhibitedActs.lean). The [registration shard](../../../../data/semantic_coverage/fund-penalty-liability.json) registers Articles 129 and 130.
 
 | Source | Rule | Lean proof |
 |---|---|---|
