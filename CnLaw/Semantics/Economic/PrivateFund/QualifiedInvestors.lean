@@ -418,7 +418,7 @@ theorem distinct_subjects_same_financials_count_two :
 按两人计数后变五十一人，转让不成立。 -/
 theorem transfer_partnership_two_at_cap_not_ok :
     ¬ transferOK .limitedPartnership 50
-      [person 1 1000000 3000000 0, person 2 1100000 3000000 0] := by
+      [person 1 1000000 3000000 0, person 2 1000000 3000000 0] := by
   decide
 
 /-- 两名不同主体财务资料完全相同的情形在上限二百人的契约型基金上则成立。 -/
