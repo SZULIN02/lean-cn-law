@@ -86,4 +86,4 @@ Only headcount thresholds, exception priority and the three branches are modelle
 | 2024 Provisions Art. 9 (three-year validity) | cited in the background note only, not formalised |
 | 2024 Provisions Art. 10–12; Regulations Art. 36, 38, 28, 62(8) | no; Article 12 assessment period is cited only for the basic-period comparison, with reasons in the Chinese note |
 
-Model and proofs: [`CnLaw/Semantics/Economic/DataExport/Thresholds.lean`](../../../CnLaw/Semantics/Economic/DataExport/Thresholds.lean)
+Model and proofs: [`CnLaw/Semantics/Economic/DataExport/Thresholds.lean`](../../../../CnLaw/Semantics/Economic/DataExport/Thresholds.lean)
