@@ -48,9 +48,21 @@ open CnLaw
   provision := ⟨.registered "public_fund_operation_measures", "2014-08-08", ArticleId.ordinary 56, "0"⟩
   quotation := "基金管理人从事基金运作活动，有下列情形之一的，中国证监会可以对基金管理人及其直接负责的主管人员和其他直接责任人员，采取相关行政监管措施并记入诚信档案；情节严重的，可单处或者并处警告、三万元以下罚款：（一）未按照本办法第十一条规定发售基金份额；（二）未按照本办法第十二条规定及时办理验资和基金备案手续；（三）未按照本办法第十五条规定办理申购、赎回业务，涉及损害基金财产和基金份额持有人利益的；（四）未按照本办法第十七条的规定计算基金份额申购、赎回价格；（五）基金管理人违反本办法第十八条的规定，在基金合同约定之外的日期或者时间办理基金份额的申购、赎回或者转换的；（六）未按照本办法第二十条的规定确认申购、赎回的有效性，并支付赎回款项；（七）未按照本办法第二十三条第二款、第二十四条第一款的规定办理赎回申请；（八）未按照本办法第二十八条的规定保持现金或者政府债券；（九）未按照本办法第三十四条、第三十五条的规定调整投资比例；（十）未按照本办法第三十七条、第三十八条的规定进行收益分配；（十一）未按照本办法第三十九条的规定办理基金转换运作方式或者合并；（十二）未按照本办法第四十一条的规定报告、说明有关情况，报送解决方案，或者召开基金份额持有人大会；（十三）技术系统出现故障，影响基金正常运作，损害持有人利益的。"
 
+@[legal_source] def fundLawArt129 : LawSource.SourceText where
+  provision := ⟨.registered "cn_03_018", "2015-04-24", ArticleId.ordinary 129, "1"⟩
+  quotation := "基金管理人、基金托管人有本法第七十三条第一款第一项至第五项和第七项所列行为之一，或者违反本法第七十三条第二款规定的，责令改正，处十万元以上一百万元以下罚款；对直接负责的主管人员和其他直接责任人员给予警告，暂停或者撤销基金从业资格，并处三万元以上三十万元以下罚款。"
+
 @[legal_source] def fundLawArt130 : LawSource.SourceText where
   provision := ⟨.registered "cn_03_018", "2015-04-24", ArticleId.ordinary 130, "1"⟩
   quotation := "基金管理人、基金托管人有本法第七十三条第一款第六项规定行为的，除依照《中华人民共和国证券法》的有关规定处罚外，对直接负责的主管人员和其他直接责任人员暂停或者撤销基金从业资格。"
+
+@[legal_source] def measuresArt51 : LawSource.SourceText where
+  provision := ⟨.registered "public_fund_operation_measures", "2014-08-08", ArticleId.ordinary 51, "0"⟩
+  quotation := "基金管理人、基金托管人及其直接负责的主管人员和其他直接责任人员违反本办法规定从事基金运作活动，依法应予以行政处罚的，依照法律、行政法规的规定进行行政处罚；法律、行政法规未做规定的，依照本办法的规定进行行政处罚；涉嫌犯罪的，依法移送司法机关，追究其刑事责任。"
+
+@[legal_source] def measuresArt52 : LawSource.SourceText where
+  provision := ⟨.registered "public_fund_operation_measures", "2014-08-08", ArticleId.ordinary 52, "0"⟩
+  quotation := "基金管理人、基金托管人违反本办法规定的，中国证监会及其派出机构可以采取监管谈话、出具警示函、责令限期整改，整改期间暂停受理及审查基金产品募集申请或者其他业务申请等行政监管措施，记入诚信档案；对直接负责的主管人员和其他直接责任人员，可以采取监管谈话、出具警示函、暂停履行职务、认定为不适宜担任相关职务者等行政监管措施，记入诚信档案。"
 
 /-! ## 一、基金法第 72 条投资标的范围 -/
 
@@ -87,6 +99,22 @@ theorem art72_covers_listed :
     art72Scope .listedStock = true ∧ art72Scope .listedBond = true :=
   ⟨rfl, rfl⟩
 
+/-- 指定证券与衍生品种两个被允许的正例分别固定，不能被合并省略。 -/
+theorem art72_covers_designated_and_derivative :
+    art72Scope .csrcDesignated = true ∧ art72Scope .derivative = true :=
+  ⟨rfl, rfl⟩
+
+/-- 五类输入与第 72 条允许范围的完整对应：为真当且仅当属于四类列举内标的。 -/
+theorem art72_scope_iff (x : AssetClass) :
+    art72Scope x = true ↔
+      x = .listedStock ∨ x = .listedBond ∨ x = .csrcDesignated ∨ x = .derivative := by
+  cases x <;> simp [art72Scope]
+
+/-- 列举外标的是唯一返回 false 的类别。 -/
+theorem art72_only_excludes_unlisted (x : AssetClass) :
+    art72Scope x = false ↔ x = .unlistedOther := by
+  cases x <;> simp [art72Scope]
+
 /-! ## 二、股票发行申购上限（第 32 条第 1 款第（三）项） -/
 
 /-- 一只基金参与股票发行申购的申报数据。 -/
@@ -113,6 +141,21 @@ theorem art72_covers_listed :
      assumptions := ["金额以人民币分计，股票数量以同一最小单位计；「超过」不含本数，等于上限仍合规。"]
      externalFacts := ["申报金额、基金总资产、申报数量与本次发行总量。"] },
    subscriptionCap⟩
+
+/-- 对任意申报输入，通过当且仅当金额与数量两项均未超限。 -/
+theorem subscription_cap_iff (s : Subscription) :
+    subscriptionCap s = true ↔ s.amount ≤ s.fundTotal ∧ s.shares ≤ s.offered := by
+  simp [subscriptionCap]
+
+theorem subscription_amount_over_rejected :
+    subscriptionCap ⟨100, 100, 10, 10⟩ = true ∧
+      subscriptionCap ⟨101, 100, 10, 10⟩ = false := by decide
+
+theorem subscription_shares_over_rejected :
+    subscriptionCap ⟨100, 100, 11, 10⟩ = false := by decide
+
+theorem subscription_both_over_rejected :
+    subscriptionCap ⟨101, 100, 11, 10⟩ = false := by decide
 
 theorem subscription_cap_uses_total_assets :
     subscriptionCap ⟨130_000_000, 140_000_000, 1_000_000, 1_000_000⟩ = true ∧
@@ -223,6 +266,46 @@ theorem three_ratios_unmet_witness :
 theorem three_ratios_unmet_zero_assets_unavailable :
     threeRatiosUnmet 0 0 0 0 = none := rfl
 
+/-- 三项筛查返回 none 当且仅当资产总额为零。 -/
+theorem threeRatiosUnmet_none_iff (stock bond fundShares assets : Nat) :
+    threeRatiosUnmet stock bond fundShares assets = none ↔ assets = 0 := by
+  unfold threeRatiosUnmet stockFund bondFund fofFund ratioAtLeast80
+  by_cases h : assets = 0 <;> simp [h]
+
+/-- 三项筛查返回 true 当且仅当资产总额为正，且股票、债券、基金份额三项比例均低于 80%。 -/
+theorem threeRatiosUnmet_some_true_iff (stock bond fundShares assets : Nat) :
+    threeRatiosUnmet stock bond fundShares assets = some true ↔
+      0 < assets ∧
+        ¬ 4 * assets ≤ 5 * stock ∧
+        ¬ 4 * assets ≤ 5 * bond ∧
+        ¬ 4 * assets ≤ 5 * fundShares := by
+  unfold threeRatiosUnmet stockFund bondFund fofFund ratioAtLeast80
+  by_cases h : assets = 0
+  · simp [h]
+  · have hpos : 0 < assets := Nat.pos_of_ne_zero h
+    by_cases hs : 4 * assets ≤ 5 * stock <;>
+      by_cases hb : 4 * assets ≤ 5 * bond <;>
+        by_cases hf : 4 * assets ≤ 5 * fundShares <;>
+          simp [h, hpos, hs, hb, hf]
+
+/-- 三项筛查返回 false 当且仅当资产总额为正，且三项中至少一项达到 80%。任一单项被省略都会破坏此充要条件。 -/
+theorem threeRatiosUnmet_some_false_iff (stock bond fundShares assets : Nat) :
+    threeRatiosUnmet stock bond fundShares assets = some false ↔
+      0 < assets ∧
+        (4 * assets ≤ 5 * stock ∨ 4 * assets ≤ 5 * bond ∨ 4 * assets ≤ 5 * fundShares) := by
+  unfold threeRatiosUnmet stockFund bondFund fofFund ratioAtLeast80
+  by_cases h : assets = 0
+  · simp [h]
+  · have hpos : 0 < assets := Nat.pos_of_ne_zero h
+    by_cases hs : 4 * assets ≤ 5 * stock <;>
+      by_cases hb : 4 * assets ≤ 5 * bond <;>
+        by_cases hf : 4 * assets ≤ 5 * fundShares <;>
+          simp [h, hpos, hs, hb, hf]
+
+/-- 基金份额达到 80% 时不能误报为三项均未达标。 -/
+theorem three_ratios_unmet_fund_share_blocks :
+    threeRatiosUnmet 0 0 80 100 = some false := by decide
+
 /-- 第 31 条的分母是非现金基金资产：总资产一亿、现金两千万、方向资产六千四百万时，
 非现金资产八千万的八成恰好达标，但按总资产仅六成四。 -/
 theorem direction_floor_ignores_cash :
@@ -252,55 +335,113 @@ inductive Violation where
   | art35Adjust
   deriving DecidableEq, Repr
 
-/-- 罚则与行政监管措施通道编码。 -/
-@[legal_auxiliary "将办法第 54、56 条和基金法第 130 条等处理通道编码的输出分类，具体规则由 sanctionRoute 承担"]
+/-- 办法第 54 条原文写出的引用编号：2014 年制定时指向当时基金法第 130 条（对应当时
+第 74 条第 1 款第 1 至 5、7 项及第 2 款）。保留原文编号，不改写规章条号。 -/
+@[legal_auxiliary "记录办法第 54 条原文所引旧法条号与无引用两种状态的分类，具体对应由 sanctionRoute 承担"]
+inductive Measure54Citation where
+  | none
+  | fundLaw130AsOf2014
+  deriving DecidableEq, Repr
+
+/-- 按 2015 年修正后基金法文本及其与办法第 54 条衔接的通道编码。 -/
+@[legal_auxiliary "将现行基金法第 129、130 条、办法第 56 条第（八）（九）项、跨版待复核及未被点名通道编码的输出分类，具体规则由 sanctionRoute 承担"]
 inductive SanctionRoute where
-  | fundLaw130
+  | fundLaw129Current
+  | fundLaw130Current
+  | crossVersionReviewPending
   | measure56_8
   | measure56_9
   | noNamedRoute
   deriving DecidableEq, Repr
 
-/-- 第 54 条只在情节严重时把第 32 条接到基金法第 130 条；第 56 条第（九）项只管第 34、35 条调整义务。 -/
-@[legal_model] def sanctionRoute : Violation → SanctionRoute
-  | .art32Serious => .fundLaw130
-  | .art33RelatedParty => .fundLaw130
-  | .art73Item6 => .fundLaw130
-  | .art28Liquidity => .measure56_8
-  | .art34Build => .measure56_9
-  | .art35Adjust => .measure56_9
-  | .art32Minor => .noNamedRoute
+/-- 把“办法原文引用”与“现行法对应后果”分列，避免把 2014 年旧法第 130 条与 2015 年
+修正后第 130 条仅凭条号相同合并。 -/
+@[legal_auxiliary "罚则通道映射结果结构，分别保存办法原文引用与现行法对应通道，不单独表达法律判断"]
+structure SanctionMapping where
+  measure54Citation : Measure54Citation
+  currentRoute : SanctionRoute
+  deriving DecidableEq, Repr
 
-@[legal_model] def sanctionRouteRule : LegalModel (Violation → SanctionRoute) :=
+/-- 第 54 条原文引用旧法第 130 条；第 33 条关联交易在现行法第 73 条第 2 款及第 129 条
+有直接对应，而第 32 条严重违规经由旧法条号跨版转致到现行法的后果留待法学复核。第 73 条
+第 1 款第 6 项直接走现行法第 130 条；第 56 条第（八）（九）项分别对应流动性与建仓、调整
+义务；普通第 32 条违规未被特定罚则或监管措施条文点名，但不排除第 51、52 条的一般规定。 -/
+@[legal_model] def sanctionRoute : Violation → SanctionMapping
+  | .art32Serious => ⟨.fundLaw130AsOf2014, .crossVersionReviewPending⟩
+  | .art33RelatedParty => ⟨.fundLaw130AsOf2014, .fundLaw129Current⟩
+  | .art73Item6 => ⟨.none, .fundLaw130Current⟩
+  | .art28Liquidity => ⟨.none, .measure56_8⟩
+  | .art34Build => ⟨.none, .measure56_9⟩
+  | .art35Adjust => ⟨.none, .measure56_9⟩
+  | .art32Minor => ⟨.none, .noNamedRoute⟩
+
+@[legal_model] def sanctionRouteRule : LegalModel (Violation → SanctionMapping) :=
   ⟨{ source := measuresArt54
      methods := [.literal, .systematic]
      supporting :=
-       [⟨measuresArt56, .relatedProvision,
+       [⟨measuresArt51, .relatedProvision,
+         "第 51 条保留依法律、行政法规或本办法给予一般行政处罚的空间，未被特定条文点名不等于免责。"⟩,
+        ⟨measuresArt52, .relatedProvision,
+         "第 52 条保留一般行政监管措施的适用空间，第 56 条第（八）（九）项只是其中特定列举。"⟩,
+        ⟨measuresArt56, .relatedProvision,
          "第 56 条第（八）项将未按第 28 条保持现金或政府债券列入行政监管措施；第（九）项将未按第 34、35 条调整投资比例列入同一通道。"⟩,
+        ⟨fundLawArt129, .relatedProvision,
+         "2015 年修正后第 129 条直接覆盖违反第 73 条第 2 款关联交易，并承接原第 130 条的一般违规内容。"⟩,
         ⟨fundLawArt130, .relatedProvision,
-         "基金法第 130 条对应第 73 条第 1 款第（六）项行为。"⟩]
-     conclusion := "违反第 32 条情节严重或违反第 33 条关联交易的，依基金法第 130 条处罚；违反第 28 条流动性要求走办法第 56 条第（八）项；违反第 34、35 条建仓或调整义务走第 56 条第（九）项；第 32 条未达情节严重的，办法与基金法罚则均未点名通道。"
-     scopeNote := "只核对违规类型对应的罚则或行政监管措施通道，不判断情节严重认定与具体处罚幅度。"
-     assumptions := ["违规行为已被认定，且第 32 条是否情节严重由外部执法认定。"]
-     externalFacts := ["被违反的义务条文、是否构成情节严重、行为是否属于第 73 条第 1 款第（六）项。"] },
+         "2015 年修正后第 130 条只对应第 73 条第 1 款第（六）项行为。"⟩]
+     conclusion := "区分办法第 54 条原文所引旧法第 130 条与现行法对应通道：第 33 条关联交易在现行法第 129 条有直接对应；第 32 条严重违规的跨版转致留待法学复核；第 73 条第 1 款第（六）项走现行法第 130 条；第 28 条流动性义务走办法第 56 条第（八）项；第 34、35 条建仓或调整义务走第（九）项；普通第 32 条违规未被上述特定条文点名，但仍保留第 51、52 条一般行政处罚与行政监管措施的适用空间。"
+     scopeNote := "只核对违规类型对应的特定通道与跨版标记，不判断情节严重认定、不判断跨版转致争议的最终结论，也不计算具体处罚幅度。"
+     assumptions := ["违规行为已被认定，且第 32 条是否情节严重由外部执法认定。", "第 33 条关联交易仅按现行基金法第 73 条第 2 款评价；若同时构成第 73 条第 1 款第（六）项，应另归入该违规类型。", "第 54 条原文条号保持 2014 年文本，不替换成 2015 年修正后的条号；第 32 条严重违规的跨版适用留待法学复核。"]
+     externalFacts := ["被违反的义务条文、是否构成情节严重、行为是否属于现行第 73 条第 2 款关联交易或第 73 条第 1 款第（六）项。"] },
    sanctionRoute⟩
 
-theorem art32_severity_split : sanctionRoute .art32Serious ≠ sanctionRoute .art32Minor := by decide
+theorem art32_severity_split :
+    (sanctionRoute .art32Serious).currentRoute ≠
+      (sanctionRoute .art32Minor).currentRoute := by decide
+
+theorem art32_serious_keeps_measure54_citation_and_cross_version_pending :
+    (sanctionRoute .art32Serious).measure54Citation = .fundLaw130AsOf2014 ∧
+      (sanctionRoute .art32Serious).currentRoute = .crossVersionReviewPending :=
+  ⟨rfl, rfl⟩
+
+theorem art33_related_party_citation_and_current_law_129 :
+    (sanctionRoute .art33RelatedParty).measure54Citation = .fundLaw130AsOf2014 ∧
+      (sanctionRoute .art33RelatedParty).currentRoute = .fundLaw129Current :=
+  ⟨rfl, rfl⟩
 
 theorem art32_ordinary_breach_has_no_named_route :
-    sanctionRoute .art32Minor = .noNamedRoute := rfl
+    (sanctionRoute .art32Minor).currentRoute = .noNamedRoute := rfl
 
 theorem adjustment_route_not_art32_route :
-    sanctionRoute .art35Adjust ≠ sanctionRoute .art32Minor := by decide
+    (sanctionRoute .art35Adjust).currentRoute ≠
+      (sanctionRoute .art32Minor).currentRoute := by decide
 
 theorem liquidity_route_is_administrative_measure :
-    sanctionRoute .art28Liquidity = .measure56_8 := rfl
+    (sanctionRoute .art28Liquidity).currentRoute = .measure56_8 := rfl
+
+theorem build_and_adjust_routes_are_56_9 :
+    (sanctionRoute .art34Build).currentRoute = .measure56_9 ∧
+      (sanctionRoute .art35Adjust).currentRoute = .measure56_9 :=
+  ⟨rfl, rfl⟩
 
 theorem art73_item6_route_is_fund_law_130 :
-    sanctionRoute .art73Item6 = .fundLaw130 := rfl
+    (sanctionRoute .art73Item6).measure54Citation = .none ∧
+      (sanctionRoute .art73Item6).currentRoute = .fundLaw130Current :=
+  ⟨rfl, rfl⟩
+
+/-- 按现行法语义穷举七类违规的当前通道，逐项排除跨接到流动性、建仓调整或第 130 条。 -/
+theorem current_routes_exhaustive :
+    (sanctionRoute .art32Serious).currentRoute = .crossVersionReviewPending ∧
+      (sanctionRoute .art33RelatedParty).currentRoute = .fundLaw129Current ∧
+      (sanctionRoute .art73Item6).currentRoute = .fundLaw130Current ∧
+      (sanctionRoute .art28Liquidity).currentRoute = .measure56_8 ∧
+      (sanctionRoute .art34Build).currentRoute = .measure56_9 ∧
+      (sanctionRoute .art35Adjust).currentRoute = .measure56_9 ∧
+      (sanctionRoute .art32Minor).currentRoute = .noNamedRoute := by
+  decide
 
 theorem only_minor_art32_is_unaddressed :
-    ∀ v, sanctionRoute v = .noNamedRoute → v = .art32Minor := by
+    ∀ v, (sanctionRoute v).currentRoute = .noNamedRoute → v = .art32Minor := by
   intro v h
   cases v <;> simp [sanctionRoute] at h ⊢
 
