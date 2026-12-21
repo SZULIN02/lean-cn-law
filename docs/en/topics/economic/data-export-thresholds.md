@@ -19,7 +19,7 @@ For an operator that is not a CIIO, has no priority exemption and exports no imp
 - 100,000 or more but fewer than 1,000,000: standard contract or certification (Article 8);
 - 1,000,000 or more, or 10,000 or more sensitive subjects: security assessment (Article 7(2)).
 
-Ordinary non-personal data (not a CIIO, no important data, zero subjects in both categories) does not trigger assessment (`ordinary_non_personal_not_triggered`); a non-CIIO exporting one person's personal information also does not trigger assessment and falls into the headcount exemption (`ordinary_one_person_not_triggered`). Important data requires notification or public listing (Regulations Article 37, second sentence; 2024 Provisions Article 2); data neither notified nor publicly listed need not be filed as important data.
+Ordinary non-personal data (not a CIIO, no important data, zero subjects in both categories) does not trigger assessment (`ordinary_non_personal_not_triggered`); a non-CIIO exporting one person's personal information also does not trigger assessment and falls into the headcount exemption (`ordinary_one_person_not_triggered`). Whether data is important, and whether it has been notified or publicly listed, are externally verified and fed into the input `importantData` (Regulations Article 37, second sentence; 2024 Provisions Article 2). The model does not independently determine the notification procedure or treat “no notice, no filing” as a separate routing theorem; `important_data_requires_notice` is only a propositional projection between that input and the trigger, while actual routing is checked by `article7Trigger` and `regime2024`.
 
 "以上" includes the stated number and "不满" excludes it, per Article 1259 of the Civil Code. The model proves the two readings are exact complements, so the three bands neither overlap nor leave a gap (`atLeast_iff_not_lessThan`, `boundary_inclusive`, `regime2024_exhaustive`).
 
@@ -46,7 +46,7 @@ The 9,999 and 10,000 sensitive rows are fixed by `sensitive_one_person_readings_
 
 ## The old thresholds still circulate
 
-Comparing the 2022 Measures Article 4 with the 2024 Provisions on the same headcount, where no priority exemption under Articles 3–6 applies (`exceptionApplies = false`), the outcomes differ in exactly two ranges (`superseded_zone`): between 100,000 and 1,000,000 (assessment before, standard contract now; 900,000 is a concrete case, `shift_at_900k`), and below 100,000 exports where the operator holds 1,000,000 or more subjects (assessment before, exempt now, `held_million_export_small`). The 1,000,000 line is unchanged (`unchanged_at_million`). Two further changes matter: assessment results now last three years rather than two (2024 Provisions Article 9), and the counting window is the calendar year rather than the preceding year onward.
+Comparing the 2022 Measures Article 4 with the 2024 Provisions on the same headcount, where no priority exemption under Articles 3–6 applies (`exceptionApplies = false`), there is no important data, sensitive subjects are zero, and personal information is actually provided abroad (`providesPersonalInfo = true`), the outcomes differ in exactly two ranges (`superseded_zone`): between 100,000 and 1,000,000 (assessment before, standard contract now; 900,000 is a concrete case, `shift_at_900k`), and below 100,000 exports where the operator holds 1,000,000 or more subjects (assessment before, exempt now, `held_million_export_small`). Items 2 and 3 of the old Article 4 share the precondition that personal information is provided abroad in this export. Holding one million subjects' personal information while exporting only non-personal data, or a CIIO that exports no personal information and no important data, does not trigger the old rule merely on its own (`old_rule_held_only_not_triggered`, `old_rule_ciio_without_personal_export_not_triggered`); important-data exports trigger item 1 separately (`old_rule_important_data_without_personal_export`). The 1,000,000 line is unchanged (`unchanged_at_million`). Two further changes matter: assessment results now last three years rather than two (2024 Provisions Article 9), and the counting window changed from the old Measures' “from 1 January of the preceding year” to the current Provisions' “from 1 January of the current year”. The comparison reuses one headcount field only for magnitude comparison and does not merge the two statutory windows.
 
 ## Calendar-year reset
 
@@ -75,14 +75,18 @@ Important data is treated separately: it must pass assessment (Regulations Artic
 
 ## Scope and article coverage
 
-Only headcount thresholds, exception priority and the three branches are modelled. Data volume, data categories, the recipient's jurisdiction, the content of the free trade zone negative list (Article 6 is folded into the external input `exceptionApplies`) and separate consent are out of scope. Article 9's extended validity is cited only in the background note and is not formalised; Article 10's notification and impact assessment are also outside the model. Whether data is important data is an input, not a conclusion.
+Only headcount thresholds, exception priority and the three branches are modelled. Data volume, data categories, the recipient's jurisdiction, the content of the free trade zone negative list (Article 6 is folded into the external input `exceptionApplies`) and separate consent are out of scope. Article 9's extended validity is cited only in the background note and is not formalised; Article 10's notification and impact assessment are also outside the model. Whether data is important data, and whether it has been notified or publicly listed, are verified externally and supplied through the input `importantData`; the model neither determines notification or listing status nor concludes whether data is important.
 
 | Provision | Modelled |
 | --- | --- |
-| 2024 Provisions Art. 2, 5(4), 7, 8, 13; Regulations Art. 35 (item 8), 37 | yes |
+| 2024 Provisions Art. 5(4) | yes (`regime2024_exempt_iff`, `boundary_exempt_99999`, `sensitive_one_person_readings_cliff`) |
+| 2024 Provisions Art. 7 | yes (`article7Trigger`, `ciio_without_personal_or_important_not_triggered`, `ciio_one_person_triggers`, `ciio_important_data_triggers`, `ordinary_non_personal_not_triggered`, `ordinary_one_person_not_triggered`, `boundary_assessment_1000000`, `boundary_sensitive_assessment_10000`) |
+| 2024 Provisions Art. 8 | yes (`regime2024_standardContract_iff`, `sensitive_readings_disagree`) |
+| 2024 Provisions Art. 2 | notification or public-listing status is externally verified and supplied as `importantData`; `important_data_requires_notice` is only a propositional projection and does not independently decide routing |
 | 2024 Provisions Art. 3, 4, 5(1)–(3), 6 | folded into the external input `exceptionApplies` with priority (`exception_overrides_assessment`); the facts are verified externally |
-| 2024 Provisions Art. 7(1) CIIO precondition | yes (`article7Trigger`, `ciio_without_personal_or_important_not_triggered`, `ciio_one_person_triggers`, `ciio_important_data_triggers`) |
-| 2024 Provisions Art. 7(2) ordinary trigger tests | yes (`ordinary_non_personal_not_triggered`, `ordinary_one_person_not_triggered`) |
+| 2024 Provisions Art. 13 | modelled as a priority basis (`superseded_zone`, limited to `exceptionApplies = false`, no important data, zero sensitive subjects and `providesPersonalInfo = true`) |
+| Regulations Art. 35 | item 8 is the entry point for the thresholds; the other seven items are not modelled |
+| Regulations Art. 37 | important-data status and notification or public-listing status are supplied as the input `importantData`; `important_data_requires_notice` is only a propositional projection, while actual routing is checked by `article7Trigger` and `regime2024` |
 | 2024 Provisions Art. 9 (three-year validity) | cited in the background note only, not formalised |
 | 2024 Provisions Art. 10–12; Regulations Art. 36, 38, 28, 62(8) | no; Article 12 assessment period is cited only for the basic-period comparison, with reasons in the Chinese note |
 

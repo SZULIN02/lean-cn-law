@@ -88,8 +88,11 @@ theorem boundary_inclusive (threshold : Nat) :
 @[legal_model] structure Facts where
   /-- 是否关键信息基础设施运营者。 -/
   ciio : Bool
-  /-- 出境数据是否属于已被告知或者公开发布的重要数据。 -/
+  /-- 出境数据是否属于已被告知或者公开发布的重要数据；告知或公布状态由外部核实，
+  不由本模型判定。 -/
   importantData : Bool
+  /-- 本次是否向境外提供个人信息；与重要数据出境分开表达。 -/
+  providesPersonalInfo : Bool
   /-- 是否属于第三条、第四条、第五条第一至三项、第六条等优先适用的免予办理情形（外部核实；
   第五条第四项的人数豁免由下方非敏感人数分支处理）。 -/
   exceptionApplies : Bool := false
@@ -101,10 +104,13 @@ theorem boundary_inclusive (threshold : Nat) :
   held : Nat
   deriving DecidableEq, Repr
 
-/-- 非关键信息基础设施运营者、且不含重要数据的普通情形。 -/
+/-- 非关键信息基础设施运营者、且不含重要数据的普通情形。测试辅助构造器按出境人数是否大于
+零填写 `providesPersonalInfo`；需要测试“未提供个人信息但人数或持有量为正”时用记录更新显式覆盖。 -/
 @[legal_auxiliary "由三个计数构造普通非关键信息基础设施运营者、不含重要数据事实的测试辅助构造器"]
 def ordinary (nonSensitive sensitive held : Nat) : Facts :=
-  { ciio := false, importantData := false, exceptionApplies := false
+  { ciio := false, importantData := false
+    providesPersonalInfo := decide (0 < nonSensitive ∨ 0 < sensitive)
+    exceptionApplies := false
     nonSensitive := nonSensitive, sensitive := sensitive, held := held }
 
 /-- 三条分支：免予办理、订立标准合同或通过认证、申报安全评估。 -/
@@ -176,11 +182,14 @@ def ordinary (nonSensitive sensitive held : Nat) : Facts :=
   else if f.nonSensitive < exemptCeiling then .exempt
   else .standardContract
 
-/-- 2022 年办法第四条的评估触发。第三项原文只写“十万人个人信息”“一万人敏感个人信息”，
-未加“以上”或“不满”，本模块按门槛十万人以上理解，口径说明见专题笔记。 -/
+/-- 2022 年办法第四条的评估触发。第一项的重要数据出境单独处理；第二、三项要求本次向境外
+提供个人信息，仅有处理规模或 CIIO 身份不足以触发。第三项原文只写“十万人个人信息”“一万人
+敏感个人信息”，未加“以上”或“不满”，本模块按门槛十万人以上理解，口径说明见专题笔记。 -/
 @[legal_model] abbrev triggered2022 (f : Facts) : Prop :=
-  f.ciio = true ∨ f.importantData = true ∨ heldFloor ≤ f.held ∨
-    exemptCeiling ≤ f.nonSensitive ∨ sensitiveAssessmentFloor ≤ f.sensitive
+  f.importantData = true ∨
+    (f.providesPersonalInfo = true ∧
+      (f.ciio = true ∨ heldFloor ≤ f.held ∨
+        exemptCeiling ≤ f.nonSensitive ∨ sensitiveAssessmentFloor ≤ f.sensitive))
 
 /-! ## 四、分支划分完备互斥 -/
 
@@ -370,12 +379,13 @@ CIIO 评估前提、两项基本工作日以及「以上／不满」的含本数
      conclusion := "现行规则先适用第三条、第四条、第五条第一至三项、第六条的免予办理例外；无例外时按第七条触发评估（CIIO 须向境外提供个人信息或者重要数据，人数为零且无重要数据不触发），未触发时按第五条第四项与第八条分流：吸收读法下非敏感不满十万人即免办，分离读法下敏感个人信息一至九千九百九十九人仍须订立标准合同或通过认证。另保留 2022 年办法对照、「以上」含本数与「不满」不含本数的口径，并只比较标准合同备案 10 个工作日与安全评估 45 个工作日两项各自起算的基本期限，不推断跨流程总耗时。"
      scopeNote := "只核验人数门槛、触发评估与办理路径，不判断具体行业豁免、告知同意、认证程序或备案材料是否齐备；工作日只列各自法定期限，不计算总办理时长。"
      assumptions := ["非敏感与敏感人数均为自当年 1 月 1 日起累计向境外提供的自然数人数。",
+       "2022 年办法第四条第一项的重要数据出境单独判断；第二、三项以本次向境外提供个人信息（providesPersonalInfo = true）为共同前提，仅有处理规模或 CIIO 身份不触发。旧办法原文的统计窗口自上年 1 月 1 日起，与本模型当年累计字段的窗口区别保留在专题说明中，不合并为同一口径。",
        "2022 年办法第四条的旧门槛按十万人以上理解，仅用于对照区间，不主张现行适用。",
        "第三条、第四条、第五条第一至三项、第六条豁免由外部核实并优先于第七条评估与第八条标准合同或认证；第五条第四项按人数分支处理。",
        "CIIO 适用第七条第一项须存在向境外提供的个人信息或重要数据；累计人数为零且无重要数据不触发。",
        "2023 年办法第七条 10 个工作日自标准合同生效之日起由个人信息处理者备案；2022 年办法第十二条 45 个工作日自发出书面受理通知书之日起由网信部门评估且可适当延长；2024 年规定第八条允许选择认证，本模型不赋统一认证期限。",
        "第五条第四项与第八条在敏感个人信息上未定优先顺序，两种读法并列保留且分歧不被隐去。"]
-     externalFacts := ["是否关键信息基础设施运营者、是否属于已被告知或者公开发布的重要数据、是否属于第三至六条优先适用的免予办理例外、当年累计非敏感与敏感人数、处理的个人信息人数。"] },
+     externalFacts := ["是否关键信息基础设施运营者、是否属于已被告知或者公开发布的重要数据、本次是否向境外提供个人信息、是否属于第三至六条优先适用的免予办理例外、当年累计非敏感与敏感人数、处理的个人信息人数。"] },
    fun f => (regime2024 f, regime2024Separate f, triggered2024 f, triggered2022 f,
      standardContractFilingWorkdays,
      securityAssessmentWorkdays,
@@ -451,8 +461,11 @@ theorem exception_overrides_assessment :
 /-! ## 七、2024 年规定相对 2022 年办法的门槛位移 -/
 
 /-- 在同一累计人数上代入两部规范，结论不同的情形恰为两段：十万人以上不满一百万人；以及
-出境人数不足十万人但持有个人信息已达一百万人。 -/
+出境人数不足十万人但持有个人信息已达一百万人。比较以本次确实向境外提供个人信息为前提；
+旧办法原文的统计窗口自上年 1 月 1 日起，新规定自当年 1 月 1 日起，这两个窗口不在本定理中
+合并为同一口径。 -/
 theorem superseded_zone (f : Facts) (hc : f.ciio = false) (hi : f.importantData = false)
+    (hp : f.providesPersonalInfo = true)
     (hs : f.sensitive = 0) (he : f.exceptionApplies = false) :
     (triggered2022 f ∧ regime2024 f ≠ .assessment) ↔
       (exemptCeiling ≤ f.nonSensitive ∧ f.nonSensitive < assessmentFloor) ∨
@@ -460,16 +473,9 @@ theorem superseded_zone (f : Facts) (hc : f.ciio = false) (hi : f.importantData 
   have h2022 : triggered2022 f ↔
       (exemptCeiling ≤ f.nonSensitive ∨ heldFloor ≤ f.held) := by
     unfold triggered2022
-    rw [hc, hi, hs]
-    simp only [sensitiveAssessmentFloor, Bool.false_eq_true, false_or]
-    constructor
-    · rintro (h | h | h)
-      · exact Or.inr h
-      · exact Or.inl h
-      · omega
-    · rintro (h | h)
-      · exact Or.inr (Or.inl h)
-      · exact Or.inl h
+    rw [hc, hi, hp, hs]
+    simp only [Bool.false_eq_true, false_or, true_and, sensitiveAssessmentFloor]
+    omega
   have h2024 : regime2024 f = .assessment ↔ assessmentFloor ≤ f.nonSensitive := by
     rw [regime2024_assessment_iff]
     unfold triggered2024 article7Trigger
@@ -499,6 +505,35 @@ theorem superseded_zone (f : Facts) (hc : f.ciio = false) (hi : f.importantData 
           have hstep : exemptCeiling ≤ assessmentFloor := by decide
           omega
         exact not_ge_of_lt hle (h2024.mp hcon)
+
+/-- 旧办法第一项在无重要数据时，若本次未向境外提供个人信息，不凭第二项的身份或规模
+或第三项的累计人数触发。 -/
+theorem old_rule_without_personal_info_not_triggered (f : Facts)
+    (hi : f.importantData = false) (hp : f.providesPersonalInfo = false) :
+    ¬ triggered2022 f := by
+  unfold triggered2022
+  simp [hi, hp]
+
+/-- 旧法第二项：处理一百万人信息但本次出境的是非个人数据，不凭该项触发。 -/
+theorem old_rule_held_only_not_triggered :
+    ¬ triggered2022 (ordinary 0 0 1000000) := by
+  decide
+
+/-- 旧法第二项：CIIO 未向境外提供个人信息且无重要数据时，不凭身份触发。 -/
+theorem old_rule_ciio_without_personal_export_not_triggered :
+    ¬ triggered2022 { ordinary 0 0 0 with ciio := true } := by
+  decide
+
+/-- 旧法第二项：持有百万信息且本次确实提供个人信息时触发；CIIO 提供一人个人信息也触发。 -/
+theorem old_rule_personal_export_triggers :
+    triggered2022 { ordinary 0 0 1000000 with providesPersonalInfo := true } ∧
+      triggered2022 { ordinary 0 0 0 with ciio := true, providesPersonalInfo := true } := by
+  decide
+
+/-- 旧法第一项：重要数据出境在没有提供个人信息时单独触发，与个人信息的第二、三项分开。 -/
+theorem old_rule_important_data_without_personal_export :
+    triggered2022 { ordinary 0 0 0 with importantData := true } := by
+  decide
 
 /-- 九十万人：旧法要求评估，新规降为标准合同。 -/
 theorem shift_at_900k :
