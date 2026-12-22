@@ -511,11 +511,26 @@ theorem article39_toolbox_has_no_warning_or_revocation :
      | 0 => .undetermined
      | n + 1 => if fine ≤ 5 * (n + 1) then .established else .negated⟩
 
+/-- 任意正违法所得基数与任意拟罚额下，罚款合法当且仅当不超过违法所得五倍，否则确定否定。 -/
+theorem fine_cap_positive_exact (n fine : Nat) (hn : 0 < n) :
+    fineCap.expected n fine = if fine ≤ 5 * n then .established else .negated := by
+  cases n with
+  | zero => omega
+  | succ k => rfl
+
+/-- 任意拟罚额下，违法所得为零时倍数规则均保持未定，不把零基数代入乘法。 -/
+theorem fine_cap_zero_undetermined (fine : Nat) :
+    fineCap.expected 0 fine = .undetermined := rfl
+
 theorem fine_at_five_times_allowed :
     fineCap.expected 1000 5000 = .established := by decide
 
 theorem fine_above_five_times_rejected :
     fineCap.expected 1000 5001 = .negated := by decide
+
+/-- 其他正数基数同样按五倍上限判断：违法所得二元时罚款十一元被拒。 -/
+theorem fine_cap_other_base_rejected :
+    fineCap.expected 2 11 = .negated := by decide
 
 theorem no_gain_no_multiplier :
     fineCap.expected 0 1 = .undetermined := rfl
@@ -582,6 +597,38 @@ theorem only_first_two_items_have_scope_finding :
      scopeNote := "只核验损害赔偿责任是否发生；赔偿范围与数额依法另行确定，且与退还多付部分并行不相互吸收。"
      externalFacts := ["价格违法行为是否造成损害以及损害范围。"] },
    fun causedDamage => if causedDamage then .established else .negated⟩
+
+/-- 任意事实输入下，退还多付价款义务随自身布尔事实变化。 -/
+theorem refund_overcharge_exact (causedOvercharge : Bool) :
+    refundOvercharge.expected causedOvercharge =
+      if causedOvercharge then .established else .negated := rfl
+
+/-- 任意事实输入下，赔偿损失义务随自身布尔事实变化。 -/
+theorem compensate_damage_exact (causedDamage : Bool) :
+    compensateDamage.expected causedDamage =
+      if causedDamage then .established else .negated := rfl
+
+theorem refund_overcharge_follows_fact :
+    refundOvercharge.expected true = .established ∧
+      refundOvercharge.expected false = .negated := by
+  decide
+
+theorem compensate_damage_follows_fact :
+    compensateDamage.expected true = .established ∧
+      compensateDamage.expected false = .negated := by
+  decide
+
+/-- 仅多付价款、仅损害、两者均无、两者并存四种组合分别核验退款与赔偿各自独立成立。 -/
+theorem refund_and_compensation_four_cases :
+    (refundOvercharge.expected true = .established ∧
+      compensateDamage.expected false = .negated) ∧
+    (refundOvercharge.expected false = .negated ∧
+      compensateDamage.expected true = .established) ∧
+    (refundOvercharge.expected false = .negated ∧
+      compensateDamage.expected false = .negated) ∧
+    (refundOvercharge.expected true = .established ∧
+      compensateDamage.expected true = .established) := by
+  decide
 
 theorem refund_survives_confiscation :
     refundOvercharge.expected true = .established ∧
