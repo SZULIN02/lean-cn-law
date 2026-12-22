@@ -677,6 +677,13 @@ def deemedTransferCase : QualifiedCase :=
     penetrate := false
     exemptionKind := DeemedKind.managerAndStaff }
 
+/-- 管理人从业人员认购五十万元、十五人一对一转让的综合入口测试案例：保留管理人从业人员
+身份、十五人契约型基金与转让人完整退出，仅把唯一受让人的认购额改为五十万元。 -/
+@[legal_auxiliary "构造视为合格投资者五十万元认购转让案例的测试辅助构造器"]
+def deemedTransferHalfCase : QualifiedCase :=
+  { deemedTransferCase with
+    transferees := [deemedInvestor 1 DeemedKind.managerAndStaff 500000] }
+
 /-- 从综合入口回归：合伙型基金满员时两名受让人导致五十一人，转让判定为假。 -/
 theorem qualified_entry_partnership_transfer_rejected :
     (qualifiedRule.expected partnershipTransferCase).transfereeCount = 51 ∧
@@ -691,6 +698,31 @@ theorem qualified_entry_second_buyer_rejected :
 /-- 从综合入口回归：视为合格投资者在法定口径下转让被拒，在读法 A、B 下均通过。 -/
 theorem qualified_entry_deemed_transfer_readings :
     (qualifiedRule.expected deemedTransferCase).transferStatutoryOK = false ∧
+      (qualifiedRule.expected deemedTransferCase).transferReadingAOK = true ∧
+      (qualifiedRule.expected deemedTransferCase).transferReadingBOK = true := by
+  decide
+
+/-- 对任意已满足转让双方存在和转让后人数上限的受让人名单，综合入口的读法 A、B 转让结果
+分别等价于逐名受让人满足 `qualifiedA`、`qualifiedB`；因此把读法 B 接到 `transferOKA` 或
+交换两列断言都会被排除。 -/
+theorem qualifiedRule_transfer_readings_bound
+    (c : QualifiedCase)
+    (hparty : 1 ≤ c.investorCount ∧ 0 < c.transferees.length)
+    (hform : withinForm c.form (transferCount c.investorCount c.transferees) = true) :
+    ((qualifiedRule.expected c).transferReadingAOK = true ↔
+        c.transferees.all (fun b => decide (qualifiedA b)) = true) ∧
+      ((qualifiedRule.expected c).transferReadingBOK = true ↔
+        c.transferees.all (fun b => decide (qualifiedB b)) = true) := by
+  constructor
+  · simp [qualifiedRule, assessQualified, transferOKA, transferOKWith, hparty.1, hparty.2, hform]
+  · simp [qualifiedRule, assessQualified, transferOKB, transferOKWith, hparty.1, hparty.2, hform]
+
+/-- 固定累计人数与身份，仅把管理人从业人员受让人的认购额从一百万元降到五十万元：
+读法 A 下的综合入口转让结果为假，读法 B 下为真；满额一百万元时两列同真。 -/
+theorem qualified_entry_deemed_half_amount_readings :
+    (qualifiedRule.expected deemedTransferHalfCase).transferStatutoryOK = false ∧
+      (qualifiedRule.expected deemedTransferHalfCase).transferReadingAOK = false ∧
+      (qualifiedRule.expected deemedTransferHalfCase).transferReadingBOK = true ∧
       (qualifiedRule.expected deemedTransferCase).transferReadingAOK = true ∧
       (qualifiedRule.expected deemedTransferCase).transferReadingBOK = true := by
   decide

@@ -70,7 +70,7 @@
 
 ## 六、条文没写透的两处，两种读法并列
 
-**其一，视为合格投资者还要不要满足一百万元？** 第十三条说这四类"视为合格投资者"，没说是否连金额要件一起免。读法 A（`qualifiedA`）认为免掉资产与收入要件，金额仍要满足；读法 B（`qualifiedB`）认为整体视为合格，金额一并免。`deemed_amount_readings_diverge` 给出分歧实例：管理人从业人员认购五十万元，读法 B 合格，读法 A 不合格。这不是纸面问题——员工跟投的金额经常在五十万元上下。这组分歧也进入转让：`deemed_transfer_statutory_rejected` 显示同一管理人从业人员认购一百万元、十五人一对一时法定口径仍拒绝，`deemed_transfer_readings_accept` 显示读法 A、B 均通过；`qualified_entry_deemed_transfer_readings` 从综合入口再核一遍。
+**其一，视为合格投资者还要不要满足一百万元？** 第十三条说这四类"视为合格投资者"，没说是否连金额要件一起免。读法 A（`qualifiedA`）认为免掉资产与收入要件，金额仍要满足；读法 B（`qualifiedB`）认为整体视为合格，金额一并免。`deemed_amount_readings_diverge` 给出分歧实例：管理人从业人员认购五十万元，读法 B 合格，读法 A 不合格。这不是纸面问题——员工跟投的金额经常在五十万元上下。这组分歧也进入转让：`deemed_transfer_statutory_rejected` 显示同一管理人从业人员认购一百万元、十五人一对一时法定口径仍拒绝，`deemed_transfer_readings_accept` 显示读法 A、B 均通过；`qualified_entry_deemed_transfer_readings` 从综合入口再核一遍。`deemedTransferHalfCase` 保持同一身份、十五人契约型基金和完整退出，只把唯一受让人的认购额降为五十万元；`qualified_entry_deemed_half_amount_readings` 证明综合入口在读法 A 下拒绝、读法 B 下接受，而满额一百万元两列同真。`qualifiedRule_transfer_readings_bound` 对任意已满足双方存在与人数上限的名单，把综合入口的读法 A、B 分别绑定到逐名 `qualifiedA`、`qualifiedB`，读法 B 误接 `transferOKA` 会被这条定理排除。
 
 **其二，第（三）项要不要穿透？** 第十三条第二款明文只豁免第（一）（二）（四）项的穿透核查与合并计算，第（三）项（管理人与从业人员）不在名单里（`exempt_three`、`manager_staff_not_exempt`）。但第（三）项描述的是自有资金投资，本身没有"汇集多数投资者"的结构，穿透没有对象。围绕"从业人员通过一个持股载体间接跟投"的构造，字面读法与目的读法会有不同结论，但这只是待复核的文字讨论；模型不从第（三）项推出穿透义务，`pooledCount` 的实际计数完全由外部输入 `penetrate` 决定。
 
