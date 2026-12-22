@@ -103,7 +103,8 @@ jobs:
         run: |
           printf '%s\0' \
             scripts/tests/test_site_build.py scripts/tests/test_repo_infra.py \
-            scripts/tests/test_human_readability.py scripts/tests/test_edition_links.py \
+            scripts/tests/test_repo_layout.py scripts/tests/test_human_readability.py \
+            scripts/tests/test_edition_links.py \
             scripts/tests/test_review_ledger.py scripts/tests/test_judicial_links.py \
             scripts/tests/test_ci_scope.py scripts/tests/test_legislation_coverage.py \
             scripts/tests/test_rsi_review_evidence.py scripts/tests/test_sync_contributors.py \
@@ -311,6 +312,16 @@ jobs:
           bash scripts/verification/ci_checks.sh wait site "$SITE" || result=1
           bash scripts/verification/ci_checks.sh wait departments "$DEPARTMENTS" || result=1
           exit "$result"
+
+      - name: Sample changed semantics with direct downstream proofs
+        if: github.event_name == 'pull_request' && steps.changes.outputs.docs_only != 'true'
+        continue-on-error: true
+        run: |
+          timeout --kill-after=5s 90s python3 scripts/mutation_advisory.py --base HEAD^1 >> "$GITHUB_STEP_SUMMARY" || {
+            rc=$?
+            echo "变异抽样未完成（退出码 $rc，124 表示超时），请查阅步骤日志。" >> "$GITHUB_STEP_SUMMARY"
+            exit "$rc"
+          }
 
       - name: Warm Lake dependencies for isolated PR workers
         if: steps.changes.outputs.docs_only != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.core-cache.outputs.cache-hit != 'true'
