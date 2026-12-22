@@ -231,4 +231,30 @@ theorem insider_and_underwriting_use_distinct_channels :
       penaltyChannel .underwriting = .article129 := by
   decide
 
+/-- 综合入口对任意两个独立金额的返回等于两项已证分量函数在各自参数上的结果。 -/
+theorem fineBandRule_expected_eq_components (entity person : Nat) :
+    fineBandRule.expected (entity, person) =
+      (withinEntityFineBand entity, withinPersonFineBand person) := rfl
+
+/-- 综合入口第一分量对任意金额成立，当且仅当该金额落在单位法定区间。 -/
+theorem fineBandRule_entity_component_iff (entity person : Nat) :
+    (fineBandRule.expected (entity, person)).1 = true ↔
+      10_000_000 ≤ entity ∧ entity ≤ 100_000_000 := by
+  rw [fineBandRule_expected_eq_components]
+  exact entity_fine_band_iff entity
+
+/-- 综合入口第二分量对任意金额成立，当且仅当该金额落在责任人员法定区间。 -/
+theorem fineBandRule_person_component_iff (entity person : Nat) :
+    (fineBandRule.expected (entity, person)).2 = true ↔
+      3_000_000 ≤ person ∧ person ≤ 30_000_000 := by
+  rw [fineBandRule_expected_eq_components]
+  exact person_fine_band_iff person
+
+/-- 双端点与仅单位、仅人员超限组合分别走各自分量。 -/
+theorem fineBandRule_component_examples :
+    fineBandRule.expected (100_000_000, 3_000_000) = (true, true) ∧
+      fineBandRule.expected (100_000_001, 3_000_000) = (false, true) ∧
+      fineBandRule.expected (100_000_000, 30_000_001) = (true, false) := by
+  decide
+
 end CnLaw.Semantics.SecuritiesFunds.FundPenaltyLiability
