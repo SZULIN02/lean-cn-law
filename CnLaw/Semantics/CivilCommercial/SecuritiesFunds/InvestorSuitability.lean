@@ -500,6 +500,25 @@ inductive Verdict where
      converted k i s, entityNumeric i, individualFinancial i,
      individualExperience i, conversionEntity i, conversionIndividual i)⟩
 
+/-- 分类与转化综合入口的降级完成态分量等于独立 `downgraded` 函数，且读取书面告知状态。 -/
+theorem suitabilityRule_downgraded_component (k : Kind) (i : Investor) (s : ConversionState) :
+    (suitabilityRule.expected k i s).2.2.2.2.1 = downgraded k i s.notice := rfl
+
+/-- 综合入口降级完成态对任意输入成立，当且仅当数值条件满足且已书面告知。 -/
+theorem suitabilityRule_downgraded_iff (k : Kind) (i : Investor) (s : ConversionState) :
+    (suitabilityRule.expected k i s).2.2.2.2.1 = true ↔
+      numericProfessional k i = true ∧ s.notice = true := by
+  rw [suitabilityRule_downgraded_component]
+  simp [downgraded, canDowngrade, Bool.and_eq_true]
+
+/-- 仅达数值条件但没有书面告知时，综合入口不标为已降级；仅身份者同样不能降级。 -/
+theorem suitabilityRule_downgrade_requires_notice :
+    canDowngrade .entity entityAtFloor = true ∧
+      downgraded .entity entityAtFloor false = false ∧
+      (suitabilityRule.expected .entity entityAtFloor ⟨false, false, false⟩).2.2.2.2.1 = false ∧
+      (suitabilityRule.expected .entity licensedPro ⟨false, false, true⟩).2.2.2.2.1 = false := by
+  decide
+
 /-- 不匹配销售与名录下限综合解释模型：覆盖风险比较、名录下限与三个销售出口。 -/
 @[legal_model] def saleRule :
     LegalModel (Sale → Channel → RequestProcedure → Verdict × Nat × Bool) :=
@@ -785,6 +804,47 @@ theorem penalty_2022_adds_futures_law :
 theorem art40_cross_reference_stable :
     (penaltyRule.expected .v2020).art40Art22Items = [1, 2] ∧
       (penaltyRule.expected .v2022).art40Art22Items = [1, 2] := by
+  decide
+
+/-- 2020 年修正文本三条罚则的处理依据法名与条号逐项固定。 -/
+theorem penaltyRule_2020_bases_exact :
+    (penaltyRule.expected .v2020).art39Bases =
+      [⟨.securitiesLaw, 198⟩, ⟨.securitiesInvestmentFundLaw, 137⟩,
+        ⟨.securitiesCompanyRegulation, 84⟩, ⟨.futuresTradingRegulation, 67⟩] ∧
+    (penaltyRule.expected .v2020).art40Bases =
+      [⟨.securitiesInvestmentFundLaw, 135⟩, ⟨.securitiesCompanyRegulation, 83⟩,
+        ⟨.futuresTradingRegulation, 66⟩] ∧
+    (penaltyRule.expected .v2020).art41Item10Bases =
+      [⟨.securitiesLaw, 198⟩, ⟨.securitiesInvestmentFundLaw, 135⟩,
+        ⟨.securitiesInvestmentFundLaw, 137⟩, ⟨.securitiesCompanyRegulation, 83⟩,
+        ⟨.securitiesCompanyRegulation, 84⟩, ⟨.futuresTradingRegulation, 66⟩,
+        ⟨.futuresTradingRegulation, 67⟩] := by
+  decide
+
+/-- 2022 年修正文本三条罚则的处理依据法名与条号逐项固定；第 39 条基金法依据固定为第 137 条，不能改成第 135 条。 -/
+theorem penaltyRule_2022_bases_exact :
+    (penaltyRule.expected .v2022).art39Bases =
+      [⟨.securitiesLaw, 198⟩, ⟨.securitiesInvestmentFundLaw, 137⟩,
+        ⟨.futuresAndDerivativesLaw, 135⟩, ⟨.securitiesCompanyRegulation, 84⟩,
+        ⟨.futuresTradingRegulation, 67⟩] ∧
+    (penaltyRule.expected .v2022).art40Bases =
+      [⟨.securitiesInvestmentFundLaw, 135⟩, ⟨.futuresAndDerivativesLaw, 135⟩,
+        ⟨.securitiesCompanyRegulation, 83⟩, ⟨.futuresTradingRegulation, 66⟩] ∧
+    (penaltyRule.expected .v2022).art41Item10Bases =
+      [⟨.securitiesLaw, 198⟩, ⟨.securitiesInvestmentFundLaw, 135⟩,
+        ⟨.securitiesInvestmentFundLaw, 137⟩, ⟨.futuresAndDerivativesLaw, 135⟩,
+        ⟨.securitiesCompanyRegulation, 83⟩, ⟨.securitiesCompanyRegulation, 84⟩,
+        ⟨.futuresTradingRegulation, 66⟩, ⟨.futuresTradingRegulation, 67⟩] := by
+  decide
+
+/-- 2022 年第 39 条同时保留基金法第 137 条与新增期货和衍生品法第 135 条，两者不能混并。 -/
+theorem penaltyRule_2022_art39_keeps_fund_law_137 :
+    (penaltyRule.expected .v2022).art39Bases =
+      [⟨.securitiesLaw, 198⟩, ⟨.securitiesInvestmentFundLaw, 137⟩,
+        ⟨.futuresAndDerivativesLaw, 135⟩, ⟨.securitiesCompanyRegulation, 84⟩,
+        ⟨.futuresTradingRegulation, 67⟩] ∧
+      (⟨.futuresAndDerivativesLaw, 135⟩ ∈ (penaltyRule.expected .v2022).art39Bases) ∧
+      (⟨.securitiesInvestmentFundLaw, 135⟩ ∉ (penaltyRule.expected .v2022).art39Bases) := by
   decide
 
 /-- 第四十一条第（十）项的兜底清单正好等于第三十九条与第四十条点名条文的并集加上第二十二条。 -/
