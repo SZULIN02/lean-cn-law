@@ -272,6 +272,44 @@ theorem threeRatiosUnmet_none_iff (stock bond fundShares assets : Nat) :
   unfold threeRatiosUnmet stockFund bondFund fofFund ratioAtLeast80
   by_cases h : assets = 0 <;> simp [h]
 
+/-- 股票基金入口对任意正分母直接绑定到独立交叉相乘式。 -/
+theorem stockFund_pos_eq (stock assets : Nat) (h : 0 < assets) :
+    stockFund stock assets = some (decide (4 * assets ≤ 5 * stock)) := by
+  unfold stockFund
+  exact ratioAtLeast80_some_of_pos stock assets h
+
+/-- 债券基金入口对任意正分母直接绑定到独立交叉相乘式。 -/
+theorem bondFund_pos_eq (bond assets : Nat) (h : 0 < assets) :
+    bondFund bond assets = some (decide (4 * assets ≤ 5 * bond)) := by
+  unfold bondFund
+  exact ratioAtLeast80_some_of_pos bond assets h
+
+/-- 基金中基金入口对任意正分母直接绑定到独立交叉相乘式。 -/
+theorem fofFund_pos_eq (fundShares assets : Nat) (h : 0 < assets) :
+    fofFund fundShares assets = some (decide (4 * assets ≤ 5 * fundShares)) := by
+  unfold fofFund
+  exact ratioAtLeast80_some_of_pos fundShares assets h
+
+/-- 综合类别入口对任意输入的三个分量分别等于三项已证比例函数。 -/
+theorem fundCategoryRule_expected_eq_components (stock bond fundShares assets : Nat) :
+    fundCategoryRule.expected (stock, bond, fundShares, assets) =
+      (stockFund stock assets, bondFund bond assets, fofFund fundShares assets) := rfl
+
+/-- 综合类别入口第一分量只读取股票金额，不会与债券金额互换。 -/
+theorem fundCategoryRule_stock_component (stock bond fundShares assets : Nat) :
+    (fundCategoryRule.expected (stock, bond, fundShares, assets)).1 =
+      stockFund stock assets := rfl
+
+/-- 综合类别入口第二分量只读取债券金额，不会与股票金额互换。 -/
+theorem fundCategoryRule_bond_component (stock bond fundShares assets : Nat) :
+    (fundCategoryRule.expected (stock, bond, fundShares, assets)).2.1 =
+      bondFund bond assets := rfl
+
+/-- 三项筛查公开入口等于独立筛查函数的直接结果。 -/
+theorem threeRatiosUnmetRule_expected_eq (stock bond fundShares assets : Nat) :
+    threeRatiosUnmetRule.expected (stock, bond, fundShares, assets) =
+      threeRatiosUnmet stock bond fundShares assets := rfl
+
 /-- 三项筛查返回 true 当且仅当资产总额为正，且股票、债券、基金份额三项比例均低于 80%。 -/
 theorem threeRatiosUnmet_some_true_iff (stock bond fundShares assets : Nat) :
     threeRatiosUnmet stock bond fundShares assets = some true ↔
@@ -305,6 +343,28 @@ theorem threeRatiosUnmet_some_false_iff (stock bond fundShares assets : Nat) :
 /-- 基金份额达到 80% 时不能误报为三项均未达标。 -/
 theorem three_ratios_unmet_fund_share_blocks :
     threeRatiosUnmet 0 0 80 100 = some false := by decide
+
+/-- 方向比例入口对任意正非现金资产直接绑定到独立交叉相乘式，不含严格大于的变体。 -/
+theorem directionFloor_pos_eq (directed nonCash : Nat) (h : 0 < nonCash) :
+    directionFloor directed nonCash = some (decide (4 * nonCash ≤ 5 * directed)) := by
+  unfold directionFloor
+  exact ratioAtLeast80_some_of_pos directed nonCash h
+
+/-- 方向比例入口在正分母下返回达标当且仅当至少达到百分之八十。 -/
+theorem directionFloor_pos_true_iff (directed nonCash : Nat) (h : 0 < nonCash) :
+    directionFloor directed nonCash = some true ↔ 4 * nonCash ≤ 5 * directed := by
+  rw [directionFloor_pos_eq directed nonCash h]
+  simp
+
+/-- 正分母比例恰好为五分之四（百分之八十）时，方向入口判为达标。 -/
+theorem direction_floor_four_fifths_meets_floor :
+    directionFloor 4 5 = some true ∧ directionFloor 3 5 = some false := by decide
+
+/-- 股票独达百分之八十时，类别入口只有股票分量为真，筛查入口返回假。 -/
+theorem stock_alone_at_eighty_excludes_unmet :
+    (fundCategoryRule.expected (80, 0, 0, 100)).1 = some true ∧
+      (fundCategoryRule.expected (80, 0, 0, 100)).2.1 = some false ∧
+      threeRatiosUnmetRule.expected (80, 0, 0, 100) = some false := by decide
 
 /-- 第 31 条的分母是非现金基金资产：总资产一亿、现金两千万、方向资产六千四百万时，
 非现金资产八千万的八成恰好达标，但按总资产仅六成四。 -/
