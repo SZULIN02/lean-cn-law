@@ -11,6 +11,7 @@ Site architecture (two serialized publication tracks + cross-phase project pages
     - site/research/phase-3.html     Phase-3 Research Report (v0.3 increments from docs/*.md)
     - site/docs/{dashboard,roadmap,contributing,audit-log,developer-guide,maintainer-playbook,labor-judicial-interpretations,civil-judicial-interpretations}.html (auto-rendered)
     - site/defects/index.html        Interactive 2-bucket Defect Review Center (auto-rendered + assets/defects_ledger.json)
+    - site/theorem-map/index.html    Interactive proof network and 300-statute browser (auto-rendered)
   English (site/en/):
     - site/en/index.html             English Portal homepage (hand-authored)
     - site/en/public/phase-1.html    English Phase-1 Public Report (hand-authored)
@@ -20,6 +21,7 @@ Site architecture (two serialized publication tracks + cross-phase project pages
     - site/en/research/phase-3.html  English Phase-3 Research Report (v0.3 increments from docs/en/*.md)
     - site/en/docs/{dashboard,roadmap,contributing,audit-log,developer-guide,maintainer-playbook,labor-judicial-interpretations,civil-judicial-interpretations}.html (auto-rendered)
     - site/en/defects/index.html     English Interactive 2-bucket Defect Review Center (auto-rendered)
+    - site/en/theorem-map/index.html English Interactive proof network and 300-statute browser (auto-rendered)
   Plus legacy compatibility redirects for earlier URLs.
 """
 
@@ -31,6 +33,8 @@ import html
 import json
 import re
 import sys
+from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -42,6 +46,16 @@ from topic_base import TopicBaseError, read_base_file  # noqa: E402
 SITE_DIR = ROOT / "site"
 EN_SITE_DIR = SITE_DIR / "en"
 GITHUB_BLOB = "https://github.com/lean-cn-law/lean-cn-law/blob/main"
+SITE_URL = "https://lean-cn-law.com/"
+COMMUNITY_AUTHOR_ZH = "中国法律形式化开源社区（Lean CN Law）"
+COMMUNITY_AUTHOR_EN = "Lean CN Law Community"
+
+# Each bilingual article supplies the heading and qualified abstract for both
+# the Phase-3 report and its own page. Paths are public citation identifiers.
+RESEARCH_TOPICS = {
+    "cases/legacy-acceptance-60-days.html": 172,
+    "research/legal-rule-mutation-testing.html": 2252,
+}
 
 ZH_DOC_SPECS = [
     {
@@ -633,6 +647,7 @@ NAVIGATION = (
     ("lean", "docs/about-lean.html", "认识 Lean", "About Lean"),
     ("public", "public/index.html", "公众报告", "Public Reports"),
     ("research", "research/index.html", "研究报告", "Research Reports"),
+    ("theorem-map", "theorem-map/index.html", "定理地图", "Theorem Map"),
     ("roadmap", "docs/roadmap.html", "演进路线", "Roadmap"),
     ("dashboard", "docs/dashboard.html", "进度仪表盘", "Dashboard"),
     ("defects", "defects/index.html", "复核中心", "Defects"),
@@ -662,11 +677,18 @@ def render_shell(
     toc: list[tuple[str, str]],
     body_html: str,
     author_meta: str | None = None,
+    bilingual_path: str | None = None,
 ) -> str:
     is_en = lang == "en"
     asset_root = "../../" if is_en else "../"
     html_lang = "en" if is_en else "zh-CN"
-    author_meta = author_meta or ("Yin-Kai Yu (余荫铠)" if is_en else "余荫铠 (Yin-Kai Yu)")
+    author_meta = author_meta or (COMMUNITY_AUTHOR_EN if is_en else COMMUNITY_AUTHOR_ZH)
+    alternates = ""
+    if bilingual_path:
+        alternates = "".join(
+            f'\n  <link rel="alternate" hreflang="{code}" href="{SITE_URL}{prefix}{bilingual_path}">'
+            for code, prefix in (("zh-CN", ""), ("en", "en/"))
+        )
 
     toc_items = "\n".join(
         f'          <li><a href="#{sec_id}">{html.escape(label)}</a></li>'
@@ -741,7 +763,7 @@ def render_shell(
   <title>{html.escape(title)} — LEAN-CHINA-LAW</title>
   <meta name="author" content="{html.escape(author_meta, quote=True)}">
   <meta name="description" content="{html.escape(description, quote=True)}">
-  <link rel="canonical" href="https://lean-cn-law.com/{canonical_rel}">
+  <link rel="canonical" href="{SITE_URL}{canonical_rel}">{alternates}
   <link rel="icon" href="{asset_root}assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -942,6 +964,7 @@ def render_phase1_research_zh() -> str:
         ],
         toc=toc,
         body_html=body_html,
+        author_meta="余荫铠 (Yin-Kai Yu)",
     )
 
 
@@ -1041,6 +1064,7 @@ def render_phase1_research_en() -> str:
         ],
         toc=toc,
         body_html=body_html,
+        author_meta="Yin-Kai Yu (余荫铠)",
     )
 
 
@@ -1128,6 +1152,71 @@ def compute_repo_metrics() -> dict[str, int]:
     }
 
 
+@dataclass(frozen=True)
+class ResearchTopic:
+    path: str
+    issue: int
+    src: Path
+    title: str
+    summary: str
+    body: str
+
+    @property
+    def anchor(self) -> str:
+        return Path(self.path).stem
+
+    @property
+    def issue_url(self) -> str:
+        return f"https://github.com/lean-cn-law/lean-cn-law/issues/{self.issue}"
+
+
+def research_topics(lang: str) -> list[ResearchTopic]:
+    directory = ROOT / "docs" / ("en" if lang == "en" else "") / "research"
+    topics = []
+    for path, issue in RESEARCH_TOPICS.items():
+        src = directory / Path(path).with_suffix(".md").name
+        # The first paragraph also appears verbatim in the search description.
+        parts = src.read_text(encoding="utf-8").split("\n\n", 2)
+        if len(parts) != 3 or not re.fullmatch(r"# \S.*", parts[0]) or not all(p.strip() for p in parts):
+            raise ValueError(f"{src}: expected a title, plain-text abstract and article")
+        heading, summary, body = parts
+        topics.append(ResearchTopic(path, issue, src, heading[2:], summary, body))
+    return topics
+
+
+def render_topic_page(topic: ResearchTopic, lang: str) -> str:
+    zh = lang == "zh"
+    _, content, toc = markdown_to_html(topic.body, topic.src, lang=lang)
+    back = "第三期研究报告中的摘要" if zh else "Abstract in the Phase-3 report"
+    discuss = "在 GitHub 参与讨论" if zh else "Join the discussion on GitHub"
+    return render_shell(
+        lang=lang, title=topic.title, description=topic.summary,
+        canonical_rel=("" if zh else "en/") + topic.path,
+        bilingual_path=topic.path, nav_active="research",
+        lang_switch_href=("../en/" if zh else "../../") + topic.path,
+        h1=topic.title, lead_html=f'<p class="article-lead">{html.escape(topic.summary)}</p>',
+        meta_items=[
+            f'<a href="../research/phase-3.html#{topic.anchor}">{back}</a>',
+            f'<a href="{topic.issue_url}">{discuss}</a>',
+        ],
+        toc=toc, body_html=f"<section>{content}</section>",
+    )
+
+
+def render_sitemap() -> str:
+    # Publish canonical destinations only. Never enumerate local files or redirects.
+    paths = {spec["out"].relative_to(SITE_DIR).as_posix() for spec in ZH_DOC_SPECS + EN_DOC_SPECS}
+    for prefix in ("", "en/"):
+        paths.update(prefix + ("" if key == "home" else path) for key, path, *_ in NAVIGATION)
+        paths.update(prefix + path for path in (
+            *RESEARCH_TOPICS, "research/phase-3.html", "review.html", "pilot.html",
+        ))
+    urls = "".join(f"  <url><loc>{SITE_URL}{html.escape(path)}</loc></url>\n" for path in sorted(paths))
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            f'{urls}</urlset>\n')
+
+
 def render_phase3_research(lang: str) -> str:
     import sync_registry
 
@@ -1140,6 +1229,17 @@ def render_phase3_research(lang: str) -> str:
     ]
     body = []
     toc = []
+    label = "算例与验证实验" if zh else "Worked examples and experiments"
+    toc.append(("topics", label))
+    body.append(f'<section id="topics"><h2>{label}</h2>')
+    discussion = "参与讨论" if zh else "Join the discussion"
+    for topic in research_topics(lang):
+        body.append(
+            f'<h3 id="{topic.anchor}"><a href="../{topic.path}">{html.escape(topic.title)}</a></h3>'
+            f'<p>{html.escape(topic.summary)} '
+            f'<a href="{topic.issue_url}">{discussion}</a></p>'
+        )
+    body.append("</section>")
     for anchor, filename, label in sections:
         src = doc_dir / filename
         if filename == "legal-mapping.md":
@@ -1204,12 +1304,13 @@ def _load_dashboard_data(root: Path = ROOT) -> dict:
     import sync_registry
 
     metrics = sync_registry.collect_live_metrics(root)
-    pub = sync_registry._public_ledger_metrics(metrics)
     ledger = metrics.get("defect_ledger")
     if ledger is None:
         import build_defect_ledger
 
         ledger = build_defect_ledger.build_ledger(root)
+        metrics["defect_ledger"] = ledger
+    pub = sync_registry._public_ledger_metrics(metrics)
 
     theorem_lines: dict[str, int] = {}
     for module in sorted({r["module"] for r in metrics["semantic_coverage"]["records"]}):
@@ -1286,6 +1387,12 @@ def semantic_evidence(coverage: dict, lines: dict[str, int], zh: bool) -> str:
     return f'<details class="evidence-drawer"><summary>{summary}</summary><ul>' + "".join(rows) + "</ul></details>"
 
 
+def _dismissals(count: int, zh: bool) -> str:
+    if not count:
+        return ""
+    return f"、排除误报 {count} 项" if zh else f", {count} dismissed as false positives"
+
+
 def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = None) -> str:
     """Render minimalist book-editorial Progress Dashboard (site/{,en/}docs/dashboard.html)."""
     from urllib.parse import quote as url_quote
@@ -1304,8 +1411,20 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
     nnorm = (m.get("national_norms") or {}).get("totals", {})
 
     conf_tax = ls.get("confirmed_by_taxonomy", {})
+    dismissed = ls.get("resolved_false_positive_total", 0)
+    reviewed = ls["confirmed_total"] + dismissed
     raw_ch = ls.get("raw_channel_counts", {})
     dedup_ch = ls.get("channel_dedup_presence", {})
+    core_items = [
+        item for item in ledger.get("items", [])
+        if "core_deep_audit" in item.get("source_channels", [])
+    ]
+    core_confirmed_items = [item for item in core_items if item.get("review_bucket") == "confirmed"]
+    core_conf_total = len(core_confirmed_items) if core_items else int(m.get("confirmed_findings", ls["confirmed_total"]))
+    core_conf_tax = Counter(item.get("taxonomy") for item in core_confirmed_items if item.get("taxonomy")) if core_items else conf_tax
+    core_dismissed = sum(item["review_bucket"] == "resolved_false_positive" for item in core_items)
+    core_reviewed = core_conf_total + core_dismissed
+    core_under_review = max(0, raw_ch.get("core_deep_audit", 0) - core_reviewed)
     deep_width = max(0.0, min(100.0, p["deep_nat_pct"]))
     coverage = m["semantic_coverage"]
     evidence = semantic_evidence(coverage, data["theorem_lines"], zh)
@@ -1332,7 +1451,7 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
         )
         coverage_rows.append((label, f"{nat_laws} / {nat_laws}", f"{nat_arts:,}", f"{nat_norms:,}",
                               deep_nat, nat_laws - deep_nat))
-        review_rows.append((label, d["confirmed"], d["candidate_to_review"],
+        review_rows.append((label, d["confirmed"] + d.get("resolved_false_positive", 0), d["candidate_to_review"],
                             d["candidate_with_lean_proof"], links))
 
     total = "全国性法律合计" if zh else "National total"
@@ -1340,7 +1459,7 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
                           f"{p['baseline_articles_done']:,}", f"{p['baseline_rules']:,}",
                           coverage["covered"], coverage["uncovered"]))
     review_center = "复核中心" if zh else "Review center"
-    review_rows.append((total, ls["confirmed_total"], ls["candidate_to_review_total"],
+    review_rows.append((total, reviewed, ls["candidate_to_review_total"],
                         ls["candidate_with_lean_proof"], f'<a href="../defects/index.html">{review_center} →</a>'))
     from sync_registry import normverify_article_detail
     normverify_article_html = ("<p><strong>" +
@@ -1401,7 +1520,7 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
                     '1. 重点法规深度形式化复核',
                     f"{raw_ch.get('core_deep_audit', 0)}",
                     f"{dedup_ch.get('core_deep_audit', 0)}",
-                    f"{ls['confirmed_total']} 项已复核（立法技术瑕疵 {conf_tax.get('legislativeDefect', 0)}、解释空白 {conf_tax.get('interpretiveGap', 0)}、有意留白 {conf_tax.get('constructiveLeave', 0)}）+ {raw_ch.get('core_deep_audit', 0) - ls['confirmed_total']} 项复核纠偏中，全部附纯内核证明",
+                    f"{core_reviewed} 项已复核（立法技术瑕疵 {core_conf_tax.get('legislativeDefect', 0)}、解释空白 {core_conf_tax.get('interpretiveGap', 0)}、有意留白 {core_conf_tax.get('constructiveLeave', 0)}{_dismissals(core_dismissed, zh)}）+ {core_under_review} 项复核纠偏中，全部附纯内核证明",
                 ),
                 (
                     '2. 300 部法律双模型语义对照排查',
@@ -1443,7 +1562,7 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
                     '跨来源合并去重总计',
                     f"<strong>{ls['raw_total_before_dedup']}</strong>",
                     f"<strong>{ls['total_deduplicated']}</strong>",
-                    f"精确去重合并 {ls['deduplicated_merged_count']} 项重复线索 → <strong>已复核 {ls['confirmed_total']} + 待人工复核 {ls['candidate_to_review_total']} = {ls['total_deduplicated']} 项</strong>（总计 <strong>{ls['total_with_lean_proof']} 项</strong>附 Lean 4 数学证明）",
+                    f"精确去重合并 {ls['deduplicated_merged_count']} 项重复线索 → <strong>已复核 {reviewed} + 待人工复核 {ls['candidate_to_review_total']} = {ls['total_deduplicated']} 项</strong>（总计 <strong>{ls['total_with_lean_proof']} 项</strong>附 Lean 4 数学证明）",
                 ),
             ], numeric=(1, 2), layout="channels",
         )
@@ -1483,7 +1602,7 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
             <div class="dashboard-fact-label">全国性法律深度语义建模<br>每部法律至少登记一个专题</div>
           </div>
           <div>
-            <div class="dashboard-fact-value is-crimson">{ls['confirmed_total']} / {ls['total_deduplicated']}</div>
+            <div class="dashboard-fact-value is-crimson">{reviewed} / {ls['total_deduplicated']}</div>
             <div class="dashboard-fact-label">已复核 / 去重后总数<br>待复核 {ls['candidate_to_review_total']} 项，其中 {ls['candidate_with_lean_proof']} 项附证明</div>
           </div>
           <div>
@@ -1521,7 +1640,7 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
                 <div class="progress-ledger-track" aria-hidden="true"><span class="progress-ledger-fill is-crimson" style="width:{review_width}%"></span></div>
                 <span class="progress-ledger-pct">{p['review_pct']:.1f}%</span>
               </div>
-              <p class="progress-ledger-detail">跨来源去重后总计 {ls['total_deduplicated']} 项：已复核 {ls['confirmed_total']} 项（立法技术瑕疵 {conf_tax.get('legislativeDefect', 0)}、解释空白 {conf_tax.get('interpretiveGap', 0)}、有意留白 {conf_tax.get('constructiveLeave', 0)}）；机器筛出待人工复核 {ls['candidate_to_review_total']} 项，其中 {ls['candidate_with_lean_proof']} 项已附 Lean 4 数学证明。</p>
+              <p class="progress-ledger-detail">跨来源去重后总计 {ls['total_deduplicated']} 项：已复核 {reviewed} 项（立法技术瑕疵 {conf_tax.get('legislativeDefect', 0)}、解释空白 {conf_tax.get('interpretiveGap', 0)}、有意留白 {conf_tax.get('constructiveLeave', 0)}{_dismissals(dismissed, zh)}）；机器筛出待人工复核 {ls['candidate_to_review_total']} 项，其中 {ls['candidate_with_lean_proof']} 项已附 Lean 4 数学证明。</p>
             </div>
           </div>
           </div>
@@ -1613,7 +1732,7 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
                 '1. Core Statute Deep Audit',
                 f"{raw_ch.get('core_deep_audit', 0)}",
                 f"{dedup_ch.get('core_deep_audit', 0)}",
-                f"{ls['confirmed_total']} reviewed ({conf_tax.get('legislativeDefect', 0)} drafting defects, {conf_tax.get('interpretiveGap', 0)} interpretive gaps, {conf_tax.get('constructiveLeave', 0)} deliberate policy choices) + {raw_ch.get('core_deep_audit', 0) - ls['confirmed_total']} under recalibration; all Lean-proved",
+                f"{core_reviewed} reviewed ({core_conf_tax.get('legislativeDefect', 0)} drafting defects, {core_conf_tax.get('interpretiveGap', 0)} interpretive gaps, {core_conf_tax.get('constructiveLeave', 0)} deliberate policy choices{_dismissals(core_dismissed, zh)}) + {core_under_review} under recalibration; all Lean-proved",
             ),
             (
                 '2. 300-Law Dual-LLM Semantic Screening',
@@ -1655,7 +1774,7 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
                 'Deduplicated Total Across All Sources',
                 f"<strong>{ls['raw_total_before_dedup']}</strong>",
                 f"<strong>{ls['total_deduplicated']}</strong>",
-                f"{ls['deduplicated_merged_count']} cross-source duplicates merged cleanly → <strong>{ls['confirmed_total']} reviewed + {ls['candidate_to_review_total']} awaiting review = {ls['total_deduplicated']}</strong> (<strong>{ls['total_with_lean_proof']}</strong> backed by Lean 4 proofs)",
+                f"{ls['deduplicated_merged_count']} cross-source duplicates merged cleanly → <strong>{reviewed} reviewed + {ls['candidate_to_review_total']} awaiting review = {ls['total_deduplicated']}</strong> (<strong>{ls['total_with_lean_proof']}</strong> backed by Lean 4 proofs)",
             ),
         ], numeric=(1, 2), layout="channels",
     )
@@ -1695,7 +1814,7 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
             <div class="dashboard-fact-label">National laws with a model<br>At least one registered topic per law</div>
           </div>
           <div>
-            <div class="dashboard-fact-value is-crimson">{ls['confirmed_total']} / {ls['total_deduplicated']}</div>
+            <div class="dashboard-fact-value is-crimson">{reviewed} / {ls['total_deduplicated']}</div>
             <div class="dashboard-fact-label">Reviewed / total<br>{ls['candidate_to_review_total']} awaiting review ({ls['candidate_with_lean_proof']} Lean-proved)</div>
           </div>
           <div>
@@ -1733,7 +1852,7 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
                 <div class="progress-ledger-track" aria-hidden="true"><span class="progress-ledger-fill is-crimson" style="width:{review_width}%"></span></div>
                 <span class="progress-ledger-pct">{p['review_pct']:.1f}%</span>
               </div>
-              <p class="progress-ledger-detail">{ls['total_deduplicated']} deduplicated entries across all automated sources: {ls['confirmed_total']} reviewed ({conf_tax.get('legislativeDefect', 0)} legislative defects, {conf_tax.get('interpretiveGap', 0)} interpretive gaps, {conf_tax.get('constructiveLeave', 0)} deliberate policy choices) and {ls['candidate_to_review_total']} machine-screened candidates awaiting human legal review ({ls['candidate_with_lean_proof']} backed by Lean 4 mathematical proofs).</p>
+              <p class="progress-ledger-detail">{ls['total_deduplicated']} deduplicated entries across all automated sources: {reviewed} reviewed ({conf_tax.get('legislativeDefect', 0)} legislative defects, {conf_tax.get('interpretiveGap', 0)} interpretive gaps, {conf_tax.get('constructiveLeave', 0)} deliberate policy choices{_dismissals(dismissed, zh)}) and {ls['candidate_to_review_total']} machine-screened candidates awaiting human legal review ({ls['candidate_with_lean_proof']} backed by Lean 4 mathematical proofs).</p>
             </div>
           </div>
           </div>
@@ -1813,6 +1932,8 @@ def render_defects_center_page(lang: str, root: Path = ROOT, *, data: dict | Non
     p = data["pub"]
     review_width = max(3.0, min(100.0, p["review_pct"]))
     conf_tax = ls.get("confirmed_by_taxonomy", {})
+    dismissed = ls.get("resolved_false_positive_total", 0)
+    reviewed = ls["confirmed_total"] + dismissed
 
     if zh:
         title = "疑似漏洞复核中心"
@@ -1827,8 +1948,8 @@ def render_defects_center_page(lang: str, root: Path = ROOT, *, data: dict | Non
         )
         progress_label = "人工复核进度"
         progress_detail = (
-            f"已复核 <strong>{ls['confirmed_total']} 项</strong>"
-            f"（立法技术瑕疵 {conf_tax.get('legislativeDefect', 0)} · 需要进一步解释 {conf_tax.get('interpretiveGap', 0)} · 有意留白 {conf_tax.get('constructiveLeave', 0)}）。"
+            f"已复核 <strong>{reviewed} 项</strong>"
+            f"（立法技术瑕疵 {conf_tax.get('legislativeDefect', 0)} · 需要进一步解释 {conf_tax.get('interpretiveGap', 0)} · 有意留白 {conf_tax.get('constructiveLeave', 0)}{_dismissals(dismissed, zh)}）。"
             f"待复核 <strong>{ls['candidate_to_review_total']} 项</strong>，其中 {ls['candidate_with_lean_proof']} 项已附数学证明，"
             f"{ls['candidate_doctrinal_only']} 项未附证明。"
             '<a href="../docs/dashboard.html">查看完整进度 →</a>'
@@ -1874,9 +1995,9 @@ def render_defects_center_page(lang: str, root: Path = ROOT, *, data: dict | Non
         )
         progress_label = "Human review progress"
         progress_detail = (
-            f"<strong>{ls['confirmed_total']}</strong> reviewed "
+            f"<strong>{reviewed}</strong> reviewed "
             f"({conf_tax.get('legislativeDefect', 0)} drafting defects · {conf_tax.get('interpretiveGap', 0)} gaps in interpretation · "
-            f"{conf_tax.get('constructiveLeave', 0)} cases of intentional discretion). "
+            f"{conf_tax.get('constructiveLeave', 0)} cases of intentional discretion{_dismissals(dismissed, zh)}). "
             f"Of the <strong>{ls['candidate_to_review_total']}</strong> awaiting review, "
             f"{ls['candidate_with_lean_proof']} have a mathematical proof and {ls['candidate_doctrinal_only']} do not. "
             '<a href="../docs/dashboard.html">View progress →</a>'
@@ -1909,6 +2030,16 @@ def render_defects_center_page(lang: str, root: Path = ROOT, *, data: dict | Non
             '<a href="mailto:partners@lean-cn-law.com">partners@lean-cn-law.com</a>'
         )
 
+    dismissed_tab = ""
+    if dismissed:
+        tab_conf = "已确认" if zh else "Confirmed"
+        label = "已排除误报" if zh else "Dismissed"
+        dismissed_tab = f"""
+        <button class="defects-tab" type="button" aria-pressed="false" data-bucket="resolved_false_positive">
+          <span>{label}</span>
+          <span class="defects-tab-count" id="tabCountDismissed">{dismissed}</span>
+        </button>"""
+
     review_callout = (
         '<div class="review-callout">'
         '<span class="review-callout-copy"><strong>想帮忙核对？</strong>可以先试三道题，也可以自己选问题。</span>'
@@ -1930,7 +2061,7 @@ def render_defects_center_page(lang: str, root: Path = ROOT, *, data: dict | Non
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{html.escape(title)} — LEAN-CHINA-LAW</title>
-  <meta name="author" content="余荫铠 (Yin-Kai Yu)">
+  <meta name="author" content="{html.escape(COMMUNITY_AUTHOR_ZH if zh else COMMUNITY_AUTHOR_EN, quote=True)}">
   <meta name="description" content="{html.escape(description, quote=True)}">
   <link rel="canonical" href="https://lean-cn-law.com/{canonical_rel}">
   <link rel="icon" href="{asset_root}assets/favicon.svg" type="image/svg+xml">
@@ -1969,7 +2100,7 @@ def render_defects_center_page(lang: str, root: Path = ROOT, *, data: dict | Non
           <div class="progress-ledger-body">
             <div class="progress-ledger-meter">
               <div class="progress-ledger-track" aria-hidden="true"><span class="progress-ledger-fill is-crimson" style="width:{review_width}%"></span></div>
-              <span class="progress-ledger-pct">{p['review_pct']:.1f}% ({ls['confirmed_total']} / {ls['total_deduplicated']})</span>
+              <span class="progress-ledger-pct">{p['review_pct']:.1f}% ({reviewed} / {ls['total_deduplicated']})</span>
             </div>
             <p class="progress-ledger-detail">{progress_detail}</p>
           </div>
@@ -1987,7 +2118,7 @@ def render_defects_center_page(lang: str, root: Path = ROOT, *, data: dict | Non
         <button class="defects-tab" type="button" aria-pressed="false" data-bucket="confirmed">
           <span>{tab_conf}</span>
           <span class="defects-tab-count" id="tabCountConfirmed">{ls['confirmed_total']}</span>
-        </button>
+        </button>{dismissed_tab}
         <button class="defects-tab" type="button" aria-pressed="false" data-bucket="candidate_to_review">
           <span>{tab_cand}</span>
           <span class="defects-tab-count" id="tabCountCandidate">{ls['candidate_to_review_total']}</span>
@@ -2066,6 +2197,291 @@ def render_defects_center_page(lang: str, root: Path = ROOT, *, data: dict | Non
   <script src="{asset_root}assets/app.js?v=20261210a"></script>
   <script src="{asset_root}assets/practice.js"></script>
   <script src="{asset_root}assets/defects.js?v=20261214"></script>
+</body>
+</html>
+"""
+
+
+def _build_theorem_map(root: Path = ROOT):
+    """Validate every theorem-map launch gate and render its data assets."""
+    from theorem_map_build import build_theorem_map
+
+    return build_theorem_map(root)
+
+
+def render_theorem_map_page(lang: str, stats: dict, root: Path = ROOT) -> str:
+    """Render the standalone interactive theorem-map entry (site/{,en/}theorem-map/index.html)."""
+    zh = lang == "zh"
+    is_en = not zh
+    asset_root = "../../" if is_en else "../"
+    html_lang = "en" if is_en else "zh-CN"
+    canonical_rel = "en/theorem-map/index.html" if is_en else "theorem-map/index.html"
+    lang_switch_href = "../../theorem-map/index.html" if is_en else "../en/theorem-map/index.html"
+
+    laws, covered, unmodeled = stats["lawsTotal"], stats["lawsCovered"], stats["lawsUnmodeled"]
+    articles, articles_total = stats["articlesCovered"], stats["articlesTotal"]
+    theorems = stats["theorems"]
+    with_mapping, without_desc = stats["coverageWithMapping"], stats["coverageWithoutDesc"]
+    nodes, audited = stats["atlasNodes"], stats["atlasAudited"]
+    defs, extra, edges = stats["atlasDefs"], stats["atlasExtra"], stats["atlasEdges"]
+    paragraphs, items = stats["paragraphsEmbedded"], stats["itemsEmbedded"]
+    glossary = stats["glossaryMappingNodes"]
+    docs_scanned, docs_with = stats["mappingDocsScanned"], stats["mappingDocsWithEntries"]
+    modules = stats["modules"]
+    as_of = stats.get("asOf") or ""
+    commit = str(stats["pinnedMirrorCommit"])[:12]
+    law_pct = f"{covered / laws * 100:.1f}%" if laws else "0.0%"
+    mapping_pct = f"{with_mapping / theorems * 100:.1f}%" if theorems else "0.0%"
+
+    if zh:
+        title = "定理地图：证明网络与法条入口"
+        description = (
+            "默认打开定理证明网络，悬停查看白话卡片；按法条浏览全部 300 部现行法律、635 条已建模法条原文与证明零件。"
+        )
+        lang_btn = f'<a class="lang-switch" href="{lang_switch_href}" aria-label="Switch to English">EN</a>'
+        theme_label, theme_aria = "芒", "切换阅读主题"
+        brand_aria = "返回 LEAN-CHINA-LAW 门户首页"
+        h1 = "定理地图：证明网络与法条入口"
+        lead = (
+            "默认打开「证明网络」：每个点是一条 Lean 声明，悬停或单击可看白话卡片；也可以切到「按法条看」，"
+            "在 300 部现行法律中查找已建模法条原文、白话结论与证明零件。"
+        )
+        facts = (
+            f'<div class="theorem-map-fact"><b>{covered} / {laws}</b><span>部现行法律已有深度语义模型（{law_pct}）；{unmodeled} 部暂无模型，仅作占位</span></div>'
+            f'<div class="theorem-map-fact"><b>{articles} / {articles_total:,}</b><span>条法条已建模；已建模原文全部内嵌并逐条校验</span></div>'
+            f'<div class="theorem-map-fact"><b>{theorems:,}</b><span>条深度建模定理；可切换 {nodes:,} 节点全图或 {audited:,} 条公理审计定理</span></div>'
+            f'<div class="theorem-map-fact"><b>{with_mapping:,} / {theorems:,}</b><span>条定理有映射文档白话释义（{mapping_pct}）；{without_desc} 条待补占位</span></div>'
+        )
+        note = (
+            '<strong>口径说明：</strong>全部 '
+            f"{laws} 部现行法律都列出：{covered} 部已有深度语义模型，其余 {unmodeled} 部暂无模型，"
+            "只显示进度占位，不编造原文与释义。"
+            f"{articles} 条已建模法条原文全部从固定语料镜像（china-law 提交 <code>{commit}</code>）抽取并逐条校验"
+            f"（{paragraphs:,} 款、{items} 项）；未建模法条不展示、不编造。"
+            "白话释义只取自仓库映射文档中的人工映射句"
+            f"（扫描 {docs_scanned} 份文档，{docs_with} 份有条目，覆盖图上 {glossary:,} 个节点），"
+            f"{without_desc} 条深度建模定理暂无释义并如实显示占位。"
+            f"图上共 {nodes:,} 个声明（{defs:,} 个定义/类型、{extra} 条额外定理）与 {edges:,} 条依赖边；"
+            f"其中 {theorems:,} 条深度建模定理分布在 {modules} 个 Lean 模块；数据截至 {as_of}。映射句不等于法律意见。"
+        )
+        noscript = "证明网络与按法条看需要启用 JavaScript；上方覆盖数字为静态生成。"
+        tab_network = f"证明网络 · 默认定理全图 {nodes:,} 个声明"
+        tab_browse = "按法条看"
+        tabs_aria = "视图"
+        scope_aria = "口径"
+        scope_all, scope_audited, scope_deep = "定理全图", "公理审计", "深度建模"
+        search_ph, search_aria = "搜索声明名或模块路径…", "搜索声明"
+        caption_network = (
+            f"口径：默认「定理全图」点亮 {nodes:,} 个声明（含 {defs:,} 个定义/类型与 {extra} 条额外定理），共 {edges:,} 条依赖边；"
+            f"「公理审计」为 {audited:,} 条定理；「深度建模」点亮 {theorems:,} 条定理。",
+            "颜色：已审计定理（蓝）、定义与类型（青）、未审计定理（金）；连线表示 Lean 常量依赖，不是法条前提。",
+            "操作：悬停查看白话卡片，单击固定并聚焦上下游，双击放大，拖动画布，滚轮缩放；搜索匹配 Lean 声明名或模块路径，按 / 聚焦。",
+            f"白话释义只取自仓库映射文档的人工映射句；未覆盖的 {without_desc} 条深度建模定理显示「待补」占位，不自动生成释义。",
+        )
+        law_search_ph, law_search_aria, dept_aria = "搜法律名（如 民法典 / 防沙治沙法）", "搜索法律", "部门筛选"
+        caption_browse = (
+            f"按法条看列出全部 {laws} 部现行法律：{covered} 部有深度语义模型，{unmodeled} 部暂无模型（灰色标签与占位详情）。",
+            "条文原文与来源校验信息来自固定语料镜像；法律名称与法条原文保持官方中文表述。",
+            "定理卡片的白话释义只来自人工映射文档；未覆盖的定理标注「待补」。",
+        )
+        footer_note = (
+            "<p><strong>共建贡献者</strong>：本项目由开源社区平等共建，衷心感谢每一位参与者的支持与贡献。</p>\n"
+            f'        <div class="footer-contributors" data-contributors-root="{asset_root}" aria-label="共建贡献者">\n'
+            '          <a class="contributor-all" href="https://github.com/lean-cn-law/lean-cn-law/graphs/contributors" target="_blank" rel="noopener">全部贡献者 →</a>\n'
+            "        </div>\n"
+            "        <p>内容用于立法技术研究与公共讨论，不构成个案法律意见。</p>"
+        )
+        epigraph_default, epigraph_title = "水之流转，法之衡平。", "点击切换题记与彩蛋"
+        footer_links = (
+            '<a href="../index.html">门户首页</a>'
+            '<a href="../public/index.html">公众报告</a>'
+            '<a href="../research/index.html">研究报告</a>'
+            '<a href="index.html">定理地图</a>'
+            '<a href="../docs/dashboard.html">进度仪表盘</a>'
+            '<a href="../defects/index.html">复核中心</a>'
+            '<a href="https://github.com/lean-cn-law/lean-cn-law" target="_blank" rel="noopener">GitHub 仓库</a>'
+            '<a href="mailto:hello@lean-cn-law.com">hello@lean-cn-law.com</a>'
+            '<a href="mailto:partners@lean-cn-law.com">partners@lean-cn-law.com</a>'
+        )
+    else:
+        title = "Theorem Map: Proof Network and By-Statute Browser"
+        description = (
+            "Open the theorem proof network by default, hover for plain-language cards, and browse all 300 live statutes, "
+            "635 modeled article texts and proof parts by statute."
+        )
+        lang_btn = f'<a class="lang-switch" href="{lang_switch_href}" aria-label="切换中文">中文</a>'
+        theme_label, theme_aria = "Pneuma", "Toggle reading theme"
+        brand_aria = "Back to LEAN-CHINA-LAW Portal"
+        h1 = "Theorem Map: Proof Network and By-Statute Browser"
+        lead = (
+            "The proof network opens by default: each point is a Lean declaration, and hovering or clicking shows a plain-language card. "
+            "Switch to “By statute” to browse modeled article texts, plain-language conclusions and proof parts across all 300 live statutes."
+        )
+        facts = (
+            f'<div class="theorem-map-fact"><b>{covered} / {laws}</b><span>live statutes have deep semantic models ({law_pct}); {unmodeled} have none and are placeholders only</span></div>'
+            f'<div class="theorem-map-fact"><b>{articles} / {articles_total:,}</b><span>articles modeled; all modeled texts are embedded and validated one by one</span></div>'
+            f'<div class="theorem-map-fact"><b>{theorems:,}</b><span>deep-modeling theorems; switch to the {nodes:,}-node full map or {audited:,} axiom-audited theorems</span></div>'
+            f'<div class="theorem-map-fact"><b>{with_mapping:,} / {theorems:,}</b><span>theorems have a mapping-doc description ({mapping_pct}); {without_desc} are pending placeholders</span></div>'
+        )
+        note = (
+            '<strong>Scope and coverage:</strong> all '
+            f"{laws} live statutes are listed: {covered} have deep semantic models and the other {unmodeled} are progress placeholders "
+            "with no fabricated text or explanations. "
+            f"All {articles} modeled article texts were extracted from the pinned china-law corpus mirror (commit <code>{commit}</code>) "
+            f"and validated article by article ({paragraphs:,} paragraphs, {items} items); unmodeled articles are neither shown nor invented. "
+            "Plain-language descriptions come only from human-written mapping entries in the repository "
+            f"({docs_scanned} mapping docs scanned, {docs_with} with entries, {glossary:,} atlas nodes covered); "
+            f"{without_desc} modeled theorems have no description yet and are honestly labeled as pending. "
+            f"The full map has {nodes:,} declarations ({defs:,} definitions/types and {extra} extra theorems) and {edges:,} dependency edges; "
+            f"the {theorems:,} deep-modeling theorems span {modules} Lean modules. Data as of {as_of}. Mapping sentences are not legal advice."
+        )
+        noscript = "The proof network and by-statute browser require JavaScript; the coverage figures above are statically generated."
+        tab_network = f"Proof network · {nodes:,} declarations by default"
+        tab_browse = "By statute"
+        tabs_aria = "Views"
+        scope_aria = "Scope"
+        scope_all, scope_audited, scope_deep = "All declarations", "Axiom-audited", "Deep modeling"
+        search_ph, search_aria = "Search declaration or module path…", "Search declarations"
+        caption_network = (
+            f"Scope: the default All declarations view shows all {nodes:,} declarations ({defs:,} definitions/types and {extra} extra theorems) with {edges:,} dependency edges; "
+            f"Axiom-audited shows {audited:,} theorems; Deep modeling highlights {theorems:,} theorems.",
+            "Colors: audited theorem (blue), definition/type (teal), remaining theorem (gold); edges are Lean constant dependencies, not statutory premises.",
+            "Controls: hover for a plain-language card, click to pin and focus upstream/downstream, double-click to zoom, drag to pan, scroll to zoom; search matches Lean declaration names or module paths, press / to focus.",
+            f"Plain-language descriptions come only from human mapping sentences; the {without_desc} modeled theorems without one show a pending placeholder and are never auto-generated.",
+        )
+        law_search_ph, law_search_aria, dept_aria = "Search law names (e.g. 民法典 / 防沙治沙法)", "Search laws", "Filter by area of law"
+        caption_browse = (
+            f"By statute lists all {laws} live statutes: {covered} have deep semantic models and {unmodeled} are placeholders (muted label and placeholder detail only).",
+            "Article texts and provenance fields come from the pinned corpus mirror. Law titles and statutory texts are kept in their official Chinese wording; interface labels are in English.",
+            "Plain-language theorem descriptions come from human mapping entries only; uncovered theorems are marked pending.",
+        )
+        footer_note = (
+            "<p><strong>Contributors</strong>: Co-built equally by the open-source community, with sincere thanks to every contributor.</p>\n"
+            f'        <div class="footer-contributors" data-contributors-root="{asset_root}" aria-label="Contributors">\n'
+            '          <a class="contributor-all" href="https://github.com/lean-cn-law/lean-cn-law/graphs/contributors" target="_blank" rel="noopener">All contributors →</a>\n'
+            "        </div>\n"
+            "        <p>Published for legislative research and public discussion; not formal legal advice.</p>"
+        )
+        epigraph_default, epigraph_title = "As water flows, so justice holds its balance.", "Cycle epigraph and tribute"
+        footer_links = (
+            '<a href="../index.html">Portal</a>'
+            '<a href="../public/index.html">Public Reports</a>'
+            '<a href="../research/index.html">Research Reports</a>'
+            '<a href="index.html">Theorem Map</a>'
+            '<a href="../docs/dashboard.html">Dashboard</a>'
+            '<a href="../defects/index.html">Defect Review</a>'
+            '<a href="https://github.com/lean-cn-law/lean-cn-law" target="_blank" rel="noopener">GitHub</a>'
+            '<a href="mailto:hello@lean-cn-law.com">hello@lean-cn-law.com</a>'
+            '<a href="mailto:partners@lean-cn-law.com">partners@lean-cn-law.com</a>'
+        )
+
+    search_svg = (
+        '<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">'
+        '<circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/>'
+        '<path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
+    )
+    cap_network = "".join(f"<li>{item}</li>" for item in caption_network)
+    cap_browse = "".join(f"<li>{item}</li>" for item in caption_browse)
+    return f"""<!DOCTYPE html>
+<html lang="{html_lang}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{html.escape(title)} — LEAN-CHINA-LAW</title>
+  <meta name="author" content="{html.escape(COMMUNITY_AUTHOR_ZH if zh else COMMUNITY_AUTHOR_EN, quote=True)}">
+  <meta name="description" content="{html.escape(description, quote=True)}">
+  <link rel="canonical" href="https://lean-cn-law.com/{canonical_rel}">
+  <link rel="icon" href="{asset_root}assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{asset_root}assets/style.css?v=20261213reader">
+  <link rel="stylesheet" href="{asset_root}assets/theorem-map/theorem-map.css?v=20261217">
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand-link" href="../index.html" aria-label="{brand_aria}">
+        {BRAND_SVG}
+      </a>
+      <nav class="header-nav" aria-label="Main navigation">
+        {navigation(lang, "theorem-map")}
+        {lang_btn}
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="{theme_aria}">
+          <span class="arkhe-dot"></span>
+          <span class="arkhe-label">{theme_label}</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="theorem-map-shell theorem-map" id="theoremMap" data-theorem-map>
+    <header class="theorem-map-header">
+      <h1>{html.escape(h1)}</h1>
+      <p class="theorem-map-lead">{lead}</p>
+      <div class="theorem-map-facts">
+        {facts}
+      </div>
+      <p class="theorem-map-note">{note}</p>
+      <noscript><p class="theorem-map-note">{noscript}</p></noscript>
+    </header>
+
+    <div class="theorem-map-tabs rm-views" role="group" aria-label="{tabs_aria}">
+      <button type="button" data-lawtab="network" aria-pressed="true">{tab_network}</button>
+      <button type="button" data-lawtab="browse" aria-pressed="false">{tab_browse}</button>
+    </div>
+
+    <div data-lawtab-panel="network">
+      <div class="rm-tools">
+        <div class="rm-views" role="group" aria-label="{scope_aria}">
+          <button type="button" data-scope="all" aria-pressed="true">{scope_all}</button>
+          <button type="button" data-scope="audited" aria-pressed="false">{scope_audited}</button>
+          <button type="button" data-scope="deep" aria-pressed="false">{scope_deep}</button>
+        </div>
+        <label class="rm-find">{search_svg}<input type="search" data-q placeholder="{search_ph}" aria-label="{search_aria}"><kbd>/</kbd></label>
+      </div>
+      <div class="atlas" data-atlas></div>
+      <ol class="tm-cap">{cap_network}</ol>
+    </div>
+
+    <div data-lawtab-panel="browse" hidden>
+      <div class="lawbrowse">
+        <aside class="lawlist">
+          <label class="rm-find lawfind">{search_svg}<input type="search" data-lawq placeholder="{law_search_ph}" aria-label="{law_search_aria}"></label>
+          <div class="lawdepts" data-lawdepts role="group" aria-label="{dept_aria}"></div>
+          <div class="lawlist-meta" data-lawcount></div>
+          <ul class="lawlist-ul" data-lawlist></ul>
+        </aside>
+        <section class="lawdetail" data-lawdetail></section>
+      </div>
+      <ol class="tm-cap">{cap_browse}</ol>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        {footer_note}
+        <button class="epigraph-trigger" id="epigraphTrigger" data-root="{asset_root}" type="button" title="{epigraph_title}">
+          {EPIGRAPH_CREST}
+          <span class="epigraph-text">{epigraph_default}</span>
+        </button>
+      </div>
+      <div class="footer-links">
+        {footer_links}
+      </div>
+    </div>
+  </footer>
+
+  <script src="{asset_root}assets/app.js?v=20261210a"></script>
+  <script src="{asset_root}assets/theorem-map/atlas-data.js"></script>
+  <script src="{asset_root}assets/theorem-map/progress-data.js"></script>
+  <script src="{asset_root}assets/theorem-map/explain-data.js"></script>
+  <script src="{asset_root}assets/theorem-map/engine-core.js?v=20261217"></script>
+  <script src="{asset_root}assets/theorem-map/engine-app.js?v=20261217"></script>
+  <script src="{asset_root}assets/theorem-map/theorem-map.js"></script>
 </body>
 </html>
 """
@@ -2193,6 +2609,10 @@ def main(argv: list[str] | None = None) -> int:
     outputs: list[tuple[Path, str]] = []
     for spec in ZH_DOC_SPECS + EN_DOC_SPECS:
         outputs.append((spec["out"], render_doc_page(spec)))
+    for lang, directory in (("zh", SITE_DIR), ("en", EN_SITE_DIR)):
+        for topic in research_topics(lang):
+            outputs.append((directory / topic.path, render_topic_page(topic, lang)))
+    outputs.append((SITE_DIR / "sitemap.xml", render_sitemap()))
     for out_path, target, label in REDIRECT_SPECS:
         outputs.append((out_path, render_redirect(target, label)))
 
@@ -2202,6 +2622,12 @@ def main(argv: list[str] | None = None) -> int:
         import build_review
         import sync_registry
         from practice_portal import read_verdicts
+
+        try:
+            theorem_map_assets, theorem_map_stats = _build_theorem_map(ROOT)
+        except Exception as exc:
+            print(f"Theorem map build failed: {exc}", file=sys.stderr)
+            return 1
 
         verdicts = json.dumps(read_verdicts(ROOT), ensure_ascii=False, indent=2)
         outputs.append((SITE_DIR / "assets" / "practice.json", verdicts + "\n"))
@@ -2219,8 +2645,11 @@ def main(argv: list[str] | None = None) -> int:
                 (EN_SITE_DIR / "docs" / "dashboard.html", render_dashboard_page("en", ROOT, data=dashboard_data)),
                 (SITE_DIR / "defects" / "index.html", render_defects_center_page("zh", ROOT, data=dashboard_data)),
                 (EN_SITE_DIR / "defects" / "index.html", render_defects_center_page("en", ROOT, data=dashboard_data)),
+                (SITE_DIR / "theorem-map" / "index.html", render_theorem_map_page("zh", theorem_map_stats, ROOT)),
+                (EN_SITE_DIR / "theorem-map" / "index.html", render_theorem_map_page("en", theorem_map_stats, ROOT)),
             ]
         )
+        volatile_outputs.extend(theorem_map_assets)
         ledger_src = ROOT / "results" / "unified_defects_ledger.json"
         if (args.check_links or args.output_dir) and not ledger_src.is_file():
             print("Missing results/unified_defects_ledger.json", file=sys.stderr)

@@ -118,13 +118,13 @@ _LEAN_IDENT_PART = r"(?:«[^»\n]+»|[^\s:({\[⦃.]+)"
 _LEAN_IDENT_PATH = rf"{_LEAN_IDENT_PART}(?:\.{_LEAN_IDENT_PART})*"
 AUDIT_DIRECTIVE_RE = re.compile(rf"^\s*#print\s+axioms\s+({_LEAN_IDENT_PATH})\s*$")
 _LEAN_SCAN_RE = re.compile(
-    r"(?:^|\n)[ \t]*(?:"
+    r"\n[ \t]*(?:"
     rf"(?P<ns>namespace)[ \t]+(?P<ns_name>{_LEAN_IDENT_PATH})"
     rf"|(?P<sec>section)(?:[ \t]+(?P<sec_name>{_LEAN_IDENT_PATH}))?(?=[ \t]*(?:\n|$))"
     r"|(?P<mut>mutual)(?=[ \t]*(?:\n|$))"
     rf"|(?P<end>end)(?:[ \t]+(?P<end_name>{_LEAN_IDENT_PATH}))?(?=[ \t]*(?:\n|$))"
     r"|(?:(?:open|set_option|attribute|variable|universe)\b[^\n]*?\bin[ \t]+)*"
-    r"(?P<thm>(?:@\[[^\]]*\]\s*|(?:private|protected|noncomputable|unsafe|partial)\s+)*theorem)\s+"
+    r"(?P<thm>(?:@\[[^\]]*\]\s*|(?:private|protected|public|noncomputable|unsafe|partial)\s+)*theorem)\s+"
     rf"(?P<thm_name>{_LEAN_IDENT_PATH})"
     r")"
 )
@@ -294,89 +294,78 @@ def validate_semantics_reachability(
     return expected_mods
 
 
+# Search spans in C. Delimiters are interpreted only in the current lexical
+# state, so e.g. a quote in a comment never consumes a later declaration.
+# A character literal such as '"' must not open a string either, or the rest
+# of the file is lexed as string content and every later token disappears.
+_LEAN_CHAR_LITERAL = re.compile(
+    r"'(?:\\u\{[0-9A-Fa-f]+\}|\\x[0-9A-Fa-f]{2}|\\u[0-9A-Fa-f]{4}|\\.|[^\\'\n])'"
+)
+_LEAN_OPEN = re.compile(rf'--[^\n]*|/-|"|{_LEAN_CHAR_LITERAL.pattern}')
+_LEAN_BLOCK = re.compile(r'/-|-/')
+_LEAN_STRING = re.compile(r'\\.|"', re.DOTALL)
+
+
 def strip_lean_comments_and_strings(
     text: str, *, continued_lines: dict[int, int | None] | None = None,
+    preserve_escaped_newlines: bool = True,
 ) -> str:
     """Strip comments and strings, optionally mapping continued lines to where source resumes.
 
     Keys are 1-based lines that start inside a block comment or string. Values
     are zero-based columns after its closing delimiter, or None if it stays open.
+    The purity scan historically consumes escaped newlines inside strings.
     """
     out: list[str] = []
-    n = len(text)
-    i = 0
-    block_depth = 0
-    in_line_comment = False
-    in_string = False
-    line_no = 1
-    line_start = 0
-
-    while i < n:
-        ch = text[i]
-        nxt = text[i + 1] if i + 1 < n else ""
-        if continued_lines is not None and (ch == "\n" or (in_string and ch == "\\" and nxt == "\n")):
-            line_no += 1
-            line_start = i + (1 if ch == "\n" else 2)
-            if in_string or block_depth > 0:
-                continued_lines[line_no] = None
-
-        if in_line_comment:
-            if ch == "\n":
-                in_line_comment = False
-                out.append("\n")
-            i += 1
+    pos = 0
+    line = 1
+    while opener := _LEAN_OPEN.search(text, pos):
+        out.append(text[pos:opener.start()])
+        if continued_lines is not None:
+            line += text.count("\n", pos, opener.start())
+        pos = opener.end()
+        if text[opener.start()] == "-":
+            continue  # The trailing newline belongs to the next code span.
+        if text[opener.start()] == "'":
+            out.append(" ")  # A character literal is code, not a string opener.
             continue
 
-        if block_depth > 0:
-            if ch == "/" and nxt == "-":
-                block_depth += 1
-                i += 2
-            elif ch == "-" and nxt == "/":
-                block_depth -= 1
-                i += 2
-                if block_depth == 0 and continued_lines is not None and continued_lines.get(line_no, 0) is None:
-                    continued_lines[line_no] = i - line_start
-            else:
-                if ch == "\n":
-                    out.append("\n")
-                i += 1
-            continue
-
-        if in_string:
-            if ch == "\\" and i + 1 < n:
-                if nxt == "\n":
-                    out.append("\n")
-                i += 2
-            elif ch == '"':
-                in_string = False
-                out.append('"')
-                i += 1
-                if continued_lines is not None and continued_lines.get(line_no, 0) is None:
-                    continued_lines[line_no] = i - line_start
-            else:
-                if ch == "\n":
-                    out.append("\n")
-                i += 1
-            continue
-
-        if ch == "-" and nxt == "-":
-            in_line_comment = True
-            i += 2
-            continue
-        if ch == "/" and nxt == "-":
-            out.append(" ")  # A block comment separates adjacent Lean tokens.
-            block_depth = 1
-            i += 2
-            continue
-        if ch == '"':
-            in_string = True
+        start = pos
+        closed = False
+        escaped = 0
+        string = opener[0] == '"'
+        if string:
             out.append('"')
-            i += 1
-            continue
-
-        out.append(ch)
-        i += 1
-
+            for token in _LEAN_STRING.finditer(text, start):
+                if token[0] == '"':
+                    pos = token.end()
+                    closed = True
+                    break
+                if not preserve_escaped_newlines and token[0] == "\\\n":
+                    escaped += 1
+        else:
+            out.append(" ")  # Block comments separate adjacent Lean tokens.
+            depth = 1
+            for token in _LEAN_BLOCK.finditer(text, start):
+                depth += 1 if token[0] == "/-" else -1
+                if not depth:
+                    pos = token.end()
+                    closed = True
+                    break
+        if not closed:
+            pos = len(text)
+        breaks = text.count("\n", start, pos)
+        if breaks:
+            out.append("\n" * (breaks - escaped))
+            if continued_lines is not None:
+                for number in range(line + 1, line + breaks + 1):
+                    continued_lines[number] = None
+                line += breaks
+                if closed:
+                    continued_lines[line] = pos - text.rindex("\n", start, pos) - 1
+        if string and closed:
+            out.append('"')
+    out.append(text[pos:])
     return "".join(out)
 
 
@@ -431,6 +420,10 @@ def scan_public_theorems_in_source(
     source: str, *, lines: dict[str, int] | None = None, continued_lines: dict[int, int | None] | None = None,
 ) -> list[str]:
     """Extract canonical names of explicit non-private `theorem` declarations from Lean source."""
+    # Tokens are separated by whitespace or quotes when comments and strings
+    # are removed. No explicit theorem can appear without this literal.
+    if continued_lines is None and "theorem" not in source:
+        return []
     cache = _theorem_cache.get() if lines is None and continued_lines is None else None
     if cache is not None and source in cache:
         return list(cache[source])
@@ -439,6 +432,11 @@ def scan_public_theorems_in_source(
     ns_parts: list[str] = []
     out: list[str] = []
 
+    # A literal newline prefix lets the regex skip straight to the next
+    # candidate line, including the first one. Ignore the prefix in offsets.
+    cleaned = "\n" + cleaned
+    line_start = 1
+    line_number = 1
     for m in _LEAN_SCAN_RE.finditer(cleaned):
         if m.group("ns"):
             parts = _split_lean_name_parts(m.group("ns_name"))
@@ -485,7 +483,10 @@ def scan_public_theorems_in_source(
             name = _canonicalize_lean_name(full_parts)
             out.append(name)
             if lines is not None:
-                lines[name] = 1 + cleaned.count("\n", 0, m.start("thm_name"))
+                offset = m.start("thm_name")
+                line_number += cleaned.count("\n", line_start, offset)
+                line_start = offset
+                lines[name] = line_number
 
     if cache is not None:
         cache[source] = tuple(out)
@@ -937,6 +938,12 @@ def render_progress_bar(ratio: float, width: int = 10) -> str:
     return "█" * filled + "░" * (width - filled)
 
 
+def _dismissed_progress(count: int, lang: str) -> str:
+    if not count:
+        return ""
+    return f" · 排除误报 {count} 项" if lang == "zh" else f" · {count} dismissed as false positives"
+
+
 def render_status_table_zh(m: dict[str, Any]) -> str:
     unnum = f" + {m['unnumbered_sections']} 处无条号正文节点" if m["unnumbered_sections"] else ""
     distinct_total = int(m.get("distinct_total_statutes", 0))
@@ -1008,7 +1015,7 @@ def render_status_table_zh(m: dict[str, Any]) -> str:
     if dl:
         ds = dl.get("summary", {})
         lines.append(
-            f"| 跨来源去重后的疑似问题复核总清单 | **去重总计 {int(ds.get('total_deduplicated', 0))} 项：已人工复核确认 {int(ds.get('confirmed_total', 0))} 项 · 机器筛出待人工复核 {int(ds.get('candidate_to_review_total', 0))} 项（其中 {int(ds.get('candidate_with_lean_proof', 0))} 项已附 Lean 4 证明，专题建模新暴露 {int(ds.get('deep_semantics_exposed_new_unique', 0))} 项）** | [复核总清单 JSON](../results/unified_defects_ledger.json) |"
+            f"| 跨来源去重后的疑似问题复核总清单 | **去重总计 {int(ds.get('total_deduplicated', 0))} 项：已人工复核确认 {int(ds.get('confirmed_total', 0))} 项{_dismissed_progress(int(ds.get('resolved_false_positive_total', 0)), 'zh')} · 机器筛出待人工复核 {int(ds.get('candidate_to_review_total', 0))} 项（其中 {int(ds.get('candidate_with_lean_proof', 0))} 项已附 Lean 4 证明，专题建模新暴露 {int(ds.get('deep_semantics_exposed_new_unique', 0))} 项）** | [复核总清单 JSON](../results/unified_defects_ledger.json) |"
         )
     return "\n".join(lines)
 
@@ -1084,7 +1091,7 @@ def render_status_table_en(m: dict[str, Any]) -> str:
     if dl:
         ds = dl.get("summary", {})
         lines.append(
-            f"| Deduplicated review ledger across all sources | **{int(ds.get('total_deduplicated', 0))} deduplicated entries: {int(ds.get('confirmed_total', 0))} confirmed by human review · {int(ds.get('candidate_to_review_total', 0))} machine-screened candidates awaiting review ({int(ds.get('candidate_with_lean_proof', 0))} Lean-4-proved, {int(ds.get('deep_semantics_exposed_new_unique', 0))} newly surfaced during modeling)** | [Review ledger JSON](../../results/unified_defects_ledger.json) |"
+            f"| Deduplicated review ledger across all sources | **{int(ds.get('total_deduplicated', 0))} deduplicated entries: {int(ds.get('confirmed_total', 0))} confirmed by human review{_dismissed_progress(int(ds.get('resolved_false_positive_total', 0)), 'en')} · {int(ds.get('candidate_to_review_total', 0))} machine-screened candidates awaiting review ({int(ds.get('candidate_with_lean_proof', 0))} Lean-4-proved, {int(ds.get('deep_semantics_exposed_new_unique', 0))} newly surfaced during modeling)** | [Review ledger JSON](../../results/unified_defects_ledger.json) |"
         )
     return "\n".join(lines)
 
@@ -1143,16 +1150,18 @@ def _public_ledger_metrics(m: dict[str, Any]) -> dict[str, Any]:
     if dl and isinstance(dl.get("summary"), dict):
         ds = dl["summary"]
         ledger_confirmed = int(ds.get("confirmed_total", m["confirmed_findings"]))
+        ledger_resolved_fp = int(ds.get("resolved_false_positive_total", 0))
         ledger_candidates = int(ds.get("candidate_to_review_total", 0))
         ledger_candidates_proved = int(ds.get("candidate_with_lean_proof", 0))
-        ledger_total = int(ds.get("total_deduplicated", ledger_confirmed + ledger_candidates))
+        ledger_total = int(ds.get("total_deduplicated", ledger_confirmed + ledger_resolved_fp + ledger_candidates))
     else:
         ledger_confirmed = int(m["confirmed_findings"])
+        ledger_resolved_fp = 0
         ledger_candidates = int(m["under_review_findings"]) + survived
         ledger_candidates_proved = national_proved + z3_proved_clauses
         ledger_total = ledger_confirmed + ledger_candidates
 
-    review_ratio = ledger_confirmed / max(1, ledger_total)
+    review_ratio = (ledger_confirmed + ledger_resolved_fp) / max(1, ledger_total)
     review_pct = round(review_ratio * 100.0, 1)
 
     return {
@@ -1188,6 +1197,7 @@ def _public_ledger_metrics(m: dict[str, Any]) -> dict[str, Any]:
         "core_reviewed_ratio": core_reviewed_ratio,
         "core_reviewed_pct": core_reviewed_pct,
         "ledger_confirmed": ledger_confirmed,
+        "ledger_resolved_fp": ledger_resolved_fp,
         "ledger_candidates": ledger_candidates,
         "ledger_candidates_proved": ledger_candidates_proved,
         "ledger_total": ledger_total,
@@ -1244,7 +1254,7 @@ def render_readme_summary_zh(m: dict[str, Any]) -> str:
 
     review_bar = f"`{render_progress_bar(p['review_ratio'])}` **{p['review_pct']:.1f}%**"
     review_detail = (
-        f"已人工复核确认 **{p['ledger_confirmed']} 项** · 机器筛出待复核 **{p['ledger_candidates']} 项**"
+        f"已人工复核确认 **{p['ledger_confirmed']} 项**{_dismissed_progress(p['ledger_resolved_fp'], 'zh')} · 机器筛出待复核 **{p['ledger_candidates']} 项**"
         f"（其中 **{p['ledger_candidates_proved']} 项**已附 Lean 4 证明）"
     )
 
@@ -1286,7 +1296,7 @@ def render_readme_summary_en(m: dict[str, Any]) -> str:
 
     review_bar = f"`{render_progress_bar(p['review_ratio'])}` **{p['review_pct']:.1f}%**"
     review_detail = (
-        f"**{p['ledger_confirmed']}** confirmed by legal review · **{p['ledger_candidates']}** machine-screened "
+        f"**{p['ledger_confirmed']}** confirmed by legal review{_dismissed_progress(p['ledger_resolved_fp'], 'en')} · **{p['ledger_candidates']}** machine-screened "
         f"candidates awaiting review (**{p['ledger_candidates_proved']}** backed by Lean 4 proofs)"
     )
 
@@ -1352,7 +1362,7 @@ def render_portal_progress_html(m: dict[str, Any], *, lang: str) -> str:
                 f"{p['review_pct']:.1f}%",
                 review_width,
                 "is-crimson",
-                f"已人工复核确认 {p['ledger_confirmed']} 项 · 机器筛出待复核 {p['ledger_candidates']} 项"
+                f"已人工复核确认 {p['ledger_confirmed']} 项{_dismissed_progress(p['ledger_resolved_fp'], 'zh')} · 机器筛出待复核 {p['ledger_candidates']} 项"
                 f"（其中 {p['ledger_candidates_proved']} 项已附 Lean 4 证明）——"
                 '<a href="docs/dashboard.html">详细进度仪表盘 →</a> · '
                 '<a href="defects/index.html">疑似漏洞复核中心 →</a>',
@@ -1403,7 +1413,7 @@ def render_portal_progress_html(m: dict[str, Any], *, lang: str) -> str:
                 f"{p['review_pct']:.1f}%",
                 review_width,
                 "is-crimson",
-                f"{p['ledger_confirmed']} confirmed by legal review · {p['ledger_candidates']} machine-screened "
+                f"{p['ledger_confirmed']} confirmed by legal review{_dismissed_progress(p['ledger_resolved_fp'], 'en')} · {p['ledger_candidates']} machine-screened "
                 f"candidates awaiting review ({p['ledger_candidates_proved']} backed by Lean 4 proofs) — "
                 '<a href="docs/dashboard.html">Progress Dashboard →</a> · '
                 '<a href="defects/index.html">Defect Review Center →</a>',
