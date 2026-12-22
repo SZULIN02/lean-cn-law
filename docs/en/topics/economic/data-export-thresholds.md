@@ -10,7 +10,7 @@ The model first takes whether an exemption under Articles 3, 4, 5(1)–(3) or 6 
 
 Absent a priority exemption, the two raw triggers in Article 7 (`article7Trigger`) are:
 
-- a critical information infrastructure operator (CIIO) exporting personal information or important data (Article 7(1)). With zero subjects in both categories and no important data the trigger is false (`ciio_without_personal_or_important_not_triggered`); exporting one person's personal information triggers it (`ciio_one_person_triggers`), and important data alone also triggers it (`ciio_important_data_triggers`);
+- a critical information infrastructure operator (CIIO) providing personal information or important data in this export (Article 7(1)). This branch reads the current-export fact and does not substitute positive cumulative headcounts for it: if this export provides no personal information and no important data, positive cumulative headcounts do not trigger (`ciio_current_export_flips_paths_and_trigger` flips only that fact at a fixed cumulative headcount of one and checks both routes and the trigger row). With zero subjects in both categories and no important data the trigger is false (`ciio_without_personal_or_important_not_triggered`); providing one person's personal information in this export triggers it (`ciio_one_person_triggers`), and important data alone also triggers it (`ciio_important_data_triggers`);
 - any other operator exporting important data, or cumulatively 1,000,000 or more non-sensitive subjects or 10,000 or more sensitive subjects in the calendar year (Article 7(2)).
 
 For an operator that is not a CIIO, has no priority exemption and exports no important data, and when assessment is not triggered:

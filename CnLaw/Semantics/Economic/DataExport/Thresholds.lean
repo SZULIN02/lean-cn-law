@@ -149,12 +149,12 @@ def ordinary (nonSensitive sensitive held : Nat) : Facts :=
     distinctValues := by decide
     complete := by decide }
 
-/-- 2024 年规定第七条两项的原始触发条件：关键信息基础设施运营者向境外提供个人信息或者
-重要数据；非关键信息基础设施运营者向境外提供重要数据，或者累计非敏感一百万人以上、
-敏感一万人以上。CIIO 在两类人数均为零且无重要数据时，不触发第七条第一项。 -/
+/-- 2024 年规定第七条两项的原始触发条件：关键信息基础设施运营者本次向境外提供个人信息
+或者重要数据；非关键信息基础设施运营者向境外提供重要数据，或者累计非敏感一百万人以上、
+敏感一万人以上。CIIO 分支读取本次提供个人信息的状态；本次未提供个人信息且无重要数据时，
+即使往年累计人数为正也不触发第七条第一项。 -/
 @[legal_model] abbrev article7Trigger (f : Facts) : Prop :=
-  (f.ciio = true ∧
-    (f.importantData = true ∨ 0 < f.nonSensitive ∨ 0 < f.sensitive)) ∨
+  (f.ciio = true ∧ (f.importantData = true ∨ f.providesPersonalInfo = true)) ∨
   (f.ciio = false ∧
     (f.importantData = true ∨ sensitiveAssessmentFloor ≤ f.sensitive ∨
       assessmentFloor ≤ f.nonSensitive))
@@ -376,13 +376,13 @@ CIIO 评估前提、两项基本工作日以及「以上／不满」的含本数
          "2024-03-22", ArticleId.ordinary 5, "0"⟩,
        "第五条 数据处理者向境外提供个人信息，符合下列条件之一的，免予申报数据出境安全评估、订立个人信息出境标准合同、通过个人信息保护认证：\n（一）为订立、履行个人作为一方当事人的合同，如跨境购物、跨境寄递、跨境汇款、跨境支付、跨境开户、机票酒店预订、签证办理、考试服务等，确需向境外提供个人信息的；\n（二）按照依法制定的劳动规章制度和依法签订的集体合同实施跨境人力资源管理，确需向境外提供员工个人信息的；\n（三）紧急情况下为保护自然人的生命健康和财产安全，确需向境外提供个人信息的；\n（四）关键信息基础设施运营者以外的数据处理者自当年1月1日起累计向境外提供不满10万人个人信息（不含敏感个人信息）的。\n前款所称向境外提供的个人信息，不包括重要数据。"⟩,
        .relatedProvision, "第五条第四项规定非敏感不满十万人的免予办理情形，其与第八条的优先关系存在两种文义读法。"⟩]
-     conclusion := "现行规则先适用第三条、第四条、第五条第一至三项、第六条的免予办理例外；无例外时按第七条触发评估（CIIO 须向境外提供个人信息或者重要数据，人数为零且无重要数据不触发），未触发时按第五条第四项与第八条分流：吸收读法下非敏感不满十万人即免办，分离读法下敏感个人信息一至九千九百九十九人仍须订立标准合同或通过认证。另保留 2022 年办法对照、「以上」含本数与「不满」不含本数的口径，并只比较标准合同备案 10 个工作日与安全评估 45 个工作日两项各自起算的基本期限，不推断跨流程总耗时。"
+     conclusion := "现行规则先适用第三条、第四条、第五条第一至三项、第六条的免予办理例外；无例外时按第七条触发评估（CIIO 只以本次向境外提供个人信息或者重要数据为触发条件，往年累计人数不替代本次提供状态；非 CIIO 按重要数据或累计人数门槛），未触发时按第五条第四项与第八条分流：吸收读法下非敏感不满十万人即免办，分离读法下敏感个人信息一至九千九百九十九人仍须订立标准合同或通过认证。另保留 2022 年办法对照、「以上」含本数与「不满」不含本数的口径，并只比较标准合同备案 10 个工作日与安全评估 45 个工作日两项各自起算的基本期限，不推断跨流程总耗时。"
      scopeNote := "只核验人数门槛、触发评估与办理路径，不判断具体行业豁免、告知同意、认证程序或备案材料是否齐备；工作日只列各自法定期限，不计算总办理时长。"
      assumptions := ["非敏感与敏感人数均为自当年 1 月 1 日起累计向境外提供的自然数人数。",
        "2022 年办法第四条第一项的重要数据出境单独判断；第二、三项以本次向境外提供个人信息（providesPersonalInfo = true）为共同前提，仅有处理规模或 CIIO 身份不触发。旧办法原文的统计窗口自上年 1 月 1 日起，与本模型当年累计字段的窗口区别保留在专题说明中，不合并为同一口径。",
        "2022 年办法第四条的旧门槛按十万人以上理解，仅用于对照区间，不主张现行适用。",
        "第三条、第四条、第五条第一至三项、第六条豁免由外部核实并优先于第七条评估与第八条标准合同或认证；第五条第四项按人数分支处理。",
-       "CIIO 适用第七条第一项须存在向境外提供的个人信息或重要数据；累计人数为零且无重要数据不触发。",
+       "现行第七条 CIIO 分支须本次向境外提供个人信息或重要数据；本次未提供个人信息且无重要数据时，即使累计非敏感或者敏感人数为正也不触发第一项。",
        "2023 年办法第七条 10 个工作日自标准合同生效之日起由个人信息处理者备案；2022 年办法第十二条 45 个工作日自发出书面受理通知书之日起由网信部门评估且可适当延长；2024 年规定第八条允许选择认证，本模型不赋统一认证期限。",
        "第五条第四项与第八条在敏感个人信息上未定优先顺序，两种读法并列保留且分歧不被隐去。"]
      externalFacts := ["是否关键信息基础设施运营者、是否属于已被告知或者公开发布的重要数据、本次是否向境外提供个人信息、是否属于第三至六条优先适用的免予办理例外、当年累计非敏感与敏感人数、处理的个人信息人数。"] },
@@ -438,6 +438,35 @@ theorem ciio_important_data_triggers :
     triggered2024 { ordinary 0 0 0 with ciio := true, importantData := true } := by
   unfold triggered2024 article7Trigger
   simp [ordinary, sensitiveAssessmentFloor, assessmentFloor]
+
+/-- 综合入口 `thresholdRule.expected` 的两条办理路径与触发行分别等于独立定义。 -/
+theorem thresholdRule_expected_eq (f : Facts) :
+    thresholdRule.expected f =
+      (regime2024 f, regime2024Separate f, triggered2024 f, triggered2022 f,
+        standardContractFilingWorkdays, securityAssessmentWorkdays,
+        atLeast f.nonSensitive exemptCeiling, lessThan f.nonSensitive exemptCeiling) := by
+  unfold thresholdRule
+  rfl
+
+/-- 固定累计人数为一人时，翻转本次是否提供个人信息的 CIIO 事实：两条路径与触发行同步变化。 -/
+theorem ciio_current_export_flips_paths_and_trigger :
+    ¬ triggered2024 { ordinary 1 0 0 with ciio := true, providesPersonalInfo := false } ∧
+      regime2024 { ordinary 1 0 0 with ciio := true, providesPersonalInfo := false } = .exempt ∧
+      regime2024Separate { ordinary 1 0 0 with ciio := true, providesPersonalInfo := false } = .exempt ∧
+      triggered2024 { ordinary 1 0 0 with ciio := true, providesPersonalInfo := true } ∧
+      regime2024 { ordinary 1 0 0 with ciio := true, providesPersonalInfo := true } = .assessment ∧
+      regime2024Separate { ordinary 1 0 0 with ciio := true, providesPersonalInfo := true } = .assessment := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    simp [triggered2024, article7Trigger, regime2024, regime2024Separate, ordinary,
+      sensitiveAssessmentFloor, assessmentFloor, exemptCeiling]
+
+/-- 同一 CIIO 累计人数下，未提供个人信息但存在重要数据时仍单独触发评估，两条路径同步。 -/
+theorem ciio_important_data_ignores_personal_export_flag :
+    triggered2024 { ordinary 1 0 0 with ciio := true, providesPersonalInfo := false, importantData := true } ∧
+      regime2024 { ordinary 1 0 0 with ciio := true, providesPersonalInfo := false, importantData := true } = .assessment ∧
+      regime2024Separate { ordinary 1 0 0 with ciio := true, providesPersonalInfo := false, importantData := true } = .assessment := by
+  simp [triggered2024, article7Trigger, regime2024, regime2024Separate, ordinary,
+    sensitiveAssessmentFloor, assessmentFloor]
 
 /-- 非 CIIO 向境外提供一人个人信息：未触发评估，落入人数分支免予办理。 -/
 theorem ordinary_one_person_not_triggered :

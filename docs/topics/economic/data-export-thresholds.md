@@ -10,7 +10,7 @@
 
 没有优先适用的例外时，第七条的两项原始触发条件（`article7Trigger`）是：
 
-- 关键信息基础设施运营者向境外提供个人信息或者重要数据（第七条第一项）。两类人数均为零且无重要数据时不触发（`ciio_without_personal_or_important_not_triggered`），向境外提供一人个人信息即触发（`ciio_one_person_triggers`），仅提供重要数据也触发（`ciio_important_data_triggers`）。
+- 关键信息基础设施运营者本次向境外提供个人信息或者重要数据（第七条第一项）。该分支读取本次是否提供个人信息的状态，并不用往年累计人数代替：本次未提供个人信息且无重要数据时，即使累计人数为正也不触发（`ciio_current_export_flips_paths_and_trigger` 在固定累计一人上翻转本次事实并核对两条路径与触发行）；两类人数均为零且无重要数据时不触发（`ciio_without_personal_or_important_not_triggered`），本次向境外提供一人个人信息即触发（`ciio_one_person_triggers`），仅提供重要数据也触发（`ciio_important_data_triggers`）。
 - 其他处理者向境外提供重要数据，或者累计非敏感一百万人以上、敏感一万人以上（第七条第二项）。
 
 非关键信息基础设施运营者、无优先例外、出境数据不含重要数据且未触发评估时，按当年1月1日起的累计人数分三段：
