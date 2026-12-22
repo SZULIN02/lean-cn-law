@@ -6,9 +6,14 @@ on:
     paths:
       - "site/**"
       - "scripts/build_site.py"
+      - "scripts/theorem_map_articles.py"
+      - "scripts/theorem_map_build.py"
       - "scripts/generation/__init__.py"
       - "scripts/generation/site_output.py"
       - "scripts/build_review.py"
+      - "scripts/build_cross_review.py"
+      - "scripts/cross_review.py"
+      - "scripts/review_exchange.py"
       - "scripts/practice_portal.py"
       - "reports/practice-review/verdicts-726/verdicts.jsonl"
       - "scripts/numeric_rule_trace.py"
@@ -48,6 +53,7 @@ on:
       - "CONTRIBUTING.md"
       - "CONTRIBUTING_EN.md"
       - ".github/workflows/pages.yml"
+      - "data/norm_verify_required_regressions.json"
   workflow_run:
     workflows:
       - "Sync Status & Generated Registries"
@@ -68,7 +74,8 @@ jobs:
       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_sha != github.sha)
     concurrency:
       group: pages-build
-      cancel-in-progress: false
+      # A newer build also reads the latest main. Never interrupt deployment.
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     steps:
       - name: Check out current main

@@ -2,6 +2,7 @@
 """Run the full local verification suite or one stage of CI."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
 import subprocess
@@ -12,7 +13,11 @@ ROOT = Path(__file__).resolve().parents[2]
 STAGES = {
     "topic": (
         ("sync_registry.py", "--check-topic"),
+        ("defect_findings.py", "--check"),
         ("build_defect_ledger.py", "--check-topic"),
+        ("verification/repo_layout.py", "--check"),
+        ("generated_hotspots.py", "--check-topic"),
+        ("article_dedup_index.py", "--check-topic"),
     ),
     "regenerate": (
         ("build_skeleton.py",),
@@ -20,6 +25,7 @@ STAGES = {
     ),
     "checks": (
         ("build_site.py", "--check-topic", "--check-links"),
+        ("check_time_period_hygiene.py", "--check-topic"),
         ("search_boundaries.py", "--check"),
         ("sync_contributors.py", "--check"),
     ),
@@ -27,9 +33,10 @@ STAGES = {
     "core": (("verify.py",),),
     "core-proofs": (("verify.py", "--external-regressions"),),
     "national": (("verify_national.py",),),
+    "norm-verify": (("verify_norm_verify_audit.py",),),
 }
 # Locally, the topic site check and verify.py check generated files on disk.
-LOCAL_STAGES = ("topic", "checks", "departments", "core", "national")
+LOCAL_STAGES = ("topic", "checks", "departments", "core", "national", "norm-verify")
 
 
 def resolve_commit(ref: str) -> str:
@@ -72,14 +79,32 @@ def main(argv: list[str] | None = None) -> int:
         except (OSError, subprocess.CalledProcessError):
             parser.error("cannot resolve the comparison base or the PR merge parents")
 
-    for script, *options in commands:
-        if base and "--check-topic" in options:
+    def execute(spec):
+        script, *options = spec
+        if script == "verification/repo_layout.py":
+            # Omitting --base means HEAD^1 for layout (including push CI).
+            # Only an explicit local --no-base disables the parent comparison.
+            if base or args.no_base:
+                options.extend(("--base", base or ""))
+        elif base and "--check-topic" in options:
             options.extend(("--base", base))
+            if args.ci and script == "generated_hotspots.py":
+                options.append("--ci")
         command = [sys.executable, f"scripts/{script}", *options]
         print("+", *command, flush=True)
         status = subprocess.run(command, cwd=ROOT).returncode
+        return status if status >= 0 else 128 - status
+
+    # These two stages only read the checkout and generate in private
+    # directories. Preserve the barriers around regeneration and builds.
+    if args.ci and args.stage in ("topic", "checks"):
+        with ThreadPoolExecutor(max_workers=len(commands)) as pool:
+            statuses = list(pool.map(execute, commands))
+        return next((code for code in statuses if code), 0)
+    for spec in commands:
+        status = execute(spec)
         if status:
-            return status if status > 0 else 128 - status
+            return status
     return 0
 
 
