@@ -664,6 +664,43 @@ theorem warranty_no_replacement_installed_uses_install :
         .negated := by
   decide
 
+/-- 任意约定期限、任意日期与缺日情形下，更换后的期限按更换完成日起算，未更换时按原适用
+起算点（需要安装的从安装完成起，否则从交付起）；其他日期不参与所选起算点的比较。 -/
+theorem warranty_replacement_within_exact
+    (replaced installed : FactStatus) (agreed fromReplacement fromInstall fromDelivery : Option Nat) :
+    warrantyReplacementWithin.expected replaced installed agreed fromReplacement fromInstall fromDelivery =
+      match replaced with
+      | .established =>
+          match agreed, fromReplacement with
+          | some a, some r => .ofBool (decide (r ≤ a))
+          | _, _ => .undetermined
+      | .negated =>
+          match installed with
+          | .established =>
+              match agreed, fromInstall with
+              | some a, some i => .ofBool (decide (i ≤ a))
+              | _, _ => .undetermined
+          | .negated =>
+              match agreed, fromDelivery with
+              | some a, some d => .ofBool (decide (d ≤ a))
+              | _, _ => .undetermined
+          | .undetermined => .undetermined
+      | .undetermined => .undetermined := by
+  unfold warrantyReplacementWithin warrantyStartWithin
+  cases replaced <;> cases installed <;>
+    cases agreed <;> cases fromReplacement <;> cases fromInstall <;> cases fromDelivery <;> rfl
+
+/-- 七日期限下的未更换安装情形：安装完成日起算六日成立、八日不成立，交付日起算的日期不参与
+比较；缺少安装完成日时保持未定。 -/
+theorem warranty_no_replacement_installed_seven_days :
+    warrantyReplacementWithin.expected .negated .established (some 7) none (some 6) (some 30) =
+        .established ∧
+    warrantyReplacementWithin.expected .negated .established (some 7) none (some 8) (some 1) =
+        .negated ∧
+    warrantyReplacementWithin.expected .negated .established (some 7) none none (some 1) =
+        .undetermined := by
+  decide
+
 theorem warranty_replacement_unknown_blocks (a d : Nat) :
     warrantyReplacementWithin.expected .undetermined .negated (some a) (some 1) none (some d) =
         .undetermined ∧
@@ -1020,6 +1057,37 @@ theorem prepayment_remedy_breach_iff
   simp [prepaymentRemedyBreach, FactStatus.and_eq_established_iff,
     or_eq_established_iff, not_eq_established_iff]
 
+/-- 两救济支共同的否定充要：整体被否定当且仅当经营者、收费、原违约任一被否定，或者
+继续履行与退款两条救济支都分别被排除（未请求或已履行/已退款）。原违约待核时不得提前判否定。 -/
+theorem prepayment_remedy_breach_negated_iff
+    (operator collected failedToProvide demandedPerformance demandedRefund performed refunded :
+      FactStatus) :
+    prepaymentRemedyBreach.expected operator collected failedToProvide demandedPerformance
+        demandedRefund performed refunded = .negated ↔
+      operator = .negated ∨ collected = .negated ∨ failedToProvide = .negated ∨
+        ((demandedPerformance = .negated ∨ performed = .established) ∧
+          (demandedRefund = .negated ∨ refunded = .established)) := by
+  simp [prepaymentRemedyBreach, FactStatus.and_eq_negated_iff,
+    FactStatus.or_eq_negated_iff, FactStatus.not_eq_negated_iff]
+
+/-- 三值完整性：整体未定当且仅当既未成立也未否定，由成立充要式与否定充要式共同确定。 -/
+theorem prepayment_remedy_breach_undetermined_iff
+    (operator collected failedToProvide demandedPerformance demandedRefund performed refunded :
+      FactStatus) :
+    prepaymentRemedyBreach.expected operator collected failedToProvide demandedPerformance
+        demandedRefund performed refunded = .undetermined ↔
+      ¬ (operator = .established ∧ collected = .established ∧ failedToProvide = .established ∧
+          ((demandedPerformance = .established ∧ performed = .negated) ∨
+            (demandedRefund = .established ∧ refunded = .negated))) ∧
+        ¬ (operator = .negated ∨ collected = .negated ∨ failedToProvide = .negated ∨
+          ((demandedPerformance = .negated ∨ performed = .established) ∧
+            (demandedRefund = .negated ∨ refunded = .established))) := by
+  exact FactStatus.eq_undetermined_iff_of_established_negated
+    (prepayment_remedy_breach_iff operator collected failedToProvide demandedPerformance
+      demandedRefund performed refunded)
+    (prepayment_remedy_breach_negated_iff operator collected failedToProvide demandedPerformance
+      demandedRefund performed refunded)
+
 theorem prepayment_only_remedy_missing :
     prepaymentRemedyBreach.expected .established .established .established
       .negated .negated .negated .negated = .negated ∧
@@ -1028,7 +1096,9 @@ theorem prepayment_only_remedy_missing :
     prepaymentRemedyBreach.expected .established .established .negated
       .negated .established .established .negated = .negated ∧
     prepaymentRemedyBreach.expected .established .established .undetermined
-      .negated .established .established .negated = .undetermined := by
+      .negated .established .established .negated = .undetermined ∧
+    prepaymentRemedyBreach.expected .established .established .undetermined
+      .established .negated .negated .negated = .undetermined := by
   decide
 
 /-- 出现重大经营风险时停止收取预付款。输出为违反条件。 -/
