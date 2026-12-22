@@ -1,5 +1,7 @@
 ## Price Law: prohibited conduct, government pricing, two-tier intervention and the sanction structure (`CnLaw/Semantics/Economic/Price/Conduct.lean`)
 
+Module `CnLaw.Semantics.Economic.Price.Conduct`, namespace `CnLaw.Semantics.PriceConduct`
+
 [Formal model](../../../CnLaw/Semantics/Economic/Price/Conduct.lean)
 
 This topic covers Articles 14, 18, 23, 30, 31, 39, 40 and 41 of the Price Law of the PRC (in force 1 May 1998, `cn_05_030`), separating four questions: what conduct is prohibited, when the government may set a price, what measures are available during a surge, and how far a sanction may go. All 57 public theorems compile against the Lean 4.36.0 kernel; money is an integer number of yuan and multipliers are exact `Nat` relations. Quotations, enumerations and models are bound with `@[legal_source]`, `@[legal_auxiliary]` and `@[legal_model]` respectively. Article 42 (price marking) is modelled in `FixedFines.Economic` and is not repeated here.

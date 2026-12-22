@@ -1,5 +1,7 @@
 ## 价格法禁止行为、政府定价、两级价格干预与处罚结构（`CnLaw/Semantics/Economic/Price/Conduct.lean`）
 
+模块 `CnLaw.Semantics.Economic.Price.Conduct`，命名空间 `CnLaw.Semantics.PriceConduct`
+
 [形式化模型](../../../CnLaw/Semantics/Economic/Price/Conduct.lean)
 
 本专题依据《中华人民共和国价格法》（1998 年 5 月 1 日施行，`cn_05_030`）第 14 条、第 18 条、第 23 条、第 30 条、第 31 条、第 39 条、第 40 条、第 41 条，把"哪些行为被禁止""什么情况下政府能定价""涨价时能用什么手段""罚到什么程度"四件事分开建。全部 57 条公开定理通过 Lean 4.36.0 内核编译，金额以人民币元为整数单位，倍数关系以 `Nat` 精确表达；条文引文、枚举与模型分别按 `@[legal_source]`、`@[legal_auxiliary]`、`@[legal_model]` 分类绑定。第 42 条（明码标价）已由 `FixedFines.Economic` 建模，本模块不重复。
