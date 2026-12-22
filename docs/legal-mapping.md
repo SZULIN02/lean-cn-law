@@ -6596,6 +6596,51 @@ A100000 第27行（A107030 已核实的当年抵扣额）须不超过第24行减
 
 ---
 
+## 《法治宣传教育法》与《国务院组织法》条文语义映射
+
+本映射登记宪法相关法部门两部全国性法律剩余全部 **74 个**未登记条号的 Lean 4 形式化语义模型与全称证明（分片登记 76 条映射、本专题共 91 条显式公开定理），与仓库既有模块衔接，使两部法律实现 **20/20** 与 **65/65** 条号登记齐全（外部事实真实性、政策成效与各条文未单判次级要素均已在对应模块 `scopeNote` 与 `externalFacts` 中明示，条号登记齐全不等同于逐款逐项全要件已证）：
+
+1. **[《中华人民共和国国务院组织法》](http://www.npc.gov.cn/npc/c2/kgfb/202403/t20240312_435950.html)**（2024 年 3 月 11 日第十四届全国人民代表大会第二次会议修订通过并公布施行，全国目录 `cn_02_007`）：补齐第 1—13、15—20 条共 **19 条**（衔接既有 [Organization/Authority.lean](../CnLaw/Semantics/Constitutional/Organization/Authority.lean) 第 14 条，实现 **20/20** 条号登记），拆分为 [OrganizationAndMeetings.lean](../CnLaw/Semantics/Constitutional/StateCouncilOrg/OrganizationAndMeetings.lean) 与 [DepartmentsAndGovernance.lean](../CnLaw/Semantics/Constitutional/StateCouncilOrg/DepartmentsAndGovernance.lean)。
+2. **[《中华人民共和国法治宣传教育法》](http://www.npc.gov.cn/npc/c2/c30834/202509/t20250912_447756.html)**（2025 年 9 月 12 日第十四届全国人民代表大会常务委员会第十七次会议通过，2025 年 11 月 1 日起施行，全国目录 `cn_02_054`）：补齐第 1—6、8—56 条共 **55 条**（衔接既有 [SupervisionAndLiability.lean](../CnLaw/Semantics/Constitutional/LegalPublicity/SupervisionAndLiability.lean) 第 7、57—65 条，实现 **65/65** 条号登记），拆分为 [GeneralPrinciples.lean](../CnLaw/Semantics/Constitutional/LegalPublicity/GeneralPrinciples.lean)、[SocialEducation.lean](../CnLaw/Semantics/Constitutional/LegalPublicity/SocialEducation.lean)、[OfficialsAndYouth.lean](../CnLaw/Semantics/Constitutional/LegalPublicity/OfficialsAndYouth.lean) 与 [SafeguardsAndMedia.lean](../CnLaw/Semantics/Constitutional/LegalPublicity/SafeguardsAndMedia.lean)。
+
+全部 74 条条文共 112 处引文均已逐字核对国家官方发布文本与固定官方镜像 `lexifina/china-law@8cfb75cf`（零字符偏差），条文覆盖明细见[条文登记分片](../data/semantic_coverage/constitutional-legal-publicity-state-council-org.json)。
+
+### 一、《中华人民共和国国务院组织法》（第 1—13、15—20 条）
+
+| 依据 | 核验内容 | 所在模块与代表定理 |
+|---|---|---|
+| 第 1—3 条 | 立法宗旨与合宪依据；国务院三重宪法定位；坚持党的领导依法行政全面履职与以人民为中心、四型政府（法治/创新/廉洁/服务型政府）建设目标 | `StateCouncilOrg.OrganizationAndMeetings`: `art1_purpose_aligned_established_iff`、`art2_position_iff`、`art3_principles_full_iff` |
+| 第 4 条 | 全国人大在会期间向全国人大、闭会期间向全国人大常委会负责并报告工作的会期切换；与常态接受两机关监督的制度对照 | `StateCouncilOrg.OrganizationAndMeetings`: `art4p1_accountable_iff`、`art4_supervision_always_established_vs_reporting_switch` |
+| 第 5—6 条 | 2024 版八类组成人员（完整无重名单、其余七类与《宪法》第 86 条七类职务的具体双射配对及中国人民银行行长无像证明）；总理负责制；副总理/国务委员三通道协助要件；宪法和有关法律双源职权 | `StateCouncilOrg.OrganizationAndMeetings`: `art5_pboc_governor_present_in_organic_law_absent_in_const_art86`、`art5p2_leads_state_council_iff`、`art5p3_deputy_assist_iff`、`art6_power_basis_iff` |
+| 第 7—8 条 | 全体会议（8 类）与常务会议（4 类）成员区分；总理唯一召集主持权；重大问题必经全体或常务会议讨论决定（总理办公会议与专题会议不得替代）；主要任务分工与讨论决定事项及时公布及依法保密例外（办公会/专题会不触发该款，不据此认定公开制度存在解释空白） | `StateCouncilOrg.OrganizationAndMeetings`: `art7_membership_and_chair_iff`、`art7_major_issue_procedure_iff`、`art8_task_and_publication_iff` |
+| 第 9—10 条 | 总理签署三类国务院重大文书；秘书长在总理领导下处理日常工作、副秘书长若干人（≥ 1）协助及办公厅设立领导 | `StateCouncilOrg.OrganizationAndMeetings`: `art9_premier_signing_iff`、`art10_daily_work_and_office_iff`、`art10_deputy_assistance_iff` |
+| 第 11 条 | 组成部门设立、撤销或合并须经总理提出、全国人大（闭会期间常委会）决定，并在决定后由全国人大或常委会公布（显式区分已公布、已查明未公布与未查明三态） | `StateCouncilOrg.DepartmentsAndGovernance`: `art11_dept_change_full_iff` |
+| 第 12—13 条 | 组成部门精确职数（正职严格 1 人、副职 2—4 人、仅委员会可设委员 5—10 人；总职数非设委员 `3..5`、设委员 `8..15`）及首长负责制与五类副职国务院任免（中国人民银行行长正职直接依据《中国人民银行法》第 10 条）；直属机构与办事机构每机构负责人 2—5 人由国务院任免（不同机构法定配置对照，非制度缺陷） | `StateCouncilOrg.DepartmentsAndGovernance`: `art12p1_staffing_valid_iff`、`art12p1_total_headcount_bounds`、`art12p1_boundary_rejections`、`art12p2_dept_governance_full_iff`、`art12p3_appointment_iff`、`art13_agency_full_iff`、`art12_vs_art13_minimum_leadership_contrast` |
+| 第 15—19 条 | 统一领导全国地方各级国家行政机关（行政属性与全国地方属性强三值合取，任一必要条件已否即否定）；科学民主依法决策与执行评估；行政复议/备案审查/执法监督/政府督查四项核心监督与政务公开；组成人员七项纪律规范；组成部门/直属机构/办事机构四项协同职责 | `StateCouncilOrg.DepartmentsAndGovernance`: `art15_unified_leadership_iff`、`art16_decision_full_iff`、`art17_supervision_iff`、`art18_member_conduct_iff`、`art19_coordination_iff` |
+| 第 20 条 | 2024 年 3 月 11 日公布即施行之 `CnLaw.TimePeriod.Ymd` 精确公历边界（`2024-03-10` 未施行、`2024-03-11` 施行、非法公历日期 `2024-02-30` 返回 `none`） | `StateCouncilOrg.DepartmentsAndGovernance`: `art20_effective_date_iff`、`art20_effective_date_boundaries` |
+
+### 二、《中华人民共和国法治宣传教育法》（第 1—6、8—56 条）
+
+| 依据 | 核验内容 | 所在模块与代表定理 |
+|---|---|---|
+| 第 1—6 条 | 立法宗旨、指导思想与五方工作机制；公民终身法治教育三大体系；六项主要内容（保留第（六）项开放兜底）；国家与省级两级规划编制层级（排除省以下强制编规划） | `LegalPublicity.GeneralPrinciples`: `art1_purpose_alignment_iff`、`art2_guiding_compliance_iff`、`art3_framework_full_iff`、`art4_lifelong_system_iff`、`art5_statutory_content_iff`、`art6_planning_full_iff` |
+| 第 8—12 条 | 五类一般强制职责主体与三类鼓励支持主体二分（仅就第 8 条一般职责分量代入第 57 条入口时不触发提示，不涵盖第 29、31 条等特别法定义务）；“谁执法谁普法”责任制；第 10 条涉外普法与第 2 款国家鼓励支持（严格区分国家鼓励支持与交流活动实际举办）；三项合规底线（衔接第 62 条不良社会影响门槛）；显著成绩表彰奖励 | `LegalPublicity.GeneralPrinciples`: `art8_actor_classification_iff`、`art8p2_encouraged_actor_exempt_from_art57_prompt`、`art9_responsibility_system_iff`、`art10_foreign_related_iff`、`art11_compliance_iff`、`art12_commendation_iff` |
+| 第 13—19 条 | 第 13 条两款综合核验：每年 12 月 4 日国家宪法日 `CnLaw.TimePeriod.Ymd` 精确公历判定（含非法日期 `none` 与邻日反例）及第 1 款常态化长效化宣传、第 2 款多种形式活动独立履职判定；宪法与港澳特区基本法双重宣教；国家安全与全民普法；立法、行政与监察审判检察全过程普法 | `LegalPublicity.SocialEducation`: `art13_constitution_day_iff`、`art13_constitution_publicity_conduct_iff`、`art14_sar_education_iff`、`art15_national_security_iff`、`art16_mass_publicity_iff`、`art17_legislative_publicity_iff`、`art18_admin_publicity_iff`、`art19_case_handling_iff` |
+| 第 20—24 条 | 民族事务、宗教事务、网信电信公安网络普法、四类突发事件应对普法；第 24 条支持多重重叠身份——第 1 款覆盖老年人/残疾人/进城务工人员，第 2 款附条件无障碍交流义务仅凭务工身份不单独触发、但同时具老年或残疾身份仍依法触发，且条件不具备时即否定 | `LegalPublicity.SocialEducation`: `art20_ethnic_affairs_iff`、`art21_religious_affairs_iff`、`art22_cyber_publicity_iff`、`art23_emergency_publicity_iff`、`art24_vulnerable_groups_full_iff` |
+| 第 25—32 条 | 各级人民政府（含乡镇级，与第 7、45、55 条县级以上门槛对照）基层与新经济普法；六类群团组织“应当”职责与行业协会（第 28 条）/企业（第 29 条）/法律服务（第 30 条）分条建模（不从第 28—30 条未写“应当”直接推定纯属倡议）；第 31 条公共场所/网络服务提供者/金融机构特别强制义务；第 32 条境外投资与出境人员双法遵守引导 | `LegalPublicity.SocialEducation`: `art25_all_levels_including_township_iff`、`art26_new_economy_iff`、`art27_mass_org_duty_iff`、`art28_industry_association_iff`、`art29_enterprise_education_iff`、`art30_legal_service_iff`、`art31_operator_duty_full_iff`、`art8_vs_art31_enterprise_special_mandatory_override`、`art32_outbound_publicity_iff` |
+| 第 33—38 条 | 国家工作人员宪法学习与宣誓、带头守法五项能力、录用考试必含法律知识、所在单位日常学法与培训规划；严格区分领导干部专属的应知应会动态清单（第 37 条）与年度述职（第 38 条）制度 | `LegalPublicity.OfficialsAndYouth`: `art33_constitution_duty_full_iff`、`art34_exemplary_duty_iff`、`art35_recruitment_exam_iff`、`art36_daily_study_and_training_iff`、`art37_cadre_list_full_iff`、`art38_annual_report_full_iff` |
+| 第 39—44 条 | 青少年四方协同与教育行政部门教材评价/专兼职师资职责；第 41 条完整绑定第 1 款与第 2 款，区分各级各类学校四项普遍义务（开课实践、融入学校教育与日常管理、开展多种形式法治主题教育、加强校园法治文化建设，单缺主题教育时两类学校均不通过）、中小学校法治副校长与受培胜任教师强制义务（专业培养或专门培训析取 ∧ 胜任合取）以及“可以聘任校外法治辅导员”非强制许可；外部机关律协支持、监护人家庭教育与网络未成年人保护 | `LegalPublicity.OfficialsAndYouth`: `art39_youth_synergy_iff`、`art40_education_dept_full_iff`、`art41_school_duties_full_iff`、`art41_overall_compliance_iff`、`art42_school_support_iff`、`art43_guardian_duty_iff`、`art44_minor_cyber_protection_iff` |
+| 第 45—56 条 | 县级以上政府总体部署/文化遗产/文化场所建设/本级预算（排除乡镇）；司法行政部门人才培养、专家库讲师团强制建设（对照其他部门“可以根据需要”任意性权限）、文化场所名录公布与规划评估结果公布；第 49 条第 1 款国家制度引导与第 2 款媒体公益普法（显式保留“等形式”其他适格形式入口）；精准普法力戒形式主义、内容准确清楚底线与第 55 条分轨经费保障（第 1 轨政府预算与资金管理；第 2 轨单位合理安排经费并保障开展，仅由 `unitReasonablyArranged` 决定且与资金管理字段 `managedLawfully` 解耦，单位另有经费管理违规另依第 60 条独立核验；第 3 轨社会资金仅核国家鼓励引导与依法管理，不要求实际出资） | `LegalPublicity.SafeguardsAndMedia`: `art45_overall_deployment_iff`、`art46_talent_full_iff`、`art47_expert_pool_full_iff`、`art48_theory_and_talent_iff`、`art49_media_duty_iff`、`art50_culture_construction_iff`、`art51_cultural_heritage_iff`、`art52_cultural_venues_full_iff`、`art53_targeted_effectiveness_iff`、`art54_innovation_and_accuracy_iff`、`art55_funding_iff`、`art55p2_unit_arrangement_independent_of_managed_lawfully`、`art56_plan_evaluation_full_iff` |
+
+### 三、关键跨条对照与边界说明（供人工法学复核，不作为已证法律漏洞）
+
+1. **《国务院组织法》第 5 条第 1 款与《宪法》第 86 条组成人员清单对照及《中国人民银行法》第 10 条衔接**：2024 年修订的《国务院组织法》第 5 条第 1 款明列 8 类国务院组成人员（含“中国人民银行行长”），而《宪法》第 86 条明列 7 类，未单列中国人民银行行长；`art5_pboc_governor_present_in_organic_law_absent_in_const_art86` 证成两份名单完整无重、其余七类具体双射及行长无像（名单差别本身不证明立法动机或制度冲突）。中国人民银行行长正职提名、决定与任免直接依据《中华人民共和国中国人民银行法》（2003 年修正，2004-02-01 施行）第 10 条；该条将副行长写作“国务院总理任免”，与《国务院组织法》第 12 条第 3 款“国务院任免”及第 9 条总理签署规则存在法条范围与协调解释问题（国务院机关行为与总理负责/签署可并存，单凭机关行为不推出签署事实，亦不据此断定冲突），留交人工法学复核（`needs-legal-review`）。
+2. **《国务院组织法》第 8 条第 3 款会议公布范围及第 12 条与第 13 条不同机构职数配置**：第 8 条第 3 款仅针对全体会议与常务会议讨论决定事项，办公会、专题会未触发该款不足以认定公开制度存在解释空白；第 12 条组成部门（1 正 + 2—4 副，合计 ≥ 3）与第 13 条直属机构/办事机构（每机构负责人 2—5 人）比较的是不同机构的法定配置，不构成制度缺陷（`art12_vs_art13_minimum_leadership_contrast`）。
+3. **《法治宣传教育法》第 8 条第 2 款、第 31 条与第 57 条适用范围限定**：`art8p2_encouraged_actor_exempt_from_art57_prompt` 仅证成**单凭第 8 条一般强制职责分量（`.negated`）代入第 57 条入口时不触发提示**，绝不主张任何企业无条件豁免第 57 条提示——例如网络服务提供者、金融机构、公共场所经营管理者另负第 31 条“应当依法”特别强制义务（`art8_vs_art31_enterprise_special_mandatory_override`），在同级单位资格、法定职责与未履行均获独立核定时仍可落入第 57 条判断；同时本模型不推定任一企业当然属于“同级单位”，亦不从第 28—30 条未出现“应当”直接推出纯属倡议。
+4. **《法治宣传教育法》多层次主体、经费分轨与权限区分**：乡镇级人民政府依第 25、26 条承担基层及新经济普法职责，但不在第 7 条司法行政主管权及第 45、51、52、55 条县级以上政府专属义务范围内；第 41 条“可以聘任校外法治辅导员”与第 47 条其他部门“可以根据需要”建设专家库均按任意性规范建模，不将许可误编码为强制义务；第 55 条第 2 款单位安排轨仅由该款自身安排与保障开展事实（`unitReasonablyArranged`）决定，单改资金管理合规字段（`managedLawfully`）不翻转本款结果，另有经费管理违规由第 60 条独立入口核验（`art55p2_unit_arrangement_independent_of_managed_lawfully`）。
+
+---
+
 ## 《法治宣传教育法》主管体制、普法提示、人大监督与法律责任
 
 [《中华人民共和国法治宣传教育法》](http://www.npc.gov.cn/npc/c2/c30834/202509/t20250912_447756.html)（2025 年 9 月 12 日第十四届全国人民代表大会常务委员会第十七次会议通过，2025 年 11 月 1 日起施行，全国目录 `cn_02_054`）首次在国家法律层面确立法治宣传教育主管层级、普法提示、人大监督与分级法律责任。[SupervisionAndLiability.lean](../CnLaw/Semantics/Constitutional/LegalPublicity/SupervisionAndLiability.lean) 对第 7、57、58、59、60、61、62、63、64、65 条完成形式化建模与性质证明，见[条文登记](../data/semantic_coverage/legal-publicity-supervision-liability.json)。本次建模所涉 10 个条文已逐字核对中国人大网官方发布文本与仓库镜像 `lexifina/china-law@8cfb75cf`，两版文字与标点完全一致。
@@ -26293,6 +26338,27 @@ https://www.court.gov.cn/zixun/xiangqing/419382.html
 
 ---
 
+## 药品管理法假劣药与许可违法罚款档次
+
+《中华人民共和国药品管理法》 · cn_04_007 · 2019-12-01 施行（2019年修订） · 核对 2026-12-18
+
+模块 `CnLaw.Semantics.Administrative.DrugAdministration.PenaltyTiers` · 命名空间 `CnLaw.Semantics.Administrative.DrugAdministration.PenaltyTiers`
+
+| 条款 | 条件与边界 | 证明 |
+| --- | --- | --- |
+| 115 | 未取得药品生产许可证、药品经营许可证或者医疗机构制剂许可证，且生产或者销售药品并列独立、任一确立（另一未定不阻断）时罚款为货值金额十五倍至三十倍，货值金额不足十万元按十万元计算：货值金额为零、九万九千九百九十九元九角九分、恰十万元时均为一百五十万元至三百万元，十万零一分时为一百五十万零一角五分至三百万零三角，上限恒为下限二倍且下限不低于一百五十万元；未取得许可证被否定或者未定、生产与销售均被否定或者一类未定另一类被否定、货值金额无法核定时区间无结果，无法核定不套用十万元下限冒充已核定。另有全称规格：任意货值金额下限与上限倍数同锁，触发未确立或者货值无法核定的任意组合恒无区间。 | `article115_each_conduct_independent`, `article115_floor_boundary`, `article115_gates`, `article115_range_properties`, `article115_fine_full`, `article115_fine_none` |
+| 116 | 生产或者销售假药并列独立、任一确立时罚款同为货值金额（不足十万元按十万元计算）十五倍至三十倍，边界与第115条相同；情节严重确立时吊销许可证件等严重后果触发成立、未定时未定、行为均被否定时被否定，但情节严重未定不改变主罚款档次；行为均被否定或者一类未定另一类被否定、货值金额无法核定时区间无结果。另有全称规格：任意情节严重状态与货值金额下主档恒定，严重后果三态与法定条件充要对应。 | `article116_each_conduct_independent`, `article116_serious_undetermined_keeps_fine`, `article116_floor_boundary`, `article116_gates`, `article116_fine_full`, `article116_fine_none`, `article116_serious_consequence_spec` |
+| 118 | 生产、销售假药分支不以情节严重为前提：假药确立时即使劣药与情节严重均未定，责任人员罚款仍为所获收入百分之三十至三倍且可以处五日以上十五日以下拘留的资格成立；劣药分支须与情节严重均确立，情节严重未定时区间无结果且拘留资格未定，被否定时区间无结果且资格不成立。百分之三十下限取不低于该比例的最小整数分：所获收入为零时区间退化为零至零（条文未设下限基数），一分时一分至三分，一角时三分至三角，一角一分时四分至三角三分；下限恒满足十倍下限不低于所获收入三倍且小于三倍加一角。所获收入无法核定时区间无结果。另有全称规格：任意触发组合下罚款公式与无结果分支恒定，拘留资格三态充要刻画。 | `article118_fake_branch_not_polluted_by_serious`, `article118_substandard_needs_serious`, `article118_percent_floor_rounding`, `article118_floor_is_least_thirty_percent`, `article118_fine_full`, `article118_fine_none`, `article118_detention_spec` |
+| 120 | 知道与应当知道并列独立、任一确立且提供储存、运输等便利条件确立时，普通档罚款为违法收入（不足五万元按五万元计算）一倍至五倍、情节严重档五倍至十五倍，严重档下限恒等于普通档上限；违法收入为零时两档为五万元至二十五万元、二十五万元至七十五万元，恰五万元与普通档相同，五万零一分时两档为五万零一分至二十五万零五分、二十五万零五分至七十五万零一角五分；情节严重未定时区间无结果不以普通档冒充，知道与应当知道均被否定或者一类未定另一类被否定、便利条件被否定或者未定、违法收入无法核定时区间无结果。另有两档全称规格：任意触发组合与任意违法收入下普通档一至五倍、严重档五至十五倍完整区间恒定，情节严重未定或者收入无法核定恒无区间；违法收入六万元时严重档恰为三十万元至九十万元。 | `article120_each_knowledge_independent`, `article120_tiers_meet_and_floor`, `article120_gates`, `article120_serious_floor_is_normal_ceiling`, `article120_normal_tier_full`, `article120_serious_tier_full`, `article120_fine_none`, `article120_sixty_thousand_yuan_fixed` |
+| 122 | 伪造、变造、出租、出借、非法买卖许可证或者药品批准证明文件五类并列独立、任一确立（其余未定不阻断）时，普通档罚款为违法所得（不足十万元按十万元计算）一倍至五倍、情节严重档五倍至十五倍且责任人员罚款二万元至二十万元，严重档下限恒等于普通档上限；违法所得为零时两档为十万元至五十万元、五十万元至一百五十万元，十万零一分时普通档为十万零一分至五十万零五分；情节严重未定时主区间与责任人员罚款均无结果，普通档责任人员罚款无结果，行为均被否定或者一类未定其余被否定、违法所得无法核定时区间无结果。另有两档与人员罚全称规格：五类行为任一确立时任意违法所得下普通档一至五倍、严重档五至十五倍，责任人员罚款二万元至二十万元独立于所得（含无法核定）且逐行为单独成立；违法所得二十万元时逐行为主罚款恰为一百万元至三百万元。 | `article122_each_conduct_independent`, `article122_tiers_meet_and_floor`, `article122_gates`, `article122_serious_floor_is_normal_ceiling`, `article122_normal_tier_full`, `article122_serious_tier_full`, `article122_personnel_fine_of_serious`, `article122_personnel_fine_none_of_not_serious`, `article122_fine_none`, `article122_each_conduct_serious_fixed` |
+| 123 | 提供虚假的证明、数据、资料、样品与采取其他手段骗取许可并列独立、任一确立时主罚款五十万元至五百万元，上限恰为下限十倍；情节严重确立时另对责任人员罚款二万元至二十万元，被否定或者未定时责任人员罚款无结果，但情节严重未定不改变主罚款；两类手段均被否定或者一类未定另一类被否定时主区间与责任人员罚款均无结果。另有全称规格：主罚款与责任人员罚款的区间及无结果分支与法定条件充要对应，任一手段单独确立且情节严重时均触发责任人员罚款。 | `article123_each_means_independent`, `article123_serious_adds_personnel_fine`, `article123_serious_undetermined_keeps_main_fine`, `article123_main_ceiling_tenfold_floor`, `article123_full_spec` |
+| 124.1 | 有第一款列举行为之一确立时主罚款为货值金额（不足十万元按十万元计算）十五倍至三十倍，边界与第115、116条相同且三条区间恒等；行为被否定或者未定、货值金额无法核定时区间无结果。镜像引文情节严重句中途截断，本专题只核截断前完整的主罚款档次，不建模该款情节严重后果。另补无结果全称规格：行为未确立或者货值金额无法核定时恒无区间。 | `article124Paragraph1_established`, `article124Paragraph1_floor_boundary`, `article124Paragraph1_gates`, `article124Paragraph1_same_range_as_articles115_116`, `article124Paragraph1_none_without_conduct_or_value` |
+| 124.3 | 未经批准进口少量境外已合法上市的药品且情节较轻均确立时，可以依法减轻或者免予处罚的资格成立；任一项被否定（另一未定）时资格不成立，任一项未定另一确立时资格未定。另有三态全称刻画：确立、被否定、未定与两项合取条件充要对应。 | `article124Paragraph3_both_established`, `article124Paragraph3_each_negated_blocks`, `article124Paragraph3_undetermined_propagates`, `article124Paragraph3_full_spec` |
+
+所引原文逐字核对仓库固定镜像逐条规范层（CnLawNational.N.Administrative.S007，锚点 lexifina/china-law@8cfb75cfc5），全法共155条。既有登记第117条零售劣药上限倒挂发现与第121条检验结论载明不重证，本专题不含第117、119、121条；第119条使用假药、劣药转致处罚不在内。第124条第1款列举各项未在镜像该项展开，以有列举行为之一为外部事实；其情节严重句在镜像中截断，只核主档次。第122条镜像引文末句无句号，照镜像引用。货值金额、违法收入、违法所得、所获收入与罚款界限均以整数分计，倍数与金额档次含本数；「不足X的，按X计算」取实际金额与X的较大者为基数，金额为零仍按X计算，与无法核定（无金额、区间无结果）严格区分。情节严重改变档次时未定使区间无结果，不改变主档次时不污染主罚款；并列触发独立入参，已确立分支不被其他分支未定污染。「可以」处拘留或者减轻、免予处罚只核资格。待法学复核：第118条百分之三十下限整数分取整口径及所获收入为零时零区间处理；第124条第1款列举各项构成与情节严重后果（镜像截断）及第3款减轻、免予与第1款档次的衔接；货值金额、违法收入、违法所得的核定口径。
+
+---
+
 ## 禁毒法第2条：毒品法定定义与依法使用边界
 
 [《中华人民共和国禁毒法》](https://flk.npc.gov.cn/)（2007年12月29日通过，2008年6月1日施行，`cn_04_051`；核对日期 2026-12-15）。
@@ -28533,6 +28599,37 @@ orderedBoth 表示县级以上地方人民政府已责令限期拆除并恢复�
 ### 适用边界
 
 [《公安机关适用继续盘问规定》](https://gat.xinjiang.gov.cn/gat/flfg/201803/2107eaa25205444699e1ecfa5fcfa29f/files/%E5%85%AC%E5%AE%89%E6%9C%BA%E5%85%B3%E9%80%82%E7%94%A8%E7%BB%A7%E7%BB%AD%E7%9B%98%E9%97%AE%E8%A7%84%E5%AE%9A.pdf)第 11、17 条另设一般 12 小时和分段延长条件，不得直接从 12 延至 48 小时。模型只比较法律总上限，未审查规章各阶段、盘问记录或个案全部合法性。特殊情况、必要性、批准层级、损失因果及法定职责由外部核实。未计算费用、赔偿额或第 32 条执行后果的责任。第 33 条按拒绝时同时报告理解，合并判断仅及上级决定和命令。督察期限仅用于公安机关，不推广到其他警种。上述差异未据以认定法律缺陷。
+
+---
+
+## 医师执业范围、考核委托与暂停执业的证据边界
+
+[《中华人民共和国医师法》](https://wjw.beijing.gov.cn/zwgk_20040/zcwj2022/flfg/202304/t20230407_2992842.html)（2022-03-01 起施行的版本，`cn_04_076`）
+
+模块与命名空间均为 `CnLaw.Semantics.Administrative.Physicians.AssessmentTrainingEvidence`。
+
+专业培训未完成时，是否可以直接否定特别资质通道？考核未通过、暂停月数合规，是否足以确认命令已经落实了培训要求？
+
+从培训、文书和执业保障逐项核对否定依据。定期考核分别检查权限、受托身份与报备，再区分责令义务、三至六个月整月方案和期满复考结果。
+
+| 条文 | 场景 | 核验边界 | Lean 定理 |
+| --- | --- | --- | --- |
+| [第14条](../CnLaw/Semantics/Administrative/Physicians/AssessmentTrainingEvidence.lean#L15) | 一般通道要件 | 确认医师身份后，培训或考核合格任一为否即排除一般要件。 | `CnLaw.Semantics.Administrative.Physicians.AssessmentTrainingEvidence.ordinary_expansion_evidence` |
+| [第14条](../CnLaw/Semantics/Administrative/Physicians/AssessmentTrainingEvidence.lean#L22) | 特别资质保留 | 须明确不适用特别资质规定，才会把普通要件的否定传给直接适用判断。 | `CnLaw.Semantics.Administrative.Physicians.AssessmentTrainingEvidence.direct_route_negated_iff` |
+| [第24条](../CnLaw/Semantics/Administrative/Physicians/AssessmentTrainingEvidence.lean#L27) | 病历销毁 | 在适用范围内，须排除隐匿、伪造、篡改，并排除销毁事实或擅自性质。 | `CnLaw.Semantics.Administrative.Physicians.AssessmentTrainingEvidence.records_negated_iff` |
+| [第24条](../CnLaw/Semantics/Administrative/Physicians/AssessmentTrainingEvidence.lean#L35) | 医学证明 | 确认出具后，虚假、范围无关和类别不符须全被排除。 | `CnLaw.Semantics.Administrative.Physicians.AssessmentTrainingEvidence.certificate_negated_iff` |
+| [第38条](../CnLaw/Semantics/Administrative/Physicians/AssessmentTrainingEvidence.lean#L41) | 住院医师培训 | 制度、带教激励、待遇、过程管理或结业考核任一明确缺失，整体要求即不满足。 | `CnLaw.Semantics.Administrative.Physicians.AssessmentTrainingEvidence.residency_safeguards_negated_iff` |
+| [第40条](../CnLaw/Semantics/Administrative/Physicians/AssessmentTrainingEvidence.lean#L48) | 继续医学教育 | 机构身份确定后，人力调配、依规或依计划保障任一被否定即可排除整体履行。 | `CnLaw.Semantics.Administrative.Physicians.AssessmentTrainingEvidence.education_guarantee_negated_iff` |
+| [第42条](../CnLaw/Semantics/Administrative/Physicians/AssessmentTrainingEvidence.lean#L54) | 考核权限与受托身份 | 否定考核权限须排除直接和受托两条路径，身份矛盾时受托项也待核。 | `CnLaw.Semantics.Administrative.Physicians.AssessmentTrainingEvidence.assessor_routes_negated_iff` |
+| [第42条](../CnLaw/Semantics/Administrative/Physicians/AssessmentTrainingEvidence.lean#L61) | 报备范围 | 符合受托类别、委托明确且未同时确认为直接主管部门时才核报备。 | `CnLaw.Semantics.Administrative.Physicians.AssessmentTrainingEvidence.delegated_route_iff` |
+| [第42条](../CnLaw/Semantics/Administrative/Physicians/AssessmentTrainingEvidence.lean#L66) | 结果报备 | 已确认受托路径后，未报或接收方不符均可否定报备履行。 | `CnLaw.Semantics.Administrative.Physicians.AssessmentTrainingEvidence.filing_negated_iff` |
+| [第42条](../CnLaw/Semantics/Administrative/Physicians/AssessmentTrainingEvidence.lean#L76) | 简化程序 | 医师身份确定后，执业经历不够长或存在不良行为记录均排除本项许可。 | `CnLaw.Semantics.Administrative.Physicians.AssessmentTrainingEvidence.simplified_negated_iff` |
+| [第42条](../CnLaw/Semantics/Administrative/Physicians/AssessmentTrainingEvidence.lean#L81) | 责令义务 | 主体及适用情形已核时，是否须责令只随考核不合格事实变化。 | `CnLaw.Semantics.Administrative.Physicians.AssessmentTrainingEvidence.corrective_duty_exact` |
+| [第42条](../CnLaw/Semantics/Administrative/Physicians/AssessmentTrainingEvidence.lean#L86) | 整月方案与培训 | 已触发责令义务时，缺暂停、少于三个月、超过六个月或缺培训均否定落实。 | `CnLaw.Semantics.Administrative.Physicians.AssessmentTrainingEvidence.corrective_terms_negated_iff` |
+| [第42条](../CnLaw/Semantics/Administrative/Physicians/AssessmentTrainingEvidence.lean#L105) | 期满与复考 | 合法整月方案在有效对应日到期。期前不评结果，期满后继续执业条件才随复考结果变化。 | `CnLaw.Semantics.Administrative.Physicians.AssessmentTrainingEvidence.retest_after_calendar_months` |
+| [第49条](../CnLaw/Semantics/Administrative/Physicians/AssessmentTrainingEvidence.lean#L113) | 执业保护 | 确认医师后须排除两类阻碍干扰，并排除相关手段或同时排除尊严和安全侵害。 | `CnLaw.Semantics.Administrative.Physicians.AssessmentTrainingEvidence.interference_negated_iff` |
+
+一般通道的判定不处理特别资质。身份矛盾待核，较长执业经历不另设年数。暂停期沿用核定起点按公历加月，无对应日取月末，期满对应日纳入复考阶段。未考或结果未出须填待核。
 
 ---
 
@@ -35850,6 +35947,35 @@ Lean · `CnLaw.Semantics.Economic.Construction.JointContracting`
 | [第34条](../CnLaw/Semantics/Social/JuvenileEducation/EarlyIntervention.lean#L140) | 理由待核时先联系了解，督促返校条件待定。 | `CnLaw.Semantics.Social.JuvenileEducation.EarlyIntervention.reason_outstanding` |
 | [第37条](../CnLaw/Semantics/Social/JuvenileEducation/EarlyIntervention.lean#L162) | 在已发现组织或参加实施不良行为团伙的路径，发现该团伙有违法犯罪嫌疑即须立即向公安机关报告。 | `CnLaw.Semantics.Social.JuvenileEducation.EarlyIntervention.report_iff` |
 | [第37条](../CnLaw/Semantics/Social/JuvenileEducation/EarlyIntervention.lean#L167) | 仅发现参加即须及时制止，是否另须立即报告取决于是否发现该团伙有嫌疑。 | `CnLaw.Semantics.Social.JuvenileEducation.EarlyIntervention.same_group` |
+
+---
+
+## 未成年人心理测评、安置帮教与反歧视的证据边界
+
+[《中华人民共和国预防未成年人犯罪法》](https://tjca.miit.gov.cn/zwgk/zcwj/flfg/art/2021/art_9e4015c0908a45d1ae98d0bc6bc95899.html)（2021-06-01 起施行的版本，`cn_06_013`）
+
+模块与命名空间均为 `CnLaw.Semantics.Social.JuvenileReentry.ProtectionEvidence`。
+
+未成年人未同意心理测评时，自行社会调查权限是否随之消失？歧视事实已经成立，能否直接推定个人处分条件？
+
+分开核验办案机关的两项许可、分别执行与继续教育、接回通知与帮教义务、同等权利与违反禁止。对歧视另查责令改正和个人处分的不同要件。
+
+| 条文 | 场景 | 核验边界 | Lean 定理 |
+| --- | --- | --- | --- |
+| [第51条](../CnLaw/Semantics/Social/JuvenileReentry/ProtectionEvidence.lean#L14) | 自行社会调查 | 有权办案时调查许可成立，否则待核，均不由测评同意情况决定。 | `CnLaw.Semantics.Social.JuvenileReentry.ProtectionEvidence.survey_scope_exact` |
+| [第51条](../CnLaw/Semantics/Social/JuvenileReentry/ProtectionEvidence.lean#L19) | 心理测评 | 办案权限已明后，无实际需要或任一方不同意即可排除许可。 | `CnLaw.Semantics.Social.JuvenileReentry.ProtectionEvidence.testing_negated_iff` |
+| [第53条](../CnLaw/Semantics/Social/JuvenileReentry/ProtectionEvidence.lean#L24) | 分别执行 | 三种羁押或服刑情形均排除才否定首项，社区矫正单独取值。 | `CnLaw.Semantics.Social.JuvenileReentry.ProtectionEvidence.custody_exclusion_and_community` |
+| [第53条](../CnLaw/Semantics/Social/JuvenileReentry/ProtectionEvidence.lean#L30) | 分别关押、管理和教育 | 三项措施均已落实或三类适用事实均排除，才能否定缺项。 | `CnLaw.Semantics.Social.JuvenileReentry.ProtectionEvidence.custody_gap_negated_iff` |
+| [第53条](../CnLaw/Semantics/Social/JuvenileReentry/ProtectionEvidence.lean#L37) | 继续义务教育 | 四类情形均排除或义务教育已完成，均可排除本项触发。 | `CnLaw.Semantics.Social.JuvenileReentry.ProtectionEvidence.schooling_negated_iff` |
+| [第55条](../CnLaw/Semantics/Social/JuvenileReentry/ProtectionEvidence.lean#L44) | 告知与配合 | 已核矫正关系后，告知缺项由已告知排除，配合缺项由无相关问题或已配合排除。 | `CnLaw.Semantics.Social.JuvenileReentry.ProtectionEvidence.support_gaps_negated_iff` |
+| [第56条](../CnLaw/Semantics/Social/JuvenileReentry/ProtectionEvidence.lean#L51) | 接回对象 | 释放关系已明后，无监护人或无法查明时转通知司法行政部门，协助安置始终保留。 | `CnLaw.Semantics.Social.JuvenileReentry.ProtectionEvidence.release_routes_negated_iff` |
+| [第56条](../CnLaw/Semantics/Social/JuvenileReentry/ProtectionEvidence.lean#L61) | 两地提前通知 | 确认释放关系后，替代事由均排除或任一法定地点已被通知，即排除该缺项。 | `CnLaw.Semantics.Social.JuvenileReentry.ProtectionEvidence.pickup_gap_negated_iff` |
+| [第57条](../CnLaw/Semantics/Social/JuvenileReentry/ProtectionEvidence.lean#L68) | 有效帮教措施 | 主体已明时，两类情形均不适用或措施与协助均落实，才排除缺项。 | `CnLaw.Semantics.Social.JuvenileReentry.ProtectionEvidence.local_support_gap_negated_iff` |
+| [第58条](../CnLaw/Semantics/Social/JuvenileReentry/ProtectionEvidence.lean#L75) | 同等权利范围 | 排除两类对象，或排除明列三领域与其他涵盖事项，才否定本项适用。 | `CnLaw.Semantics.Social.JuvenileReentry.ProtectionEvidence.equality_scope_negated_iff` |
+| [第58条](../CnLaw/Semantics/Social/JuvenileReentry/ProtectionEvidence.lean#L82) | 歧视事实 | 即使同等权利适用，仍可因歧视事实被否定而排除违反。 | `CnLaw.Semantics.Social.JuvenileReentry.ProtectionEvidence.discrimination_negated_iff` |
+| [第63条](../CnLaw/Semantics/Social/JuvenileReentry/ProtectionEvidence.lean#L91) | 责令与处分 | 责令事由只看违反，处分条件须已确认责令与责任身份，才能因没有违反或没有拒不改正而否定。 | `CnLaw.Semantics.Social.JuvenileReentry.ProtectionEvidence.discipline_negated_and_order_ground` |
+
+对同一未成年人逐环节核查。主体、监护事实和其他受保护领域另核。缺项被排除不代表全部措施都已实施。责令改正事由不等于已发出命令。
 
 ---
 
