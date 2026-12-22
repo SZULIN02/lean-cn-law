@@ -6,12 +6,14 @@
 
 ## 一、现行门槛先看例外，再看三道线
 
-模型先把第三条、第四条、第五条第一至三项、第六条的免予办理情形作为外部输入 `exceptionApplies`；它为真时优先免予办理，不再进入评估或标准合同/认证分流（`exception_overrides_assessment`）。第五条第四项的人数豁免由下面的非敏感人数分支处理。
+模型先把第三条、第四条、第五条第一至三项、第六条的免予办理情形作为外部输入 `exceptionApplies`；它为真时优先免予办理，不再进入评估或标准合同/认证分流（`exception_overrides_assessment`）。第五条第四项的人数豁免由下面的非敏感人数分支处理，且与第八条一样只适用于关键信息基础设施运营者以外的数据处理者。
 
 没有优先适用的例外时，第七条的两项原始触发条件（`article7Trigger`）是：
 
 - 关键信息基础设施运营者本次向境外提供个人信息或者重要数据（第七条第一项）。该分支读取本次是否提供个人信息的状态，并不用往年累计人数代替：本次未提供个人信息且无重要数据时，即使累计人数为正也不触发（`ciio_current_export_flips_paths_and_trigger` 在固定累计一人上翻转本次事实并核对两条路径与触发行）；两类人数均为零且无重要数据时不触发（`ciio_without_personal_or_important_not_triggered`），本次向境外提供一人个人信息即触发（`ciio_one_person_triggers`），仅提供重要数据也触发（`ciio_important_data_triggers`）。
 - 其他处理者向境外提供重要数据，或者累计非敏感一百万人以上、敏感一万人以上（第七条第二项）。
+
+没有优先例外且第七条不触发时，还要先看第八条的主体范围。第八条与第五条第四项都只写“关键信息基础设施运营者以外的数据处理者”；因此关键信息基础设施运营者本次未提供个人信息且无重要数据时，既不进入第八条的标准合同或认证，也不能借用第五条第四项普通处理者的人数豁免。模型将这一状态单列为 `.noObligation`，只表示第七条评估、第八条标准合同或认证以及第五条第四项人数路径本次不适用，不是第三条至第六条的法定豁免（`regime2024_noObligation_iff`、`regime2024Separate_noObligation_iff`）。原文词项只列举三条法定办理路径，`regimeScope`/`regimeMapping` 也只映射这三条路径；`.noObligation` 是主体范围外的残余状态，不强行对应原文词项。
 
 非关键信息基础设施运营者、无优先例外、出境数据不含重要数据且未触发评估时，按当年1月1日起的累计人数分三段：
 
@@ -19,15 +21,15 @@
 - 非敏感十万人以上不满一百万人：订立标准合同或者通过认证（第八条）。
 - 非敏感一百万人以上，或者敏感个人信息一万人以上：申报安全评估（第七条第二项）。
 
-普通非个人数据（非 CIIO、无重要数据、两类人数均为零）不触发评估（`ordinary_non_personal_not_triggered`）；非 CIIO 向境外提供一人个人信息也不触发评估、落入人数分支免予办理（`ordinary_one_person_not_triggered`）。重要数据是否成立以主管部门告知或者公开发布为准（条例第三十七条第二句、2024年规定第二条）；模型把告知、公布状态连同是否属于重要数据作为外部输入 `importantData`，不自行判定告知程序，也不把“未告知不申报”写成独立的分流定理；`important_data_requires_notice` 仅是该外部输入与触发条件之间的命题逻辑投影，实际分流由 `article7Trigger`、`regime2024` 检查。
+普通非个人数据（非 CIIO、无重要数据、两类人数均为零）不触发评估（`ordinary_non_personal_not_triggered`）；非 CIIO 向境外提供一人个人信息也不触发评估、落入人数分支免予办理（`ordinary_one_person_not_triggered`）。两个主体范围反例已固定：CIIO 累计非敏感十万人、本次未提供个人信息且无重要数据时，两条路径均为 `.noObligation`（`ciio_hundred_thousand_no_obligation`）；CIIO 累计敏感一人、非敏感零人且本次未提供时，吸收读法与分列读法也均为 `.noObligation`（`ciio_sensitive_one_no_obligation`）。同时保留三条正例：普通主体当年十万人且本次确有提供仍走标准合同或认证，CIIO 重要数据仍触发评估，优先例外仍优先免办（`article8_scope_positive_cases_preserved`）。重要数据是否成立以主管部门告知或者公开发布为准（条例第三十七条第二句、2024年规定第二条）；模型把告知、公布状态连同是否属于重要数据作为外部输入 `importantData`，不自行判定告知程序，也不把“未告知不申报”写成独立的分流定理；`important_data_requires_notice` 仅是该外部输入与触发条件之间的命题逻辑投影，实际分流由 `article7Trigger`、`regime2024` 检查。
 
-"以上"含本数、"不满"不含本数，依据是[《民法典》第一千二百五十九条](https://www.gov.cn/xinwen/2020-06/01/content_5516649.htm)。模型用 `atLeast` 与 `lessThan` 的互补性证明：同一个临界值只落在一侧，三段之间既不重叠也不留缝（`atLeast_iff_not_lessThan`、`boundary_inclusive`、`regime2024_exhaustive`）。
+"以上"含本数、"不满"不含本数，依据是[《民法典》第一千二百五十九条](https://www.gov.cn/xinwen/2020-06/01/content_5516649.htm)。模型用 `atLeast` 与 `lessThan` 的互补性证明：同一个临界值只落在一侧，人数三段之间既不重叠也不留缝（`atLeast_iff_not_lessThan`、`boundary_inclusive`）；`regime2024_exhaustive` 则把三条法定路径与主体范围外的 `.noObligation` 并列为四条穷尽且互不重叠的分支。
 
 ## 二、五个可以拿计算器复核的点
 
 以下都在内核里逐条核验：先用分支的充要条件把条件展开，再由算术判定收尾，不是手写断言。
 
-| 当年累计出境（人） | 分支 | 定理 |
+| 当年累计出境（人；非 CIIO、无重要数据、无优先例外） | 分支 | 定理 |
 | --- | --- | --- |
 | 非敏感 99,999 | 免予办理 | `boundary_exempt_99999` |
 | 非敏感 100,000 | 标准合同或认证 | `boundary_contract_100000` |
@@ -68,7 +70,7 @@
 - 读法A（第五条第四项优先）：非敏感不满十万人就整条免予办理，敏感人数不影响结论。
 - 读法B（第八条优先）：敏感部分单独按一万人线判断，非敏感清零不吸收敏感部分。
 
-`regime2024` 与 `regime2024Separate` 分别对应两种读法。`sensitive_readings_disagree` 给出同一事实下的相反结论：五千名敏感个人信息、没有非敏感出境，读法A免予办理，读法B要签标准合同。`sensitive_absorption_zone` 把分歧区间刻画完整：非敏感不满十万人、敏感在一人至九千九百九十九人之间，两种读法必然相反。
+`regime2024` 与 `regime2024Separate` 分别对应两种读法，但两者都保留“关键信息基础设施运营者以外”的主体范围：CIIO 无优先例外且第七条不触发时，两条路径都是 `.noObligation`，不会进入标准合同或认证。`sensitive_readings_disagree` 给出非 CIIO 同一事实下的相反结论：五千名敏感个人信息、没有非敏感出境，读法A免予办理，读法B要签标准合同。`sensitive_absorption_zone` 把非 CIIO 上的分歧区间刻画完整：非敏感不满十万人、敏感在一人至九千九百九十九人之间，两种读法必然相反。
 
 这不是把裁量空间说成漏洞。条文里确实没有第三句来定优先顺序，而两种读法对企业的义务差一份标准合同加备案。按仓库的分类，这属于待补口径的 `interpretiveGap`，是否构成立法技术瑕疵由法学复核判断。
 
@@ -88,7 +90,7 @@
 
 ## 八、模型边界
 
-只处理人数门槛、例外优先与三类分支，不处理数据量、数据种类、境外接收方所在国、自贸区负面清单的具体内容（第六条并入 `exceptionApplies` 外部输入）和单独同意等义务。第九条的有效期延长只在背景说明中引用，未形式化；第十条的告知与影响评估等也不在模型内。重要数据是否成立、是否已被告知或者公开发布，均由外部核实后填入输入 `importantData`，模型不独立判定告知或公布状态，也不输出“是否属于重要数据”的结论。
+只处理人数门槛、例外优先、三条法定路径及 CIIO 主体范围外的 `.noObligation` 状态，不处理数据量、数据种类、境外接收方所在国、自贸区负面清单的具体内容（第六条并入 `exceptionApplies` 外部输入）和单独同意等义务。`.noObligation` 不代表法定豁免，也不判断其他出境义务。第九条的有效期延长只在背景说明中引用，未形式化；第十条的告知与影响评估等也不在模型内。重要数据是否成立、是否已被告知或者公开发布，均由外部核实后填入输入 `importantData`，模型不独立判定告知或公布状态，也不输出“是否属于重要数据”的结论。
 
 ### 条文覆盖清单
 
@@ -98,11 +100,11 @@
 | 规定第三条 | 不含个人信息或重要数据的业务场景免除 | 作为外部输入并入 `exceptionApplies`（`exception_overrides_assessment`）；具体场景需外部核实 |
 | 规定第四条 | 境外收集、入境处理后复出境 | 作为外部输入并入 `exceptionApplies`；“是否引入境内个人信息”需外部核实 |
 | 规定第五条第一至三项 | 合同必需、跨境人力资源管理、紧急情况 | 作为外部输入并入 `exceptionApplies`；具体场景需外部核实 |
-| 规定第五条第四项 | 非敏感不满十万人免除 | 已建模（`regime2024_exempt_iff`、`boundary_exempt_99999`、`sensitive_one_person_readings_cliff`） |
+| 规定第五条第四项 | 非 CIIO 非敏感不满十万人免除 | 已建模（`regime2024_exempt_iff`、`boundary_exempt_99999`、`sensitive_one_person_readings_cliff`） |
 | 规定第六条 | 自贸区负面清单 | 作为外部输入并入 `exceptionApplies`；清单内容需外部核实 |
-| 规定第七条第一项 | 关键信息基础设施运营者向境外提供个人信息或者重要数据触发评估 | 已建模（`article7Trigger`、`ciio_without_personal_or_important_not_triggered`、`ciio_one_person_triggers`、`ciio_important_data_triggers`） |
+| 规定第七条第一项 | 关键信息基础设施运营者向境外提供个人信息或者重要数据触发评估 | 已建模（`article7Trigger`、`ciio_without_personal_or_important_not_triggered`、`ciio_one_person_triggers`、`ciio_important_data_triggers`、`ciio_hundred_thousand_no_obligation`、`ciio_sensitive_one_no_obligation`） |
 | 规定第七条第二项 | 重要数据、一百万人、一万人敏感 | 已建模（`boundary_assessment_1000000`、`boundary_sensitive_assessment_10000`、`ordinary_non_personal_not_triggered`、`ordinary_one_person_not_triggered`） |
-| 规定第八条 | 十万人至一百万人、不满一万人敏感 | 已建模（`regime2024_standardContract_iff`、`sensitive_readings_disagree`） |
+| 规定第八条 | 非 CIIO 十万人至一百万人、不满一万人敏感 | 已建模（`regime2024_standardContract_iff`、`regime2024_noObligation_iff`、`regime2024Separate_noObligation_iff`、`sensitive_readings_disagree`、`article8_scope_positive_cases_preserved`） |
 | 规定第九条 | 评估有效期3年、可延长3年 | 仅在专题背景说明中引用，未形式化 |
 | 规定第十条至第十二条 | 告知、单独同意、影响评估、安全义务、监管 | 未建模，义务链与人数无关；第十二条评估期限仅在基本工作日说明中引用 |
 | 规定第十三条 | 与2022、2023年办法不一致的适用本规定 | 建模为优先级依据（`superseded_zone`，限于 `exceptionApplies = false`、无重要数据、敏感人数为零且 `providesPersonalInfo = true`） |
