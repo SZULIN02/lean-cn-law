@@ -17,7 +17,9 @@ from verification import ci_scope
 class ScopeTests(unittest.TestCase):
     def test_documentation_boundary(self):
         for path in ("README.md", "README_EN.md", "CONTRIBUTING.md", "CONTRIBUTING_EN.md",
+                     "AGENTS.md", "ARCHITECTURE.md", "GOVERNANCE.md",
                      "docs/developer-guide.md", "docs/en/maintainer-playbook.md",
+                     "docs/runbooks/national-z3-replay.md", "docs/tooling/model-boundaries.md",
                      "docs/topics/中文 标题.md", "site/docs/contributing.html", "site/en/docs/roadmap.html",
                      ".agents/skills/README.md", ".agents/skills/lean-cn-law-pr-review/SKILL.md",
                      ".agents/skills/lean-cn-law-pr-review/tracks/semantics.md"):
@@ -299,6 +301,168 @@ class ScopeTests(unittest.TestCase):
             merge()
             self.assertTrue(ci_scope.needs_browser_tests("pull_request", root))
 
+    def test_trusted_sync_dispatch_fast_path_and_fail_closed_boundaries(self):
+        trusted = dict(
+            ref="refs/heads/bot/sync-status",
+            actor="github-actions[bot]",
+            repository="lean-cn-law/lean-cn-law",
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def git(*args):
+                return subprocess.check_output([
+                    "git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                    "-c", "commit.gpgsign=false", *args,
+                ], cwd=root, text=True).strip()
+
+            git("init", "-q")
+            for rel, text in (
+                ("README.md", "base\n"),
+                ("docs/STATUS.md", "base\n"),
+                ("reports/norm_verify_article_conclusions.json", "{}\n"),
+                ("site/index.html", "<html>base</html>\n"),
+                ("site/assets/contributors.json", "[]\n"),
+                ("CnLaw.lean", "import CnLaw.Kernel\n"),
+                ("scripts/tool.py", "print(1)\n"),
+            ):
+                p = root / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(text, encoding="utf-8", newline="\n")
+            git("add", "--", ".")
+            git("commit", "-qm", "base")
+            base = git("rev-parse", "HEAD")
+
+            def commit_single():
+                git("commit", "-qm", "sync")
+
+            def reset():
+                git("reset", "--hard", "-q", base)
+
+            # 1. Pure non-Lean status/conclusions/dashboard refresh -> fast path
+            (root / "README.md").write_text("5.55%\n", encoding="utf-8", newline="\n")
+            (root / "docs/STATUS.md").write_text("5.55%\n", encoding="utf-8", newline="\n")
+            (root / "reports/norm_verify_article_conclusions.json").write_text('{"covered":1291}\n', encoding="utf-8", newline="\n")
+            (root / "site/index.html").write_text("<html>5.55%</html>\n", encoding="utf-8", newline="\n")
+            git("add", "--", "README.md", "docs/STATUS.md", "reports/norm_verify_article_conclusions.json", "site/index.html")
+            commit_single()
+            self.assertTrue(ci_scope.docs_only("workflow_dispatch", root, **trusted))
+            # Untrusted actor, ref, repository, or bare workflow_dispatch stay full CI
+            self.assertFalse(ci_scope.docs_only("workflow_dispatch", root))
+            self.assertFalse(ci_scope.docs_only("workflow_dispatch", root, **{**trusted, "actor": "someone"}))
+            self.assertFalse(ci_scope.docs_only("workflow_dispatch", root, **{**trusted, "ref": "refs/heads/main"}))
+            self.assertFalse(ci_scope.docs_only("workflow_dispatch", root, **{**trusted, "repository": "fork/lean-cn-law"}))
+            self.assertFalse(ci_scope.docs_only("push", root, **trusted))
+
+            # 2. Pure contributor wall refresh on bot/sync-contributors -> fast path
+            reset()
+            (root / "site/assets/contributors.json").write_text('[{"login":"a"}]\n', encoding="utf-8", newline="\n")
+            (root / "README.md").write_text("updated wall\n", encoding="utf-8", newline="\n")
+            git("add", "--", "site/assets/contributors.json", "README.md")
+            commit_single()
+            self.assertTrue(
+                ci_scope.docs_only(
+                    "workflow_dispatch",
+                    root,
+                    ref="refs/heads/bot/sync-contributors",
+                    actor="github-actions[bot]",
+                    repository="lean-cn-law/lean-cn-law",
+                )
+            )
+
+            # 3. Any .lean or script change forces full Lean CI
+            for extra_path, extra_text in (
+                ("CnLaw.lean", "import CnLaw.Kernel\nimport CnLaw.New\n"),
+                ("scripts/tool.py", "print(2)\n"),
+            ):
+                reset()
+                (root / "README.md").write_text("5.55%\n", encoding="utf-8", newline="\n")
+                (root / extra_path).write_text(extra_text, encoding="utf-8", newline="\n")
+                git("add", "--", "README.md", extra_path)
+                commit_single()
+                self.assertFalse(ci_scope.docs_only("workflow_dispatch", root, **trusted), extra_path)
+
+            # 4. Deletion or executable bit forces full CI
+            reset()
+            git("rm", "-q", "site/index.html")
+            commit_single()
+            self.assertFalse(ci_scope.docs_only("workflow_dispatch", root, **trusted))
+
+            reset()
+            git("update-index", "--chmod=+x", "README.md")
+            commit_single()
+            self.assertFalse(ci_scope.docs_only("workflow_dispatch", root, **trusted))
+
+            # 5. Merge commit (HEAD^2 present), root commit (no HEAD^1), empty commit, and symlink all stay full CI
+            reset()
+            (root / "README.md").write_text("merge-like\n", encoding="utf-8", newline="\n")
+            git("add", "--", "README.md")
+            tree = git("write-tree")
+            topic = git("commit-tree", tree, "-p", base, "-m", "topic")
+            git("update-ref", "HEAD", git("commit-tree", tree, "-p", base, "-p", topic, "-m", "merge"))
+            self.assertFalse(ci_scope.docs_only("workflow_dispatch", root, **trusted))
+
+            reset()
+            git("commit", "--allow-empty", "-qm", "empty-sync")
+            self.assertFalse(ci_scope.docs_only("workflow_dispatch", root, **trusted))
+
+            with patch.object(
+                ci_scope.subprocess,
+                "run",
+                return_value=subprocess.CompletedProcess(["git"], 1),
+            ), patch.object(
+                ci_scope.subprocess,
+                "check_output",
+                side_effect=[b"parent", b":000000 120000 0000000 1234567 A\0README.md\0"],
+            ):
+                self.assertFalse(ci_scope.docs_only("workflow_dispatch", root, **trusted))
+
+            # 6. CLI invocation via env vars outputs docs_only=true and needs_browser_tests=true
+            reset()
+            (root / "README.md").write_text("cli-check\n", encoding="utf-8", newline="\n")
+            git("add", "--", "README.md")
+            commit_single()
+            cli = subprocess.run(
+                [sys.executable, str(ROOT / "scripts/verification/ci_scope.py")],
+                cwd=root,
+                env={
+                    **ci_scope.os.environ,
+                    "GITHUB_EVENT_NAME": "workflow_dispatch",
+                    "GITHUB_REF": "refs/heads/bot/sync-status",
+                    "GITHUB_ACTOR": "github-actions[bot]",
+                    "GITHUB_REPOSITORY": "lean-cn-law/lean-cn-law",
+                },
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertEqual(cli.stdout.splitlines(), ["docs_only=true", "needs_browser_tests=true"])
+
+            # 7. Root commit without HEAD^1 fails closed
+            with tempfile.TemporaryDirectory() as root_only_tmp:
+                ro = Path(root_only_tmp)
+                subprocess.check_output(["git", "init", "-q"], cwd=ro)
+                (ro / "README.md").write_text("init\n", encoding="utf-8", newline="\n")
+                subprocess.check_output(
+                    ["git", "-c", "user.name=Test", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", "add", "README.md"],
+                    cwd=ro,
+                )
+                subprocess.check_output(
+                    ["git", "-c", "user.name=Test", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", "commit", "-qm", "root"],
+                    cwd=ro,
+                )
+                self.assertFalse(ci_scope.docs_only("workflow_dispatch", ro, **trusted))
+
+        # 8. Static invariant: SYNC_NON_LEAN_FILES never includes Lean, scripts, workflows, or corpus
+        for p in ci_scope.SYNC_NON_LEAN_FILES:
+            self.assertFalse(p.endswith(".lean"), p)
+            self.assertFalse(p.startswith(("scripts/", ".github/", "corpus/", "CnLaw/", "CnLawNational/")), p)
+
+        # 9. Workflow wiring: both verify and verify-national enforce trusted sync guard + non-merge check
+        ci_wf = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        self.assertEqual(ci_wf.count("is_trusted_sync=true"), 2)
+        self.assertEqual(ci_wf.count("! git rev-parse --quiet --verify HEAD^2"), 2)
+
 
 class WorkflowTests(unittest.TestCase):
     def test_only_pr_runs_supersede_each_other_and_wall_batches_are_independent(self):
@@ -317,6 +481,14 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("cancel-in-progress: false", wall)
         self.assertIn("ref: main", wall)
         self.assertIn("python3 scripts/sync_contributors.py --check", wall)
+
+    def test_followup_run_name_preserves_both_endpoints_for_subscribers(self):
+        workflow = (ROOT / ".github/workflows/review-evidence-followup.yml").read_text(encoding="utf-8")
+        self.assertIn(
+            "run-name: review-followup ${{ github.event.before || inputs.before }} "
+            "${{ github.event.after || inputs.after }}",
+            workflow.splitlines(),
+        )
 
     def test_background_work_does_not_replace_checks_or_drop_push_intervals(self):
         workflows = ROOT / ".github/workflows"
@@ -345,8 +517,11 @@ class WorkflowTests(unittest.TestCase):
             self.assertIn("if: ${{ !(" + guard + ") }}", header)
             self.assertIn("name: ${{ " + guard + " && 'inactive-" + name + "' || '" + name + "' }}", header)
         labels = (workflows / "triage-and-label.yml").read_text()
-        self.assertIn("!startsWith(github.event.workflow_run.display_title, 'Inactive PR #')", labels)
-        self.assertIn("github.event_name != 'workflow_run' ||", labels)
+        self.assertNotIn("workflow_run:", labels)
+        governance = (workflows / "pr-governance.yml").read_text()
+        self.assertIn("github.event.pull_request.state == 'open' &&", governance)
+        self.assertIn("github.event.pull_request.draft == false", governance)
+        self.assertNotIn("workflow_run:", governance)
 
     def test_lake_cache_writes_only_on_main_after_verification(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
@@ -371,37 +546,60 @@ class WorkflowTests(unittest.TestCase):
         steps = core.split("      - name:")
         regenerate = next(s for s in steps if "--stage regenerate" in s)
         self.assertNotIn("steps.changes.outputs.docs_only", regenerate)
-        # Both paths run the repository checks. Full PRs delegate them to
-        # the same core worker as the proofs, after verifying generated files.
-        for stage in ("topic --ci", "checks --ci"):
-            step = next(s for s in steps if f"--stage {stage}" in s)
-            self.assertIn("if: steps.changes.outputs.docs_only == 'true'", step)
+        # Full PRs start independent checks after verifying generated
+        # files. Their results must gate the job and any new main cache.
+        for job, stage in ((core, "topic"), (national, "checks")):
+            step, = (s for s in job.split("      - name:")
+                     if f"--stage {stage} --ci" in s and "docs_only == 'true'" in s)
+            self.assertNotIn("continue-on-error", step)
+        site = next(s for s in steps if "ci_checks.sh start site " in s)
+        departments = next(s for s in steps if "ci_checks.sh start departments " in s)
+        join = next(s for s in steps if "ci_checks.sh wait site " in s)
+        for step in (site, departments, join):
+            self.assertIn("if: steps.changes.outputs.docs_only != 'true'", step)
+            self.assertNotIn("continue-on-error", step)
+        self.assertLess(core.index("Require generated files to be in sync"), core.index(site))
+        self.assertLess(core.index("Install Z3 witness dependencies"), core.index(site))
+        self.assertLess(core.index(site), core.index("Cache elan"))
+        self.assertLess(core.index("Install elan and pinned Lean toolchain"), core.index(departments))
+        self.assertLess(core.index(departments), core.index("Cache Lake build artifacts"))
+        self.assertLess(core.index(join), core.index("actions/cache/save@"))
+        for label in ("site-checks", "department-checks"):
+            self.assertIn("steps." + label + ".outputs.dir", join)
+        self.assertIn("ci_checks.sh wait departments", join)
         full = next(s for s in steps if "run_ci_workers.py core " in s)
         self.assertIn("if: steps.changes.outputs.docs_only != 'true'", full)
         self.assertLess(core.index("Require generated files to be in sync"), core.index(full))
-        doc_reg_step = next(
-            s for s in core.split("      - name:")
-            if s.lstrip().startswith("Check documentation, site and governance regressions")
-        )
-        self.assertRegex(doc_reg_step, r"(?m)^        if:\s*steps\.changes\.outputs\.docs_only == 'true'\s*$")
-        run_match = re.search(r"(?m)^        run:\s*\|\s*\n((?:          .*\n?)+)", doc_reg_step)
-        self.assertIsNotNone(run_match, "Missing multiline run block in docs_only regression step")
-        raw_lines = [line.strip() for line in run_match.group(1).splitlines() if line.strip() and not line.strip().startswith("#")]
-        unfolded = re.sub(r"\\\n\s*", " ", "\n".join(raw_lines))
-        commands = [shlex.split(cmd, comments=True) for cmd in unfolded.splitlines() if cmd.strip()]
-        # Check both failure paths, including the exit code of the background worker.
-        self.assertEqual(commands[:5], [
-            ["{"], ["python3", "scripts/verify_all.py", "--stage", "checks", "--ci"], ["}", "&"],
-            ["checks_pid=$!"], ["status=0"],
-        ])
-        self.assertEqual(commands[6:], [["wait", "$checks_pid", "||", "status=1"], ["exit", "$status"]])
-        command = commands[5]
-        self.assertEqual(command[:2], ["printf", r"%s\0"])
-        self.assertEqual(command[-10:], [
-            "|", "xargs", "-0", "-n1", "-P4", "python3", "-m", "unittest", "||", "status=1",
-        ])
-        # Every documentation suite must be passed to unittest exactly once.
-        self.assertCountEqual(command[2:-10], (
+        # On a lightweight PR both jobs run regressions. Only the browser
+        # job also joins a background process. Keep both failure paths.
+        files = []
+        for job in (core, national):
+            step, = (s for s in job.split("      - name:") if "| xargs" in s)
+            self.assertIn("if: steps.changes.outputs.docs_only == 'true'", step)
+            self.assertNotIn("continue-on-error", step)
+            self.assertLess(job.index("Install Z3"), job.index(step))
+            for setup in job.split("      - name:"):
+                if setup.lstrip().startswith(("Set up Python", "Install Z3")):
+                    self.assertNotIn("if:", setup)
+            script = step.split("run: |\n", 1)[1]
+            unfolded = re.sub(r"\\\n\s*", " ", script)
+            commands = [args for line in unfolded.splitlines() if (args := shlex.split(line, comments=True))]
+            if job == national:
+                self.assertEqual(commands[:5], [
+                    ["{"], ["python3", "scripts/verify_all.py", "--stage", "checks", "--ci"], ["}", "&"],
+                    ["checks_pid=$!"], ["status=0"],
+                ])
+                self.assertEqual(commands[6:], [["wait", "$checks_pid", "||", "status=1"], ["exit", "$status"]])
+                self.assertEqual(commands[5][-2:], ["||", "status=1"])
+                command = commands[5][:-2]
+            else:
+                command, = commands
+            self.assertEqual(command[:2], ["printf", r"%s\0"])
+            self.assertEqual(command[-8:], [
+                "|", "xargs", "-0", "-n1", "-P2" if job == national else "-P4", "python3", "-m", "unittest",
+            ])
+            files.extend(command[2:-8])
+        self.assertCountEqual(files, (
             "scripts/tests/test_ci_scope.py",
             "scripts/tests/test_contribution_brief.py",
             "scripts/tests/test_edition_links.py",
@@ -409,8 +607,10 @@ class WorkflowTests(unittest.TestCase):
             "scripts/tests/test_judicial_links.py",
             "scripts/tests/test_legislation_coverage.py",
             "scripts/tests/test_publish_community_workflow.py",
+            "scripts/tests/test_pr_governance.py",
             "scripts/tests/test_reader_navigation.py",
             "scripts/tests/test_repo_infra.py",
+            "scripts/tests/test_repo_layout.py",
             "scripts/tests/test_review_ledger.py",
             "scripts/tests/test_review_pages.py",
             "scripts/tests/test_rsi_review_evidence.py",
@@ -418,6 +618,7 @@ class WorkflowTests(unittest.TestCase):
             "scripts/tests/test_sync_contributors.py",
             "scripts/tests/test_triage_and_rsi.py",
             "scripts/tests/test_triage_coalescing.py",
+            "scripts/tests/test_workflow_normverify_scale.py",
         ))
         for lane, job in (("core", core), ("national", national)):
             self.assertNotIn("needs:", job)
@@ -425,6 +626,15 @@ class WorkflowTests(unittest.TestCase):
             self.assertLess(job.index('python3 -I "$RUNNER_TEMP/ci_scope.py"'),
                             job.index("python3 scripts/"))
             self.assertIn(f"run_ci_workers.py {lane} ", job)
+            offline = next(s for s in job.split("      - name:") if f"run_ci_workers.py --offline {lane}" in s)
+            wait = next(s for s in job.split("      - name:") if f"ci_checks.sh wait {lane} " in s)
+            self.assertIn("steps.offline.outputs.dir", wait)
+            self.assertLess(job.index("Install Z3"), job.index(offline))
+            self.assertLess(job.index(offline), job.index("Cache elan"))
+            self.assertLess(job.index(wait), job.index("actions/cache/save@"))
+            for step in (offline, wait):
+                self.assertIn("if: steps.changes.outputs.docs_only != 'true'", step)
+                self.assertNotIn("continue-on-error", step)
 
         # The audits share the primary Lake tree. Both must pass before a
         # cache save, even when the parallel regression workers all pass.
@@ -442,7 +652,8 @@ class WorkflowTests(unittest.TestCase):
         self.assertLess(national.index(audit), national.index("actions/cache/save@"))
         for step in (core + national).split("      - name:"):
             if any(key in step for key in ("elan", "actions/cache", "lake_cache_key", "--stage core-proofs",
-                                           "--stage departments", "--stage national", "check_semantics_conformance")):
+                                           "--stage departments", "--stage national", "check_semantics_conformance",
+                                           "verify_coverage.py")):
                 self.assertIn("if: steps.changes.outputs.docs_only != 'true'", step)
 
     def test_browser_probe_skip_is_wired_into_both_lanes_and_doc_regressions(self):
@@ -454,9 +665,8 @@ class WorkflowTests(unittest.TestCase):
         for lane, job in (("core", core), ("national", national)):
             step = next(s for s in job.split("      - name:") if f"run_ci_workers.py {lane} " in s)
             self.assertIn(env_line, step)
+            early = next(s for s in job.split("      - name:") if f"run_ci_workers.py --offline {lane}" in s)
+            self.assertIn(env_line, early)
             self.assertIn("if: steps.changes.outputs.docs_only != 'true'", step)
-        doc_reg_step = next(
-            s for s in core.split("      - name:")
-            if s.lstrip().startswith("Check documentation, site and governance regressions")
-        )
-        self.assertIn(env_line, doc_reg_step)
+            light, = (s for s in job.split("      - name:") if "| xargs" in s)
+            self.assertIn(env_line, light)

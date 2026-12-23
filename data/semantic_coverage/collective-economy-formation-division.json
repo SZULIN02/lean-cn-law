@@ -45,6 +45,12 @@
     "law_id": "cn_03_024",
     "article": "24",
     "module": "CnLaw.Semantics.CivilCommercial.CollectiveEconomy.FormationAndDivision",
+    "theorem": "CnLaw.Semantics.CivilCommercial.CollectiveEconomy.FormationAndDivision.division_status"
+  },
+  {
+    "law_id": "cn_03_024",
+    "article": "24",
+    "module": "CnLaw.Semantics.CivilCommercial.CollectiveEconomy.FormationAndDivision",
     "theorem": "CnLaw.Semantics.CivilCommercial.CollectiveEconomy.FormationAndDivision.notice_edges"
   },
   {

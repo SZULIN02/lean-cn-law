@@ -190,6 +190,15 @@ theorem merger_iff (a b : FactStatus) (xs : List FactStatus) (r p : FactStatus) 
      externalFacts := ["成员大会决定、随后由有管辖权的乡镇人民政府或街道办事处审核、再报县级以上地方人民政府批准。"] },
    fun assembly review approval => assembly.and (review.and approval)⟩
 
+/-- 成员大会决定、审核和批准任一明确未完成即否，无否定但仍有待查项时，程序完备性待核。 -/
+theorem division_status (assembly review approval : FactStatus) :
+    division.expected assembly review approval =
+      if assembly = .negated ∨ review = .negated ∨ approval = .negated then .negated
+      else if assembly = .established ∧ review = .established ∧ approval = .established then
+        .established
+      else .undetermined := by
+  cases assembly <;> cases review <;> cases approval <;> decide
+
 theorem division_iff (a r p : FactStatus) :
     division.expected a r p = .established ↔
       a = .established ∧ r = .established ∧ p = .established := by

@@ -59,9 +59,13 @@ def probe_workers(ids, count):
         cls, _, method = tid.rpartition(".")
         if cls == PROBE_CLASS:
             costs[tid] = PROBE_WEIGHTS.get(method, 1)
+    # The core runner also executes the repository checks, the PR gates
+    # and a larger audit. Give the national runner more of the compiled
+    # probes. Other shard counts keep their original uniform distribution.
+    shares = (5, 9, 5, 9) if count == 4 else (1,) * count
     loads = [0] * count
     for tid in sorted(costs, key=lambda key: (-costs[key], key)):
-        worker = loads.index(min(loads))
+        worker = min(range(count), key=lambda i: loads[i] / shares[i])
         loads[worker] += costs[tid]
         yield tid, worker
 
@@ -80,6 +84,10 @@ def partition(tests, index: int, count: int):
             "test_constitution_history.ConstitutionHistoryTests": 0,
             # The core cache already contains TimePeriod and its statutory bridge.
             "test_creditor_revocation_deadline.CreditorRevocationDeadlineTests": 0,
+            # Both Civil Code probes use the same national modules. Keep the
+            # class together even if the restored cache lacks those modules.
+            "test_normverify_fast.NormVerifyFastLeanIntegrationTest": 1,
+            "test_lean_inventory.NativeTheoremInventoryTests": 3,
             # One full corpus setup and a single workbench fixture.
             "test_outdated_reference_scan.RealCorpusOutdatedReferenceTests": 2,
             "test_review_proof_bindings.IntegrationTests": 1,
@@ -113,16 +121,21 @@ def partition(tests, index: int, count: int):
 
 
 # Only balance work within each original shard. Keep class fixtures intact.
-REPLAY_MODULES = {
-    "test_review_followup", "test_review_followup_integrity", "test_review_followup_live",
-    "test_review_binding_auto", "test_review_binding_registry",
-    "test_semantic_counterexample_agent", "test_ji_authority_audit",
-}
+# Only suites that need neither Lake nor the toolchain may start with
+# the cache downloads. In particular, counterexample search runs real Lean.
 CORPUS_MODULES = {
+    "test_review_followup", "test_review_followup_integrity", "test_review_followup_live",
+    "test_review_binding_auto", "test_review_binding_registry", "test_ji_authority_audit",
     "test_sweep_sources", "test_numeric_rule_trace", "test_sync_registry",
     "test_reader_navigation", "test_national_norm_review", "test_review_evidence",
     "test_review_bindings", "test_defect_ledger", "test_review_pages", "test_theorem_map",
     "test_admin_regs_z3_sweep", "test_cross_level_cascade_audit", "test_outdated_reference_scan",
+    # These read committed data or run Python tools in temporary fixtures.
+    # Leave tests of compiled declarations and Lean subprocesses until Lake
+    # is ready, even if they exercise a similarly named report.
+    "test_norm_review_question", "test_decompose_compound_penalties",
+    "test_citation_candidates", "test_citation_evidence_gaps", "test_admin_version_history",
+    "test_national_z3_summary", "test_national_z3_status",
 }
 
 
@@ -132,11 +145,10 @@ def case_group(case):
     cls, _, method = name.rpartition(".")
     if cls == PROBE_CLASS:
         return "replays" if method in REPLAY_PROBES else "probes"
-    # Run the repository-wide ledger and Git checks alongside the corpus
-    # scans on a separate worker, without changing their shard or runner.
-    if module == "test_repo_infra":
+    # Builder probes use the same compiled helpers as conformance tests.
+    if module == "test_repo_infra" or cls == "test_legal_model_builders.LegalModelBuildersLeanVerificationTest":
         return "probes"
-    if module in REPLAY_MODULES:
+    if module == "test_semantic_counterexample_agent":
         return "replays"
     if module in CORPUS_MODULES:
         return "corpus"

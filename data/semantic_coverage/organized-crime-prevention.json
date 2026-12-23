@@ -37,9 +37,21 @@
   },
   {
     "law_id": "cn_08_003",
+    "article": "11",
+    "module": "CnLaw.Semantics.Criminal.AntiOrganizedCrime.Prevention",
+    "theorem": "CnLaw.Semantics.AntiOrganizedCrime.Prevention.campus_duties_status"
+  },
+  {
+    "law_id": "cn_08_003",
     "article": "15",
     "module": "CnLaw.Semantics.Criminal.AntiOrganizedCrime.Prevention",
     "theorem": "CnLaw.Semantics.AntiOrganizedCrime.Prevention.management_iff"
+  },
+  {
+    "law_id": "cn_08_003",
+    "article": "15",
+    "module": "CnLaw.Semantics.Criminal.AntiOrganizedCrime.Prevention",
+    "theorem": "CnLaw.Semantics.AntiOrganizedCrime.Prevention.management_status"
   },
   {
     "law_id": "cn_08_003",
@@ -81,6 +93,12 @@
     "law_id": "cn_08_003",
     "article": "45",
     "module": "CnLaw.Semantics.Criminal.AntiOrganizedCrime.Prevention",
+    "theorem": "CnLaw.Semantics.AntiOrganizedCrime.Prevention.recovery_status"
+  },
+  {
+    "law_id": "cn_08_003",
+    "article": "45",
+    "module": "CnLaw.Semantics.Criminal.AntiOrganizedCrime.Prevention",
     "theorem": "CnLaw.Semantics.AntiOrganizedCrime.Prevention.proof_limits"
   },
   {
@@ -88,6 +106,12 @@
     "article": "49",
     "module": "CnLaw.Semantics.Criminal.AntiOrganizedCrime.Prevention",
     "theorem": "CnLaw.Semantics.AntiOrganizedCrime.Prevention.objection_iff"
+  },
+  {
+    "law_id": "cn_08_003",
+    "article": "49",
+    "module": "CnLaw.Semantics.Criminal.AntiOrganizedCrime.Prevention",
+    "theorem": "CnLaw.Semantics.AntiOrganizedCrime.Prevention.objection_status"
   },
   {
     "law_id": "cn_08_003",

@@ -12,6 +12,7 @@ from unittest.mock import call, patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import verify_all  # noqa: E402
+from verification import repo_layout  # noqa: E402
 
 
 class VerifyAllTests(unittest.TestCase):
@@ -34,7 +35,12 @@ class VerifyAllTests(unittest.TestCase):
         local = self.commands()
         self.assertEqual(local, [
             ("scripts/sync_registry.py", "--check-topic"),
+            ("scripts/build_skeleton.py", "--check-topic"),
+            ("scripts/defect_findings.py", "--check"),
             ("scripts/build_defect_ledger.py", "--check-topic"),
+            ("scripts/verification/repo_layout.py", "--check", "--base", ""),
+            ("scripts/generated_hotspots.py", "--check-topic"),
+            ("scripts/article_dedup_index.py", "--check-topic"),
             ("scripts/build_site.py", "--check-topic", "--check-links"),
             ("scripts/check_time_period_hygiene.py", "--check-topic"),
             ("scripts/search_boundaries.py", "--check"),
@@ -45,12 +51,9 @@ class VerifyAllTests(unittest.TestCase):
             ("scripts/verify_norm_verify_audit.py",),
         ])
         self.run.reset_mock()
+        # Push CI keeps the layout ratchet against HEAD^1, unlike local --no-base.
+        push_topic = local[:4] + [("scripts/verification/repo_layout.py", "--check")] + local[5:7]
         workflow = (verify_all.ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
-        from verification import run_ci_workers
-        # Record the actual commands delegated to the core worker. They
-        # must expand to the same checks as their local counterparts.
-        run_ci_workers.check_repository()
-        delegated = self.commands()
         for light in (True, False):
             self.run.reset_mock()
             with patch.dict(os.environ, GITHUB_EVENT_NAME="push"):
@@ -59,28 +62,24 @@ class VerifyAllTests(unittest.TestCase):
                         continue
                     if "steps.changes.outputs.docs_only != 'true'" in step and light:
                         continue
-                    if "run_ci_workers.py core " in step:
-                        for script, *args in delegated:
-                            self.assertEqual(script, "scripts/verify_all.py")
-                            self.assertEqual(verify_all.main(args), 0)
                     for line in step.splitlines():
                         _, found, args = line.partition("python3 scripts/verify_all.py ")
                         if found:
                             self.assertEqual(verify_all.main(args.split()), 0)
             generated = [
-                ("scripts/build_skeleton.py",),
+                ("scripts/build_skeleton.py", "--exclude-global"),
                 ("scripts/build_site.py", "--exclude-phase3"),
             ]
             observed = self.commands()
             if light:
-                self.assertCountEqual(observed[:2], local[:2])
-                self.assertEqual(observed[2:4], generated)
-                self.assertCountEqual(observed[4:], local[2:6])
+                self.assertCountEqual(observed[:7], push_topic)
+                self.assertEqual(observed[7:9], generated)
+                self.assertCountEqual(observed[9:], local[7:11])
             else:
                 self.assertEqual(observed[:2], generated)
-                self.assertCountEqual(observed[2:4], local[:2])
-                self.assertCountEqual(observed[4:8], local[2:6])
-                self.assertEqual(observed[8:], local[6:-3] + [
+                self.assertCountEqual(observed[2:9], push_topic)
+                self.assertCountEqual(observed[9:13], local[7:11])
+                self.assertEqual(observed[13:], local[11:-3] + [
                     ("scripts/verify.py", "--external-regressions"),
                     ("scripts/verify_national.py",),
                     ("scripts/verify_norm_verify_audit.py",),
@@ -95,11 +94,18 @@ class VerifyAllTests(unittest.TestCase):
             cwd=verify_all.ROOT, text=True,
         )
         self.assertEqual([cmd[0] for cmd in self.commands() if "--base" in cmd],
-                         ["scripts/sync_registry.py", "scripts/build_defect_ledger.py",
+                         ["scripts/sync_registry.py", "scripts/build_skeleton.py",
+                          "scripts/build_defect_ledger.py",
+                          "scripts/verification/repo_layout.py",
+                          "scripts/generated_hotspots.py", "scripts/article_dedup_index.py",
                           "scripts/build_site.py", "scripts/check_time_period_hygiene.py"])
         for cmd in self.commands():
             if "--check-topic" in cmd:
                 self.assertEqual(cmd[-2:], ("--base", "a" * 40))
+        self.assertEqual(
+            [cmd for cmd in self.commands() if cmd[0] == "scripts/verification/repo_layout.py"],
+            [("scripts/verification/repo_layout.py", "--check", "--base", "a" * 40)],
+        )
         self.run.reset_mock()
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as missing:
             verify_all.main([])
@@ -116,11 +122,16 @@ class VerifyAllTests(unittest.TestCase):
                  cwd=verify_all.ROOT, text=True)
             for n in (2, 1, 2, 1)
         ])
-        self.assertCountEqual(self.commands()[:2], [
+        self.assertCountEqual(self.commands()[:7], [
             ("scripts/sync_registry.py", "--check-topic", "--base", "a" * 40),
+            ("scripts/build_skeleton.py", "--check-topic", "--base", "a" * 40),
+            ("scripts/defect_findings.py", "--check"),
             ("scripts/build_defect_ledger.py", "--check-topic", "--base", "a" * 40),
+            ("scripts/verification/repo_layout.py", "--check", "--base", "a" * 40),
+            ("scripts/generated_hotspots.py", "--check-topic", "--base", "a" * 40, "--ci"),
+            ("scripts/article_dedup_index.py", "--check-topic", "--base", "a" * 40),
         ])
-        self.assertCountEqual(self.commands()[2:], [
+        self.assertCountEqual(self.commands()[7:], [
             ("scripts/build_site.py", "--check-topic", "--check-links", "--base", "a" * 40),
             ("scripts/check_time_period_hygiene.py", "--check-topic", "--base", "a" * 40),
             ("scripts/search_boundaries.py", "--check"),
@@ -139,6 +150,20 @@ class VerifyAllTests(unittest.TestCase):
                     self.assertEqual(verify_all.main(["--ci", "--stage", stage]), 7)
                     self.assertEqual(self.run.call_count, len(commands))
 
+    def test_local_hotspot_exception_is_narrow_and_unavailable_in_ci(self) -> None:
+        self.git.return_value = "a" * 40 + "\n"
+        self.assertEqual(verify_all.main(["--base", "main", "--allow-hotspots"]), 0)
+        commands = [cmd[0] for cmd in self.commands()]
+        self.assertEqual([cmd for cmd in self.commands() if "--allow-hotspots" in cmd], [
+            ("scripts/generated_hotspots.py", "--check-topic", "--base", "a" * 40, "--allow-hotspots")
+        ])
+        self.assertIn("scripts/article_dedup_index.py", commands)
+        self.assertIn("scripts/verification/repo_layout.py", commands)
+        self.assertIn("scripts/verify.py", commands)
+        for mode in ("--ci", "--no-base"):
+            with self.subTest(mode=mode), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                verify_all.main([mode, "--allow-hotspots"])
+
     def test_dispatched_wall_check_uses_single_parent(self) -> None:
         self.git.return_value = "c" * 40 + "\n"
         with patch.dict(os.environ, GITHUB_EVENT_NAME="workflow_dispatch"):
@@ -147,8 +172,43 @@ class VerifyAllTests(unittest.TestCase):
             ["git", "rev-parse", "--verify", "--end-of-options", "HEAD^1^{commit}"],
             cwd=verify_all.ROOT, text=True,
         )
-        for cmd in self.commands():
-            self.assertEqual(cmd[2:], ("--base", "c" * 40))
+        self.assertCountEqual(self.commands(), [
+            ("scripts/sync_registry.py", "--check-topic", "--base", "c" * 40),
+            ("scripts/build_skeleton.py", "--check-topic", "--base", "c" * 40),
+            ("scripts/defect_findings.py", "--check"),
+            ("scripts/build_defect_ledger.py", "--check-topic", "--base", "c" * 40),
+            ("scripts/verification/repo_layout.py", "--check", "--base", "c" * 40),
+            ("scripts/generated_hotspots.py", "--check-topic", "--base", "c" * 40, "--ci"),
+            ("scripts/article_dedup_index.py", "--check-topic", "--base", "c" * 40),
+        ])
+
+    def test_no_base_skips_parent_lookup_but_keeps_layout_check(self) -> None:
+        self.assertEqual(verify_all.main(["--stage", "topic", "--no-base"]), 0)
+        self.git.assert_not_called()
+        layout = next(cmd for cmd in self.commands() if cmd[0] == "scripts/verification/repo_layout.py")
+        self.assertIn("--check", layout)
+        with patch.object(repo_layout, "tracked_paths", return_value=[]), \
+                patch.object(repo_layout, "load_base_ratchet") as load, \
+                patch.object(repo_layout, "check_layout", return_value=[]) as check:
+            self.assertEqual(repo_layout.main(layout[1:]), 0)
+        load.assert_not_called()
+        check.assert_called_once()
+        self.assertIsNone(check.call_args.kwargs["base_ratchet"])
+
+    def test_push_topic_layout_check_relies_on_default_base(self) -> None:
+        with patch.dict(os.environ, GITHUB_EVENT_NAME="push"):
+            self.assertEqual(verify_all.main(["--stage", "topic", "--ci"]), 0)
+        self.git.assert_not_called()
+        self.assertCountEqual(self.commands(), [
+            ("scripts/sync_registry.py", "--check-topic"),
+            ("scripts/build_skeleton.py", "--check-topic"),
+            ("scripts/defect_findings.py", "--check"),
+            ("scripts/build_defect_ledger.py", "--check-topic"),
+            ("scripts/verification/repo_layout.py", "--check"),
+            ("scripts/generated_hotspots.py", "--check-topic"),
+            ("scripts/article_dedup_index.py", "--check-topic"),
+        ])
+        self.assertEqual([cmd for cmd in self.commands() if "--base" in cmd], [])
 
     def test_pr_without_merge_checkout_fails_before_checks(self) -> None:
         self.git.side_effect = subprocess.CalledProcessError(128, "git")
@@ -163,5 +223,5 @@ class VerifyAllTests(unittest.TestCase):
         self.assertEqual(verify_all.main(["--no-base"]), 7)
         self.assertEqual(self.commands(), [
             ("scripts/sync_registry.py", "--check-topic"),
-            ("scripts/build_defect_ledger.py", "--check-topic"),
+            ("scripts/build_skeleton.py", "--check-topic"),
         ])

@@ -174,7 +174,7 @@ theorem document_matters (k : Payment → FactStatus) (h : k .arrears = .establi
   ⟨{ source := ⟨⟨.registered "cn_09_007", "2008-05-01", 29, "1"⟩,
        "劳动争议仲裁委员会收到仲裁申请之日起五日内，认为符合受理条件的，应当受理，并通知申请人；认为不符合受理条件的，应当书面通知申请人不予受理，并说明理由。对劳动争议仲裁委员会不予受理或者逾期未作出决定的，申请人可以就该劳动争议事项向人民法院提起诉讼。"⟩
      methods := [.literal, .systematic]
-     supporting := [⟨⟨⟨.pending "labor-arbitration-rules-2017" "劳动人事争议仲裁办案规则",
+     supporting := [⟨⟨⟨.registered "labor_arbitration_case_rules",
        "2017-07-01", 80, "1"⟩,
        "本规则规定的“三日”、“五日”、“十日”指工作日，“十五日”、“四十五日”指自然日。"⟩,
        .companionNorm, "按办案规则第30、31条办理时，五日按工作日计。"⟩]
@@ -250,6 +250,16 @@ theorem evidence_iff (r c w : FactStatus) :
      let power := (related.and controlled).and unable
      (power, if ordered = .negated then (if missed = .established then .undetermined else .negated)
        else if power = .established then ordered.and missed else .undetermined)⟩
+
+/-- 限期举证权限由三项事实决定，后果另查实际要求与逾期，未要求却记为逾期时待核。 -/
+theorem tribunalEvidence_status (related controlled unable ordered missed : FactStatus) :
+    tribunalEvidence.expected related controlled unable ordered missed =
+      ((related.and controlled).and unable,
+       match ordered with
+       | .negated => if missed = .established then .undetermined else .negated
+       | _ => if related = .established ∧ controlled = .established ∧ unable = .established
+              then ordered.and missed else .undetermined) := by
+  cases ordered <;> simp [tribunalEvidence, FactStatus.and_eq_established_iff, and_assoc]
 
 theorem tribunal_iff (r c a o m : FactStatus) :
     ((tribunalEvidence.expected r c a o m).1 = .established ↔
