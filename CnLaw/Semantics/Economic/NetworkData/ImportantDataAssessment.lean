@@ -341,6 +341,59 @@ theorem annual_report_contents_complete_iff (c : AnnualReportContents) :
       c.otherRequired = .established := by
   simp [annualReportContentsComplete, FactStatus.and_eq_established_iff, and_assoc]
 
+theorem annual_report_contents_complete_negated_iff (c : AnnualReportContents) :
+    annualReportContentsComplete.expected c = .negated ↔
+      c.basicAndContact = .negated ∨ c.dataProfile = .negated ∨
+      c.securityMeasures = .negated ∨ c.risksAndIncidents = .negated ∨
+      c.transferAssessments = .negated ∨ c.crossBorder = .negated ∨
+      c.otherRequired = .negated := by
+  simp [annualReportContentsComplete, and_eq_negated_iff, or_assoc]
+
+theorem annual_report_contents_complete_undetermined_iff (c : AnnualReportContents) :
+    annualReportContentsComplete.expected c = .undetermined ↔
+      c.basicAndContact ≠ .negated ∧ c.dataProfile ≠ .negated ∧
+      c.securityMeasures ≠ .negated ∧ c.risksAndIncidents ≠ .negated ∧
+      c.transferAssessments ≠ .negated ∧ c.crossBorder ≠ .negated ∧
+      c.otherRequired ≠ .negated ∧
+      (c.basicAndContact = .undetermined ∨ c.dataProfile = .undetermined ∨
+        c.securityMeasures = .undetermined ∨ c.risksAndIncidents = .undetermined ∨
+        c.transferAssessments = .undetermined ∨ c.crossBorder = .undetermined ∨
+        c.otherRequired = .undetermined) := by
+  have htrich : ∀ s : FactStatus, s = .undetermined ↔ s ≠ .established ∧ s ≠ .negated := by
+    intro s; cases s <;> decide
+  have h1 : ∀ s : FactStatus, s ≠ .negated → s = .established ∨ s = .undetermined := by
+    intro s; cases s <;> decide
+  rw [htrich, ne_eq, ne_eq, annual_report_contents_complete_iff,
+    annual_report_contents_complete_negated_iff]
+  cases c with
+  | mk a b d e g h i =>
+    dsimp only
+    constructor
+    · rintro ⟨hne, hnn⟩
+      simp only [not_or] at hnn
+      rcases hnn with ⟨ha, hb, hd, he, hg, hh, hi⟩
+      refine ⟨ha, hb, hd, he, hg, hh, hi, ?_⟩
+      rcases h1 a ha with rfl | rfl
+      · rcases h1 b hb with rfl | rfl
+        · rcases h1 d hd with rfl | rfl
+          · rcases h1 e he with rfl | rfl
+            · rcases h1 g hg with rfl | rfl
+              · rcases h1 h hh with rfl | rfl
+                · rcases h1 i hi with rfl | rfl
+                  · exact (hne ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩).elim
+                  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl)))))
+                · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))
+              · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
+            · exact Or.inr (Or.inr (Or.inr (Or.inl rfl)))
+          · exact Or.inr (Or.inr (Or.inl rfl))
+        · exact Or.inr (Or.inl rfl)
+      · exact Or.inl rfl
+    · rintro ⟨ha, hb, hd, he, hg, hh, hi, hu⟩
+      refine ⟨?_, ?_⟩
+      · rintro ⟨ea, eb, ed, ee, eg, eh, ei⟩
+        rcases hu with u | u | u | u | u | u | u <;> simp_all
+      · simp [ha, hb, hd, he, hg, hh, hi]
+
 theorem article33_annual_breach_iff (f : AnnualReportFacts) :
     article33AnnualBreach.expected f = .established ↔
       f.importantDataProcessor = .established ∧
@@ -348,6 +401,24 @@ theorem article33_annual_breach_iff (f : AnnualReportFacts) :
           annualReportContentsComplete.expected f.contents = .negated) := by
   simp [article33AnnualBreach, FactStatus.and_eq_established_iff,
     and_eq_negated_iff, not_eq_established_iff, or_assoc]
+
+theorem article33_annual_breach_expanded_iff (f : AnnualReportFacts) :
+    article33AnnualBreach.expected f = .established ↔
+      f.importantDataProcessor = .established ∧
+        (f.annualAssessmentDone = .negated ∨ f.reportSubmitted = .negated ∨
+          f.contents.basicAndContact = .negated ∨ f.contents.dataProfile = .negated ∨
+          f.contents.securityMeasures = .negated ∨ f.contents.risksAndIncidents = .negated ∨
+          f.contents.transferAssessments = .negated ∨ f.contents.crossBorder = .negated ∨
+          f.contents.otherRequired = .negated) := by
+  rw [article33_annual_breach_iff, annual_report_contents_complete_negated_iff]
+
+theorem article33_annual_breach_undetermined_missing_evidence (f : AnnualReportFacts)
+    (hp : f.importantDataProcessor = .established)
+    (ha : f.annualAssessmentDone = .established)
+    (hs : f.reportSubmitted = .established)
+    (hu : annualReportContentsComplete.expected f.contents = .undetermined) :
+    article33AnnualBreach.expected f = .undetermined := by
+  simp [article33AnnualBreach, hp, ha, hs, hu, FactStatus.and, FactStatus.not]
 
 theorem article33_annual_edges :
     let contents : AnnualReportContents :=
@@ -359,6 +430,12 @@ theorem article33_annual_edges :
       ⟨.negated, .negated, .negated, contents⟩ = .negated ∧
     article33AnnualBreach.expected
       ⟨.established, .negated, .established, contents⟩ = .established ∧
+    article33AnnualBreach.expected
+      ⟨.established, .established, .established,
+        { contents with basicAndContact := .negated }⟩ = .established ∧
+    article33AnnualBreach.expected
+      ⟨.established, .established, .established,
+        { contents with basicAndContact := .undetermined }⟩ = .undetermined ∧
     article33AnnualBreach.expected
       ⟨.established, .established, .established,
         { contents with crossBorder := .negated }⟩ = .established ∧
