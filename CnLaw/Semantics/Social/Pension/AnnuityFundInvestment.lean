@@ -158,7 +158,7 @@ theorem fixed_income_cap_iff (navFen fixedIncomeFen : Nat) :
         "投资股票等权益类产品以及股票基金、混合基金、投资连结保险产品(股票投资比例高于或者等于30%)的比例，不得高于投资组合企业年金基金财产净值的30%。"
      methods := [.literal]
      conclusion := "股票等权益类产品及本项列举的权益类基金、保险产品按公允价值占投资组合基金财产净值的比例不得高于30%。"
-     scopeNote := "只核权益类比例上限；投资连结保险产品按股票投资比例高于或等于30%进入本项的分类由外部核定。权证规则另见 `warrantBreach`。"
+     scopeNote := "只核权益类比例上限（严格依 2015-04-30 固定文本 30% 口径，后续人社部 2021 年起调整权益类上限的规范不在本版模型范围内）；投资连结保险产品按股票投资比例高于或等于30%进入本项的分类由外部核定。权证规则另见 `warrantBreach`。"
      externalFacts := ["投资组合基金财产净值（分）、本项权益类产品公允价值（分）及产品归类。"] },
    fun navFen equityFen =>
      if navFen = 0 then none
@@ -218,46 +218,76 @@ theorem warrant_breach_edges :
 
 -- Art 50
 @[legal_model] structure ConcentrationFacts where
+  /-- 投资组合企业年金基金财产净值（分）。 -/
   navFen : Nat
-  issuanceFen : Nat
-  holdingFen : Nat
+  /-- 该企业上述证券发行量、该基金份额或者该保险产品资产管理规模（同口径整数单位）。 -/
+  totalIssuanceUnits : Nat
+  /-- 组合持有该证券、基金或保险产品的数量/份额/规模（与 `totalIssuanceUnits` 同口径整数单位）。 -/
+  holdingUnits : Nat
+  /-- 组合持有该产品的公允价值（分）。 -/
+  holdingFairValueFen : Nat
   deriving DecidableEq, Repr
 
-/-- 第50条第1款：单一证券/基金/保险产品的发行量5%与净值10%双重上限。 -/
+/-- 第50条第1款：单一证券/基金/保险产品的发行量/份额5%与公允价值占净值10%双重上限。 -/
 @[legal_model] def ordinaryConcentrationCheck :
     LegalModel (ConcentrationFacts → Option Bool) :=
   ⟨{ source := .inEdition ⟨"enterprise_annuity_fund", "2015-04-30"⟩
         (ArticleId.ordinary 50) "1"
         "单个投资组合的企业年金基金财产，投资于一家企业所发行的股票，单期发行的同一品种短期融资券、中期票据、金融债、企业(公司)债、可转换债(含分离交易可转债)，单只证券投资基金，单个万能保险产品或者投资连结保险产品，分别不得超过该企业上述证券发行量、该基金份额或者该保险产品资产管理规模的5%；按照公允价值计算，也不得超过该投资组合企业年金基金财产净值的10%。"
      methods := [.literal]
-     conclusion := "普通单一产品须同时满足：持有额不超过发行量/份额/资产管理规模的5%，且不超过组合基金财产净值的10%；两项均按公允价值计算。"
-     scopeNote := "只核第1款普通产品的双重集中度上限；养老金产品的第2款特别上限另见 `pensionProductCheck`。发行量、份额、管理规模或净值缺失为零时保持未决。"
-     externalFacts := ["组合基金财产净值（分）、发行量/基金份额/保险产品资产管理规模（分）、持有公允价值（分）及产品类别归属。"] },
+     conclusion := "普通单一产品须同时满足两项独立计量上限：按发行量、基金份额或资产管理规模同口径核算的持有量不超过5%，以及按公允价值核算不超过组合基金财产净值的10%。"
+     scopeNote := "只核第1款普通产品的双重集中度上限；两项比例使用分离的计量字段，不把同价折算设为前提。养老金产品的第2款特别上限另见 `pensionProductCheck`。发行量/份额/管理规模或净值缺失为零时保持未决。"
+     externalFacts := ["组合基金财产净值（分）、发行量/基金份额/保险产品资产管理规模（同口径整数单位）、对应持有量（同口径整数单位）、持有公允价值（分）及产品类别归属。"] },
    fun c =>
-     if c.navFen = 0 ∨ c.issuanceFen = 0 then none
-     else some (decide (100 * c.holdingFen ≤ 5 * c.issuanceFen) &&
-       decide (100 * c.holdingFen ≤ 10 * c.navFen))⟩
+     if c.navFen = 0 ∨ c.totalIssuanceUnits = 0 then none
+     else some (decide (100 * c.holdingUnits ≤ 5 * c.totalIssuanceUnits) &&
+       decide (100 * c.holdingFairValueFen ≤ 10 * c.navFen))⟩
 
 theorem ordinary_concentration_iff (c : ConcentrationFacts) :
     ordinaryConcentrationCheck.expected c = some true ↔
-      0 < c.navFen ∧ 0 < c.issuanceFen ∧
-        100 * c.holdingFen ≤ 5 * c.issuanceFen ∧
-        100 * c.holdingFen ≤ 10 * c.navFen := by
+      0 < c.navFen ∧ 0 < c.totalIssuanceUnits ∧
+        100 * c.holdingUnits ≤ 5 * c.totalIssuanceUnits ∧
+        100 * c.holdingFairValueFen ≤ 10 * c.navFen := by
   by_cases hn : c.navFen = 0
   · simp [ordinaryConcentrationCheck, hn]
-  · by_cases hi : c.issuanceFen = 0
+  · by_cases hi : c.totalIssuanceUnits = 0
     · simp [ordinaryConcentrationCheck, hn, hi]
     · have hnp : 0 < c.navFen := Nat.pos_of_ne_zero hn
-      have hip : 0 < c.issuanceFen := Nat.pos_of_ne_zero hi
+      have hip : 0 < c.totalIssuanceUnits := Nat.pos_of_ne_zero hi
       simp [ordinaryConcentrationCheck, hn, hi, hnp, hip]
 
+theorem ordinary_concentration_false_iff (c : ConcentrationFacts) :
+    ordinaryConcentrationCheck.expected c = some false ↔
+      0 < c.navFen ∧ 0 < c.totalIssuanceUnits ∧
+        (5 * c.totalIssuanceUnits < 100 * c.holdingUnits ∨
+          10 * c.navFen < 100 * c.holdingFairValueFen) := by
+  by_cases hn : c.navFen = 0
+  · simp [ordinaryConcentrationCheck, hn]
+  · by_cases hi : c.totalIssuanceUnits = 0
+    · simp [ordinaryConcentrationCheck, hn, hi]
+    · have hnp : 0 < c.navFen := Nat.pos_of_ne_zero hn
+      have hip : 0 < c.totalIssuanceUnits := Nat.pos_of_ne_zero hi
+      simp only [ordinaryConcentrationCheck, hn, hi, or_self, ↓reduceIte, Option.some.injEq,
+        Bool.and_eq_false_iff, decide_eq_false_iff_not, Nat.not_le, hnp, hip, true_and]
+
+theorem ordinary_concentration_none_iff (c : ConcentrationFacts) :
+    ordinaryConcentrationCheck.expected c = none ↔
+      c.navFen = 0 ∨ c.totalIssuanceUnits = 0 := by
+  by_cases h : c.navFen = 0 ∨ c.totalIssuanceUnits = 0
+  · simp [ordinaryConcentrationCheck, h]
+  · simp [ordinaryConcentrationCheck, h]
+
 theorem ordinary_concentration_edges :
-    ordinaryConcentrationCheck.expected ⟨100000, 10000, 500⟩ = some true ∧
-    ordinaryConcentrationCheck.expected ⟨100000, 10000, 501⟩ = some false ∧
-    ordinaryConcentrationCheck.expected ⟨10000, 100000, 1000⟩ = some true ∧
-    ordinaryConcentrationCheck.expected ⟨10000, 100000, 1001⟩ = some false ∧
-    ordinaryConcentrationCheck.expected ⟨0, 100000, 0⟩ = none ∧
-    ordinaryConcentrationCheck.expected ⟨10000, 0, 0⟩ = none := by
+    -- 份额/发行量与公允价值/净值分离计量对照：持 5 份 / 总 100 份 / 每份 2 元（1000 分）/ 组合净值 100 元（10000 分）
+    ordinaryConcentrationCheck.expected ⟨10000, 100, 5, 1000⟩ = some true ∧
+    ordinaryConcentrationCheck.expected ⟨10000, 100, 6, 1000⟩ = some false ∧
+    ordinaryConcentrationCheck.expected ⟨10000, 100, 5, 1001⟩ = some false ∧
+    ordinaryConcentrationCheck.expected ⟨100000, 10000, 500, 500⟩ = some true ∧
+    ordinaryConcentrationCheck.expected ⟨100000, 10000, 501, 500⟩ = some false ∧
+    ordinaryConcentrationCheck.expected ⟨10000, 100000, 1000, 1000⟩ = some true ∧
+    ordinaryConcentrationCheck.expected ⟨10000, 100000, 1000, 1001⟩ = some false ∧
+    ordinaryConcentrationCheck.expected ⟨0, 100000, 0, 0⟩ = none ∧
+    ordinaryConcentrationCheck.expected ⟨10000, 0, 0, 0⟩ = none := by
   decide
 
 @[legal_model] structure PensionProductFacts where
@@ -305,7 +335,7 @@ theorem pension_product_edges :
 
 theorem pension_product_exceeds_ten_percent_allowed :
     pensionProductCheck.expected ⟨10000, 2500, .established, .established⟩ = some true ∧
-    ordinaryConcentrationCheck.expected ⟨10000, 100000, 2500⟩ = some false := by
+    ordinaryConcentrationCheck.expected ⟨10000, 100000, 2500, 2500⟩ = some false := by
   decide
 
 -- Art 51
@@ -356,7 +386,7 @@ theorem self_product_edges :
         "因证券市场波动、上市公司合并、基金规模变动等投资管理人之外的因素致使企业年金基金投资不符合本办法第四十八条、第五十条规定的比例或者合同约定的投资比例的，投资管理人应当在可上市交易之日起10个交易日内调整完毕。"
      methods := [.literal]
      conclusion := "非因投资管理人因素造成第48条、第50条或合同约定比例超限时，投资管理人须于可上市交易之日起10个交易日内调整完毕；超过第10个交易日仍未调整或调整完毕即违反期限。"
-     scopeNote := "只核该调整期限。外部因素是否属于“等”兜底情形、超限是否由外部因素造成及可上市交易日由事实核定；未触发本款或缺少交易日事实时返回未决，不直接认定违法。10个交易日是交易日计数，不换算为自然日。"
+     scopeNote := "只核该调整期限。未调整完毕但尚在 10 个交易日内返回 `some true` 仅代表「尚未逾期」，不代表已调整完毕；外部因素是否属于“等”兜底情形、超限是否由外部因素造成及可上市交易日由事实核定；未触发本款或缺少交易日事实时返回未决，不直接认定违法。10个交易日是交易日计数，不换算为自然日。"
      externalFacts := ["外部因素是否成立、是否发生第48条或第50条或合同比例超限、是否已可上市交易、调整完毕所需交易日数或未调整时已过交易日数。"] },
    fun f =>
      if f.externalCause.and f.ratioBreach = .established ∧ f.tradable = .established then
@@ -388,6 +418,49 @@ theorem adjustment_within_iff (f : AdjustmentFacts)
     | none =>
       simp
 
+theorem adjustment_overdue_iff (f : AdjustmentFacts)
+    (he : f.externalCause = .established) (hr : f.ratioBreach = .established)
+    (ht : f.tradable = .established) :
+    adjustmentCheck.expected f = some false ↔
+      (∃ n, f.adjustedWithin = some n ∧ 10 < n) ∨
+        (f.adjustedWithin = none ∧
+          ∃ d, f.observedTradingDays = some d ∧ 10 < d) := by
+  have hand : f.externalCause.and f.ratioBreach = .established :=
+    (FactStatus.and_eq_established_iff _ _).mpr ⟨he, hr⟩
+  simp only [adjustmentCheck, hand, ht, and_self, ↓reduceIte]
+  cases f.adjustedWithin with
+  | some n =>
+    simp [Nat.not_le]
+  | none =>
+    cases f.observedTradingDays with
+    | some m =>
+      simp [Nat.not_le]
+    | none =>
+      simp
+
+theorem adjustment_none_iff (f : AdjustmentFacts) :
+    adjustmentCheck.expected f = none ↔
+      ¬ (f.externalCause = .established ∧ f.ratioBreach = .established ∧
+        f.tradable = .established) ∨
+      (f.adjustedWithin = none ∧ f.observedTradingDays = none) := by
+  by_cases hcond : f.externalCause.and f.ratioBreach = .established ∧ f.tradable = .established
+  · have hp := (FactStatus.and_eq_established_iff _ _).mp hcond.1
+    have hall : f.externalCause = .established ∧ f.ratioBreach = .established ∧
+        f.tradable = .established := ⟨hp.1, hp.2, hcond.2⟩
+    simp only [adjustmentCheck, hall, FactStatus.and_established, and_self, ↓reduceIte,
+      not_true_eq_false, false_or]
+    cases f.adjustedWithin with
+    | some _ => simp
+    | none =>
+      cases f.observedTradingDays with
+      | some _ => simp
+      | none => simp
+  · have hnot : ¬ (f.externalCause = .established ∧ f.ratioBreach = .established ∧
+        f.tradable = .established) := by
+      intro h
+      exact hcond ⟨(FactStatus.and_eq_established_iff _ _).mpr ⟨h.1, h.2.1⟩, h.2.2⟩
+    simp [adjustmentCheck, hcond, hnot]
+
 theorem adjustment_edges :
     let base : AdjustmentFacts := ⟨.established, .established, .established, some 10, none⟩
     adjustmentCheck.expected base = some true ∧
@@ -396,6 +469,8 @@ theorem adjustment_edges :
       { base with adjustedWithin := none, observedTradingDays := some 10 } = some true ∧
     adjustmentCheck.expected
       { base with adjustedWithin := none, observedTradingDays := some 11 } = some false ∧
+    adjustmentCheck.expected
+      { base with adjustedWithin := none, observedTradingDays := some 12 } = some false ∧
     adjustmentCheck.expected
       { base with adjustedWithin := none, observedTradingDays := none } = none ∧
     adjustmentCheck.expected { base with externalCause := .negated } = none := by
