@@ -134,6 +134,19 @@ theorem domestic_limits (a : ForeignParty) (i c s : FactStatus) :
        | .undetermined => .undetermined
      | .undetermined => .undetermined⟩
 
+/-- 依条约规定或核对七项与材料，仅无约时另查互惠承诺，无法选定路径时待核。 -/
+theorem filing_status (f : Papers) :
+    filing.expected f =
+      let ordinary := (FactStatus.all [f.includesDetail .agency, f.includesDetail .caseFacts,
+        f.includesDetail .law, f.includesDetail .purpose, f.includesDetail .link,
+        f.includesDetail .deadline, f.includesDetail .other]).and f.materials
+      if f.treaty = .negated then ordinary.and f.reciprocity
+      else if f.treaty = .established ∧ f.prescribesContent = .established then f.treatyContentMet
+      else if f.treaty = .established ∧ f.prescribesContent = .negated then ordinary
+      else .undetermined := by
+  simp only [filing]
+  cases f.treaty <;> cases f.prescribesContent <;> rfl
+
 theorem no_treaty_iff (f : Papers) (h : f.treaty = .negated) :
     filing.expected f = .established ↔
       ((∀ i, f.includesDetail i = .established) ∧ f.materials = .established) ∧
@@ -163,6 +176,13 @@ theorem silent_treaty (f : Papers) (h : ∀ i, f.includesDetail i = .established
      | .established => complied
      | .negated => request.and attachments
      | .undetermined => .undetermined⟩
+
+/-- 确认特别安排时依其履行情况判断，排除特别安排才查两份译文，安排未明则待核。 -/
+theorem language_status (special complied request attachments : FactStatus) :
+    language.expected special complied request attachments =
+      if special = .established then complied
+      else if special = .negated then request.and attachments else .undetermined := by
+  cases special <;> rfl
 
 theorem translation_paths (s x r a : FactStatus) :
     language.expected s x r a = .established ↔
@@ -356,6 +376,15 @@ theorem conditional_sequence (r a w : FactStatus) :
      | .established, .established => (.undetermined, .undetermined)
      | _, _ => (expired.and needed, released)⟩
 
+/-- 期满仍需继续才须再请求，解除通知另查解除决定，继续与解除同时确认则两项待核。 -/
+theorem renewal_status (expired needed released : FactStatus) :
+    renewal.expected expired needed released =
+      if needed = .established ∧ released = .established then (.undetermined, .undetermined)
+      else (if expired = .negated ∨ needed = .negated then .negated
+            else if expired = .established ∧ needed = .established then .established
+            else .undetermined, released) := by
+  cases expired <;> cases needed <;> cases released <;> decide
+
 theorem renewal_boundary (e n r : FactStatus) :
     ((renewal.expected e n r).1 = .established ↔
       e = .established ∧ n = .established ∧ r ≠ .established) ∧
@@ -537,6 +566,14 @@ theorem term_unknown (d y : Nat) (h : ¬(y = 365 ∨ y = 366)) :
      match severe, reduced, term with
      | .established, .negated, some _ => .undetermined
      | _, _, _ => (transferGrounds.expected.map check).foldr FactStatus.or .negated⟩
+
+/-- 刑期资料相抵触时待核，其余逐项查重刑未减、余刑不足一年、未结诉讼及其他不宜移管事由。 -/
+theorem transferRefusal_status (severe reduced : FactStatus) (term : Option (Nat × Nat))
+    (pending other : FactStatus) :
+    transferRefusal.expected severe reduced term pending other =
+      if severe = .established ∧ reduced = .negated ∧ term.isSome then .undetermined
+      else FactStatus.any [severe.and reduced.not, shortTerm.expected term, pending, other] := by
+  cases severe <;> cases reduced <;> cases term <;> rfl
 
 theorem commutation (t : Option (Nat × Nat)) (p o : FactStatus) :
     transferRefusal.expected .established .negated none p o = .established ∧

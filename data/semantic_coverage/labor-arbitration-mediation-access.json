@@ -112,5 +112,11 @@
     "article": "39",
     "module": "CnLaw.Semantics.Procedural.LaborArbitration.MediationAccess",
     "theorem": "CnLaw.Semantics.LaborArbitration.MediationAccess.unsupported_order"
+  },
+  {
+    "law_id": "cn_09_007",
+    "article": "39",
+    "module": "CnLaw.Semantics.Procedural.LaborArbitration.MediationAccess",
+    "theorem": "CnLaw.Semantics.LaborArbitration.MediationAccess.tribunalEvidence_status"
   }
 ]

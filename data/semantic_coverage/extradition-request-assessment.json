@@ -49,6 +49,12 @@
   },
   {
     "law_id": "cn_09_006",
+    "article": "26",
+    "module": "CnLaw.Semantics.Procedural.Extradition.RequestAssessment",
+    "theorem": "CnLaw.Semantics.Extradition.RequestAssessment.review_status"
+  },
+  {
+    "law_id": "cn_09_006",
     "article": "28",
     "module": "CnLaw.Semantics.Procedural.Extradition.RequestAssessment",
     "theorem": "CnLaw.Semantics.Extradition.RequestAssessment.delivery_iff"
@@ -94,6 +100,12 @@
     "article": "31",
     "module": "CnLaw.Semantics.Procedural.Extradition.RequestAssessment",
     "theorem": "CnLaw.Semantics.Extradition.RequestAssessment.extension_matters"
+  },
+  {
+    "law_id": "cn_09_006",
+    "article": "31",
+    "module": "CnLaw.Semantics.Procedural.Extradition.RequestAssessment",
+    "theorem": "CnLaw.Semantics.Extradition.RequestAssessment.revoke_status"
   },
   {
     "law_id": "cn_09_006",

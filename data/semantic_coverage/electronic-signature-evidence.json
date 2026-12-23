@@ -171,6 +171,12 @@
     "law_id": "cn_03_019",
     "article": "23",
     "module": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.Certification",
+    "theorem": "CnLaw.Semantics.ElectronicSignature.Certification.report_status"
+  },
+  {
+    "law_id": "cn_03_019",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.Certification",
     "theorem": "CnLaw.Semantics.ElectronicSignature.Certification.report_only"
   },
   {

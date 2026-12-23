@@ -11,7 +11,7 @@
 | 11(3) | 仲裁调解书须双方签收。反悔者本人尚未签收，两种读法都要求及时裁决。 | `receipt_effect`、`reversal_divergence`、`before_own_receipt` |
 | 13(1) | 农民代表与相关专业人员按人去重合计，至少占全体一半，奇数向上取整。缺数、总数为零、合计超过总数均未决。 | `share_iff`、`share_unknown`、`half_boundary` |
 | 44(2) | 依第27条第1款的三人庭结构，另两名仲裁员意见一致就按该多数，否则已知三人意见时按首席意见。缺失意见不能直接当作没有多数。 | `majority_or_chief`、`award_unknown` |
-| 47 | 从受理申请起60日内结束。延长须案情复杂且有需要、主任批准，并书面通知当事人。按实际延期量计算，最多30日。用时90日，延29日不够，延30日恰好，延31日超限。 | `duration_iff`、`extension_checks`、`duration_unknown`、`duration_edges` |
+| 47 | 从受理申请起60日内结束。延长须案情复杂且有需要、主任批准，并书面通知当事人。按实际延期量计算，最多30日。用时90日，延29日不够，延30日恰好，延31日超限。实际延期日数不明时，用时、延期依据和书面通知三项均待核。 | `duration_iff`、`extension_checks`、`duration_unknown`、`duration_edges`、`completion_status` |
 | 48 | 不服者自各自收到裁决书起30日内可以起诉。双方均未起诉，一方第31日、另一方第30日尚不满足逾期生效条件，双方第31日才都满足。 | `challenge_iff`、`challenge_edges`、`effective_iff` |
 
 ### 待法学复核的问题

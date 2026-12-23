@@ -58,10 +58,27 @@ jobs:
 
       - name: Cache Lean toolchain for periodic NormVerify article coverage
         if: steps.norm-article-cache.outputs.refresh == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.elan
           key: elan-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}
+
+      - name: Compute stable Lake cache input key
+        id: lake-key
+        if: steps.norm-article-cache.outputs.refresh == 'true'
+        run: |
+          key=$(python3 scripts/verification/lake_cache_key.py)
+          printf 'key=%s\n' "$key" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Lake build artifacts
+        if: steps.norm-article-cache.outputs.refresh == 'true'
+        uses: actions/cache/restore@v5
+        with:
+          path: .lake/build
+          key: lake-${{ runner.os }}-v2-${{ steps.lake-key.outputs.key }}
+          restore-keys: |
+            lake-${{ runner.os }}-v2-
+            lake-${{ runner.os }}-
 
       - name: Refresh actual NormVerify article conclusions
         if: steps.norm-article-cache.outputs.refresh == 'true'
@@ -71,15 +88,114 @@ jobs:
           fi
           export PATH="$HOME/.elan/bin:$PATH"
           elan toolchain install "$(cat lean-toolchain | tr -d '\r\n')"
+          python3 scripts/build_norm_verify.py
           python3 scripts/build_norm_verify.py --report --conclusions-output reports/norm_verify_article_conclusions.json
+          python3 scripts/build_norm_verify.py --check
+
+      - name: Preserve fresher NormVerify article conclusions from open rolling sync PR
+        id: carry
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_WRITE_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          # A failed lookup cannot establish that rewriting the rolling PR is safe.
+          # Keep regeneration and the fallback artifact, but defer publication.
+          if ! sync_sha="$(
+            gh pr list -R "$GITHUB_REPOSITORY" \
+              --base main \
+              --head bot/sync-status \
+              --state open \
+              --json number,headRefName,headRefOid,isCrossRepository,author \
+              --jq '
+                [
+                  .[]
+                  | select(.isCrossRepository == false and .headRefName == "bot/sync-status")
+                  | if (.author.login == "github-actions[bot]"
+                        or .author.login == "app/github-actions"
+                        or .author.login == "lean-cn-law-sync[bot]"
+                        or .author.login == "app/lean-cn-law-sync")
+                    then .headRefOid else "untrusted" end
+                ]
+                | if length == 0 then "none" elif length == 1 then .[0] else "ambiguous" end
+              '
+          )"; then
+            echo "::warning::Could not check the rolling PR; deferring writeback."
+            exit 0
+          fi
+          if [ "$sync_sha" = none ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ ! "$sync_sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::warning::No unique trusted rolling PR; deferring writeback."
+            exit 0
+          fi
+          if ! git fetch --no-tags --depth=2 origin "$sync_sha"; then
+            echo "::warning::Failed to fetch bot/sync-status commit $sync_sha; keeping main conclusions."
+            exit 0
+          fi
+          author_email="$(git show -s --format='%ae' "$sync_sha" 2>/dev/null || true)"
+          committer_email="$(git show -s --format='%ce' "$sync_sha" 2>/dev/null || true)"
+          if [ "$author_email" != "41898282+github-actions[bot]@users.noreply.github.com" ] || \
+             [ "$committer_email" != "41898282+github-actions[bot]@users.noreply.github.com" ]; then
+            echo "Skipping conclusions carry-forward: unexpected commit author/committer ($author_email / $committer_email)."
+            exit 0
+          fi
+          candidate="$RUNNER_TEMP/pending-normverify-conclusions.json"
+          if ! git show "$sync_sha:reports/norm_verify_article_conclusions.json" > "$candidate" 2>/dev/null || [ ! -s "$candidate" ]; then
+            echo "Open bot/sync-status PR has no non-empty reports/norm_verify_article_conclusions.json; keeping main conclusions."
+            exit 0
+          fi
+          candidate_rev="$(jq -r 'if (.revision | type) == "string" then .revision else "" end' "$candidate" 2>/dev/null || true)"
+          main_rev=""
+          if [ -f reports/norm_verify_article_conclusions.json ]; then
+            main_rev="$(jq -r 'if (.revision | type) == "string" then .revision else "" end' reports/norm_verify_article_conclusions.json 2>/dev/null || true)"
+          fi
+          need_unshallow=false
+          if [[ "$candidate_rev" =~ ^[0-9a-f]{40}$ ]]; then
+            if ! git cat-file -e "${candidate_rev}^{commit}" 2>/dev/null ||
+               ! git merge-base --is-ancestor "$candidate_rev" HEAD 2>/dev/null; then
+              need_unshallow=true
+            fi
+          fi
+          if [[ "$main_rev" =~ ^[0-9a-f]{40}$ ]]; then
+            if ! git cat-file -e "${main_rev}^{commit}" 2>/dev/null ||
+               ! git merge-base --is-ancestor "$main_rev" HEAD 2>/dev/null; then
+              need_unshallow=true
+            fi
+            if [[ "$candidate_rev" =~ ^[0-9a-f]{40}$ ]] &&
+               ! git merge-base --is-ancestor "$main_rev" "$candidate_rev" 2>/dev/null; then
+              need_unshallow=true
+            fi
+          fi
+          if [ "$need_unshallow" = "true" ] && [ "$(git rev-parse --is-shallow-repository 2>/dev/null || true)" = "true" ]; then
+            git fetch --filter=blob:none --unshallow origin main || git fetch --unshallow origin main || true
+          fi
+          python3 scripts/build_norm_verify.py --carry-forward-conclusions "$candidate"
+          # The standalone helper deliberately exits zero on a rejected input.
+          # Publish only after proving we retained this revision or a newer one.
+          kept_rev="$(jq -r 'if (.revision | type) == "string" then .revision else "" end' reports/norm_verify_article_conclusions.json 2>/dev/null || true)"
+          if [[ "$candidate_rev" =~ ^[0-9a-f]{40}$ && "$kept_rev" =~ ^[0-9a-f]{40}$ ]] &&
+             git merge-base --is-ancestor "$candidate_rev" "$kept_rev" 2>/dev/null &&
+             git merge-base --is-ancestor "$kept_rev" HEAD 2>/dev/null; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Cannot confirm the rolling snapshot was preserved; deferring writeback."
+          fi
 
       - name: Regenerate registries, AxiomAudit, sharded mappings, Phase-3 pages, and dashboards
         run: |
           printf 'Source `%s` · %s UTC\n' "$(git rev-parse HEAD)" "$(date -u '+%F %T')" >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/build_skeleton.py
+          python3 scripts/build_norm_verify.py --sync-aggregate
           python3 scripts/build_defect_ledger.py
+          python3 scripts/scan_outdated_references.py
           python3 scripts/sync_registry.py --all
           python3 scripts/build_site.py --tracked-only
+          python3 scripts/build_skeleton.py --check
+          python3 scripts/build_norm_verify.py --sync-aggregate --check
           python3 scripts/build_defect_ledger.py --check
+          python3 scripts/scan_outdated_references.py --check
           python3 scripts/sync_registry.py --all --check
           python3 scripts/build_site.py --check --check-links
 
@@ -87,17 +203,41 @@ jobs:
         id: changes
         run: |
           python3 - <<'PY'
-          import subprocess, sys
+          from pathlib import Path
+          import re, subprocess, sys
           allow = {
               "CnLaw.lean",
               "CnLaw/AxiomAudit.lean",
+              "CnLaw/Generated/CorpusDigests.lean",
+              "CnLaw/Generated/SkeletonProofs.lean",
+              "CnLaw/Generated/DatedReferenceData.lean",
+              "CnLaw/Generated/ValidityEvents.lean",
+              "CnLaw/Generated/EditionHistory.lean",
+              "CnLaw/Generated/NormVerify.lean",
+              "docs/README.md",
+              "docs/en/README.md",
               "docs/legal-mapping.md",
               "docs/en/legal-mapping.md",
               "docs/STATUS.md",
               "docs/en/STATUS.md",
               "README.md",
               "README_EN.md",
+              "reports/citation_index.json",
+              "reports/skeleton_audit.json",
+              "reports/civil_structure_refs.json",
+              "reports/outdated_references.json",
               "reports/norm_verify_article_conclusions.json",
+              "results/SCHEMA.md",
+              "results/faults.csv",
+              "results/faults.json",
+              "results/faults.jsonl",
+              "results/summary.csv",
+              "results/summary.json",
+              "results/by-family/reference.csv",
+              "results/by-family/numbering.csv",
+              "results/by-family/wording.csv",
+              "results/by-family/logic.csv",
+              "results/by-family/outdated.csv",
               "site/docs/dashboard.html",
               "site/en/docs/dashboard.html",
               "site/defects/index.html",
@@ -113,15 +253,33 @@ jobs:
               "site/research/phase-3.html",
               "site/en/research/phase-3.html",
           }
+          normverify_leaf_re = re.compile(
+              r"^CnLaw/Generated/[A-Za-z][A-Za-z0-9_]*(?:/[A-Za-z][A-Za-z0-9_]*)?/NormVerify\.lean$"
+          )
+          expected_nv_header = [
+              "-- @norm-verify-advisory",
+              "-- Generated by scripts/build_norm_verify.py; do not hand-edit.",
+          ]
           status = subprocess.check_output(["git", "status", "--porcelain", "-uall"], text=True)
           changed = []
           for line in status.splitlines():
               if not line.strip():
                   continue
               path = line[3:].strip()
-              if path not in allow:
+              is_nv_leaf = bool(normverify_leaf_re.fullmatch(path))
+              if path not in allow and not is_nv_leaf:
                   print(f"::error::Refusing to auto-write unexpected path outside allowlist: {path}", file=sys.stderr)
                   sys.exit(1)
+              if path == "CnLaw/Generated/NormVerify.lean" or is_nv_leaf:
+                  p = Path(path)
+                  if p.is_symlink():
+                      print(f"::error::Refusing symlink in generated NormVerify path: {path}", file=sys.stderr)
+                      sys.exit(1)
+                  if p.exists():
+                      head = p.read_text(encoding="utf-8").splitlines()[:2]
+                      if head != expected_nv_header:
+                          print(f"::error::Generated NormVerify path missing advisory header: {path}", file=sys.stderr)
+                          sys.exit(1)
               changed.append(path)
           print(f"Allowlist check passed ({len(changed)} changed files).")
           PY
@@ -129,12 +287,34 @@ jobs:
           git add -- \
             CnLaw.lean \
             CnLaw/AxiomAudit.lean \
+            CnLaw/Generated/CorpusDigests.lean \
+            CnLaw/Generated/SkeletonProofs.lean \
+            CnLaw/Generated/DatedReferenceData.lean \
+            CnLaw/Generated/ValidityEvents.lean \
+            CnLaw/Generated/EditionHistory.lean \
+            CnLaw/Generated/NormVerify.lean \
+            docs/README.md \
+            docs/en/README.md \
             docs/legal-mapping.md \
             docs/en/legal-mapping.md \
             docs/STATUS.md \
             docs/en/STATUS.md \
             README.md \
             README_EN.md \
+            reports/citation_index.json \
+            reports/skeleton_audit.json \
+            reports/civil_structure_refs.json \
+            results/SCHEMA.md \
+            results/faults.csv \
+            results/faults.json \
+            results/faults.jsonl \
+            results/summary.csv \
+            results/summary.json \
+            results/by-family/reference.csv \
+            results/by-family/numbering.csv \
+            results/by-family/wording.csv \
+            results/by-family/logic.csv \
+            results/by-family/outdated.csv \
             site/docs/dashboard.html \
             site/en/docs/dashboard.html \
             site/defects/index.html \
@@ -150,6 +330,19 @@ jobs:
             site/research/phase-3.html \
             site/en/research/phase-3.html
 
+          while IFS= read -r -d '' nv_file; do
+            case "$nv_file" in
+              CnLaw/Generated/*/NormVerify.lean|CnLaw/Generated/*/*/NormVerify.lean)
+                git add -- "$nv_file"
+                ;;
+            esac
+          done < <(
+            {
+              [ -d CnLaw/Generated ] && find CnLaw/Generated -mindepth 2 -maxdepth 3 -type f -name 'NormVerify.lean' -print0
+              git ls-files --deleted -z -- CnLaw/Generated
+            }
+          )
+
           if [ -f reports/norm_verify_article_conclusions.json ]; then
             git add -- reports/norm_verify_article_conclusions.json
           fi
@@ -164,7 +357,7 @@ jobs:
           fi
 
       - name: Write back to main (with protected-branch rolling PR fallback)
-        if: steps.changes.outputs.changed == 'true'
+        if: steps.changes.outputs.changed == 'true' && (github.event_name != 'push' || steps.carry.outputs.publish == 'true')
         id: writeback
         env:
           USE_BUILTIN_TOKEN: ${{ secrets.SYNC_WRITE_TOKEN == '' }}

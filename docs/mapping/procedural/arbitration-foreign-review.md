@@ -2,7 +2,7 @@
 
 [《中华人民共和国仲裁法》](https://www.jingyuan.gov.cn/zfxxgk/bmhxzxxgk/bmdw/rlzyhshbzj/fdzdgknr/lzyj/zcfg/art/2025/art_a4a3102929594a33a0352cbcbc1eb04a.html)（2025-09-12 修订，第96条规定自 2026-03-01 施行）。所用引文经靖远县政府网站全文核对，与固定镜像 `lexifina/china-law@8cfb75cf/法律/仲裁法` 一致。
 
-`CnLaw.Semantics.Procedural.Arbitration.ForeignReview` (`cn_09_004`)
+模块 `CnLaw.Semantics.Procedural.Arbitration.ForeignReview`，命名空间 `CnLaw.Semantics.Arbitration.ForeignReview` (`cn_09_004`)
 
 | 条款 | 判断与边界 | 证明 |
 | --- | --- | --- |
@@ -10,7 +10,7 @@
 | 72 | 自收到裁决书起算3个公历月。缺失或无效收件日无末日。申请日缺失、无效或不晚于收件日，比较未定。原始末日前一天及当天在期内，次日超过原始期限。 | `missing_end`, `period_unknown`, `period_order`, `period_edges` |
 | 81(2) | 没有约定仲裁地或约定不明时先查约定规则。规则无规定才由仲裁庭按案情和便利争议解决原则确定。规则内容未知时不能跳过这一步。 | `tribunal_last`, `seat_priority` |
 | 82(1) | 双方纠纷须涉外且有书面仲裁约定。海事纠纷无需查登记地，另一分支逐方核对企业是否在法定区域设立登记。特别组庭还查中国仲裁地、人员资格和依约定规则进行。仅视为存在不能证明书面形式。 | `enterprise_iff`, `special_iff`, `deemed_without_writing` |
-| 82(1) | 已按该款组庭，次日起数至第3个工作日，向仲裁协会报齐当事人名称、仲裁地、组庭情况和仲裁规则。日历不足以计算末日时未定。 | `filing_iff`, `filing_unknown`, `filing_edges` |
+| 82(1) | 已按该款组庭，次日起数至第3个工作日，向仲裁协会报齐当事人名称、仲裁地、组庭情况和仲裁规则。日历不足以计算末日时未定。模型对组庭当日备案也保留待核。 | `filing_iff`, `filing_unknown`, `filing_edges`, `filing_status` |
 | 83(1,2) | 当事人就同一事由举证证明并经法院合议庭核实。无协议、通知或陈述障碍、组庭或程序不符规则、超范围或机构无权四类择一。其他原因造成陈述障碍还须不可归责于被申请人。法院认定裁决违背公共利益可独立触发撤销。 | `grounds_iff`, `annul_iff` |
 | 84(1,2) | 不予执行转引第83条第1款，举证人限被申请人。身份不符或未核，举证路径未定。另查法院是否认定执行该裁决违背公共利益。 | `refusal_iff`, `different_roles` |
 

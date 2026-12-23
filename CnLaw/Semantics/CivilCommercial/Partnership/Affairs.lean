@@ -4,6 +4,7 @@ import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission
 import CnLaw.Semantics.Constitution.StateInstitutions.HistoricalCentralInstitutions
 import CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers
+import CnLaw.Semantics.CivilCommercial.PartnershipEnterpriseLaw.Editions
 
 /-!
 # 《中华人民共和国合伙企业法》普通合伙的协议自治边界
@@ -28,8 +29,8 @@ private theorem either (a b : FactStatus) :
   deriving DecidableEq
 
 @[legal_model] def identities : LegalModel (List Identity) :=
-  ⟨{ source := ⟨⟨.registered "cn_03_012", "2007-06-01", 3, "1"⟩,
-        "国有独资公司、国有企业、上市公司以及公益性的事业单位、社会团体不得成为普通合伙人。"⟩
+  ⟨{ source := PartnershipEnterpriseLaw.Editions.family.source .v2006 3 "1"
+        "国有独资公司、国有企业、上市公司以及公益性的事业单位、社会团体不得成为普通合伙人。"
      methods := [.literal]
      conclusion := "前三类独立受限。公益性至少修饰事业单位，是否兼及社会团体分列。"
      scopeNote := "仅识别普通合伙人禁入类型，不判断有限合伙人资格。" },
@@ -206,6 +207,13 @@ theorem unknown_form (n a d r : FactStatus) :
      let required := (exception m).not
      (required, required.and unanimous.not)⟩
 
+/-- 另约决定是否要求一致同意，另约或一致同意任一成立即排除违反默认要求。 -/
+theorem vote_status (m : Matter) (exception : Matter → FactStatus) (unanimous : FactStatus) :
+    vote.expected m exception unanimous =
+      ((exception m).not, ((exception m).or unanimous).not) := by
+  simp only [vote]
+  cases exception m <;> cases unanimous <;> rfl
+
 theorem missing_consent_iff (m : Matter) (e : Matter → FactStatus) (u : FactStatus) :
     (vote.expected m e u).2 = .established ↔ e m = .negated ∧ u = .negated := by
   unfold vote
@@ -258,6 +266,14 @@ example : selfDeal.expected .established .negated .undetermined = .undetermined 
      scopeNote := "对同一约定的完整安排核对，不从单次付款推断约定。"
      externalFacts := ["所核群体是否取得全部利润或承担全部亏损、是否只占全体合伙人的一部分。"] },
    fun entire properSubset => entire.and properSubset⟩
+
+/-- 全部份额和仅限部分合伙人须同时成立，任一明确不符即排除本项禁令。 -/
+theorem concentration_status (entire properSubset : FactStatus) :
+    concentration.expected entire properSubset =
+      if entire = .negated ∨ properSubset = .negated then .negated
+      else if entire = .established ∧ properSubset = .established then .established
+      else .undetermined := by
+  cases entire <;> cases properSubset <;> decide
 
 /-- 适用依据或审查状态。 -/
 @[legal_model, legal_non_action] inductive Basis where

@@ -91,6 +91,12 @@
   },
   {
     "law_id": "cn_09_008",
+    "article": "47",
+    "module": "CnLaw.Semantics.Procedural.RuralLandArbitration.ScopeAward",
+    "theorem": "CnLaw.Semantics.RuralLandArbitration.ScopeAward.completion_status"
+  },
+  {
+    "law_id": "cn_09_008",
     "article": "48",
     "module": "CnLaw.Semantics.Procedural.RuralLandArbitration.ScopeAward",
     "theorem": "CnLaw.Semantics.RuralLandArbitration.ScopeAward.challenge_iff"

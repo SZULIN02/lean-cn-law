@@ -2,17 +2,17 @@
 
 [《中华人民共和国引渡法》全文](https://www.fuxin.gov.cn/content/2020/401131.html)（全国目录 `cn_09_006`）于 2000-12-28 通过并公布，依第 55 条当日施行。[现行有效法律目录](https://www.samr.gov.cn/fgs/sjdt/art/2026/art_93a4fbac2ce14ab6baab60b0cd452ef4.html)截至 2026-08-28 列明 2000 年通过的版本。所选 8 条逐段与阜新市政府公布文本核对，未见与固定镜像的文字差异。
 
-模块 `CnLaw.Semantics.Procedural.Extradition.RequestAssessment`。第 7 条只检查准予引渡的必要条件。即使刑期达标，仍须另查拒绝事由、条约和程序。第 48 条改从中国向外国请求的方向考察先行措施。
+模块 `CnLaw.Semantics.Procedural.Extradition.RequestAssessment`，命名空间 `CnLaw.Semantics.Extradition.RequestAssessment`。第 7 条只检查准予引渡的必要条件。即使刑期达标，仍须另查拒绝事由、条约和程序。第 48 条改从中国向外国请求的方向考察先行措施。
 
 | 条款 | 核验场景和边界 | 证明 |
 | --- | --- | --- |
 | 7 第 1、2 款 | 两国均须认定该行为构成犯罪。为提起刑事诉讼，两国各自须可判 1 年以上有期徒刑或其他更重刑罚。为执行刑罚，提出请求时余刑至少 6 个月。多罪中，余刑 5 个月的目标罪可以借助另一余刑 6 个月的罪通过门槛，前提是两罪各自满足双重犯罪。 | `prosecution_iff`、`enforcement_iff`、`sentence_edges`、`coverage_iff` |
 | 8 第 1 至 8 项 | 任一项成立即应拒绝。按收到请求时的状态核对第 2、6 项。纯属军事犯罪及不应追责分别查两国法律，任一方符合即足。承诺引渡后给予本人出庭重审机会只排除缺席判决一项，不能消除中国国籍事由。 | `mandatory_iff`、`promise_limited` |
 | 9 第 1、2 项 | 中国有管辖权且正在诉讼或准备起诉，或基于年龄、健康等原因依人道主义原则不宜引渡，才有本条裁量根据。两项均不决定是否实际拒绝。 | `discretion_iff` |
-| 26 第 1、2 项 | 最高人民法院认为原裁定符合本法和引渡条约时应核准，否则可以撤销发回或直接变更。其他机关输入返回未决。 | `review_fork` |
+| 26 第 1、2 项 | 最高人民法院认为原裁定符合本法和引渡条约时应核准，认定不符合时可撤销发回或直接变更。机关不符或评价不明时三项均待核。 | `review_fork`、`review_status` |
 | 28 第 1 款 | 核准或变更后自裁定作出之日起，最高人民法院在第 7 个计期日送交外交部且同时送达本人符合要求，第 8 日已迟。 | `delivery_iff`、`delivery_edges` |
 | 29 第 1、2 款 | 外交部接到符合条件的裁定，须报国务院决定是否引渡。接到不引渡裁定则须及时通知请求国。本轮只有发回却记为已收到核准或变更裁定，两项均未决。 | `referral_iff`、`remand_receipt_conflict` |
-| 31 第 2 款 | 公安机关采取引渡拘留后，外交部连续 30 日未收到外国正式请求，应撤销拘留。外国请求延长且实际延长 15 日时改为 45 日。已请求但延长结果未核，连续未收满 30 至 44 日时结论未决。 | `detention_limits`、`detention_edges`、`detention_unknown`、`extension_matters` |
+| 31 第 2 款 | 公安机关采取引渡拘留后，外交部连续 30 日未收到外国正式请求，应撤销拘留。外国请求延长且实际延长 15 日时改为 45 日。已请求但延长结果未核，连续未收满 30 至 44 日时结论未决。 | `detention_limits`、`detention_edges`、`detention_unknown`、`extension_matters`、`revoke_status` |
 | 48 | 情况紧急且尚未正式向外国请求引渡时，可通过外交途径请求先行措施。其他途径须被请求国同意。不能推出外国必须采取措施。 | `provisional_iff`、`unknown_channel` |
 
 ### 输入和证明范围

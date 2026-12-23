@@ -72,28 +72,58 @@ SEED_PATTERNS = (
     "CnLawNational/N/Constitution/S001/*", "CnLawNational/S/Constitution/S001/*",
 )
 
+# These are the integration fixtures for fast verification on shard 1.
+# Ask Lake for their imports as well. The import graph can grow with
+# new editions and co-owners, independently of the CI configuration.
+FAST_TARGETS = (
+    "CnLaw.Semantics.CivilCommercial.Contracts.PropertyBinding",
+    "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm",
+    "CnLaw.Semantics.Constitutional.GrassrootsAutonomy.Organizations",
+    "CnLawNational.N.CivilCommercial.S001",
+    "CnLawNational.N.Constitutional.S002",
+    "CnLawNational.N.Constitutional.S035",
+)
 
-def seed_lake(root, seed):
+
+def lake_inputs(root, targets):
+    """Project import paths used only to choose cached build artifacts."""
+    try:
+        output = subprocess.check_output(
+            ["lake", "--no-build", "-q", "query", *(f"+{m}:transImports" for m in targets)],
+            cwd=root, text=True, encoding="utf-8")
+    except (OSError, ValueError, subprocess.CalledProcessError):
+        return set()
+    if not output.strip():
+        return set()
+    return {name.replace(".", "/") for name in (*targets, *output.splitlines())
+            if name.startswith(("CnLaw.", "CnLawNational."))
+            and all(part.isidentifier() for part in name.split("."))}
+
+
+def seed_lake(root, seed, lane="core"):
     # Match individual source files first. This excludes deleted modules,
     # unrelated generated subtrees and stale cache entries without sources.
-    for pattern in SEED_PATTERNS:
-        for source in seed.glob(pattern + ".lean"):
-            if not source.is_file() or source.is_symlink():
-                continue
-            module = source.relative_to(seed).with_suffix("")
-            for tree in ("lib/lean", "ir"):
-                directory = Path(".lake/build") / tree / module.parent
-                for artifact in (root / directory).glob(module.name + ".*"):
-                    if artifact.is_file() and not artifact.is_symlink():
-                        (seed / directory).mkdir(parents=True, exist_ok=True)
-                        shutil.copy2(artifact, seed / directory / artifact.name)
+    sources = {source for pattern in SEED_PATTERNS for source in seed.glob(pattern + ".lean")}
+    if lane == "national":
+        sources.update(seed / (module + ".lean") for module in lake_inputs(seed, FAST_TARGETS))
+    for source in sources:
+        if not source.is_file() or source.is_symlink():
+            continue
+        module = source.relative_to(seed).with_suffix("")
+        for tree in ("lib/lean", "ir"):
+            directory = Path(".lake/build") / tree / module.parent
+            for artifact in (root / directory).glob(module.name + ".*"):
+                if artifact.is_file() and not artifact.is_symlink():
+                    (seed / directory).mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(artifact, seed / directory / artifact.name)
 
 
-def worker_groups(cpus, free):
-    # Smaller runners share one checkout and discovery per pair of groups.
+def worker_groups(cpus, free, *, offline=False):
+    if offline:
+        return (("corpus",),)
     if cpus >= 8 and free >= 8 * 1024**3:
-        return (("probes",), ("replays",), ("corpus",), ("other",))
-    return (("probes", "replays"), ("corpus", "other"))
+        return (("probes",), ("replays",), ("other",))
+    return (("probes", "replays"), ("other",))
 
 
 def regress(index, groups, seed):
@@ -104,9 +134,14 @@ def regress(index, groups, seed):
         # The seed has a fresh Git directory, no remote, and no credentials.
         # Copy on write where available. Never hardlink writable build files.
         subprocess.run(["cp", "-a", "--reflink=auto", str(seed) + "/.", folder], check=True)
+        env = dict(os.environ, CNLAW_TEST_LEAN_HEADER="1")
+        # Each probe already runs next to several independent compilers.
+        # Avoid a thread pool per tiny fixture on the four-core runners.
+        if "probes" in groups or "replays" in groups:
+            env["LEAN_NUM_THREADS"] = "1"
         subprocess.run([sys.executable, "scripts/verification/run_regressions.py",
                         "--index", str(index), "--count", "4", *options],
-                       cwd=folder, check=True, env=dict(os.environ, CNLAW_TEST_LEAN_HEADER="1"))
+                       cwd=folder, check=True, env=env)
         print(f"Shard {index} ({group}) passed in {time.monotonic() - started:.1f}s", flush=True)
 
 
@@ -118,10 +153,11 @@ def prepare_regressions(seed):
                     "CnLaw.Semantics.Constitution.Editions"], cwd=seed, check=True)
 
 
-def run_regressions(lane, seed):
-    prepare_regressions(seed)
+def run_regressions(lane, seed, *, offline=False):
+    if not offline:
+        prepare_regressions(seed)
     cpus = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count() or 1
-    groups = worker_groups(cpus, shutil.disk_usage(seed).free)
+    groups = worker_groups(cpus, shutil.disk_usage(seed).free, offline=offline)
     with ThreadPoolExecutor(max_workers=len(groups) * len(SHARDS[lane])) as pool:
         workers = [pool.submit(regress, i, group, seed)
                    for i in SHARDS[lane] for group in groups]
@@ -129,75 +165,71 @@ def run_regressions(lane, seed):
             worker.result()
 
 
-def gate_checkout(lane, target):
-    # Standalone PR gates need the full import graph. With a cold cache,
-    # run them in sequence to reuse the proofs' initial compilation.
-    build = ROOT / ".lake/build"
+def parallel_gates(lane):
+    # With a cold cache or stale common dependencies, let the primary
+    # proofs populate the shared checkout before starting the gates.
     if (lane != "core" or os.environ.get("GITHUB_EVENT_NAME") != "pull_request"
-            or not (build / "lib/lean/CnLaw.olean").is_file()
-            or shutil.disk_usage(target).free < 8 * 1024**3):
-        return ""
-    # A restored .olean can predate changes to dependencies of most models.
-    # Let Lake detect those changes before duplicating a full rebuild.
+            or not (ROOT / ".lake/build/lib/lean/CnLaw.olean").is_file()
+            or not shutil.which("flock")):
+        return False
     ready = subprocess.run(["lake", "--no-build", "build", "CnLaw.Kernel.LegalModel.Attributes",
                             "CnLaw.Semantics.Shared.ActionVocabulary", "CnLaw.Generated.ValidityEvents"],
                            cwd=ROOT, stdout=subprocess.DEVNULL)
-    if ready.returncode:
-        print("Reusing the primary build for PR gates (shared dependencies need a rebuild).", flush=True)
-        return ""
-    # Copy into the empty private directory while the seed fetches its Git
-    # objects. The primary build waits for this copy before opening Lake.
-    subprocess.run(["cp", "-a", "--reflink=auto", build.parent, target], check=True)
-    return str(target)
+    return ready.returncode == 0
 
 
-def check_repository():
-    # Regeneration and the drift check have finished. These checks read
-    # committed inputs and use private temporary directories for all builds.
-    for stage in ("topic", "checks", "departments"):
-        args = [sys.executable, "scripts/verify_all.py", "--stage", stage]
-        if stage != "departments":
-            args.append("--ci")
-        subprocess.run(args, cwd=ROOT, check=True)
+def primary_env(folder, parallel):
+    # Only the main PR commands use this launcher. Never put it on the
+    # workflow PATH or pass it to the private regression checkouts.
+    env = dict(os.environ, CNLAW_CI_LAKE="", CNLAW_NATIVE_INVENTORY="1")
+    if parallel:
+        lake = shutil.which("lake")
+        if not lake:
+            raise RuntimeError("Lake is required for the PR checks")
+        launcher = Path(folder) / "lake"
+        shutil.copyfile(Path(__file__).with_name("ci_lake.sh"), launcher)
+        launcher.chmod(0o700)
+        # Keep the name of the elan proxy instead of resolving its symlink.
+        env["CNLAW_CI_LAKE"] = os.path.abspath(lake)
+        env["PATH"] = str(folder) + os.pathsep + os.environ["PATH"]
+    return env
 
 
-def run(lane, script, sha):
-    if not script.strip() or not sha:
+def run(lane, script, sha, *, offline=False):
+    if (not script.strip() and not offline) or not sha:
         raise ValueError("A primary verification command and a commit are required")
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     if sha != head:
         raise ValueError("The checkout must match the workflow commit")
+    if offline:
+        with tempfile.TemporaryDirectory(prefix="corpus-seed-") as folder:
+            checkout(ROOT, Path(folder), sha)
+            run_regressions(lane, Path(folder), offline=True)
+        return
     started = time.monotonic()
     with (
         tempfile.TemporaryDirectory(prefix="regression-seed-") as folder,
         tempfile.TemporaryDirectory(prefix="pr-gates-") as gates,
-        ThreadPoolExecutor(max_workers=3) as pool,
+        ThreadPoolExecutor(max_workers=2) as pool,
     ):
-        # Repository checks only read the already regenerated working tree.
-        workers = [pool.submit(check_repository)] if lane == "core" else []
-        gate = pool.submit(gate_checkout, lane, Path(gates))
+        gate = pool.submit(parallel_gates, lane)
         seed = Path(folder)
         checkout(ROOT, seed, sha)
-        # Both copies only read the primary cache. Start the private tests
-        # as soon as their small seed is ready, even if the full PR cache
-        # is still being copied. Only the primary build can mutate ROOT.
-        seed_lake(ROOT, seed)
-        workers.append(pool.submit(run_regressions, lane, seed))
-        gate_dir = gate.result()
-        if gate_dir:
-            checkout(ROOT, Path(gate_dir), sha)
-        # Private regression fixtures may supply their own Lean command and
-        # import root. Only the actual runner builds the native inventory.
-        env = dict(os.environ, PR_GATE_DIR=gate_dir, CNLAW_NATIVE_INVENTORY="1")
+        # The regression checkouts and build outputs remain private. Finish
+        # reading the original cache before either primary check opens it.
+        seed_lake(ROOT, seed, lane)
+        regressions = pool.submit(run_regressions, lane, seed)
+        env = primary_env(gates, gate.result())
         # Keep primary checks in the original checkout, including its Lake cache.
         # Pass the script as an argument so child commands cannot consume it.
         subprocess.run(["bash", "-eo", "pipefail", "-c", script], cwd=ROOT, check=True, env=env)
-        for worker in workers:
-            worker.result()
+        regressions.result()
     print(f"{lane} and shards {SHARDS[lane]} passed in {time.monotonic() - started:.1f}s")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("lane", choices=SHARDS)
-    run(parser.parse_args().lane, sys.stdin.read(), os.environ["GITHUB_SHA"])
+    parser.add_argument("--offline", action="store_true", help="Run the corpus and offline Git tests")
+    args = parser.parse_args()
+    run(args.lane, "" if args.offline else sys.stdin.read(), os.environ["GITHUB_SHA"], offline=args.offline)

@@ -39,6 +39,12 @@
     "law_id": "cn_03_004",
     "article": "18",
     "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.CopyrightOwnership",
+    "theorem": "CnLaw.Semantics.CopyrightOwnership.same_mode_bar_status"
+  },
+  {
+    "law_id": "cn_03_004",
+    "article": "18",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.CopyrightOwnership",
     "theorem": "CnLaw.Semantics.CopyrightOwnership.anniversary"
   },
   {
@@ -82,6 +88,12 @@
     "article": "20",
     "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.CopyrightOwnership",
     "theorem": "CnLaw.Semantics.CopyrightOwnership.exhibition_iff"
+  },
+  {
+    "law_id": "cn_03_004",
+    "article": "20",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.CopyrightOwnership",
+    "theorem": "CnLaw.Semantics.CopyrightOwnership.publication_defence_status"
   },
   {
     "law_id": "cn_03_004",

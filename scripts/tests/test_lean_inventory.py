@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
 import os
 import shlex
 import shutil
@@ -24,7 +25,8 @@ import verify  # noqa: E402
 class NativeTheoremInventoryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        verify.run_cmd(verify.lean_cmd("lake build CnLawNormVerify.Inventory"), display_output=False)
+        cls.build_log = verify.run_cmd(
+            verify.lean_cmd("lake build CnLawNormVerify.Inventory"), display_output=False)
         cls.directory = tempfile.TemporaryDirectory()
         cls.root = Path(cls.directory.name)
         (cls.root / "CnLaw").mkdir()
@@ -90,10 +92,21 @@ end InventoryOuter
     def collect(self, modules=None, *, replays=None, output=None):
         search_path = str(self.root) + os.pathsep + os.environ.get("LEAN_PATH", "")
         command = self.fixture_runner()
+        run = verify.run_cmd
+
+        def fixture_query(cmd, **kwargs):
+            # setUpClass built the helper once. Replacing *both* commands
+            # with the fixture runner would start Lean with empty stdin
+            # before every real query. Always execute the query itself.
+            if cmd == verify.lean_cmd("lake build CnLawNormVerify.Inventory") and "input_text" not in kwargs:
+                return self.build_log
+            self.assertIn("input_text", kwargs)
+            return run(command, **kwargs)
+
         with (
             patch.object(verify, "ROOT", self.root),
-            patch.dict(os.environ, {"LEAN_PATH": search_path}),
-            patch.object(verify, "lean_cmd", return_value=command),
+            patch.dict(os.environ, {"LEAN_PATH": search_path, "CNLAW_NATIVE_INVENTORY": "0"}),
+            patch.object(verify, "run_cmd", side_effect=fixture_query),
             contextlib.redirect_stdout(io.StringIO() if output is None else output),
         ):
             return verify.collect_native_theorems(modules or [self.module], replays)
@@ -257,6 +270,32 @@ end
         finally:
             self.source.write_text(original, encoding="utf-8")
 
+    def test_same_identifier_does_not_authorize_an_outdated_command_range(self) -> None:
+        path = self.root / "StaleRange.lean"
+        original = "theorem stable : True := trivial\n"
+        path.write_text(original, encoding="utf-8")
+        self.compile_source(path)
+        # The file still parses and the identifier is at the same position.
+        # The old compiled range now ends inside an unclosed parenthesis.
+        path.write_text(original.replace("trivial", "(True.intro)"), encoding="utf-8")
+        output = io.StringIO()
+        with self.assertRaises(RuntimeError):
+            self.collect([path.stem], output=output)
+        self.assertIn("Could not parse declaration range for stable", output.getvalue())
+
+    def test_wrapped_theorem_and_attributed_theorem_use_their_own_ranges(self) -> None:
+        path = self.root / "Wrapped.lean"
+        path.write_text(
+            "set_option pp.universes true in\n"
+            "theorem wrapped : True := True.intro\n"
+            "/-- A declaration with a multibyte name. -/\n"
+            "@[simp] theorem «范围» : True := by trivial\n",
+            encoding="utf-8", newline="\r\n",
+        )
+        self.compile_source(path)
+        public, _, _ = self.collect([path.stem])
+        self.assertEqual(set(public), {"wrapped", "«范围»"})
+
 
 class NativeInventoryPayloadTests(unittest.TestCase):
     def test_ci_builds_the_inventory_helper_before_loading_it(self):
@@ -295,6 +334,46 @@ class NativeInventoryPayloadTests(unittest.TestCase):
             with self.subTest(payload=payload), patch.object(verify, "run_native_inventory_query", return_value=payload):
                 with self.assertRaises(RuntimeError):
                     verify.collect_native_theorems(["CnLaw.Example"])
+
+    def test_collect_native_theorems_uses_file_backed_request_without_inline_array(self) -> None:
+        captured: dict[str, object] = {}
+
+        def fake_query(cmd: str, modules: list[str] | None = None) -> object:
+            captured["cmd"] = cmd
+            captured["modules"] = modules
+            # Verify the temp JSON request file exists during the query and carries all modules.
+            prefix = "run_cmd CnLawAudit.collectInventoryFile "
+            self.assertTrue(cmd.startswith(prefix), cmd)
+            req_path = json.loads(cmd[len(prefix):])
+            # Translate back if WSL-prefixed on Windows tests.
+            p = Path(req_path)
+            if not p.is_file() and req_path.startswith("/mnt/") and len(req_path) > 6:
+                p = Path(f"{req_path[5].upper()}:/{req_path[7:]}")
+            data = json.loads(p.read_text(encoding="utf-8"))
+            captured["payload"] = data
+            return {
+                "theorems": [{"name": "CnLaw.M0.t", "module": "CnLaw.M0"}],
+                "audited": ["CnLaw.M0.t"],
+            }
+
+        many_mods = [f"CnLaw.M{i}" for i in range(3000)]
+        with patch.object(verify, "run_native_inventory_query", side_effect=fake_query):
+            public, _, audited = verify.collect_native_theorems(many_mods)
+        self.assertEqual(public, ["CnLaw.M0.t"])
+        self.assertEqual(audited, {"CnLaw.M0.t"})
+        self.assertNotIn("#[", str(captured["cmd"]))
+        self.assertEqual(len(captured["payload"]["modules"]), 3000)
+
+    @unittest.skipUnless(shutil.which("lake") or (Path.home() / ".elan/bin/lake").exists(), "Lean toolchain required")
+    def test_read_module_names_file_handles_3000_entries_in_real_lean_without_maxrecdepth(self) -> None:
+        many_mods = [f"CnLaw.Generated.M{i}" for i in range(3000)]
+        with verify.inventory_request_file(many_mods) as req_literal:
+            count = verify.run_native_inventory_query(
+                "run_cmd do\n"
+                f"  let mods ← liftIO <| CnLawAudit.readModuleNamesFile {req_literal}\n"
+                "  liftIO <| IO.println <| Lean.Json.compress <| Lean.toJson mods.size"
+            )
+        self.assertEqual(count, 3000)
 
 
 if __name__ == "__main__":

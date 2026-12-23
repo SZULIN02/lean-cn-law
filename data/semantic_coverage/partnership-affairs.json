@@ -45,6 +45,12 @@
     "law_id": "cn_03_012",
     "article": "31",
     "module": "CnLaw.Semantics.CivilCommercial.Partnership.Affairs",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Partnership.Affairs.vote_status"
+  },
+  {
+    "law_id": "cn_03_012",
+    "article": "31",
+    "module": "CnLaw.Semantics.CivilCommercial.Partnership.Affairs",
     "theorem": "CnLaw.Semantics.CivilCommercial.Partnership.Affairs.separate_matters"
   },
   {
@@ -64,6 +70,12 @@
     "article": "33",
     "module": "CnLaw.Semantics.CivilCommercial.Partnership.Affairs",
     "theorem": "CnLaw.Semantics.CivilCommercial.Partnership.Affairs.prohibited_iff"
+  },
+  {
+    "law_id": "cn_03_012",
+    "article": "33",
+    "module": "CnLaw.Semantics.CivilCommercial.Partnership.Affairs",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Partnership.Affairs.concentration_status"
   },
   {
     "law_id": "cn_03_012",

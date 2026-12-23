@@ -78,16 +78,13 @@ class SemanticsConformanceTransitionTests(unittest.TestCase):
         path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
         return path
 
-    def test_committed_manifest_is_valid_and_excludes_negative_control(self) -> None:
-        config = conformance.load_transition_config()
-        self.assertIsNotNone(config)
-        assert config is not None
-        self.assertIn(1856, config["excluded_negative_controls"])
-        self.assertNotIn(1856, config["grandfathered_prs"])
-        self.assertIn(1806, config["grandfathered_prs"])
-        self.assertIn(1868, config["grandfathered_prs"])
-        self.assertTrue(all(pr < 1920 for pr in config["grandfathered_prs"]))
-        self.assertGreaterEqual(date.fromisoformat(config["expires_on"]), date(2026, 12, 14))
+    def test_retired_semantics_conformance_manifest_restores_strictness(self) -> None:
+        # semantics_conformance_transition.json expired on 2026-12-20 and was retired;
+        # full strict enforcement must apply automatically when the manifest is absent.
+        self.assertFalse(conformance.TRANSITION_MANIFEST.exists())
+        self.assertIsNone(conformance.load_transition_config())
+        self.assertEqual(conformance.is_grandfathered_pr(1806, today=date(2026, 12, 24)), (False, None))
+        self.assertEqual(conformance.is_grandfathered_pr(1868, today=date(2026, 12, 24)), (False, None))
 
     def test_is_grandfathered_pr_bounds_and_auto_expiry(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

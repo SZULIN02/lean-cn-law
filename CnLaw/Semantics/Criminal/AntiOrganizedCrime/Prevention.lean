@@ -152,6 +152,18 @@ theorem online_iff (g : Group) (n c w : FactStatus) :
      (due, FactStatus.all [due, s.timelyStop, s.prevention, s.policeReport, s.educationReport])
    else (.undetermined, .undetermined)⟩
 
+/-- 学校身份未确认时两项均待核，确认后分列发现情形与义务已触发且全部履行的状态。 -/
+theorem campus_duties_status (s : Campus) :
+    campusDuties.expected s =
+      if s.school ≠ .established then (.undetermined, .undetermined)
+      else
+        let discovered := FactStatus.any [s.safetyOrderIncident, s.recruitment, s.studentParticipation]
+        (discovered, discovered.and (s.timelyStop.and
+          (s.prevention.and (s.policeReport.and s.educationReport)))) := by
+  by_cases h : s.school = .established <;>
+    simp [campusDuties, h, FactStatus.any, FactStatus.or_negated, FactStatus.all,
+      FactStatus.and_established]
+
 theorem campus_iff (s : Campus) :
     (campusDuties.expected s).2 = .established ↔ s.school = .established ∧
       (s.safetyOrderIncident = .established ∨ s.recruitment = .established ∨
@@ -193,6 +205,18 @@ example : campusDuties.expected ⟨.established, .undetermined, .established, .n
      if (hit .area).or ((hit .industry).or (hit .site)) = .established then
        effective.and (strengthened.and feedback)
      else .undetermined⟩
+
+/-- 同一对象的重点认定和管理关系未同时确认时待核，确认后逐项核对措施、管理和反馈。 -/
+theorem management_status (designated manages : Focus → FactStatus)
+    (effective strengthened feedback : FactStatus) :
+    management.expected designated manages effective strengthened feedback =
+      if (designated .area = .established ∧ manages .area = .established) ∨
+         (designated .industry = .established ∧ manages .industry = .established) ∨
+         (designated .site = .established ∧ manages .site = .established) then
+        FactStatus.all [effective, strengthened, feedback]
+      else .undetermined := by
+  simp [management, FactStatus.or_eq_established_iff, FactStatus.and_eq_established_iff,
+    FactStatus.all, FactStatus.and_established]
 
 theorem management_iff (d m : Focus → FactStatus) (e s f : FactStatus) :
     management.expected d m e s f = .established ↔
@@ -284,6 +308,23 @@ example : reporting.expected ⟨.negated, .established, .established, .establish
        x.evidenceHighlyProbable, x.canExplainLawfulSource.not]
    else .undetermined⟩
 
+/-- 被告人身份确认后，能说明合法来源或其他必要条件不成立即排除本款，未能查明说明能力不等于不能说明。 -/
+theorem recovery_status (x : Asset) :
+    recovery.expected x =
+      if x.defendant ≠ .established then .undetermined
+      else if x.mafiaConvictionAndSentenceFactsClear = .negated ∨
+          x.obtainedDuringCrime = .negated ∨ x.evidenceHighlyProbable = .negated ∨
+          x.canExplainLawfulSource = .established then .negated
+      else if x.mafiaConvictionAndSentenceFactsClear = .established ∧
+          x.obtainedDuringCrime = .established ∧ x.evidenceHighlyProbable = .established ∧
+          x.canExplainLawfulSource = .negated then .established
+      else .undetermined := by
+  by_cases h : x.defendant = .established
+  · simp only [recovery, h, ite_true, ne_eq, not_true_eq_false, ite_false]
+    cases x.mafiaConvictionAndSentenceFactsClear <;> cases x.obtainedDuringCrime <;>
+      cases x.evidenceHighlyProbable <;> cases x.canExplainLawfulSource <;> decide
+  · simp [recovery, h]
+
 theorem recovery_iff (x : Asset) :
     recovery.expected x = .established ↔ x.defendant = .established ∧
       x.mafiaConvictionAndSentenceFactsClear = .established ∧ x.obtainedDuringCrime = .established ∧
@@ -326,6 +367,17 @@ theorem proof_limits (e a : FactStatus) :
      if interest = .established ∧ authority = .established then
        (raised, FactStatus.all [raised, verified, heard, handled])
      else (.undetermined, .undetermined)⟩
+
+/-- 利害关系人或机关身份未确认时两项均待核，确认后分别核对异议触发与触发后全部履行。 -/
+theorem objection_status (interest authority : FactStatus) (issue : Dispute → FactStatus)
+    (verified heard handled : FactStatus) :
+    objection.expected interest authority issue verified heard handled =
+      if interest ≠ .established ∨ authority ≠ .established then (.undetermined, .undetermined)
+      else
+        let raised := FactStatus.any [issue .seal, issue .seizure, issue .freeze, issue .disposal]
+        (raised, raised.and (verified.and (heard.and handled))) := by
+  cases interest <;> cases authority <;>
+    simp [objection, FactStatus.any, FactStatus.or_negated, FactStatus.all, FactStatus.and_established]
 
 theorem objection_iff (i a : FactStatus) (o : Dispute → FactStatus) (v h d : FactStatus) :
     (objection.expected i a o v h d).2 = .established ↔

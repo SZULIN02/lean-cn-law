@@ -4,6 +4,8 @@ The [PRC Labor Dispute Mediation and Arbitration Law](https://chinajob.mohrss.go
 
 The [Lean module](../../../../CnLaw/Semantics/Procedural/LaborArbitration/MediationAccess.lean) and [theorem register](../../../../data/semantic_coverage/labor-arbitration-mediation-access.json) address one matter in a single labor dispute. Each result concerns only the stated ground. Facts may be established, negated or undetermined. An independent ground can suffice even when other facts remain unknown.
 
+Module `CnLaw.Semantics.Procedural.LaborArbitration.MediationAccess`, namespace `CnLaw.Semantics.LaborArbitration.MediationAccess`.
+
 | Provision | Facts and boundaries | Theorems |
 | --- | --- | --- |
 | Art. 5 and Art. 14 para. 3 | Unwillingness to mediate or failed mediation each supports applying for arbitration. Early failure requires no 15-day wait. For the separate lapse ground, with no agreement within the period after the mediation organization receives the application, 14 completed days fall short, 15 and 16 suffice. Unknown elapsed time leaves that ground open. | `direct_iff`, `early_failure`, `elapsed_iff`, `fifteen_days` |
@@ -12,7 +14,7 @@ The [Lean module](../../../../CnLaw/Semantics/Procedural/LaborArbitration/Mediat
 | Art. 16 | For employer default, the worker seeking a payment order must present the agreement and show wage arrears, medical costs for a work injury, economic compensation or damages. A missing or mismatched party relationship calls for review. Lack of the document does not change the Article 15 test. | `order_iff`, `party_pending`, `document_matters` |
 | Art. 29 | Refusal independently supports a suit on the same matter. With no decision and no refusal, 4 completed working days fall short. Passing the cutoff on working day 5 suffices, as do 6 completed days. Unknown time then leaves the result open. Simultaneous refusal and absence of a decision require review. | `suit_iff`, `waiting_boundary`, `unknown_days`, `refusal_and_conflict` |
 | Art. 6 | The employer must produce evidence relevant to the dispute and under its control. Nonproduction entails adverse consequences without a prior tribunal order. | `evidence_iff`, `no_order` |
-| Art. 39 para. 2 | Where evidence concerns the arbitration claim, the employer controls it and the worker cannot produce it, the tribunal may order production by a deadline. Adverse consequences here also require an actual order and a missed deadline. An unsupported order or a reported breach without an order leaves consequences open. | `tribunal_iff`, `unsupported_order` |
+| Art. 39 para. 2 | Where evidence concerns the arbitration claim, the employer controls it and the worker cannot produce it, the tribunal may order production by a deadline. Adverse consequences here also require an actual order and a missed deadline. An unsupported order or a reported breach without an order leaves consequences open. | `tribunal_iff`, `unsupported_order`, `tribunalEvidence_status` |
 
 ### Scope
 
