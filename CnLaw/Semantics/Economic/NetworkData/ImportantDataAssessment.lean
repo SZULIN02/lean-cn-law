@@ -34,6 +34,27 @@ theorem and_eq_negated_iff (a b : FactStatus) :
     a.and b = .negated ↔ a = .negated ∨ b = .negated := by
   cases a <;> cases b <;> decide
 
+@[legal_auxiliary "三值合取为未决当且仅当无否定项且至少一项未决"]
+theorem and_eq_undetermined_iff (a b : FactStatus) :
+    a.and b = .undetermined ↔
+      (a = .undetermined ∧ b ≠ .negated) ∨ (a ≠ .negated ∧ b = .undetermined) := by
+  cases a <;> cases b <;> decide
+
+@[legal_auxiliary "三值析取为否定当且仅当两项均被否定"]
+theorem or_eq_negated_iff (a b : FactStatus) :
+    a.or b = .negated ↔ a = .negated ∧ b = .negated := by
+  cases a <;> cases b <;> decide
+
+@[legal_auxiliary "三值否定为否定当且仅当原状态成立"]
+theorem not_eq_negated_iff (a : FactStatus) :
+    a.not = .negated ↔ a = .established := by
+  cases a <;> decide
+
+@[legal_auxiliary "三值状态为未决当且仅当既非成立也非否定"]
+theorem eq_undetermined_iff (a : FactStatus) :
+    a = .undetermined ↔ a ≠ .established ∧ a ≠ .negated := by
+  cases a <;> decide
+
 -- Art 62 definitions
 
 @[legal_source] def srcArt62 : LawSource.SourceText where
@@ -158,6 +179,65 @@ theorem assessment_contents_complete_iff (c : AssessmentContents) :
       c.technicalMeasures = .established ∧ c.otherRequired = .established := by
   simp [assessmentContentsComplete, FactStatus.and_eq_established_iff, and_assoc]
 
+theorem assessment_contents_complete_negated_iff (c : AssessmentContents) :
+    assessmentContentsComplete.expected c = .negated ↔
+      c.lawfulNecessary = .negated ∨ c.leakageRisk = .negated ∨
+      c.recipientIntegrity = .negated ∨ c.contractConstraints = .negated ∨
+      c.technicalMeasures = .negated ∨ c.otherRequired = .negated := by
+  simp [assessmentContentsComplete, and_eq_negated_iff, or_assoc]
+
+theorem assessment_contents_complete_negated_iff (c : AssessmentContents) :
+    assessmentContentsComplete.expected c = .undetermined ↔
+      c.lawfulNecessary ≠ .negated ∧ c.leakageRisk ≠ .negated ∧
+      c.recipientIntegrity ≠ .negated ∧ c.contractConstraints ≠ .negated ∧
+      c.technicalMeasures ≠ .negated ∧ c.otherRequired ≠ .negated ∧
+      (c.lawfulNecessary = .undetermined ∨ c.leakageRisk = .undetermined ∨
+        c.recipientIntegrity = .undetermined ∨ c.contractConstraints = .undetermined ∨
+        c.technicalMeasures = .undetermined ∨ c.otherRequired = .undetermined) := by
+  have htri : ∀ s : FactStatus, s ≠ .negated → s ≠ .undetermined → s = .established := by
+    intro s hn hu; cases s <;> simp_all
+  rw [eq_undetermined_iff, ne_eq, ne_eq, assessment_contents_complete_iff,
+    assessment_contents_complete_negated_iff]
+  rcases c with ⟨a, b, d, e, g, h⟩
+  dsimp only
+  constructor
+  · rintro ⟨hne, hnn⟩
+    simp only [not_or] at hnn
+    rcases hnn with ⟨ha, hb, hd, he, hg, hh⟩
+    refine ⟨ha, hb, hd, he, hg, hh, ?_⟩
+    by_cases ha' : a = .undetermined
+    · exact Or.inl ha'
+    by_cases hb' : b = .undetermined
+    · exact Or.inr (Or.inl hb')
+    by_cases hd' : d = .undetermined
+    · exact Or.inr (Or.inr (Or.inl hd'))
+    by_cases he' : e = .undetermined
+    · exact Or.inr (Or.inr (Or.inr (Or.inl he')))
+    by_cases hg' : g = .undetermined
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hg'))))
+    by_cases hh' : h = .undetermined
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr hh'))))
+    exfalso
+    exact hne ⟨htri a ha ha', htri b hb hb', htri d hd hd',
+      htri e he he', htri g hg hg', htri h hh hh'⟩
+  · rintro ⟨ha, hb, hd, he, hg, hh, hu⟩
+    constructor
+    · rintro ⟨ea, eb, ed, ee, eg, eh⟩
+      rcases hu with u | u | u | u | u | u
+      · rw [ea] at u; cases u
+      · rw [eb] at u; cases u
+      · rw [ed] at u; cases u
+      · rw [ee] at u; cases u
+      · rw [eg] at u; cases u
+      · rw [eh] at u; cases u
+    · rintro (u | u | u | u | u | u)
+      · exact ha u
+      · exact hb u
+      · exact hd u
+      · exact he u
+      · exact hg u
+      · exact hh u
+
 theorem article31_required_iff (f : PreTransferFacts) :
     article31Required f = .established ↔
       f.coveredProcessing = .established ∧ f.statutoryDuty = .negated := by
@@ -187,6 +267,48 @@ theorem article31_edges :
       ⟨.established, .negated, .established, contents⟩ = .negated ∧
     article31Breach
       ⟨.established, .undetermined, .negated, contents⟩ = .undetermined := by
+  decide
+
+theorem article31_contents_slot_witnesses :
+    let normal : AssessmentContents :=
+      ⟨.established, .established, .established, .established, .established, .established⟩
+    article31Breach ⟨.established, .negated, .established, normal⟩ = .negated ∧
+    article31Breach ⟨.established, .negated, .established,
+      { normal with lawfulNecessary := .established }⟩ = .negated ∧
+    article31Breach ⟨.established, .negated, .established,
+      { normal with lawfulNecessary := .negated }⟩ = .established ∧
+    article31Breach ⟨.established, .negated, .established,
+      { normal with lawfulNecessary := .undetermined }⟩ = .undetermined ∧
+    article31Breach ⟨.established, .negated, .established,
+      { normal with leakageRisk := .established }⟩ = .negated ∧
+    article31Breach ⟨.established, .negated, .established,
+      { normal with leakageRisk := .negated }⟩ = .established ∧
+    article31Breach ⟨.established, .negated, .established,
+      { normal with leakageRisk := .undetermined }⟩ = .undetermined ∧
+    article31Breach ⟨.established, .negated, .established,
+      { normal with recipientIntegrity := .established }⟩ = .negated ∧
+    article31Breach ⟨.established, .negated, .established,
+      { normal with recipientIntegrity := .negated }⟩ = .established ∧
+    article31Breach ⟨.established, .negated, .established,
+      { normal with recipientIntegrity := .undetermined }⟩ = .undetermined ∧
+    article31Breach ⟨.established, .negated, .established,
+      { normal with contractConstraints := .established }⟩ = .negated ∧
+    article31Breach ⟨.established, .negated, .established,
+      { normal with contractConstraints := .negated }⟩ = .established ∧
+    article31Breach ⟨.established, .negated, .established,
+      { normal with contractConstraints := .undetermined }⟩ = .undetermined ∧
+    article31Breach ⟨.established, .negated, .established,
+      { normal with technicalMeasures := .established }⟩ = .negated ∧
+    article31Breach ⟨.established, .negated, .established,
+      { normal with technicalMeasures := .negated }⟩ = .established ∧
+    article31Breach ⟨.established, .negated, .established,
+      { normal with technicalMeasures := .undetermined }⟩ = .undetermined ∧
+    article31Breach ⟨.established, .negated, .established,
+      { normal with otherRequired := .established }⟩ = .negated ∧
+    article31Breach ⟨.established, .negated, .established,
+      { normal with otherRequired := .negated }⟩ = .established ∧
+    article31Breach ⟨.established, .negated, .established,
+      { normal with otherRequired := .undetermined }⟩ = .undetermined := by
   decide
 
 -- Art 32
@@ -243,12 +365,75 @@ theorem restructure_report_complete_iff (f : RestructureFacts) :
       f.additionalInfoProvided = .established := by
   simp [restructureReportComplete, article32Rule, FactStatus.and_eq_established_iff, and_assoc]
 
+theorem restructure_report_complete_negated_iff (f : RestructureFacts) :
+    restructureReportComplete f = .negated ↔
+      f.disposalPlanProvided = .negated ∨
+      f.recipientInfoProvided = .negated ∨
+      f.additionalInfoProvided = .negated := by
+  simp [restructureReportComplete, article32Rule, and_eq_negated_iff, or_assoc]
+
+theorem restructure_report_complete_undetermined_iff (f : RestructureFacts) :
+    restructureReportComplete f = .undetermined ↔
+      f.disposalPlanProvided ≠ .negated ∧
+      f.recipientInfoProvided ≠ .negated ∧
+      f.additionalInfoProvided ≠ .negated ∧
+      (f.disposalPlanProvided = .undetermined ∨
+        f.recipientInfoProvided = .undetermined ∨
+        f.additionalInfoProvided = .undetermined) := by
+  have htri : ∀ s : FactStatus, s ≠ .negated → s ≠ .undetermined → s = .established := by
+    intro s hn hu; cases s <;> simp_all
+  rw [eq_undetermined_iff, ne_eq, ne_eq, restructure_report_complete_iff,
+    restructure_report_complete_negated_iff]
+  rcases f with ⟨q, m, s, dp, ri, ai, a, x, y⟩
+  dsimp only
+  constructor
+  · rintro ⟨hne, hnn⟩
+    simp only [not_or] at hnn
+    rcases hnn with ⟨hdp, hri, hai⟩
+    refine ⟨hdp, hri, hai, ?_⟩
+    by_cases hdp' : dp = .undetermined
+    · exact Or.inl hdp'
+    by_cases hri' : ri = .undetermined
+    · exact Or.inr (Or.inl hri')
+    by_cases hai' : ai = .undetermined
+    · exact Or.inr (Or.inr hai')
+    exfalso
+    exact hne ⟨htri dp hdp hdp', htri ri hri hri', htri ai hai hai'⟩
+  · rintro ⟨hdp, hri, hai, hu⟩
+    constructor
+    · rintro ⟨edp, eri, eai⟩
+      rcases hu with u | u | u
+      · rw [edp] at u; cases u
+      · rw [eri] at u; cases u
+      · rw [eai] at u; cases u
+    · rintro (u | u | u)
+      · exact hdp u
+      · exact hri u
+      · exact hai u
+
 theorem restructure_report_recipient_iff (f : RestructureFacts) :
     restructureReportRecipient f = .established ↔
       (f.authorityClear = .established ∧ f.reportedToAuthority = .established) ∨
       (f.authorityClear = .negated ∧ f.reportedToCoordination = .established) := by
   simp [restructureReportRecipient, article32Rule, FactStatus.and_eq_established_iff,
     or_eq_established_iff, not_eq_established_iff]
+
+theorem restructure_report_recipient_negated_iff (f : RestructureFacts) :
+    restructureReportRecipient f = .negated ↔
+      (f.authorityClear = .negated ∨ f.reportedToAuthority = .negated) ∧
+      (f.authorityClear = .established ∨ f.reportedToCoordination = .negated) := by
+  simp [restructureReportRecipient, article32Rule, or_eq_negated_iff,
+    and_eq_negated_iff, not_eq_negated_iff]
+
+theorem restructure_report_recipient_undetermined_iff (f : RestructureFacts) :
+    restructureReportRecipient f = .undetermined ↔
+      (f.authorityClear = .established ∧ f.reportedToAuthority = .undetermined) ∨
+      (f.authorityClear = .negated ∧ f.reportedToCoordination = .undetermined) ∨
+      (f.authorityClear = .undetermined ∧
+        ¬ (f.reportedToAuthority = .negated ∧ f.reportedToCoordination = .negated)) := by
+  rcases f with ⟨q, m, s, dp, ri, ai, a, x, y⟩
+  dsimp [restructureReportRecipient, article32Rule]
+  cases a <;> cases x <;> cases y <;> decide
 
 theorem article32_breach_iff (f : RestructureFacts) :
     article32Breach f = .established ↔
@@ -279,6 +464,35 @@ theorem article32_edges :
     article32Breach
       ⟨.established, .established, .established, .established, .established,
         .established, .undetermined, .negated, .established⟩ = .undetermined := by
+  decide
+
+theorem article32_report_slot_witnesses :
+    let normal : RestructureFacts :=
+      ⟨.established, .established, .established, .established, .established,
+        .established, .established, .established, .negated⟩
+    article32Breach normal = .negated ∧
+    article32Breach { normal with disposalPlanProvided := .established } = .negated ∧
+    article32Breach { normal with disposalPlanProvided := .negated } = .established ∧
+    article32Breach { normal with disposalPlanProvided := .undetermined } = .undetermined ∧
+    article32Breach { normal with recipientInfoProvided := .established } = .negated ∧
+    article32Breach { normal with recipientInfoProvided := .negated } = .established ∧
+    article32Breach { normal with recipientInfoProvided := .undetermined } = .undetermined ∧
+    article32Breach { normal with additionalInfoProvided := .established } = .negated ∧
+    article32Breach { normal with additionalInfoProvided := .negated } = .established ∧
+    article32Breach { normal with additionalInfoProvided := .undetermined } = .undetermined ∧
+    article32Breach { normal with reportedToAuthority := .established } = .negated ∧
+    article32Breach { normal with reportedToAuthority := .negated } = .established ∧
+    article32Breach { normal with reportedToAuthority := .undetermined } = .undetermined ∧
+    article32Breach
+      { { normal with authorityClear := .negated } with
+        reportedToCoordination := .established } = .negated ∧
+    article32Breach
+      { { normal with authorityClear := .negated } with
+        reportedToCoordination := .negated } = .established ∧
+    article32Breach
+      { { normal with authorityClear := .negated } with
+        reportedToCoordination := .undetermined } = .undetermined ∧
+    article32Breach { normal with authorityClear := .undetermined } = .undetermined := by
   decide
 
 -- Art 33(1), (2)
