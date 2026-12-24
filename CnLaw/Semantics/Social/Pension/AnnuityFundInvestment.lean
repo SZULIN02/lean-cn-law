@@ -194,7 +194,7 @@ theorem ratio_limit_edges :
 @[legal_model] def warrantBreach : LegalModel (WarrantFacts → FactStatus) :=
   ⟨{ source := .inEdition ⟨"enterprise_annuity_fund", "2015-04-30"⟩
         (ArticleId.ordinary 48) "1"
-        "其中，企业年金基金不得直接投资于权证，但因投资股票、分离交易可转债等投资品种而衍生获得的权证，应当在权证上市交易之日起10个交易日内卖出。"
+        "其中，企业年金基金不得直接投资于权证，但因投资股票、分离交易可转换债等投资品种而衍生获得的权证，应当在权证上市交易之日起10个交易日内卖出。"
      methods := [.literal]
      conclusion := "权证违法条件为：直接取得权证，或者因投资股票等衍生取得权证但未在上市交易之日起10个交易日内卖出。"
      scopeNote := "“10个交易日内”的起算日与交易日计算作为外部事实输入；不把未持有权证的情形推定为违法，也不评价卖出价格或交易税费。"
@@ -233,10 +233,10 @@ theorem warrant_breach_edges :
     LegalModel (ConcentrationFacts → Option Bool) :=
   ⟨{ source := .inEdition ⟨"enterprise_annuity_fund", "2015-04-30"⟩
         (ArticleId.ordinary 50) "1"
-        "单个投资组合的企业年金基金财产，投资于一家企业所发行的股票，单期发行的同一品种短期融资券、中期票据、金融债、企业(公司)债、可转换债(含分离交易可转债)，单只证券投资基金，单个万能保险产品或者投资连结保险产品，分别不得超过该企业上述证券发行量、该基金份额或者该保险产品资产管理规模的5%；按照公允价值计算，也不得超过该投资组合企业年金基金财产净值的10%。"
+        "单个投资组合的企业年金基金财产，投资于一家企业所发行的股票，单期发行的同一品种短期融资券、中期票据、金融债、企业(公司)债、可转换债(含分离交易可转换债)，单只证券投资基金，单个万能保险产品或者投资连结保险产品，分别不得超过该企业上述证券发行量、该基金份额或者该保险产品资产管理规模的5%；按照公允价值计算，也不得超过该投资组合企业年金基金财产净值的10%。"
      methods := [.literal]
      conclusion := "普通单一产品须同时满足两项独立计量上限：按发行量、基金份额或资产管理规模同口径核算的持有量不超过5%，以及按公允价值核算不超过组合基金财产净值的10%。"
-     scopeNote := "只核第1款普通产品的双重集中度上限；两项比例使用分离的计量字段，不把同价折算设为前提。养老金产品的第2款特别上限另见 `pensionProductCheck`。发行量/份额/管理规模或净值缺失为零时保持未决。"
+     scopeNote := "只核第1款普通产品的双重集中度上限；两项比例使用分离的计量字段，不把同价折价设为前提。养老金产品的第2款特别上限另见 `pensionProductCheck`。发行量/份额/管理规模或净值缺失为零时保持未决。"
      externalFacts := ["组合基金财产净值（分）、发行量/基金份额/保险产品资产管理规模（同口径整数单位）、对应持有量（同口径整数单位）、持有公允价值（分）及产品类别归属。"] },
    fun c =>
      if c.navFen = 0 ∨ c.totalIssuanceUnits = 0 then none
@@ -483,30 +483,57 @@ theorem adjustment_edges :
   causesUnlimitedLiability : FactStatus
   deriving DecidableEq, Repr
 
-/-- 第53条：现货等法定交易方式、禁止贷款担保、禁止无限责任投资。 -/
-@[legal_model] def prohibitedConductBreach : LegalModel (ConductFacts → FactStatus) :=
+/-- 第53条第1款：证券交易须以现货或国务院规定的其他方式进行，不得用于贷款或提供担保。 -/
+@[legal_model] def prohibitedTradingAndFundingBreach : LegalModel (ConductFacts → FactStatus) :=
   ⟨{ source := .inEdition ⟨"enterprise_annuity_fund", "2015-04-30"⟩
         (ArticleId.ordinary 53) "1"
-        "企业年金基金证券交易以现货和国务院规定的其他方式进行，不得用于向他人贷款和提供担保。投资管理人不得从事使企业年金基金财产承担无限责任的投资。"
+        "企业年金基金证券交易以现货和国务院规定的其他方式进行，不得用于向他人贷款和提供担保。"
      methods := [.literal]
-     conclusion := "证券交易方式不属于现货或国务院规定其他方式，或者基金财产被用于向他人贷款、提供担保，或者投资使基金财产承担无限责任的，违法条件成立。"
-     scopeNote := "只核本条第1、2款的三项禁止；国务院规定的其他交易方式由外部核定。贷款、担保及无限责任均是法律定性事实，不以合同名称代替。"
-     externalFacts := ["交易方式是否属于现货或国务院规定的其他方式、是否用于向他人贷款或提供担保、是否使基金财产承担无限责任。"] },
-   fun f =>
-     f.lawfulTradingForm.not.or (f.usedForLoanOrGuarantee.or f.causesUnlimitedLiability)⟩
+     conclusion := "证券交易方式不属于现货或国务院规定的其他方式，或者基金财产被用于向他人贷款、提供担保的，本款违法条件成立。"
+     scopeNote := "只核本条第1款的两项禁止；国务院规定的其他交易方式由外部核定。贷款、担保均是法律定性事实，不以合同名称代替。第2款无限责任投资另见 `prohibitedUnlimitedLiabilityBreach`。"
+     externalFacts := ["交易方式是否属于现货或国务院规定的其他方式、基金财产是否被用于向他人贷款或提供担保。"] },
+   fun f => f.lawfulTradingForm.not.or f.usedForLoanOrGuarantee⟩
+
+/-- 第53条第2款：投资管理人不得从事使企业年金基金财产承担无限责任的投资。 -/
+@[legal_model] def prohibitedUnlimitedLiabilityBreach : LegalModel (ConductFacts → FactStatus) :=
+  ⟨{ source := .inEdition ⟨"enterprise_annuity_fund", "2015-04-30"⟩
+        (ArticleId.ordinary 53) "2"
+        "投资管理人不得从事使企业年金基金财产承担无限责任的投资。"
+     methods := [.literal]
+     conclusion := "投资管理人从事使企业年金基金财产承担无限责任的投资的，本款违法条件成立。"
+     scopeNote := "只核本条第2款的无限责任投资禁止，是否使基金财产承担无限责任由外部事实核定；第1款现货交易与贷款担保禁止另见 `prohibitedTradingAndFundingBreach`。不评价行政处罚、民事赔偿或其他法律责任。"
+     externalFacts := ["投资是否使企业年金基金财产承担无限责任。"] },
+   fun f => f.causesUnlimitedLiability⟩
+
+/-- 第53条两款禁止合并后的违法状态。 -/
+@[legal_auxiliary "第53条两款禁止合并后的违法状态，供合并充要式与边界见证使用"]
+def prohibitedConductStatus (f : ConductFacts) : FactStatus :=
+  (prohibitedTradingAndFundingBreach.expected f).or
+    (prohibitedUnlimitedLiabilityBreach.expected f)
+
+theorem prohibited_trading_and_funding_iff (f : ConductFacts) :
+    prohibitedTradingAndFundingBreach.expected f = .established ↔
+      f.lawfulTradingForm = .negated ∨ f.usedForLoanOrGuarantee = .established := by
+  simp [prohibitedTradingAndFundingBreach, or_eq_established_iff, not_eq_established_iff]
+
+theorem prohibited_unlimited_liability_iff (f : ConductFacts) :
+    prohibitedUnlimitedLiabilityBreach.expected f = .established ↔
+      f.causesUnlimitedLiability = .established := by
+  simp [prohibitedUnlimitedLiabilityBreach]
 
 theorem prohibited_conduct_iff (f : ConductFacts) :
-    prohibitedConductBreach.expected f = .established ↔
+    prohibitedConductStatus f = .established ↔
       f.lawfulTradingForm = .negated ∨ f.usedForLoanOrGuarantee = .established ∨
         f.causesUnlimitedLiability = .established := by
-  simp [prohibitedConductBreach, or_eq_established_iff, not_eq_established_iff]
+  simp [prohibitedConductStatus, prohibitedTradingAndFundingBreach,
+    prohibitedUnlimitedLiabilityBreach, or_eq_established_iff, not_eq_established_iff, or_assoc]
 
 theorem prohibited_conduct_edges :
-    prohibitedConductBreach.expected ⟨.established, .negated, .negated⟩ = .negated ∧
-    prohibitedConductBreach.expected ⟨.negated, .negated, .negated⟩ = .established ∧
-    prohibitedConductBreach.expected ⟨.established, .established, .negated⟩ = .established ∧
-    prohibitedConductBreach.expected ⟨.established, .negated, .established⟩ = .established ∧
-    prohibitedConductBreach.expected ⟨.undetermined, .negated, .negated⟩ = .undetermined := by
+    prohibitedConductStatus ⟨.established, .negated, .negated⟩ = .negated ∧
+    prohibitedConductStatus ⟨.negated, .negated, .negated⟩ = .established ∧
+    prohibitedConductStatus ⟨.established, .established, .negated⟩ = .established ∧
+    prohibitedConductStatus ⟨.established, .negated, .established⟩ = .established ∧
+    prohibitedConductStatus ⟨.undetermined, .negated, .negated⟩ = .undetermined := by
   decide
 
 end CnLaw.Semantics.EnterpriseAnnuityFundInvestment
