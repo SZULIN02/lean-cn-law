@@ -186,7 +186,7 @@ theorem assessment_contents_complete_negated_iff (c : AssessmentContents) :
       c.technicalMeasures = .negated ∨ c.otherRequired = .negated := by
   simp [assessmentContentsComplete, and_eq_negated_iff, or_assoc]
 
-theorem assessment_contents_complete_negated_iff (c : AssessmentContents) :
+theorem assessment_contents_complete_undetermined_iff (c : AssessmentContents) :
     assessmentContentsComplete.expected c = .undetermined ↔
       c.lawfulNecessary ≠ .negated ∧ c.leakageRisk ≠ .negated ∧
       c.recipientIntegrity ≠ .negated ∧ c.contractConstraints ≠ .negated ∧
