@@ -123,7 +123,7 @@ theorem fee_cap_edges :
 @[legal_model] def riskReserveExtraction : LegalModel (Nat → Nat) :=
   ⟨{ source := .inEdition ⟨"enterprise_annuity_fund", "2015-04-30"⟩
         (ArticleId.ordinary 60) "1"
-        "投资管理人从当期收取的管理费中，提取20%作为企业年金基金投资管理风险准备金，专项用于弥补合同终止时所管理投资组合的企业年金基金当期委托投资资产亏损。"
+        "投资管理人从当期收取的管理费中，提取20%作为企业年金基金投资管理风险准备金，专项用于弥补合同终止时所管理投资组合的企业年金基金当期委托投资资产的投资亏损。"
      methods := [.literal]
      conclusion := "投资管理人按当期实际收取管理费的20%提取投资管理风险准备金，且该准备金专项用于弥补合同终止时投资组合当期委托投资资产亏损。"
      scopeNote := "只核20%提取比例；管理费以整数分输入，提取额以百分之一分输出，故20%为精确值，不预设入账舍入。专项弥补规则见 `settleReserve`。"
