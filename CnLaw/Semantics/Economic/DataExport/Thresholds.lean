@@ -6,8 +6,9 @@ import CnLaw.Kernel.Interpretation
 # 数据出境三道人数门槛：边界、跨年清零与敏感信息吸收
 
 本模块对现行数据出境人数门槛作精确自然数建模，证明四件事：门槛划分完备互斥；临界值上
-一人之差即切换办理路径；2024 年规定相对 2022 年办法的门槛位移恰为两段区间；第五条第四项
-与第八条在敏感个人信息上互为循环豁免，形成两种并列读法。
+一人之差即切换办理路径；2024 年规定相对 2022 年办法的同量级门槛位移恰为两段区间（仅限
+敏感人数为零的对照域）；第五条第四项与第八条在敏感个人信息上互为循环豁免，形成两种并列
+读法。
 
 规范依据（官方公布文本，逐字核对见 `docs/topics/economic/data-export-thresholds.md`）：
 
@@ -201,14 +202,24 @@ attribute [legal_auxiliary "无适用义务状态，仅表示第七条评估、�
     if f.providesPersonalInfo = true then .exempt else .noObligation
   else .standardContract
 
-/-- 2022 年办法第四条的评估触发。第一项的重要数据出境单独处理；第二、三项要求本次向境外
-提供个人信息，仅有处理规模或 CIIO 身份不足以触发。第三项原文只写“十万人个人信息”“一万人
-敏感个人信息”，未加“以上”或“不满”，本模块按门槛十万人以上理解，口径说明见专题笔记。 -/
-@[legal_model] abbrev triggered2022 (f : Facts) : Prop :=
+/-- 2022 年办法第四条前三项在无敏感同量级对照域内的统一触发式。旧法没有“不含敏感
+个人信息”的限定，而本模型没有单独输入旧统计窗口的去重总人数与敏感人数重叠关系，故
+混合情形不能由本式或简单相加判断。 -/
+@[legal_auxiliary "旧法第四条第一至三项仅在无敏感对照域内使用的命题式"]
+abbrev oldLawTriggerNoSensitive (f : Facts) : Prop :=
   f.importantData = true ∨
     (f.providesPersonalInfo = true ∧
-      (f.ciio = true ∨ heldFloor ≤ f.held ∨
-        exemptCeiling ≤ f.nonSensitive ∨ sensitiveAssessmentFloor ≤ f.sensitive))
+      (f.ciio = true ∨ heldFloor ≤ f.held ∨ exemptCeiling ≤ f.nonSensitive))
+
+/-- 2022 年办法第四条的旧法对照入口，返回 `Option Prop`：敏感人数为零时返回 `some`
+旧法触发命题；敏感人数为正时返回 `none`（不适用）。旧法没有“不含敏感个人信息”的
+限定，而本模型没有单独输入旧统计窗口的去重总人数与敏感人数重叠关系，不能把非敏感
+人数当作旧法总人数，也不能简单相加，故对混合输入不给出真假判断。第一项的重要数据
+出境单独处理；第二、三项要求本次向境外提供个人信息，仅有处理规模或 CIIO 身份不足
+以触发。第三项原文只写“十万人个人信息”“一万人敏感个人信息”，未加“以上”或
+“不满”，本模块按门槛十万人以上理解，口径说明见专题笔记。 -/
+@[legal_model] def triggered2022 (f : Facts) : Option Prop :=
+  if f.sensitive = 0 then some (oldLawTriggerNoSensitive f) else none
 
 /-! ## 四、分支划分完备互斥 -/
 
@@ -517,7 +528,7 @@ theorem boundary_sensitive_assessment_10000 :
 /-- 数据出境人数门槛的综合解释模型：同时覆盖现行两条读法、例外优先、2022 年评估触发对照、
 CIIO 评估前提、两项基本工作日以及「以上／不满」的含本数口径。 -/
 @[legal_model] def thresholdRule :
-    LegalModel (Facts → Regime × Regime × Prop × Prop × Nat × Nat × Prop × Prop) :=
+    LegalModel (Facts → Regime × Regime × Prop × Option Prop × Nat × Nat × Prop × Prop) :=
   ⟨{ source := ⟨⟨.pending "cac_cross_border_flows_2024" "促进和规范数据跨境流动规定",
          "2024-03-22", ArticleId.ordinary 7, "0"⟩,
        "第七条 数据处理者向境外提供数据，符合下列条件之一的，应当通过所在地省级网信部门向国家网信部门申报数据出境安全评估：\n（一）关键信息基础设施运营者向境外提供个人信息或者重要数据；\n（二）关键信息基础设施运营者以外的数据处理者向境外提供重要数据，或者自当年1月1日起累计向境外提供100万人以上个人信息（不含敏感个人信息）或者1万人以上敏感个人信息。\n属于本规定第三条、第四条、第五条、第六条规定情形的，从其规定。"⟩
@@ -530,13 +541,14 @@ CIIO 评估前提、两项基本工作日以及「以上／不满」的含本数
          "2024-03-22", ArticleId.ordinary 5, "0"⟩,
        "第五条 数据处理者向境外提供个人信息，符合下列条件之一的，免予申报数据出境安全评估、订立个人信息出境标准合同、通过个人信息保护认证：\n（一）为订立、履行个人作为一方当事人的合同，如跨境购物、跨境寄递、跨境汇款、跨境支付、跨境开户、机票酒店预订、签证办理、考试服务等，确需向境外提供个人信息的；\n（二）按照依法制定的劳动规章制度和依法签订的集体合同实施跨境人力资源管理，确需向境外提供员工个人信息的；\n（三）紧急情况下为保护自然人的生命健康和财产安全，确需向境外提供个人信息的；\n（四）关键信息基础设施运营者以外的数据处理者自当年1月1日起累计向境外提供不满10万人个人信息（不含敏感个人信息）的。\n前款所称向境外提供的个人信息，不包括重要数据。"⟩,
        .relatedProvision, "第五条第四项规定非敏感不满十万人的免予办理情形，其与第八条的优先关系存在两种文义读法。"⟩]
-     conclusion := "现行规则先适用第三条、第四条、第五条第一至三项、第六条的免予办理例外；无例外时按第七条触发评估（CIIO 只以本次向境外提供个人信息或者重要数据为触发条件，往年累计人数不替代本次提供状态；非 CIIO 按重要数据或累计人数门槛）。未触发评估时先看第八条的主体范围：CIIO 本次未提供个人信息且无重要数据，不在第八条（仅限 CIIO 以外处理者）及第五条第四项普通处理者人数豁免的主体范围内，单列 `.noObligation`，不当作法定豁免。对非 CIIO，第五条第四项人数豁免还以该条首句“数据处理者向境外提供个人信息”为前提：本次确有提供个人信息（providesPersonalInfo = true）时，吸收读法下非敏感不满十万人免办，分离读法下敏感个人信息一至九千九百九十九人仍须订立标准合同或通过认证；本次未提供个人信息的零人数非个人数据不满足该首句，两路均为 `.noObligation`。另保留 2022 年办法对照、「以上」含本数与「不满」不含本数的口径，并只比较标准合同备案 10 个工作日与安全评估 45 个工作日两项各自起算的基本期限，不推断跨流程总耗时。"
+     conclusion := "现行规则先适用第三条、第四条、第五条第一至三项、第六条的免予办理例外；无例外时按第七条触发评估（CIIO 只以本次向境外提供个人信息或者重要数据为触发条件，往年累计人数不替代本次提供状态；非 CIIO 按重要数据或累计人数门槛）。未触发评估时先看第八条的主体范围：CIIO 本次未提供个人信息且无重要数据，不在第八条（仅限 CIIO 以外处理者）及第五条第四项普通处理者人数豁免的主体范围内，单列 `.noObligation`，不当作法定豁免。对非 CIIO，第五条第四项人数豁免还以该条首句“数据处理者向境外提供个人信息”为前提：本次确有提供个人信息（providesPersonalInfo = true）时，吸收读法下非敏感不满十万人免办，分离读法下敏感个人信息一至九千九百九十九人仍须订立标准合同或通过认证；本次未提供个人信息的零人数非个人数据不满足该首句，两路均为 `.noObligation`。另保留 2022 年办法在敏感人数为零时的同量级门槛对照（混合情形由 `triggered2022` 返回 `none`，不适用）、「以上」含本数与「不满」不含本数的口径，并只比较标准合同备案 10 个工作日与安全评估 45 个工作日两项各自起算的基本期限，不推断跨流程总耗时。"
      scopeNote := "只核验人数门槛、触发评估与办理路径，不判断具体行业豁免、告知同意、认证程序或备案材料是否齐备；工作日只列各自法定期限，不计算总办理时长。`.noObligation` 仅指第七条、第八条或第五条第四项人数路径本次不适用（主体范围外或第五条首句的提供个人信息前提不成立），不等于第三条至第六条的法定豁免，也不判断其他出境义务。"
      assumptions := ["非敏感与敏感人数均为自当年 1 月 1 日起累计向境外提供的自然数人数。",
        "2022 年办法第四条第一项的重要数据出境单独判断；第二、三项以本次向境外提供个人信息（providesPersonalInfo = true）为共同前提，仅有处理规模或 CIIO 身份不触发。旧办法原文的统计窗口自上年 1 月 1 日起，与本模型当年累计字段的窗口区别保留在专题说明中，不合并为同一口径。",
-       "2022 年办法第四条的旧门槛按十万人以上理解，仅用于对照区间，不主张现行适用。",
+       "2022 年办法第四条没有排除敏感个人信息；本模型未分别记录旧窗口的去重总人数与敏感人数重叠关系，因此旧法对照只在 sensitive = 0 的同量级情形成立，混合情形由 `triggered2022` 返回 none（不适用），不把非敏感人数当作旧法总人数。",
+       "2022 年办法第四条的旧门槛按十万人以上理解，仅用于敏感人数为零的对照区间，不主张现行适用。",
        "第三条、第四条、第五条第一至三项、第六条豁免由外部核实并优先于第七条评估与第八条标准合同或认证；第五条第四项按人数分支处理，并保留第五条首句“向境外提供个人信息”的前提（providesPersonalInfo = true）。",
-       "现行第七条 CIIO 分支须本次向境外提供个人信息或重要数据；本次未提供个人信息且无重要数据时，即使累计非敏感或者敏感人数为正也不触发第一项。第八条与第五条第四项均仅适用于关键信息基础设施运营者以外的数据处理者；CIIO 无优先例外且未触发第七条时返回 `.noObligation`，不送入标准合同或认证路径，也不借用普通处理者的人数豁免。非 CIIO 无优先例外、未触发第七条、非敏感不满十万人但本次未提供个人信息时，两路同样返回 `.noObligation`，不把无适用义务混同于第五条第四项的法定豁免。",
+       "现行第七条 CIIO 分支须本次向境外提供个人信息或重要数据；本次未提供个人信息且无重要数据时，即使累计非敏感或者敏感人数为正也不触发第一项。第八条与第五条第四项均仅适用于关键信息基础设施运营者以外的数据处理者；CIIO 无优先例外且未触发第七条时返回 `.noObligation`，不送入标准合同或认证路径，也不借用普通处理者的人数豁免。非 CIIO 无优先例外、未触发第七条、非敏感不满十万人、敏感累计为零但本次未提供个人信息时，两路同样返回 `.noObligation`；若敏感累计为正且不满一万人，本次未提供时吸收读法为 `.noObligation`、分列读法仍为标准合同或认证（参见 `ordinary_sensitive_one_without_personal_export`），不把无适用义务混同于第五条第四项的法定豁免。",
        "2023 年办法第七条 10 个工作日自标准合同生效之日起由个人信息处理者备案；2022 年办法第十二条 45 个工作日自发出书面受理通知书之日起由网信部门评估且可适当延长；2024 年规定第八条允许选择认证，本模型不赋统一认证期限。",
        "第五条第四项与第八条在敏感个人信息上未定优先顺序，两种读法并列保留且分歧不被隐去。"]
      externalFacts := ["是否关键信息基础设施运营者、是否属于已被告知或者公开发布的重要数据、本次是否向境外提供个人信息、是否属于第三至六条优先适用的免予办理例外、当年累计非敏感与敏感人数、处理的个人信息人数。"] },
@@ -595,6 +607,18 @@ theorem ordinary_zero_no_obligation :
   simp [triggered2024, article7Trigger, regime2024, regime2024Separate, ordinary,
     sensitiveAssessmentFloor, assessmentFloor, exemptCeiling]
 
+/-- 本轮说明与分支对照：`ordinary 0 1 1` 将本次提供个人信息改为假时，吸收读法因非敏感
+不足十万人且未提供返回 `.noObligation`，分列读法因敏感累计一人仍返回 `.standardContract`；
+只有敏感累计也为零时两路才同为 `.noObligation`。 -/
+theorem ordinary_sensitive_one_without_personal_export :
+    ({ ordinary 0 1 1 with providesPersonalInfo := false } : Facts).providesPersonalInfo = false ∧
+      regime2024 { ordinary 0 1 1 with providesPersonalInfo := false } = .noObligation ∧
+      regime2024Separate { ordinary 0 1 1 with providesPersonalInfo := false } = .standardContract ∧
+      regime2024 { ordinary 0 0 1 with providesPersonalInfo := false } = .noObligation ∧
+      regime2024Separate { ordinary 0 0 1 with providesPersonalInfo := false } = .noObligation := by
+  simp [article7Trigger, regime2024, regime2024Separate, ordinary,
+    sensitiveAssessmentFloor, assessmentFloor, exemptCeiling]
+
 /-- CIIO 未向境外提供个人信息或重要数据：不触发第七条第一项。 -/
 theorem ciio_without_personal_or_important_not_triggered :
     ¬ triggered2024 { ordinary 0 0 0 with ciio := true } := by
@@ -613,7 +637,8 @@ theorem ciio_important_data_triggers :
   unfold triggered2024 article7Trigger
   simp [ordinary, sensitiveAssessmentFloor, assessmentFloor]
 
-/-- 综合入口 `thresholdRule.expected` 的两条办理路径与触发行分别等于独立定义。 -/
+/-- 综合入口 `thresholdRule.expected` 的两条办理路径与触发行分别等于独立定义；旧法
+对照使用带适用域的 `triggered2022`，敏感人数为正时返回 `none`。 -/
 theorem thresholdRule_expected_eq (f : Facts) :
     thresholdRule.expected f =
       (regime2024 f, regime2024Separate f, triggered2024 f, triggered2022 f,
@@ -703,24 +728,38 @@ theorem exception_overrides_assessment :
   simp [article7Trigger, triggered2024, regime2024, regime2024Separate, ordinary,
     sensitiveAssessmentFloor, assessmentFloor]
 
-/-! ## 七、2024 年规定相对 2022 年办法的门槛位移 -/
+/-! ## 七、2024 年规定相对 2022 年办法的同量级门槛位移（限无敏感对照） -/
 
-/-- 在同一累计人数上代入两部规范，结论不同的情形恰为两段：十万人以上不满一百万人；以及
-出境人数不足十万人但持有个人信息已达一百万人。比较以本次确实向境外提供个人信息为前提；
+/-- 旧法对照的适用边界：入口结果仅在敏感人数为零时非空；敏感人数为正时返回 `none`
+（不适用），例如旧窗口非敏感九万九千九百九十九人、敏感一人时不对旧法作真假判断，
+也不把两类人数简单相加或直接拿非敏感人数代替旧法总人数。 -/
+theorem triggered2022_not_none_iff (f : Facts) :
+    triggered2022 f ≠ none ↔ f.sensitive = 0 := by
+  unfold triggered2022
+  by_cases hs : f.sensitive = 0 <;> simp [hs]
+
+/-- 审查给出的旧法混合双例：非敏感 99999、敏感 1、持有 100000 时旧法对照返回 `none`，
+不判断触发与否；敏感为零时对照入口才可用。敏感性为正的这组事实不再进入旧法通用
+真假判断。 -/
+theorem old_law_comparison_not_applicable_mixed :
+    triggered2022 (ordinary 99999 1 100000) = none ∧
+      triggered2022 (ordinary 99999 0 100000) ≠ none := by
+  constructor <;> simp [triggered2022, ordinary]
+
+/-- 在无敏感同量级对照域内代入两部规范，结论不同的情形恰为两段：十万人以上不满一百万人；
+以及出境人数不足十万人但持有个人信息已达一百万人。比较以本次确实向境外提供个人信息为前提；
 旧办法原文的统计窗口自上年 1 月 1 日起，新规定自当年 1 月 1 日起，这两个窗口不在本定理中
-合并为同一口径。 -/
+合并为同一口径；比较域由 `hs : f.sensitive = 0` 限定，混合情形的入口结果为 `none`。 -/
 theorem superseded_zone (f : Facts) (hc : f.ciio = false) (hi : f.importantData = false)
     (hp : f.providesPersonalInfo = true)
     (hs : f.sensitive = 0) (he : f.exceptionApplies = false) :
-    (triggered2022 f ∧ regime2024 f ≠ .assessment) ↔
+    (triggered2022 f = some True ∧ regime2024 f ≠ .assessment) ↔
       (exemptCeiling ≤ f.nonSensitive ∧ f.nonSensitive < assessmentFloor) ∨
         (f.nonSensitive < exemptCeiling ∧ heldFloor ≤ f.held) := by
-  have h2022 : triggered2022 f ↔
+  have h2022 : triggered2022 f = some True ↔
       (exemptCeiling ≤ f.nonSensitive ∨ heldFloor ≤ f.held) := by
-    unfold triggered2022
-    rw [hc, hi, hp, hs]
-    simp only [Bool.false_eq_true, false_or, true_and, sensitiveAssessmentFloor]
-    omega
+    simp [triggered2022, oldLawTriggerNoSensitive, hs, hc, hi, hp]
+    exact or_comm
   have h2024 : regime2024 f = .assessment ↔ assessmentFloor ≤ f.nonSensitive := by
     rw [regime2024_assessment_iff]
     unfold triggered2024 article7Trigger
@@ -755,54 +794,52 @@ theorem superseded_zone (f : Facts) (hc : f.ciio = false) (hi : f.importantData 
 或第三项的累计人数触发。 -/
 theorem old_rule_without_personal_info_not_triggered (f : Facts)
     (hi : f.importantData = false) (hp : f.providesPersonalInfo = false) :
-    ¬ triggered2022 f := by
-  unfold triggered2022
-  simp [hi, hp]
+    triggered2022 f ≠ some True := by
+  unfold triggered2022 oldLawTriggerNoSensitive
+  by_cases hs : f.sensitive = 0 <;> simp [hs, hi, hp]
 
 /-- 旧法第二项：处理一百万人信息但本次出境的是非个人数据，不凭该项触发。 -/
 theorem old_rule_held_only_not_triggered :
-    ¬ triggered2022 (ordinary 0 0 1000000) := by
-  decide
+    triggered2022 (ordinary 0 0 1000000) = some False := by
+  simp [triggered2022, oldLawTriggerNoSensitive, ordinary, heldFloor, exemptCeiling]
 
 /-- 旧法第二项：CIIO 未向境外提供个人信息且无重要数据时，不凭身份触发。 -/
 theorem old_rule_ciio_without_personal_export_not_triggered :
-    ¬ triggered2022 { ordinary 0 0 0 with ciio := true } := by
-  decide
+    triggered2022 { ordinary 0 0 0 with ciio := true } = some False := by
+  simp [triggered2022, oldLawTriggerNoSensitive, ordinary, heldFloor, exemptCeiling]
 
 /-- 旧法第二项：持有百万信息且本次确实提供个人信息时触发；CIIO 提供一人个人信息也触发。 -/
 theorem old_rule_personal_export_triggers :
-    triggered2022 { ordinary 0 0 1000000 with providesPersonalInfo := true } ∧
-      triggered2022 { ordinary 0 0 0 with ciio := true, providesPersonalInfo := true } := by
-  decide
+    triggered2022 { ordinary 0 0 1000000 with providesPersonalInfo := true } = some True ∧
+      triggered2022 { ordinary 0 0 0 with ciio := true, providesPersonalInfo := true } =
+        some True := by
+  simp [triggered2022, oldLawTriggerNoSensitive, ordinary, heldFloor, exemptCeiling]
 
 /-- 旧法第一项：重要数据出境在没有提供个人信息时单独触发，与个人信息的第二、三项分开。 -/
 theorem old_rule_important_data_without_personal_export :
-    triggered2022 { ordinary 0 0 0 with importantData := true } := by
-  decide
+    triggered2022 { ordinary 0 0 0 with importantData := true } = some True := by
+  simp [triggered2022, oldLawTriggerNoSensitive, ordinary, heldFloor, exemptCeiling]
 
-/-- 九十万人：旧法要求评估，新规降为标准合同。 -/
+/-- 九十万人：旧法要求评估，新规走标准合同或认证路径。 -/
 theorem shift_at_900k :
-    triggered2022 (ordinary 900000 0 0) ∧
+    triggered2022 (ordinary 900000 0 0) = some True ∧
       regime2024 (ordinary 900000 0 0) = .standardContract := by
   refine ⟨?_, regime_ordinary_contract 900000 0 (by decide) (by decide) (by decide)⟩
-  unfold triggered2022
-  decide
+  simp [triggered2022, oldLawTriggerNoSensitive, ordinary, heldFloor, exemptCeiling]
 
 /-- 一百万人：两部规范一致要求评估，门槛未位移。 -/
 theorem unchanged_at_million :
-    triggered2022 (ordinary 1000000 0 0) ∧
+    triggered2022 (ordinary 1000000 0 0) = some True ∧
       regime2024 (ordinary 1000000 0 0) = .assessment := by
   refine ⟨?_, regime_ordinary_assessment 1000000 0 (by decide)⟩
-  unfold triggered2022
-  decide
+  simp [triggered2022, oldLawTriggerNoSensitive, ordinary, heldFloor, exemptCeiling]
 
 /-- 持有个人信息已达一百万人、当年出境仅五万人：旧法要求评估，新规免予办理。 -/
 theorem held_million_export_small :
-    triggered2022 (ordinary 50000 0 1000000) ∧
+    triggered2022 (ordinary 50000 0 1000000) = some True ∧
       regime2024 (ordinary 50000 0 1000000) = .exempt := by
   refine ⟨?_, regime_ordinary_exempt 50000 0 (by decide) (by decide) (by decide)⟩
-  unfold triggered2022
-  decide
+  simp [triggered2022, oldLawTriggerNoSensitive, ordinary, heldFloor, exemptCeiling]
 
 /-! ## 八、跨年清零的规避窗口 -/
 
@@ -827,7 +864,8 @@ theorem single_year_monotone (a b : Nat) (h : a ≤ b)
 
 /-! ## 九、敏感个人信息的循环豁免 -/
 
-/-- 第五条第四项优先读法：非敏感累计不满十万人即整条免予办理，敏感人数不影响结论。 -/
+/-- 第五条第四项优先读法：在无优先例外且未触发第七条评估（敏感人数不满一万人）时，
+非敏感累计不满十万人即整条免予办理；敏感人数达到一万人已进入评估，不适用该吸收读法。 -/
 @[legal_model] def readingAbsorb : LegalModel (Facts → Prop) :=
   ⟨{ source := ⟨⟨.pending "cac_cross_border_flows_2024" "促进和规范数据跨境流动规定",
          "2024-03-22", ArticleId.ordinary 5, "0"⟩,
@@ -886,8 +924,9 @@ theorem sensitive_readings_disagree :
     rw [sensitive_contract_separate]
     simp
 
-/-- 分歧区间的一般刻画：非敏感累计不满十万人、本次确有提供个人信息、敏感累计在一人至
-九千九百九十九人之间时，两种读法分别给出免予办理与标准合同。 -/
+/-- 分歧区间内的一组充分条件：非敏感累计不满十万人、本次确有提供个人信息、敏感累计在
+一人至九千九百九十九人之间时，两种读法分别给出免予办理与标准合同或认证。本定理只证明
+该区间内的结果，不主张对区间外情形给出反向充要刻画。 -/
 theorem sensitive_absorption_zone (f : Facts) (hc : f.ciio = false)
     (hi : f.importantData = false) (he : f.exceptionApplies = false)
     (hp : f.providesPersonalInfo = true)
