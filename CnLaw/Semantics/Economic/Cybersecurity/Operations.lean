@@ -188,6 +188,15 @@ theorem open_scope (status : FactStatus) :
        (if f.plan = .negated ∧ f.activatedImmediately = .established then .undetermined
         else f.occurred.and (f.activatedImmediately.and (f.remedied.and f.reported)).not))⟩
 
+/-- 运营者资格确认后分查预案与事件处置缺失，未制定却称已启动时后项待核。 -/
+theorem response_status (op : FactStatus) (f : Incident) :
+    response.expected op f =
+      if op = .established then
+        (f.plan, if f.plan = .negated ∧ f.activatedImmediately = .established then .undetermined
+          else f.occurred.and (FactStatus.all [f.activatedImmediately, f.remedied, f.reported]).not)
+      else (.undetermined, .undetermined) := by
+  by_cases h : op = .established <;> simp [response, forSubject, h, FactStatus.all, FactStatus.and_established]
+
 theorem incident_gap (f : Incident) :
     (response.expected .established { f with plan := .established, occurred := .established }).2 =
       .established ↔
@@ -215,6 +224,28 @@ theorem inconsistent_activation (f : Incident) :
      let plan := (response.expected op f).1
      (logging.expected op logs, forSubject (op.and critical)
        (if plan = .negated ∧ drill = .established then .undetermined else plan.and drill))⟩
+
+/-- 日志须监测、记录两类对象，按规定留存且不少于六个月，关基预案与演练另须双重资格确认且无记录矛盾。 -/
+theorem layers_status (op critical : FactStatus) (logs : LogEvidence) (f : Incident) (drill : FactStatus) :
+    layers.expected op critical logs f drill =
+      (if op = .established then
+         FactStatus.all [logs.monitored .operation, logs.monitored .incident,
+           logs.recorded .operation, logs.recorded .incident, logs.otherwisePrescribed,
+           match logs.months with
+           | none => .undetermined
+           | some n => if n < 6 then .negated else .established]
+       else .undetermined,
+       if op = .established ∧ critical = .established then
+         if f.plan = .negated ∧ drill = .established then .undetermined else FactStatus.all [f.plan, drill]
+       else .undetermined) := by
+  have assoc (a b c : FactStatus) : (a.and b).and c = a.and (b.and c) := by
+    cases a <;> cases b <;> cases c <;> rfl
+  have kept (n : Nat) : FactStatus.ofBool (decide (6 ≤ n)) =
+      if n < 6 then .negated else .established := by
+    by_cases h : n < 6 <;> simp [FactStatus.ofBool, h, Nat.not_le.mpr, Nat.le_of_not_lt]
+  cases op <;> cases critical <;>
+    simp [layers, logging, retention, targets, response, forSubject, FactStatus.all,
+      FactStatus.and_established, assoc, kept] <;> simp [FactStatus.and]
 
 theorem cumulative (e : LogEvidence) (f : Incident) (d : FactStatus) :
     layers.expected .established .established e f d = (.established, .established) ↔
@@ -303,6 +334,33 @@ theorem special_pending (f : DataFacts) (h : f.overridingRule ≠ .negated) :
      (forSubject critical enough, forSubject critical
        (if enough = .negated ∧ f.findingsFiled.or f.improvementsFiled = .established then .undetermined
         else enough.and (f.findingsFiled.and f.improvementsFiled)))⟩
+
+/-- 关基运营者自评或委托任一路有次数即可，合核还须两项报送，零次却报送时合核待核。 -/
+theorem annual_status (critical : FactStatus) (f : AnnualFacts) :
+    annual.expected critical f =
+      let count : Option Nat → FactStatus
+        | none => .undetermined
+        | some 0 => .negated
+        | some (_ + 1) => .established
+      let assessed := (count f.own).or (count f.commissioned)
+      if critical = .established then
+        (assessed, if assessed = .negated ∧
+            (f.findingsFiled = .established ∨ f.improvementsFiled = .established) then .undetermined
+          else FactStatus.all [assessed, f.findingsFiled, f.improvementsFiled])
+      else (.undetermined, .undetermined) := by
+  have count_eq (n : Option Nat) :
+      (match n with
+       | none => FactStatus.undetermined
+       | some k => FactStatus.ofBool (decide (1 ≤ k))) =
+      (match n with
+       | none => FactStatus.undetermined
+       | some 0 => .negated
+       | some (_ + 1) => .established) := by
+    cases n with
+    | none => rfl
+    | some k => cases k <;> rfl
+  by_cases h : critical = .established <;>
+    simp [annual, forSubject, h, count_eq, FactStatus.or_eq_established_iff, FactStatus.all, FactStatus.and_established]
 
 theorem annual_count (f : AnnualFacts) (a b : Nat) :
     (annual.expected .established { f with own := some a, commissioned := some b }).1 =

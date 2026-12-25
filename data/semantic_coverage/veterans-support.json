@@ -31,9 +31,27 @@
   },
   {
     "law_id": "cn_06_026",
+    "article": "15",
+    "module": "CnLaw.Semantics.Social.VeteransProtection.Support",
+    "theorem": "CnLaw.Semantics.VeteransProtection.Support.card_pending_status"
+  },
+  {
+    "law_id": "cn_06_026",
     "article": "16",
     "module": "CnLaw.Semantics.Social.VeteransProtection.Support",
     "theorem": "CnLaw.Semantics.VeteransProtection.Support.files_iff"
+  },
+  {
+    "law_id": "cn_06_026",
+    "article": "16",
+    "module": "CnLaw.Semantics.Social.VeteransProtection.Support",
+    "theorem": "CnLaw.Semantics.VeteransProtection.Support.file_handling_status"
+  },
+  {
+    "law_id": "cn_06_026",
+    "article": "16",
+    "module": "CnLaw.Semantics.Social.VeteransProtection.Support",
+    "theorem": "CnLaw.Semantics.VeteransProtection.Support.file_transfer_status"
   },
   {
     "law_id": "cn_06_026",
@@ -106,6 +124,12 @@
     "article": "79",
     "module": "CnLaw.Semantics.Social.VeteransProtection.Support",
     "theorem": "CnLaw.Semantics.VeteransProtection.Support.treatment_iff"
+  },
+  {
+    "law_id": "cn_06_026",
+    "article": "79",
+    "module": "CnLaw.Semantics.Social.VeteransProtection.Support",
+    "theorem": "CnLaw.Semantics.VeteransProtection.Support.treatment_status"
   },
   {
     "law_id": "cn_06_026",

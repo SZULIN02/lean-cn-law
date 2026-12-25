@@ -63,13 +63,31 @@
     "law_id": "cn_05_026",
     "article": "61",
     "module": "CnLaw.Semantics.Economic.TollRoad.Operation",
+    "theorem": "CnLaw.Semantics.TollRoad.filing_status"
+  },
+  {
+    "law_id": "cn_05_026",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.TollRoad.Operation",
     "theorem": "CnLaw.Semantics.TollRoad.filing_without_approval"
+  },
+  {
+    "law_id": "cn_05_026",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.TollRoad.Operation",
+    "theorem": "CnLaw.Semantics.TollRoad.filing_and_oldApproval_status"
   },
   {
     "law_id": "cn_05_026",
     "article": "64",
     "module": "CnLaw.Semantics.Economic.TollRoad.Operation",
     "theorem": "CnLaw.Semantics.TollRoad.station_paths"
+  },
+  {
+    "law_id": "cn_05_026",
+    "article": "64",
+    "module": "CnLaw.Semantics.Economic.TollRoad.Operation",
+    "theorem": "CnLaw.Semantics.TollRoad.station_status"
   },
   {
     "law_id": "cn_05_026",
@@ -88,5 +106,11 @@
     "article": "65",
     "module": "CnLaw.Semantics.Economic.TollRoad.Operation",
     "theorem": "CnLaw.Semantics.TollRoad.stop_with_unknown_contract"
+  },
+  {
+    "law_id": "cn_05_026",
+    "article": "65",
+    "module": "CnLaw.Semantics.Economic.TollRoad.Operation",
+    "theorem": "CnLaw.Semantics.TollRoad.stop_and_recovery_status"
   }
 ]

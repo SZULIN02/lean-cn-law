@@ -155,6 +155,18 @@ theorem bail_scope_unresolved (o : OrgType) (s : FactStatus) (f : BailFacts)
      let one := securities.expected.foldr (fun k r => (order k).or r) .negated
      scopedFact decided (one.and ((order .surety).and (order .deposit)).not)⟩
 
+/-- 已决定取保时只责令一种保证方式才合规，两项同为是或同为否均不合规，有待核项则待核。 -/
+theorem securityOrder_status (decided : FactStatus) (order : Security → FactStatus) :
+    securityOrder.expected decided order =
+      if decided = .established then
+        match order .surety, order .deposit with
+        | .undetermined, _ | _, .undetermined => .undetermined
+        | .established, .negated | .negated, .established => .established
+        | _, _ => .negated
+      else .undetermined := by
+  simp only [securityOrder, securities, List.foldr, scopedFact]
+  cases decided <;> cases order .surety <;> cases order .deposit <;> rfl
+
 theorem bail_single_security (f : Security → FactStatus) :
     securityOrder.expected .established f = .established ↔
       (f .surety = .established ∧ f .deposit = .negated) ∨
@@ -398,6 +410,16 @@ theorem bail_response_screen (s a b p : FactStatus) :
      scopeNote := "仅核本款许可，不作逮捕决定。"
      externalFacts := ["主体身份、两款违规、逮捕需要。"] },
    fun subject general special need => scopedFact subject ((general.or special).and need)⟩
+
+/-- 被取保人须违反至少一类规定且需要逮捕才可先行拘留，无需逮捕或两类均未违反即排除。 -/
+theorem priorDetention_status (subject general special need : FactStatus) :
+    priorDetention.expected subject general special need =
+      if subject = .established then
+        if need = .negated ∨ (general = .negated ∧ special = .negated) then .negated
+        else if need = .established ∧ (general = .established ∨ special = .established)
+        then .established else .undetermined
+      else .undetermined := by
+  cases subject <;> cases general <;> cases special <;> cases need <;> decide
 
 theorem bail_detention_without_deposit (b : FactStatus) :
     (forfeiture.expected .established .established b .negated).1 = .negated ∧

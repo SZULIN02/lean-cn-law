@@ -8,6 +8,7 @@
 
 | 条款 | 改变结论的事实 | 定理 |
 | --- | --- | --- |
+| 109.1 | `marketDisclosure` 实时公布即时行情、逐交易日制作行情表、公布该表须同时满足。即使三项齐备，第三人发布即时行情仍须另核许可。本项假定交易所及事项已确认。 | `exchange_marketDisclosure_criteria`、`exchange_redistribution_permission` |
 | 109(2) | 已发布即时行情，交易所许可待核时，违反禁令与否待核。查明未经许可才命中。 | `exchange_quote_breach_status` |
 | 110(1) | 上市公司滥用停牌且由此损害投资者合法权益，才命中所查禁令。仅申请停牌不足以认定滥用。 | `issuer_suspension_abuse_status` |
 | 110(2) | 交易所决定停牌，须核上市交易股票及业务规则依据。公司申请不代替交易所决定。 | `exchange_suspension_power_status` |

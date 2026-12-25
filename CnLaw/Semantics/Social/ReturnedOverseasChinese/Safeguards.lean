@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
@@ -23,7 +24,7 @@ private theorem either (a b : FactStatus) :
 
 /-- 国籍与国外定居在回国前核对，避免要求同时在两地定居。 -/
 @[legal_model] def returned : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_06_003", "2009-08-27", 2, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_06_003", "2009-08-27", .ordinary 2, "1"⟩,
         "归侨是指回国定居的华侨。华侨是指定居在国外的中国公民。"⟩
      methods := [.literal]
      conclusion := "回国定居之前须具有华侨身份，短期回国不能代替定居。"
@@ -43,7 +44,7 @@ theorem returned_iff (c a h : FactStatus) :
   deriving DecidableEq
 
 @[legal_model] def kin : LegalModel (List Kin) :=
-  ⟨{ source := returned.reading.source.atPosition 2 "3"
+  ⟨{ source := returned.reading.source.atPosition (.ordinary 2) "3"
         "本法所称侨眷包括：华侨、归侨的配偶，父母，子女及其配偶，兄弟姐妹，祖父母、外祖父母，孙子女、外孙子女，以及同华侨、归侨有长期扶养关系的其他亲属。"
      methods := [.literal]
      conclusion := "其配偶承接子女，长期扶养仅限制其他亲属。"
@@ -60,7 +61,7 @@ theorem returned_iff (c a h : FactStatus) :
 /-- 对每条主张的关系单独核实，不能把甲的扶养与乙的亲属关系合并。 -/
 @[legal_model] def family :
     LegalModel (FactStatus → FactStatus → Kin → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := returned.reading.source.atPosition 2 "2" "侨眷是指华侨、归侨在国内的眷属。"
+  ⟨{ source := returned.reading.source.atPosition (.ordinary 2) "2" "侨眷是指华侨、归侨在国内的眷属。"
      supporting := [⟨kin.reading.source, .relatedProvision, "第3款细化眷属关系。"⟩]
      methods := [.literal, .systematic]
      conclusion := "国内眷属须有对应的华侨或归侨，其他亲属还须具有长期扶养关系。"
@@ -87,7 +88,7 @@ theorem support_boundary (s : FactStatus) :
   deriving DecidableEq
 
 @[legal_model] def congresses : LegalModel (List Congress) :=
-  ⟨{ source := returned.reading.source.atPosition 6 "1"
+  ⟨{ source := returned.reading.source.atPosition (.ordinary 6) "1"
         "全国人民代表大会和归侨人数较多地区的地方人民代表大会应当有适当名额的归侨代表。"
      methods := [.literal]
      conclusion := "地区人数限定只修饰地方人大，名额专指归侨代表。"
@@ -119,7 +120,7 @@ theorem quota_scope (many : FactStatus) :
   familyStatus : FactStatus
 
 @[legal_model] def protectedPerson : LegalModel (Person → FactStatus) :=
-  ⟨{ source := returned.reading.source.atPosition 7 "1" "归侨、侨眷有权依法申请成立社会团体"
+  ⟨{ source := returned.reading.source.atPosition (.ordinary 7) "1" "归侨、侨眷有权依法申请成立社会团体"
      supporting := [⟨returned.reading.source, .relatedProvision, "归侨定义。"⟩,
        ⟨family.reading.source, .relatedProvision, "侨眷定义。"⟩]
      methods := [.literal, .systematic]
@@ -141,7 +142,7 @@ private theorem scope_iff (p : Person) (x : FactStatus) :
   split <;> simp_all
 
 @[legal_model] def groups : LegalModel (List OrgType) :=
-  ⟨{ source := returned.reading.source.atPosition 7 "2"
+  ⟨{ source := returned.reading.source.atPosition (.ordinary 7) "2"
         "归侨、侨眷依法成立的社会团体的财产受法律保护，任何组织或者个人不得侵犯。"
      methods := [.literal]
      conclusion := "团体须已依法成立，保护对象为该团体财产。"
@@ -173,7 +174,7 @@ example : association.expected ⟨.negated, .established⟩ .established .undete
 /-- 第11条的支持义务覆盖一般产业。高新技术企业另标为重点。 -/
 @[legal_model] def investment : LegalModel (Person → FactStatus → FactStatus → FactStatus →
     FactStatus × FactStatus) :=
-  ⟨{ source := returned.reading.source.atPosition 11 "1"
+  ⟨{ source := returned.reading.source.atPosition (.ordinary 11) "1"
         "国家鼓励和引导归侨、侨眷依法投资兴办产业，特别是兴办高新技术企业，各级人民政府应当给予支持，其合法权益受法律保护。"
      methods := [.literal]
      conclusion := "各级人民政府的支持义务不以高新技术为必要条件，特别强调的对象须另具该性质。"
@@ -182,13 +183,24 @@ example : association.expected ⟨.negated, .established⟩ .established .undete
    fun p industry lawful highTech =>
      (withinScope p (industry.and lawful), withinScope p ((industry.and lawful).and highTech))⟩
 
+/-- 归侨或侨眷依法兴办产业即获支持，高新技术性质只影响特别鼓励范围。 -/
+theorem investment_status (p : Person) (industry lawful highTech : FactStatus) :
+    investment.expected p industry lawful highTech =
+      if protectedPerson.expected p = .established then
+        (FactStatus.all [industry, lawful], FactStatus.all [industry, lawful, highTech])
+      else (.undetermined, .undetermined) := by
+  simp only [investment, withinScope, FactStatus.all, FactStatus.and_established]
+  split
+  · cases industry <;> cases lawful <;> cases highTech <;> rfl
+  · rfl
+
 theorem ordinary_industry (p : Person) (i l : FactStatus) (h : protectedPerson.expected p = .established) :
     investment.expected p i l .negated = (i.and l, .negated) := by
   cases e : i.and l <;> simp only [investment, withinScope, h, ite_true, e] <;> rfl
 
 @[legal_model] def governments : LegalModel (List OrgRef) :=
   ⟨{ investment.reading with
-     source := investment.reading.source.atPosition 11 "1" "各级人民政府应当给予支持"
+     source := investment.reading.source.atPosition (.ordinary 11) "1" "各级人民政府应当给予支持"
      conclusion := "各级人民政府涵盖中央人民政府和地方各级人民政府。"
      scopeNote := "只列支持主体，不指定个案承办机关。" },
    [.organization OrganizationAuthority.stateCouncilOrgId,
@@ -207,7 +219,7 @@ theorem ordinary_industry (p : Person) (i l : FactStatus) (h : protectedPerson.e
   deriving DecidableEq
 
 @[legal_model] def measures : LegalModel (List Measure) :=
-  ⟨{ source := returned.reading.source.atPosition 13 "2"
+  ⟨{ source := returned.reading.source.atPosition (.ordinary 13) "2"
         "依法征收、征用、拆迁归侨、侨眷私有房屋的，建设单位应当按照国家有关规定给予合理补偿和妥善安置。"
      methods := [.literal]
      conclusion := "依法实施任一措施，建设单位须依国家有关规定兼顾合理补偿与妥善安置。"
@@ -222,11 +234,23 @@ theorem ordinary_industry (p : Person) (i l : FactStatus) (h : protectedPerson.e
 
 /-- 第1款明确国内要件，第2款单独保留原文明示的私有房屋要件。 -/
 @[legal_model] def ownership : LegalModel (Person → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := returned.reading.source.atPosition 13 "1" "国家依法保护归侨、侨眷在国内私有房屋的所有权。"
+  ⟨{ source := returned.reading.source.atPosition (.ordinary 13) "1" "国家依法保护归侨、侨眷在国内私有房屋的所有权。"
      methods := [.literal]
      conclusion := "核对本人私有房屋及国内地点。"
      scopeNote := "不裁判权属争议。" },
    fun p privateHouse domestic => withinScope p (privateHouse.and domestic)⟩
+
+/-- 归侨侨眷身份核实后，国内地点与房屋私有性质共同决定保护范围。 -/
+theorem ownership_status (p : Person) (privateHouse domestic : FactStatus) :
+    ownership.expected p privateHouse domestic =
+      if protectedPerson.expected p ≠ .established then .undetermined
+      else if privateHouse = .negated ∨ domestic = .negated then .negated
+      else if privateHouse = .established then domestic else .undetermined := by
+  simp only [ownership, withinScope]
+  by_cases h : protectedPerson.expected p = .established
+  · simp only [h, ↓reduceIte, ne_eq, not_true_eq_false]
+    cases privateHouse <;> cases domestic <;> rfl
+  · simp [h]
 
 /-- 同一行为的合法措施与非法侵占认定同时为真时，两条路径都留待复核。 -/
 @[legal_model] structure Housing where
@@ -252,7 +276,7 @@ theorem ordinary_industry (p : Person) (i l : FactStatus) (h : protectedPerson.e
        (duty, duty.and (paid.and housed))⟩
 
 @[legal_model] def restitution : LegalModel (Person → Housing → FactStatus × FactStatus) :=
-  ⟨{ source := returned.reading.source.atPosition 27 "1"
+  ⟨{ source := returned.reading.source.atPosition (.ordinary 27) "1"
         "违反本法第十三条规定，非法侵占归侨、侨眷在国内私有房屋的，有关主管部门应当责令退还；造成损失的，依法承担赔偿责任。"
      supporting := [⟨ownership.reading.source, .relatedProvision, "核对所保护的国内私有房屋。"⟩,
        ⟨measures.reading.source, .relatedProvision, "区分对同一行为的相反认定。"⟩]
@@ -266,6 +290,24 @@ theorem ordinary_industry (p : Person) (i l : FactStatus) (h : protectedPerson.e
      else
        let order := withinScope p ((ownership.expected p x.privateHouse x.domestic).and x.illegalOccupation)
        (order, order.and x.causedLoss)⟩
+
+/-- 合法措施与非法侵占认定冲突时两项待核，否则主管部门责令退还看身份、房屋和侵占，赔偿还须有损失。 -/
+theorem restitution_status (p : Person) (x : Housing) :
+    restitution.expected p x =
+      if lawfulMeasure x = .established ∧ x.illegalOccupation = .established then
+        (.undetermined, .undetermined)
+      else
+        let order := if protectedPerson.expected p = .established then
+            FactStatus.all [x.privateHouse, x.domestic, x.illegalOccupation]
+          else .undetermined
+        (order, x.causedLoss.and order) := by
+  have swap (a b : FactStatus) : a.and b = b.and a := by cases a <;> cases b <;> rfl
+  have assoc (a b c : FactStatus) : (a.and b).and c = a.and (b.and c) := by
+    cases a <;> cases b <;> cases c <;> rfl
+  simp only [restitution, ownership, withinScope, FactStatus.all, FactStatus.and_established]
+  split
+  · rfl
+  · split <;> simp only [assoc, swap x.causedLoss]
 
 theorem relocation_iff (p : Person) (x : Housing) (paid housed : FactStatus) :
     (relocation.expected p x paid housed).2 = .established ↔
@@ -297,9 +339,9 @@ example : relocation.expected ⟨.established, .negated⟩
 /-- 只取实施办法第18条的延迟支付情形，不能从未延迟推出不存在其他侵害。 -/
 @[legal_model] def remittance : LegalModel (Person → FactStatus → FactStatus →
     FactStatus × FactStatus) :=
-  ⟨{ source := returned.reading.source.atPosition 15 "1" "国家保护归侨、侨眷的侨汇收入。"
+  ⟨{ source := returned.reading.source.atPosition (.ordinary 15) "1" "国家保护归侨、侨眷的侨汇收入。"
      supporting := [⟨⟨⟨.pending "state_council_410" "中华人民共和国归侨侨眷权益保护法实施办法",
-       "2004-07-01", 18, "1"⟩,
+       "2004-07-01", .ordinary 18, "1"⟩,
        "侨汇是归侨、侨眷的合法收入，其所有权受法律保护，任何组织或者个人不得侵占、延迟支付、强行借贷或者非法冻结、没收。"⟩,
        .companionNorm, "仅据此进一步检验延迟支付禁令。"⟩]
      methods := [.literal, .systematic]
@@ -315,7 +357,7 @@ theorem delay_iff (p : Person) (income delayed : FactStatus) :
 
 /-- 第18条第1款只触发限期办理义务，不推定许可或统一天数。 -/
 @[legal_model] def processing : LegalModel (Person → FactStatus → FactStatus) :=
-  ⟨{ source := returned.reading.source.atPosition 18 "1"
+  ⟨{ source := returned.reading.source.atPosition (.ordinary 18) "1"
         "归侨、侨眷申请出境，有关主管部门应当在规定期限内办理手续。"
      methods := [.literal]
      conclusion := "申请即触发有关主管部门在规定期限内办理的义务。"
@@ -327,7 +369,7 @@ theorem delay_iff (p : Person) (income delayed : FactStatus) :
   deriving DecidableEq
 
 @[legal_model] def reasons : LegalModel (List Reason) :=
-  ⟨{ source := returned.reading.source.atPosition 18 "2"
+  ⟨{ source := returned.reading.source.atPosition (.ordinary 18) "2"
         "归侨、侨眷确因境外直系亲属病危、死亡或者限期处理境外财产等特殊情况急需出境的，有关主管部门应当根据申请人提供的有效证明优先办理手续。"
      methods := [.literal]
      conclusion := "病危和死亡均指境外直系亲属，财产项有期限限定。"
@@ -382,13 +424,21 @@ theorem priority_iff (p : Person) (x : ExitRequest) :
     LegalModel (FactStatus → FactStatus → FactStatus × FactStatus) :=
   ⟨{ source := reasons.reading.source
      supporting := [⟨⟨⟨.pending "state_council_410" "中华人民共和国归侨侨眷权益保护法实施办法",
-        "2004-07-01", 21, "2"⟩,
+        "2004-07-01", .ordinary 21, "2"⟩,
         "归侨、侨眷因境外直系亲属病危、死亡或者处理境外财产等特殊情况急需出境的，有关主管部门应当根据申请人提供的有效证明优先办理。"⟩,
         .companionNorm, "实施办法的财产项未写限期。"⟩]
      methods := [.literal, .systematic]
      conclusion := "分别核对法律和实施办法的财产项字面范围。"
      scopeNote := "两者都有等特殊情况，不据列举差别认定规范冲突。" },
    fun handling limit => (handling.and limit, handling)⟩
+
+/-- 归侨侨眷处理境外财产时，限期只影响法律明列的财产事由。 -/
+theorem property_comparison_status (handling limit : FactStatus) :
+    propertyComparison.expected handling limit =
+      (if handling = .established then limit
+       else if handling = .negated ∨ limit = .negated then .negated else .undetermined,
+       handling) := by
+  cases handling <;> cases limit <;> rfl
 
 theorem property_boundary (other proof : FactStatus) :
     let p : Person := ⟨.negated, .established⟩
@@ -403,9 +453,9 @@ theorem property_boundary (other proof : FactStatus) :
 /-- 出境探亲权与本条第2款职工待遇分别输出。 -/
 @[legal_model] def visit : LegalModel (Person → FactStatus → FactStatus → FactStatus →
     FactStatus × FactStatus) :=
-  ⟨{ source := returned.reading.source.atPosition 19 "2"
+  ⟨{ source := returned.reading.source.atPosition (.ordinary 19) "2"
         "归侨、侨眷职工按照国家有关规定享受出境探亲的待遇。"
-     supporting := [⟨returned.reading.source.atPosition 19 "1"
+     supporting := [⟨returned.reading.source.atPosition (.ordinary 19) "1"
         "国家保障归侨、侨眷出境探亲的权利。", .relatedProvision, "第1款不以职工身份为限。"⟩]
      methods := [.literal, .systematic]
      conclusion := "出境探亲权与职工依规定享受待遇的条件不同。"
@@ -423,7 +473,7 @@ theorem visit_benefits_iff (p : Person) (v w e : FactStatus) :
 @[legal_model] def departureFee : LegalModel (Person → FactStatus → FactStatus → FactStatus →
     FactStatus) :=
   ⟨{ source := ⟨⟨.pending "state_council_410" "中华人民共和国归侨侨眷权益保护法实施办法",
-        "2004-07-01", 23, "3"⟩,
+        "2004-07-01", .ordinary 23, "3"⟩,
         "不符合国家规定退休条件的归侨、侨眷职工获准出境定居的，按照国家有关规定办理辞职、解聘、终止劳动关系手续，按照国家有关规定享受一次性离职费及相关待遇"⟩
      methods := [.literal]
      conclusion := "职工未达退休条件且获准出境定居时，适用依规定办理离职并享受一次性离职费的规定。"
@@ -440,7 +490,7 @@ theorem fee_iff (p : Person) (w q a : FactStatus) :
 /-- 实施办法第24条第1款仅检查因申请出境停发工资这一种行为。 -/
 @[legal_model] def wageStop : LegalModel (Person → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := ⟨⟨.pending "state_council_410" "中华人民共和国归侨侨眷权益保护法实施办法",
-        "2004-07-01", 24, "1"⟩,
+        "2004-07-01", .ordinary 24, "1"⟩,
         "归侨、侨眷在获得前往国家(地区)的入境签证前，所在工作单位或者学校不得因其申请出境而对其免职、辞退、解除劳动关系、停发工资或者责令退学"⟩
      methods := [.literal]
      conclusion := "取得目的地入境签证前，所在单位或学校因申请出境而停薪落入禁令。"
@@ -471,19 +521,329 @@ example :
      remittance.reading.source, processing.reading.source, reasons.reading.source,
      visit.reading.supporting[0].source, visit.reading.source, restitution.reading.source].map
       (fun s => (s.provision.article, s.provision.paragraph)) =
-    [(2,"1"), (2,"2"), (2,"3"), (6,"1"), (7,"1"), (7,"2"), (11,"1"), (11,"1"),
-     (13,"1"), (13,"2"), (15,"1"), (18,"1"), (18,"2"), (19,"1"), (19,"2"), (27,"1")] := by rfl
+    [(.ordinary 2,"1"), (.ordinary 2,"2"), (.ordinary 2,"3"), (.ordinary 6,"1"),
+     (.ordinary 7,"1"), (.ordinary 7,"2"), (.ordinary 11,"1"), (.ordinary 11,"1"),
+     (.ordinary 13,"1"), (.ordinary 13,"2"), (.ordinary 15,"1"), (.ordinary 18,"1"),
+     (.ordinary 18,"2"), (.ordinary 19,"1"), (.ordinary 19,"2"), (.ordinary 27,"1")] := by rfl
 
 example :
     [remittance.reading.supporting[0].source, propertyComparison.reading.supporting[0].source,
      departureFee.reading.source, wageStop.reading.source].map
       (fun s => (s.provision.article, s.provision.paragraph)) =
-    [(18,"1"), (21,"2"), (23,"3"), (24,"1")] := by rfl
+    [(.ordinary 18,"1"), (.ordinary 21,"2"), (.ordinary 23,"3"), (.ordinary 24,"1")] := by rfl
 
 example :
     congressRefs.referent .national = some (.organization OrganizationAuthority.npcOrgId) ∧
     congressRefs.referent .local = some (.organizationType Constitution.LocalOrgans.localCongressType) ∧
     groupRefs.referent Constitution.IndependentPowers.socialGroupType =
       some (.organizationType Constitution.IndependentPowers.socialGroupType) := by decide
+
+/-! ## 逐条机器核验投影（第2、6、7、11、13、15、18、19、27条） -/
+
+@[legal_model, legal_non_action] inductive SafeguardsNormClause where
+  | art2p1ReturnedDef
+  | art2p2FamilyDef
+  | art2p3FamilyScope
+  | art6p1NpcLocalQuota
+  | art7p1AssociationRight
+  | art7p2AssociationProperty
+  | art7p2NoPropertyInfringement
+  | art11p1StateEncouragement
+  | art11p1GovSupport
+  | art11p1LawfulRightsProtected
+  | art13p1PrivateHousingOwnership
+  | art13p2RelocationCompResettlement
+  | art15p1RemittanceProtection
+  | art18p1ExitProcessingDeadline
+  | art18p2ExitPriorityProcessing
+  | art19p1FamilyVisitRight
+  | art19p2WorkerVisitBenefits
+  | art27p1HousingIllegalOccupationLiability
+  deriving DecidableEq, Repr
+
+@[legal_model] def art2p1DefModel : LegalModel (List SafeguardsNormClause) :=
+  returned.reading.source.literalModel
+    "归侨是指回国定居的华侨，华侨是指定居在国外的中国公民。"
+    "仅核对第2条第1款定义。"
+    [.art2p1ReturnedDef]
+
+@[legal_model] def art2p1DefMapping : LegalModel.EnumerationMapping art2p1DefModel :=
+  art2p1DefModel.mapSingleExplicit
+    "归侨是指回国定居的华侨。华侨是指定居在国外的中国公民"
+    [.art2p1ReturnedDef]
+
+@[norm_projection] def art2p1DefProjection : LegalModel.EnumerationProjection art2p1DefModel :=
+  art2p1DefMapping.statement .composition "归侨、华侨"
+    (decode := art2p1DefMapping.decodeExact
+      "归侨是指回国定居的华侨；华侨是指定居在国外的中国公民"
+      "归侨是指回国定居的华侨。华侨是指定居在国外的中国公民")
+
+@[legal_model] def art2p2DefModel : LegalModel (List SafeguardsNormClause) :=
+  family.reading.source.literalModel
+    "侨眷是指华侨、归侨在国内的眷属。"
+    "仅核对第2条第2款定义。"
+    [.art2p2FamilyDef]
+
+@[legal_model] def art2p2DefMapping : LegalModel.EnumerationMapping art2p2DefModel :=
+  art2p2DefModel.mapSingleExplicit
+    "侨眷是指华侨、归侨在国内的眷属"
+    [.art2p2FamilyDef]
+
+@[norm_projection] def art2p2DefProjection : LegalModel.EnumerationProjection art2p2DefModel :=
+  art2p2DefMapping.statement .composition "侨眷"
+
+@[legal_model] def art2p3ScopeModel : LegalModel (List SafeguardsNormClause) :=
+  kin.reading.source.literalModel
+    "本法所称侨眷包括配偶、父母、子女及其配偶、兄弟姐妹、祖父母外祖父母、孙子女外孙子女及有长期扶养关系的其他亲属。"
+    "仅核对第2条第3款侨眷范围。"
+    [.art2p3FamilyScope]
+
+@[legal_model] def art2p3ScopeMapping : LegalModel.EnumerationMapping art2p3ScopeModel :=
+  art2p3ScopeModel.mapSingleExplicit
+    "本法所称侨眷包括：华侨、归侨的配偶，父母，子女及其配偶，兄弟姐妹，祖父母、外祖父母，孙子女、外孙子女，以及同华侨、归侨有长期扶养关系的其他亲属"
+    [.art2p3FamilyScope]
+
+@[norm_projection] def art2p3ScopeProjection : LegalModel.EnumerationProjection art2p3ScopeModel :=
+  art2p3ScopeMapping.statement .composition "侨眷"
+    (decode := art2p3ScopeMapping.decodeExact
+      "包括华侨、归侨的配偶，父母，子女及其配偶，兄弟姐妹，祖父母、外祖父母，孙子女、外孙子女，以及同华侨、归侨有长期扶养关系的其他亲属"
+      "本法所称侨眷包括：华侨、归侨的配偶，父母，子女及其配偶，兄弟姐妹，祖父母、外祖父母，孙子女、外孙子女，以及同华侨、归侨有长期扶养关系的其他亲属")
+
+@[legal_model] def art6p1QuotaModel : LegalModel (List SafeguardsNormClause) :=
+  congresses.reading.source.literalModel
+    "全国人民代表大会和归侨人数较多地区的地方人民代表大会应当有适当名额的归侨代表。"
+    "仅核对第6条第1款归侨代表名额义务。"
+    [.art6p1NpcLocalQuota]
+
+@[legal_model] def art6p1QuotaMapping : LegalModel.EnumerationMapping art6p1QuotaModel :=
+  art6p1QuotaModel.mapSingleExplicit
+    "全国人民代表大会和归侨人数较多地区的地方人民代表大会应当有适当名额的归侨代表"
+    [.art6p1NpcLocalQuota]
+
+@[norm_projection] def art6p1QuotaProjection : LegalModel.EnumerationProjection art6p1QuotaModel :=
+  art6p1QuotaMapping.statement .duty "全国人民代表大会和归侨人数较多地区的地方人民代表大会"
+    (decode := art6p1QuotaMapping.decodeWrapped "全国人民代表大会和归侨人数较多地区的地方人民代表大会")
+
+@[legal_model] def art7p1AssocModel : LegalModel (List SafeguardsNormClause) :=
+  (returned.reading.source.atPosition (.ordinary 7) "1"
+    "归侨、侨眷有权依法申请成立社会团体，进行适合归侨、侨眷需要的合法的社会活动。").literalModel
+    "归侨、侨眷有权依法申请成立社会团体并开展合法社会活动。"
+    "仅核对第7条第1款结社与社会活动权利。"
+    [.art7p1AssociationRight]
+
+@[legal_model] def art7p1AssocMapping : LegalModel.EnumerationMapping art7p1AssocModel :=
+  art7p1AssocModel.mapSingleExplicit
+    "归侨、侨眷有权依法申请成立社会团体，进行适合归侨、侨眷需要的合法的社会活动"
+    [.art7p1AssociationRight]
+
+@[norm_projection] def art7p1AssocProjection : LegalModel.EnumerationProjection art7p1AssocModel :=
+  art7p1AssocMapping.statement .right "归侨、侨眷"
+    (decode := art7p1AssocMapping.decodeWrapped "归侨、侨眷")
+
+@[legal_model] def art7p2PropModel : LegalModel (List SafeguardsNormClause) :=
+  groups.reading.source.literalModel
+    "归侨、侨眷依法成立的社会团体的财产受法律保护。"
+    "仅核对第7条第2款前句财产受保护权利。"
+    [.art7p2AssociationProperty]
+
+@[legal_model] def art7p2PropMapping : LegalModel.EnumerationMapping art7p2PropModel :=
+  art7p2PropModel.mapSingleExplicit
+    "归侨、侨眷依法成立的社会团体的财产受法律保护"
+    [.art7p2AssociationProperty]
+
+@[norm_projection] def art7p2PropProjection : LegalModel.EnumerationProjection art7p2PropModel :=
+  art7p2PropMapping.statement .right "归侨、侨眷依法成立的社会团体"
+    (decode := art7p2PropMapping.decodeWrapped "归侨、侨眷依法成立的社会团体的")
+
+@[legal_model] def art7p2NoInfringeModel : LegalModel (List SafeguardsNormClause) :=
+  (returned.reading.source.atPosition (.ordinary 7) "2"
+    "任何组织或者个人不得侵犯。").literalModel
+    "任何组织或者个人不得侵犯归侨、侨眷依法成立的社会团体的财产。"
+    "仅核对第7条第2款后句不得侵犯禁令。"
+    [.art7p2NoPropertyInfringement]
+
+@[legal_model] def art7p2NoInfringeMapping : LegalModel.EnumerationMapping art7p2NoInfringeModel :=
+  art7p2NoInfringeModel.mapSingleExplicit
+    "任何组织或者个人不得侵犯"
+    [.art7p2NoPropertyInfringement]
+
+@[norm_projection] def art7p2NoInfringeProjection :
+    LegalModel.EnumerationProjection art7p2NoInfringeModel :=
+  art7p2NoInfringeMapping.statement .prohibition "任何组织或者个人"
+    (decode := art7p2NoInfringeMapping.decodeExact
+      "不得侵犯归侨、侨眷依法成立的社会团体的财产"
+      "任何组织或者个人不得侵犯")
+
+@[legal_model] def art11p1EncourageModel : LegalModel (List SafeguardsNormClause) :=
+  investment.reading.source.literalModel
+    "国家鼓励和引导归侨、侨眷依法投资兴办产业，特别是兴办高新技术企业。"
+    "仅核对第11条第1款前句国家鼓励和引导义务。"
+    [.art11p1StateEncouragement]
+
+@[legal_model] def art11p1EncourageMapping : LegalModel.EnumerationMapping art11p1EncourageModel :=
+  art11p1EncourageModel.mapSingleExplicit
+    "国家鼓励和引导归侨、侨眷依法投资兴办产业，特别是兴办高新技术企业"
+    [.art11p1StateEncouragement]
+
+@[norm_projection] def art11p1EncourageProjection :
+    LegalModel.EnumerationProjection art11p1EncourageModel :=
+  art11p1EncourageMapping.statement .duty "国家"
+    (decode := art11p1EncourageMapping.decodeWrapped "国家")
+
+@[legal_model] def art11p1SupportModel : LegalModel (List SafeguardsNormClause) :=
+  (returned.reading.source.atPosition (.ordinary 11) "1"
+    "各级人民政府应当给予支持，其合法权益受法律保护。").literalModel
+    "各级人民政府应当对归侨、侨眷依法投资兴办产业给予支持。"
+    "仅核对第11条第1款中句各级人民政府支持义务；末句“其合法权益受法律保护”上游结构化字段未单列，另作原文字符映射。"
+    [.art11p1GovSupport]
+
+@[legal_model] def art11p1SupportMapping : LegalModel.EnumerationMapping art11p1SupportModel :=
+  art11p1SupportModel.mapSingleExplicit
+    "各级人民政府应当给予支持"
+    [.art11p1GovSupport]
+
+@[norm_projection] def art11p1SupportProjection :
+    LegalModel.EnumerationProjection art11p1SupportModel :=
+  art11p1SupportMapping.statement .duty "各级人民政府"
+    (decode := art11p1SupportMapping.decodeWrapped "各级人民政府")
+
+/-- 第11条第1款末句“其合法权益受法律保护”在上游 N 结构化字段中缺失，仅保留逐字原文映射不伪造投影。 -/
+@[legal_model] def art11p1RightsModel : LegalModel (List SafeguardsNormClause) :=
+  investment.reading.source.literalModel
+    "归侨、侨眷依法投资兴办产业的合法权益受法律保护。"
+    "仅作第11条第1款末句逐字映射；上游结构化抽取未单列该权利句，不伪造投影。"
+    [.art11p1LawfulRightsProtected]
+
+@[legal_model] def art11p1RightsMapping : LegalModel.EnumerationMapping art11p1RightsModel :=
+  art11p1RightsModel.mapSingleExplicit
+    "其合法权益受法律保护"
+    [.art11p1LawfulRightsProtected]
+
+@[legal_model] def art13p1OwnerModel : LegalModel (List SafeguardsNormClause) :=
+  ownership.reading.source.literalModel
+    "国家依法保护归侨、侨眷在国内私有房屋的所有权。"
+    "仅核对第13条第1款私房所有权保护。"
+    [.art13p1PrivateHousingOwnership]
+
+@[legal_model] def art13p1OwnerMapping : LegalModel.EnumerationMapping art13p1OwnerModel :=
+  art13p1OwnerModel.mapSingleExplicit
+    "国家依法保护归侨、侨眷在国内私有房屋的所有权"
+    [.art13p1PrivateHousingOwnership]
+
+@[norm_projection] def art13p1OwnerProjection : LegalModel.EnumerationProjection art13p1OwnerModel :=
+  art13p1OwnerMapping.statement .duty "国家"
+    (decode := art13p1OwnerMapping.decodeWrapped "国家")
+
+@[legal_model] def art13p2RelocModel : LegalModel (List SafeguardsNormClause) :=
+  measures.reading.source.literalModel
+    "依法征收、征用、拆迁归侨、侨眷私有房屋的，建设单位应当按照国家有关规定给予合理补偿和妥善安置。"
+    "仅核对第13条第2款建设单位补偿与安置义务。"
+    [.art13p2RelocationCompResettlement]
+
+@[legal_model] def art13p2RelocMapping : LegalModel.EnumerationMapping art13p2RelocModel :=
+  art13p2RelocModel.mapSingleExplicit
+    "依法征收、征用、拆迁归侨、侨眷私有房屋的，建设单位应当按照国家有关规定给予合理补偿和妥善安置"
+    [.art13p2RelocationCompResettlement]
+
+@[norm_projection] def art13p2RelocProjection : LegalModel.EnumerationProjection art13p2RelocModel :=
+  art13p2RelocMapping.statement .duty "建设单位"
+    (decode := art13p2RelocMapping.decodeWrapped
+      "依法征收、征用、拆迁归侨、侨眷私有房屋的，建设单位应当")
+    (prerequisites := ["依法征收、征用、拆迁归侨、侨眷私有房屋"])
+
+@[legal_model] def art15p1RemitModel : LegalModel (List SafeguardsNormClause) :=
+  remittance.reading.source.literalModel
+    "国家保护归侨、侨眷的侨汇收入。"
+    "仅核对第15条第1款侨汇收入保护。"
+    [.art15p1RemittanceProtection]
+
+@[legal_model] def art15p1RemitMapping : LegalModel.EnumerationMapping art15p1RemitModel :=
+  art15p1RemitModel.mapSingleExplicit
+    "国家保护归侨、侨眷的侨汇收入"
+    [.art15p1RemittanceProtection]
+
+@[norm_projection] def art15p1RemitProjection : LegalModel.EnumerationProjection art15p1RemitModel :=
+  art15p1RemitMapping.statement .duty "国家"
+    (decode := art15p1RemitMapping.decodeWrapped "国家")
+
+@[legal_model] def art18p1ProcModel : LegalModel (List SafeguardsNormClause) :=
+  processing.reading.source.literalModel
+    "归侨、侨眷申请出境，有关主管部门应当在规定期限内办理手续。"
+    "仅核对第18条第1款限期办理手续义务。"
+    [.art18p1ExitProcessingDeadline]
+
+@[legal_model] def art18p1ProcMapping : LegalModel.EnumerationMapping art18p1ProcModel :=
+  art18p1ProcModel.mapSingleExplicit
+    "归侨、侨眷申请出境，有关主管部门应当在规定期限内办理手续"
+    [.art18p1ExitProcessingDeadline]
+
+@[norm_projection] def art18p1ProcProjection : LegalModel.EnumerationProjection art18p1ProcModel :=
+  art18p1ProcMapping.statement .duty "有关主管部门"
+    (decode := art18p1ProcMapping.decodeWrapped "归侨、侨眷申请出境，有关主管部门应当")
+    (prerequisites := ["归侨、侨眷申请出境"])
+    (proceduralTiming := some "规定期限内")
+
+@[legal_model] def art18p2PrioModel : LegalModel (List SafeguardsNormClause) :=
+  reasons.reading.source.literalModel
+    "归侨、侨眷确因境外直系亲属病危、死亡或者限期处理境外财产等特殊情况急需出境的，有关主管部门应当根据有效证明优先办理手续。"
+    "仅核对第18条第2款优先办理手续义务。"
+    [.art18p2ExitPriorityProcessing]
+
+@[legal_model] def art18p2PrioMapping : LegalModel.EnumerationMapping art18p2PrioModel :=
+  art18p2PrioModel.mapSingleExplicit
+    "归侨、侨眷确因境外直系亲属病危、死亡或者限期处理境外财产等特殊情况急需出境的，有关主管部门应当根据申请人提供的有效证明优先办理手续"
+    [.art18p2ExitPriorityProcessing]
+
+@[norm_projection] def art18p2PrioProjection : LegalModel.EnumerationProjection art18p2PrioModel :=
+  art18p2PrioMapping.statement .duty "有关主管部门"
+    (decode := art18p2PrioMapping.decodeWrapped
+      "归侨、侨眷确因境外直系亲属病危、死亡或者限期处理境外财产等特殊情况急需出境的，有关主管部门应当")
+    (prerequisites := ["归侨、侨眷确因境外直系亲属病危、死亡或者限期处理境外财产等特殊情况急需出境"])
+
+@[legal_model] def art19p1VisitModel : LegalModel (List SafeguardsNormClause) :=
+  (returned.reading.source.atPosition (.ordinary 19) "1"
+    "国家保障归侨、侨眷出境探亲的权利。").literalModel
+    "国家保障归侨、侨眷出境探亲的权利。"
+    "仅核对第19条第1款出境探亲权保障。"
+    [.art19p1FamilyVisitRight]
+
+@[legal_model] def art19p1VisitMapping : LegalModel.EnumerationMapping art19p1VisitModel :=
+  art19p1VisitModel.mapSingleExplicit
+    "国家保障归侨、侨眷出境探亲的权利"
+    [.art19p1FamilyVisitRight]
+
+@[norm_projection] def art19p1VisitProjection : LegalModel.EnumerationProjection art19p1VisitModel :=
+  art19p1VisitMapping.statement .right "归侨、侨眷"
+    (decode := art19p1VisitMapping.decodeExact
+      "出境探亲的权利受国家保障"
+      "国家保障归侨、侨眷出境探亲的权利")
+
+@[legal_model] def art19p2WorkerModel : LegalModel (List SafeguardsNormClause) :=
+  visit.reading.source.literalModel
+    "归侨、侨眷职工按照国家有关规定享受出境探亲的待遇。"
+    "仅核对第19条第2款归侨侨眷职工出境探亲待遇。"
+    [.art19p2WorkerVisitBenefits]
+
+@[legal_model] def art19p2WorkerMapping : LegalModel.EnumerationMapping art19p2WorkerModel :=
+  art19p2WorkerModel.mapSingleExplicit
+    "归侨、侨眷职工按照国家有关规定享受出境探亲的待遇"
+    [.art19p2WorkerVisitBenefits]
+
+@[norm_projection] def art19p2WorkerProjection : LegalModel.EnumerationProjection art19p2WorkerModel :=
+  art19p2WorkerMapping.statement .right "归侨、侨眷职工"
+    (decode := art19p2WorkerMapping.decodeWrapped "归侨、侨眷职工")
+
+/-- 第27条第1款上游 N 记录（`S003.i_40[0]`）将分号后应由非法侵占人承担的“造成损失的，依法承担赔偿责任”
+一并归于主体“有关主管部门”，存在跨分号民事赔偿义务主体倒置缺陷；仅保留逐字原文映射，不建立 `@[norm_projection]`。 -/
+@[legal_model] def art27p1RestitModel : LegalModel (List SafeguardsNormClause) :=
+  restitution.reading.source.literalModel
+    "违反第13条非法侵占归侨、侨眷在国内私有房屋的，有关主管部门应当责令退还，造成损失依法承担赔偿责任。"
+    "仅作第27条第1款逐字原文映射；上游 `S003.i_40[0]` 将侵占人赔偿责任错归有关主管部门，不伪造投影。"
+    [.art27p1HousingIllegalOccupationLiability]
+
+@[legal_model] def art27p1RestitMapping : LegalModel.EnumerationMapping art27p1RestitModel :=
+  art27p1RestitModel.mapSingleExplicit
+    "违反本法第十三条规定，非法侵占归侨、侨眷在国内私有房屋的，有关主管部门应当责令退还；造成损失的，依法承担赔偿责任"
+    [.art27p1HousingIllegalOccupationLiability]
 
 end CnLaw.Semantics.ReturnedOverseasChinese.Safeguards

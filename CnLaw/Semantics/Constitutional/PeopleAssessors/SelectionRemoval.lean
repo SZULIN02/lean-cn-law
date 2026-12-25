@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 
 /-!
@@ -641,5 +642,368 @@ example :
      [(13, "1")],
      [(27, "1"), (27, "1.1"), (27, "1.2"), (6, "1"), (7, "1"), (27, "1.3"), (27, "1.4")],
      [(27, "1"), (27, "1.1"), (27, "1.2"), (6, "1"), (7, "1"), (27, "1.3"), (27, "1.4")]] := by rfl
+
+/-! ## 第11条第1款补充选任程序与第27条第2款惩戒/刑事分流 -/
+
+/-- 第 11 条第 1 款：个人申请与基层群众性自治组织/人民团体/单位推荐产生候选人的完整程序要件。 -/
+@[legal_model] structure SpecialRouteInput where
+  trialNeed : FactStatus
+  appliedOrRecommended : FactStatus
+  threeOrganQualified : FactStatus
+  presidentSubmitted : FactStatus
+  deriving DecidableEq, Repr
+
+@[legal_model] def specialRouteProcedure : LegalModel (SpecialRouteInput → FactStatus) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_044", "2018-04-27"⟩ (.ordinary 11) "1"
+    "因审判活动需要，可以通过个人申请和所在单位、户籍所在地或者经常居住地的基层群众性自治组织、人民团体推荐的方式产生人民陪审员候选人，经司法行政机关会同基层人民法院、公安机关进行资格审查，确定人民陪审员人选，由基层人民法院院长提请同级人民代表大会常务委员会任命。").literalModel
+    "通过个人申请或组织推荐途径产生人选须同时满足审判活动需要、合法申请或推荐、三机关资格审查及基层法院院长提请同级人大常委会任命。"
+    "比例上限由 `specialCap` 另核。"
+    (fun i => FactStatus.all [i.trialNeed, i.appliedOrRecommended, i.threeOrganQualified, i.presidentSubmitted])
+    (externalFacts := ["审判活动需要、申请或推荐来源、司法行政机关会同基层法院与公安机关资格审查及院长提请。"])
+
+theorem assessor_special_route_procedure_iff (i : SpecialRouteInput) :
+    (specialRouteProcedure.expected i = .established ↔
+      i.trialNeed = .established ∧ i.appliedOrRecommended = .established ∧
+      i.threeOrganQualified = .established ∧ i.presidentSubmitted = .established) ∧
+    (specialRouteProcedure.expected i = .negated ↔
+      i.trialNeed = .negated ∨ i.appliedOrRecommended = .negated ∨
+      i.threeOrganQualified = .negated ∨ i.presidentSubmitted = .negated) := by
+  cases i with
+  | mk a b c d => cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+/-- 第 27 条第 2 款：仅第 1 款第（三）、（四）项行为触发公开通报等惩戒及构成犯罪时的刑事责任；第（一）、（二）项不触发本款惩戒。 -/
+@[legal_model] def disciplinaryAndCriminal :
+    LegalModel (Grounds → FactStatus → FactStatus × FactStatus) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_044", "2018-04-27"⟩ (.ordinary 27) "2"
+    "人民陪审员有前款第三项、第四项所列行为的，可以采取通知其所在单位、户籍所在地或者经常居住地的基层群众性自治组织、人民团体，在辖区范围内公开通报等措施进行惩戒；构成犯罪的，依法追究刑事责任。").literalModel
+    "第一项判断可采取通知有关单位/组织并在辖区公开通报等惩戒措施的前提（仅限前款第3、4项）；第二项判断构成犯罪时的刑事追责触发。"
+    "第1款第1项正当辞职与第2项禁任情形不落入本款惩戒范围。"
+    (fun g constitutesCrime =>
+      let misconduct := g.refusal.or g.abuse
+      (misconduct, misconduct.and constitutesCrime))
+    (externalFacts := ["第27条第1款各项情形核定结果及是否构成犯罪。"])
+
+theorem assessor_art27p2_discipline_and_crime_iff (g : Grounds) (cr : FactStatus) :
+    ((disciplinaryAndCriminal.expected g cr).1 = .established ↔
+      g.refusal = .established ∨ g.abuse = .established) ∧
+    ((disciplinaryAndCriminal.expected g cr).1 = .negated ↔
+      g.refusal = .negated ∧ g.abuse = .negated) ∧
+    ((disciplinaryAndCriminal.expected g cr).2 = .established ↔
+      (g.refusal = .established ∨ g.abuse = .established) ∧ cr = .established) := by
+  cases g with
+  | mk r b f a => cases r <;> cases b <;> cases f <;> cases a <;> cases cr <;> decide
+
+/-! ## 逐条机器核验投影（第5至11、13、27条）
+
+第27条第1款上游抽取截去起首句及四项列举，第2款 `i_39[0]` 将“人民陪审员”误作惩戒实施主体且 `i_39[1]` 以条件短语“构成犯罪的”充当主体；
+上述截断及主体倒置记录均保留完整原文字符映射而不构造误导性投影，诚实保留第27条部分核验状态。 -/
+
+@[legal_model, legal_non_action] inductive SelectionNormClause where
+  | art5p1Quals
+  | art5p2Edu
+  | art6p1Incompat
+  | art7p1Disqual
+  | art8p1QuotaProc
+  | art8p2QuotaMin
+  | art9p1FirstDraw
+  | art10p1SecondDraw
+  | art11p1SpecialProc
+  | art11p2FifthCap
+  | art13p1Tenure
+  | art27p1OpeningGap
+  | art27p1Item1
+  | art27p1Item2
+  | art27p1Item3
+  | art27p1Item4
+  | art27p1VerifySubmit
+  | art27p2DisciplineGap
+  | art27p2CrimeGap
+  deriving DecidableEq, Repr
+
+-- 第5条（第1款以 `joinPrintedLines := true` 对照全部四项，第2款核验学历一般要求）
+@[legal_model] def nvArt5p1Model : LegalModel (List SelectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_044", "2018-04-27"⟩ (.ordinary 5) "1"
+    "公民担任人民陪审员，应当具备下列条件：\n（一）拥护中华人民共和国宪法；\n（二）年满二十八周岁；\n（三）遵纪守法、品行良好、公道正派；\n（四）具有正常履行职责的身体条件。").literalModel
+    "公民担任人民陪审员应当具备的四项积极条件。"
+    "仅核对第5条第1款，可执行规则见 `positive`。"
+    [.art5p1Quals]
+
+@[legal_model] def nvArt5p1Mapping : LegalModel.EnumerationMapping nvArt5p1Model :=
+  nvArt5p1Model.mapSingleExplicit
+    "公民担任人民陪审员，应当具备下列条件：\n（一）拥护中华人民共和国宪法；\n（二）年满二十八周岁；\n（三）遵纪守法、品行良好、公道正派；\n（四）具有正常履行职责的身体条件"
+    [.art5p1Quals]
+
+@[norm_projection] def nvArt5p1Projection : LegalModel.EnumerationProjection nvArt5p1Model :=
+  nvArt5p1Mapping.statement .composition "公民"
+    (decode := nvArt5p1Mapping.decodeExact
+      "担任人民陪审员应当具备的条件：拥护宪法、年满二十八周岁、遵纪守法品行良好公道正派、具有正常履行职责的身体条件"
+      "公民担任人民陪审员，应当具备下列条件：\n（一）拥护中华人民共和国宪法；\n（二）年满二十八周岁；\n（三）遵纪守法、品行良好、公道正派；\n（四）具有正常履行职责的身体条件")
+    (quantityConstraint := some "年满二十八周岁")
+    (joinPrintedLines := true)
+
+@[legal_model] def nvArt5p2Model : LegalModel (List SelectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_044", "2018-04-27"⟩ (.ordinary 5) "2"
+    "担任人民陪审员，一般应当具有高中以上文化程度。").literalModel
+    "担任人民陪审员一般应当具有高中以上文化程度。"
+    "仅核对第5条第2款，可执行规则见 `education`。"
+    [.art5p2Edu]
+
+@[legal_model] def nvArt5p2Mapping : LegalModel.EnumerationMapping nvArt5p2Model :=
+  nvArt5p2Model.mapSingleExplicit "担任人民陪审员，一般应当具有高中以上文化程度" [.art5p2Edu]
+
+@[norm_projection] def nvArt5p2Projection : LegalModel.EnumerationProjection nvArt5p2Model :=
+  nvArt5p2Mapping.statement .composition "担任人民陪审员"
+    (decode := nvArt5p2Mapping.decodeExact "一般应当具有高中以上文化程度" "担任人民陪审员，一般应当具有高中以上文化程度")
+    (quantityConstraint := some "高中以上文化程度")
+
+-- 第6条（主体焦点投影对照三项职务排除清单）
+@[legal_model] def nvArt6p1Model : LegalModel (List SelectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_044", "2018-04-27"⟩ (.ordinary 6) "1"
+    "下列人员不能担任人民陪审员：\n（一）人民代表大会常务委员会的组成人员，监察委员会、人民法院、人民检察院、公安机关、国家安全机关、司法行政机关的工作人员；\n（二）律师、公证员、仲裁员、基层法律服务工作者；\n（三）其他因职务原因不适宜担任人民陪审员的人员。").literalModel
+    "因职务或法律职业身份不能担任人民陪审员的三类人员。"
+    "仅核对第6条，可执行规则见 `incompatible`。"
+    [.art6p1Incompat]
+
+@[legal_model] def nvArt6p1Mapping : LegalModel.EnumerationMapping nvArt6p1Model :=
+  nvArt6p1Model.mapSingleExplicit
+    "下列人员不能担任人民陪审员：\n（一）人民代表大会常务委员会的组成人员，监察委员会、人民法院、人民检察院、公安机关、国家安全机关、司法行政机关的工作人员；\n（二）律师、公证员、仲裁员、基层法律服务工作者；\n（三）其他因职务原因不适宜担任人民陪审员的人员"
+    [.art6p1Incompat]
+
+@[norm_projection] def nvArt6p1Projection : LegalModel.EnumerationProjection nvArt6p1Model :=
+  nvArt6p1Mapping.subject .prohibition "不能担任人民陪审员"
+    (decode := nvArt6p1Mapping.decodeExact
+      "下列人员：人民代表大会常务委员会的组成人员，监察委员会、人民法院、人民检察院、公安机关、国家安全机关、司法行政机关的工作人员；律师、公证员、仲裁员、基层法律服务工作者；其他因职务原因不适宜担任人民陪审员的人员"
+      "下列人员不能担任人民陪审员：\n（一）人民代表大会常务委员会的组成人员，监察委员会、人民法院、人民检察院、公安机关、国家安全机关、司法行政机关的工作人员；\n（二）律师、公证员、仲裁员、基层法律服务工作者；\n（三）其他因职务原因不适宜担任人民陪审员的人员")
+    (joinPrintedLines := true)
+
+-- 第7条（主体焦点投影对照六项禁任情形）
+@[legal_model] def nvArt7p1Model : LegalModel (List SelectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_044", "2018-04-27"⟩ (.ordinary 7) "1"
+    "有下列情形之一的，不得担任人民陪审员：\n（一）受过刑事处罚的；\n（二）被开除公职的；\n（三）被吊销律师、公证员执业证书的；\n（四）被纳入失信被执行人名单的；\n（五）因受惩戒被免除人民陪审员职务的；\n（六）其他有严重违法违纪行为，可能影响司法公信的。").literalModel
+    "六类不得担任人民陪审员的既往记录与违法违纪情形。"
+    "仅核对第7条，可执行规则见 `disqualified`。"
+    [.art7p1Disqual]
+
+@[legal_model] def nvArt7p1Mapping : LegalModel.EnumerationMapping nvArt7p1Model :=
+  nvArt7p1Model.mapSingleExplicit
+    "有下列情形之一的，不得担任人民陪审员：\n（一）受过刑事处罚的；\n（二）被开除公职的；\n（三）被吊销律师、公证员执业证书的；\n（四）被纳入失信被执行人名单的；\n（五）因受惩戒被免除人民陪审员职务的；\n（六）其他有严重违法违纪行为，可能影响司法公信的"
+    [.art7p1Disqual]
+
+@[norm_projection] def nvArt7p1Projection : LegalModel.EnumerationProjection nvArt7p1Model :=
+  nvArt7p1Mapping.subject .prohibition "不得担任人民陪审员"
+    (decode := nvArt7p1Mapping.decodeExact
+      "有下列情形之一的人员：受过刑事处罚的；被开除公职的；被吊销律师、公证员执业证书的；被纳入失信被执行人名单的；因受惩戒被免除人民陪审员职务的；其他有严重违法违纪行为，可能影响司法公信的"
+      "有下列情形之一的，不得担任人民陪审员：\n（一）受过刑事处罚的；\n（二）被开除公职的；\n（三）被吊销律师、公证员执业证书的；\n（四）被纳入失信被执行人名单的；\n（五）因受惩戒被免除人民陪审员职务的；\n（六）其他有严重违法违纪行为，可能影响司法公信的")
+    (joinPrintedLines := true)
+
+-- 第8条
+@[legal_model] def nvArt8p1Model : LegalModel (List SelectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_044", "2018-04-27"⟩ (.ordinary 8) "1"
+    "人民陪审员的名额，由基层人民法院根据审判案件的需要，提请同级人民代表大会常务委员会确定。").literalModel
+    "名额由基层法院根据审判需要提请同级人大常委会确定。"
+    "仅核对第8条第1款，可执行规则见 `quota`。"
+    [.art8p1QuotaProc]
+
+@[legal_model] def nvArt8p1Mapping : LegalModel.EnumerationMapping nvArt8p1Model :=
+  nvArt8p1Model.mapSingleExplicit
+    "人民陪审员的名额，由基层人民法院根据审判案件的需要，提请同级人民代表大会常务委员会确定"
+    [.art8p1QuotaProc]
+
+@[norm_projection] def nvArt8p1Projection : LegalModel.EnumerationProjection nvArt8p1Model :=
+  nvArt8p1Mapping.statement .procedure "基层人民法院"
+    (decode := nvArt8p1Mapping.decodeExact
+      "根据审判案件的需要，提请同级人民代表大会常务委员会确定人民陪审员的名额"
+      "人民陪审员的名额，由基层人民法院根据审判案件的需要，提请同级人民代表大会常务委员会确定")
+
+@[legal_model] def nvArt8p2Model : LegalModel (List SelectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_044", "2018-04-27"⟩ (.ordinary 8) "2"
+    "人民陪审员的名额数不低于本院法官数的三倍。").literalModel
+    "人民陪审员名额数不低于本院法官数的三倍。"
+    "仅核对第8条第2款，可执行规则见 `quota`。"
+    [.art8p2QuotaMin]
+
+@[legal_model] def nvArt8p2Mapping : LegalModel.EnumerationMapping nvArt8p2Model :=
+  nvArt8p2Model.mapSingleExplicit "人民陪审员的名额数不低于本院法官数的三倍" [.art8p2QuotaMin]
+
+@[norm_projection] def nvArt8p2Projection : LegalModel.EnumerationProjection nvArt8p2Model :=
+  nvArt8p2Mapping.statement .duty "基层人民法院"
+    (decode := nvArt8p2Mapping.decodeExact "人民陪审员的名额数不低于本院法官数的三倍" "人民陪审员的名额数不低于本院法官数的三倍")
+    (quantityConstraint := some "不低于本院法官数的三倍")
+
+-- 第9条
+@[legal_model] def nvArt9p1Model : LegalModel (List SelectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_044", "2018-04-27"⟩ (.ordinary 9) "1"
+    "司法行政机关会同基层人民法院、公安机关，从辖区内的常住居民名单中随机抽选拟任命人民陪审员数五倍以上的人员作为人民陪审员候选人，对人民陪审员候选人进行资格审查，征求候选人意见。").literalModel
+    "三机关随机抽选拟任命数五倍以上候选人并审查征求意见。"
+    "仅核对第9条，可执行规则见 `initial`。"
+    [.art9p1FirstDraw]
+
+@[legal_model] def nvArt9p1Mapping : LegalModel.EnumerationMapping nvArt9p1Model :=
+  nvArt9p1Model.mapSingleExplicit
+    "司法行政机关会同基层人民法院、公安机关，从辖区内的常住居民名单中随机抽选拟任命人民陪审员数五倍以上的人员作为人民陪审员候选人，对人民陪审员候选人进行资格审查，征求候选人意见"
+    [.art9p1FirstDraw]
+
+@[norm_projection] def nvArt9p1Projection : LegalModel.EnumerationProjection nvArt9p1Model :=
+  nvArt9p1Mapping.statement .procedure "司法行政机关会同基层人民法院、公安机关"
+    (decode := nvArt9p1Mapping.decodeExact
+      "从辖区内的常住居民名单中随机抽选拟任命人民陪审员数五倍以上的人员作为人民陪审员候选人，对候选人进行资格审查，征求候选人意见"
+      "司法行政机关会同基层人民法院、公安机关，从辖区内的常住居民名单中随机抽选拟任命人民陪审员数五倍以上的人员作为人民陪审员候选人，对人民陪审员候选人进行资格审查，征求候选人意见")
+    (quantityConstraint := some "拟任命人民陪审员数五倍以上")
+
+-- 第10条
+@[legal_model] def nvArt10p1Model : LegalModel (List SelectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_044", "2018-04-27"⟩ (.ordinary 10) "1"
+    "司法行政机关会同基层人民法院，从通过资格审查的人民陪审员候选人名单中随机抽选确定人民陪审员人选，由基层人民法院院长提请同级人民代表大会常务委员会任命。").literalModel
+    "二机关从通过资格审查名单中随机抽选确定人选并由院长提请同级人大常委会任命。"
+    "仅核对第10条，可执行规则见 `randomRoute`。"
+    [.art10p1SecondDraw]
+
+@[legal_model] def nvArt10p1Mapping : LegalModel.EnumerationMapping nvArt10p1Model :=
+  nvArt10p1Model.mapSingleExplicit
+    "司法行政机关会同基层人民法院，从通过资格审查的人民陪审员候选人名单中随机抽选确定人民陪审员人选，由基层人民法院院长提请同级人民代表大会常务委员会任命"
+    [.art10p1SecondDraw]
+
+@[norm_projection] def nvArt10p1Projection : LegalModel.EnumerationProjection nvArt10p1Model :=
+  nvArt10p1Mapping.statement .procedure "司法行政机关会同基层人民法院"
+    (decode := nvArt10p1Mapping.decodeExact
+      "从通过资格审查的人民陪审员候选人名单中随机抽选确定人民陪审员人选，由基层人民法院院长提请同级人民代表大会常务委员会任命"
+      "司法行政机关会同基层人民法院，从通过资格审查的人民陪审员候选人名单中随机抽选确定人民陪审员人选，由基层人民法院院长提请同级人民代表大会常务委员会任命")
+
+-- 第11条
+@[legal_model] def nvArt11p1Model : LegalModel (List SelectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_044", "2018-04-27"⟩ (.ordinary 11) "1"
+    "因审判活动需要，可以通过个人申请和所在单位、户籍所在地或者经常居住地的基层群众性自治组织、人民团体推荐的方式产生人民陪审员候选人，经司法行政机关会同基层人民法院、公安机关进行资格审查，确定人民陪审员人选，由基层人民法院院长提请同级人民代表大会常务委员会任命。").literalModel
+    "因审判活动需要通过个人申请或组织推荐产生候选人并经三机关审查后提请任命。"
+    "仅核对第11条第1款，可执行规则见 `specialRouteProcedure`。"
+    [.art11p1SpecialProc]
+
+@[legal_model] def nvArt11p1Mapping : LegalModel.EnumerationMapping nvArt11p1Model :=
+  nvArt11p1Model.mapSingleExplicit
+    "因审判活动需要，可以通过个人申请和所在单位、户籍所在地或者经常居住地的基层群众性自治组织、人民团体推荐的方式产生人民陪审员候选人，经司法行政机关会同基层人民法院、公安机关进行资格审查，确定人民陪审员人选，由基层人民法院院长提请同级人民代表大会常务委员会任命"
+    [.art11p1SpecialProc]
+
+@[norm_projection] def nvArt11p1Projection : LegalModel.EnumerationProjection nvArt11p1Model :=
+  nvArt11p1Mapping.statement .procedure "司法行政机关会同基层人民法院、公安机关"
+    (decode := nvArt11p1Mapping.decodeExact
+      "因审判活动需要，可以通过个人申请和所在单位、户籍所在地或者经常居住地的基层群众性自治组织、人民团体推荐的方式产生人民陪审员候选人，经资格审查，确定人民陪审员人选，由基层人民法院院长提请同级人民代表大会常务委员会任命"
+      "因审判活动需要，可以通过个人申请和所在单位、户籍所在地或者经常居住地的基层群众性自治组织、人民团体推荐的方式产生人民陪审员候选人，经司法行政机关会同基层人民法院、公安机关进行资格审查，确定人民陪审员人选，由基层人民法院院长提请同级人民代表大会常务委员会任命")
+    (prerequisites := ["因审判活动需要"])
+
+@[legal_model] def nvArt11p2Model : LegalModel (List SelectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_044", "2018-04-27"⟩ (.ordinary 11) "2"
+    "依照前款规定产生的人民陪审员，不得超过人民陪审员名额数的五分之一。").literalModel
+    "依申请或推荐产生的人民陪审员不得超过名额数的五分之一。"
+    "仅核对第11条第2款，可执行规则见 `specialCap`。"
+    [.art11p2FifthCap]
+
+@[legal_model] def nvArt11p2Mapping : LegalModel.EnumerationMapping nvArt11p2Model :=
+  nvArt11p2Model.mapSingleExplicit "依照前款规定产生的人民陪审员，不得超过人民陪审员名额数的五分之一" [.art11p2FifthCap]
+
+@[norm_projection] def nvArt11p2Projection : LegalModel.EnumerationProjection nvArt11p2Model :=
+  nvArt11p2Mapping.statement .prohibition "依照前款规定产生的人民陪审员"
+    (decode := nvArt11p2Mapping.decodeExact "不得超过人民陪审员名额数的五分之一"
+      "依照前款规定产生的人民陪审员，不得超过人民陪审员名额数的五分之一")
+    (quantityConstraint := some "不得超过人民陪审员名额数的五分之一")
+
+-- 第13条
+@[legal_model] def nvArt13p1Model : LegalModel (List SelectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_044", "2018-04-27"⟩ (.ordinary 13) "1"
+    "人民陪审员的任期为五年，一般不得连任。").literalModel
+    "人民陪审员任期五年，一般不得连任。"
+    "仅核对第13条，可执行规则见 `tenure`。"
+    [.art13p1Tenure]
+
+@[legal_model] def nvArt13p1Mapping : LegalModel.EnumerationMapping nvArt13p1Model :=
+  nvArt13p1Model.mapSingleExplicit "人民陪审员的任期为五年，一般不得连任" [.art13p1Tenure]
+
+@[norm_projection] def nvArt13p1Projection : LegalModel.EnumerationProjection nvArt13p1Model :=
+  nvArt13p1Mapping.statement .duty "人民陪审员"
+    (decode := nvArt13p1Mapping.decodeExact "任期五年，一般不得连任" "人民陪审员的任期为五年，一般不得连任")
+    (proceduralTiming := some "任期五年")
+    (quantityConstraint := some "五年")
+
+-- 第27条（第1款起首句及四项列举在 `i_38` 中截去；第2款 `i_39[0..1]` 存在主体倒置与条件短语作主体，诚实保留无投影原文映射）
+@[legal_model] def nvArt27p1OpeningGapModel : LegalModel (List SelectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_044", "2018-04-27"⟩ (.ordinary 27) "1"
+    "人民陪审员有下列情形之一").literalModel
+    "第27条第1款免职提请起首条件。"
+    "上游抽取记录 `i_38` 引文截去本短语，此处作无投影原文字符映射。"
+    [.art27p1OpeningGap]
+
+@[legal_model] def nvArt27p1OpeningGapMapping : LegalModel.EnumerationMapping nvArt27p1OpeningGapModel :=
+  nvArt27p1OpeningGapModel.mapSingleExplicit "人民陪审员有下列情形之一" [.art27p1OpeningGap]
+
+@[legal_model] def nvArt27p1VerifyModel : LegalModel (List SelectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_044", "2018-04-27"⟩ (.ordinary 27) "1"
+    "经所在基层人民法院会同司法行政机关查证属实的，由院长提请同级人民代表大会常务委员会免除其人民陪审员职务").literalModel
+    "查证属实后由院长提请同级人大常委会免除人民陪审员职务。"
+    "仅核对第27条第1款 `i_38` 实际引文片段，可执行规则见 `referral`。"
+    [.art27p1VerifySubmit]
+
+@[legal_model] def nvArt27p1VerifyMapping : LegalModel.EnumerationMapping nvArt27p1VerifyModel :=
+  nvArt27p1VerifyModel.mapSingleExplicit
+    "经所在基层人民法院会同司法行政机关查证属实的，由院长提请同级人民代表大会常务委员会免除其人民陪审员职务"
+    [.art27p1VerifySubmit]
+
+@[norm_projection] def nvArt27p1VerifyProjection : LegalModel.EnumerationProjection nvArt27p1VerifyModel :=
+  nvArt27p1VerifyMapping.statement .procedure "院长"
+    (decode := nvArt27p1VerifyMapping.decodeExact
+      "提请同级人民代表大会常务委员会免除人民陪审员职务"
+      "经所在基层人民法院会同司法行政机关查证属实的，由院长提请同级人民代表大会常务委员会免除其人民陪审员职务")
+    (prerequisites := ["人民陪审员有法定情形之一", "经所在基层人民法院会同司法行政机关查证属实"])
+
+@[legal_model] def nvArt27p1Item1Model : LegalModel (List SelectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_044", "2018-04-27"⟩ (.ordinary 27) "1.1"
+    "（一）本人因正当理由申请辞去人民陪审员职务的；").literalModel
+    "第27条第1款第1项：本人因正当理由申请辞职。"
+    "上游抽取记录引文截去本项，此处作无投影原文字符映射。"
+    [.art27p1Item1]
+
+@[legal_model] def nvArt27p1Item1Mapping : LegalModel.EnumerationMapping nvArt27p1Item1Model :=
+  nvArt27p1Item1Model.mapSingleExplicit "本人因正当理由申请辞去人民陪审员职务的" [.art27p1Item1]
+
+@[legal_model] def nvArt27p1Item2Model : LegalModel (List SelectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_044", "2018-04-27"⟩ (.ordinary 27) "1.2"
+    "（二）具有本法第六条、第七条所列情形之一的；").literalModel
+    "第27条第1款第2项：具有第6条、第7条所列情形之一。"
+    "上游抽取记录引文截去本项，此处作无投影原文字符映射。"
+    [.art27p1Item2]
+
+@[legal_model] def nvArt27p1Item2Mapping : LegalModel.EnumerationMapping nvArt27p1Item2Model :=
+  nvArt27p1Item2Model.mapSingleExplicit "具有本法第六条、第七条所列情形之一的" [.art27p1Item2]
+
+@[legal_model] def nvArt27p1Item3Model : LegalModel (List SelectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_044", "2018-04-27"⟩ (.ordinary 27) "1.3"
+    "（三）无正当理由，拒绝参加审判活动，影响审判工作正常进行的；").literalModel
+    "第27条第1款第3项：无正当理由拒绝参加审判活动并影响审判工作正常进行。"
+    "上游抽取记录引文截去本项，此处作无投影原文字符映射。"
+    [.art27p1Item3]
+
+@[legal_model] def nvArt27p1Item3Mapping : LegalModel.EnumerationMapping nvArt27p1Item3Model :=
+  nvArt27p1Item3Model.mapSingleExplicit "无正当理由，拒绝参加审判活动，影响审判工作正常进行的" [.art27p1Item3]
+
+@[legal_model] def nvArt27p1Item4Model : LegalModel (List SelectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_044", "2018-04-27"⟩ (.ordinary 27) "1.4"
+    "（四）违反与审判工作有关的法律及相关规定，徇私舞弊，造成错误裁判或者其他严重后果的。").literalModel
+    "第27条第1款第4项：违反与审判工作有关的法律及相关规定、徇私舞弊并造成错误裁判或其他严重后果。"
+    "上游抽取记录引文截去本项，此处作无投影原文字符映射。"
+    [.art27p1Item4]
+
+@[legal_model] def nvArt27p1Item4Mapping : LegalModel.EnumerationMapping nvArt27p1Item4Model :=
+  nvArt27p1Item4Model.mapSingleExplicit "违反与审判工作有关的法律及相关规定，徇私舞弊，造成错误裁判或者其他严重后果的" [.art27p1Item4]
+
+-- 上游抽取记录 `i_39[0]` 将“人民陪审员”误标为惩戒实施主体且截去首句，
+-- `i_39[1]` 以条件短语“构成犯罪的”充当主体；此处保留第27条第2款完整原文字符映射，不构造误导性投影。
+@[legal_model] def nvArt27p2FullModel : LegalModel (List SelectionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_044", "2018-04-27"⟩ (.ordinary 27) "2"
+    "人民陪审员有前款第三项、第四项所列行为的，可以采取通知其所在单位、户籍所在地或者经常居住地的基层群众性自治组织、人民团体，在辖区范围内公开通报等措施进行惩戒；构成犯罪的，依法追究刑事责任。").literalModel
+    "第27条第2款惩戒与刑事责任完整原文。"
+    "上游抽取记录存在主体倒置与条件片段作主体问题，仅保留原文字符映射，可执行规则见 `disciplinaryAndCriminal`。"
+    [.art27p2DisciplineGap, .art27p2CrimeGap]
+
+@[legal_model] def nvArt27p2FullMapping : LegalModel.EnumerationMapping nvArt27p2FullModel :=
+  nvArt27p2FullModel.mapAtoms
+    [("人民陪审员有前款第三项、第四项所列行为的，可以采取通知其所在单位、户籍所在地或者经常居住地的基层群众性自治组织、人民团体，在辖区范围内公开通报等措施进行惩戒", .art27p2DisciplineGap),
+     ("构成犯罪的，依法追究刑事责任", .art27p2CrimeGap)]
 
 end CnLaw.Semantics.PeopleAssessors.SelectionRemoval

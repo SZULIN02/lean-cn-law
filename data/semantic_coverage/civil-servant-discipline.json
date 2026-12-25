@@ -88,5 +88,11 @@
     "article": "65",
     "module": "CnLaw.Semantics.Administrative.CivilServant.Discipline",
     "theorem": "CnLaw.Semantics.CivilServant.Discipline.civil_repeat_threshold"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.Discipline",
+    "theorem": "CnLaw.Semantics.CivilServant.Discipline.automatic_release_status"
   }
 ]

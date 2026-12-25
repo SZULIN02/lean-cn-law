@@ -131,6 +131,16 @@ theorem mandate_iff (f : Inspector → FactStatus) (g : Principal → FactStatus
      (common.and (anyFact lawApplicants.expected applied),
       common.and (anyFact ruleApplicants.expected applied))⟩
 
+/-- 目录、免检条件与批准均须核实，法律列收发货人申请，条例另列生产企业。 -/
+theorem exemption_status (l e : FactStatus) (f : Applicant → FactStatus) (a : FactStatus) :
+    exemption.expected l e f a =
+      (FactStatus.all [l, e, a, FactStatus.any [f .consignee, f .sender]],
+       FactStatus.all [l, e, a, FactStatus.any [f .consignee, f .sender, f .producer]]) := by
+  have assoc (x y z : FactStatus) : (x.and y).and z = x.and (y.and z) := by
+    cases x <;> cases y <;> cases z <;> rfl
+  simp [exemption, lawApplicants, ruleApplicants, anyFact, FactStatus.any, FactStatus.all,
+    FactStatus.and_established, assoc]
+
 theorem exemption_iff (l e a : FactStatus) (f : Applicant → FactStatus) :
     (exemption.expected l e f a).1 = .established ↔
       ((l = .established ∧ e = .established) ∧ a = .established) ∧
@@ -197,6 +207,13 @@ example : bars.expected .established .negated .undetermined .established =
      externalFacts := ["本法是否要求商检机构检验、是否符合国家抽查规定。"] },
    fun mandatory prescribed => mandatory.not.and prescribed⟩
 
+/-- 确认非必检且符合国家规定才适用普通抽查。 -/
+theorem ordinary_spot_status (m p : FactStatus) :
+    ordinarySpot.expected m p =
+      if m = .established ∨ p = .negated then .negated
+      else if m = .negated ∧ p = .established then .established else .undetermined := by
+  cases m <;> cases p <;> rfl
+
 theorem ordinary_iff (m p : FactStatus) :
     ordinarySpot.expected m p = .established ↔ m = .negated ∧ p = .established := by
   cases m <;> cases p <;> decide
@@ -214,6 +231,13 @@ theorem ordinary_iff (m p : FactStatus) :
    fun competent business examined =>
      if competent = .established then (business, business.and examined)
      else (.undetermined, .undetermined)⟩
+
+/-- 主管资格确认后监督看业务范围，抽查还须属于该机构所检商品。 -/
+theorem oversight_status (c b e : FactStatus) :
+    oversight.expected c b e =
+      if c ≠ .established then (.undetermined, .undetermined)
+      else (b, e.and b) := by
+  cases c <;> cases b <;> cases e <;> rfl
 
 theorem distinct_spot_bases (p b i : FactStatus) :
     ordinarySpot.expected .established p = .negated ∧
@@ -238,6 +262,12 @@ example (i : FactStatus) :
    fun licensed certified checked compared =>
      let done := checked.and compared
      (licensed.and done, (licensed.or certified).and done)⟩
+
+/-- 两种范围都须查单证并核对证货，条例另及强制认证商品。 -/
+theorem verification_status (l c d g : FactStatus) :
+    verification.expected l c d g =
+      (FactStatus.all [l, d, g], FactStatus.all [l, d, g] |>.or (FactStatus.all [c, d, g])) := by
+  cases l <;> cases c <;> cases d <;> cases g <;> rfl
 
 theorem verification_iff (l c d g : FactStatus) :
     (verification.expected l c d g).1 = .established ↔

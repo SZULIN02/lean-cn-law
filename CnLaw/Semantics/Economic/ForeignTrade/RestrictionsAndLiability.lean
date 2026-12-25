@@ -117,6 +117,9 @@ theorem art13p3_customsRefusal_iff (b : FactStatus) :
     art13p3CustomsModel.expected b = .established ↔ b = .established :=
   Iff.rfl
 
+theorem art13p3_customsRefusal_status (b : FactStatus) :
+    art13p3CustomsModel.expected b = b := rfl
+
 /-- 第71条罚款上限（分）：条文用语为“可以处五十万元以下罚款”，0分表示依法不处以罚款，正额罚款不得超过50000000分（50万元）。 -/
 @[legal_model] def art71FineWithinCap (fineFen : Nat) : Bool :=
   decide (fineFen ≤ 50000000)
@@ -675,6 +678,22 @@ theorem prohibition_months_art40p1_unspecified (m : Nat) :
   match prohibitionMonthsAllowed basis months with
   | some ok => FactStatus.all [applicable, predicateEffective, FactStatus.ofBool ok]
   | none => .negated
+
+/-- 第73至76条分别核对禁业月数和处罚生效条件，其他依据不纳入该项授权。 -/
+theorem statutoryProhibitionAllowed_status (b : ProhibitionBasis) (scope admin criminal : FactStatus) (months : Nat) :
+    statutoryProhibitionAllowed b scope admin criminal months =
+      let eligible := scope.and (admin.or criminal)
+      match b with
+      | .art73 | .art74 | .art75 =>
+        if 12 ≤ months ∧ months ≤ 36 then eligible else .negated
+      | .art76 => if 12 ≤ months ∧ months ≤ 60 then eligible else .negated
+      | _ => .negated := by
+  have bounds (p : Prop) [Decidable p] :
+      FactStatus.all [scope, admin.or criminal, FactStatus.ofBool (decide p)] =
+        if p then scope.and (admin.or criminal) else .negated := by
+    by_cases h : p <;>
+      simp [h, FactStatus.all, FactStatus.ofBool, FactStatus.and_established, FactStatus.and_negated]
+  cases b <;> simp only [statutoryProhibitionAllowed, prohibitionMonthsAllowed, bounds]
 
 @[legal_model] def statutoryProhibitionModel :
     LegalModel (ProhibitionBasis → FactStatus → FactStatus → FactStatus → Nat → FactStatus) :=

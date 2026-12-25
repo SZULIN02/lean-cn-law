@@ -35,6 +35,15 @@ private theorem eitherYes (x y : FactStatus) :
      | some h, some a => (FactStatus.ofBool (decide (h = a))).and measures
      | _, _ => .undetermined⟩
 
+/-- 任一等级缺失则待核，等级不符则否定，相符时按防护措施判定。 -/
+theorem protection_status (highest actual : Option Grade) (measures : FactStatus) :
+    protection.expected highest actual measures =
+      if highest.isSome ∧ actual.isSome then
+        if highest = actual then measures else .negated
+      else .undetermined := by
+  rcases highest with _ | (_ | _ | _) <;> rcases actual with _ | (_ | _ | _) <;>
+    cases measures <;> rfl
+
 theorem protection_iff (h a : Grade) (m : FactStatus) :
     protection.expected (some h) (some a) m = .established ↔ h = a ∧ m = .established := by
   cases h <;> cases a <;> cases m <;> decide
@@ -105,6 +114,13 @@ theorem late_review (g : Grade) (a : FactStatus) :
      scopeNote := "仅判断本项禁止行为，不推定其他行为合法或直接决定责任。"
      externalFacts := ["将涉密信息系统或涉密信息设备接入互联网或其他公共信息网络的事实，以及对该行为按国家保密规定和标准采取有效保密措施的情况。"] },
    fun conduct protectedByMeasures => conduct.and protectedByMeasures.not⟩
+
+/-- 接入且缺少有效保密措施才命中禁令，未接入或防护有效即可排除。 -/
+theorem connection_status (conduct measures : FactStatus) :
+    connection.expected conduct measures =
+      if conduct = .negated ∨ measures = .established then .negated
+      else if conduct = .established ∧ measures = .negated then .established else .undetermined := by
+  cases conduct <;> cases measures <;> rfl
 
 @[legal_model] def exchange : LegalModel (FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_04_013", "2024-05-01"⟩ 31 "1.2"

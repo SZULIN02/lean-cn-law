@@ -506,4 +506,165 @@ example :
     [(.ordinary 23, "1"), (.ordinary 24, "1"), (.ordinary 25, "1"),
      (.ordinary 26, "1"), (.ordinary 29, "1"), (.ordinary 30, "1")] := rfl
 
+/-! ## 逐条机器核验投影（第23、24、25、26、29、30条） -/
+
+@[legal_model, legal_non_action] inductive RemediesAndEnactmentNormClause where
+  | art23p1InfringedRemedyRight
+  | art23p1FederationSupportDuty
+  | art24p1AdminAccountability
+  | art24p1CriminalLiability
+  | art25p1GeneralInfringementLiability
+  | art26p1LandOccupationLiability
+  | art29p1StateCouncilMeasures
+  | art29p2ProvincialMeasures
+  | art30p1Commencement
+  deriving DecidableEq, Repr
+
+@[legal_model] def art23p1RemedyModel : LegalModel (List RemediesAndEnactmentNormClause) :=
+  (art23RemedyChannels.reading.source.atPosition (.ordinary 23) "1"
+    "归侨、侨眷合法权益受到侵害时，被侵害人有权要求有关主管部门依法处理，或者向人民法院提起诉讼。").literalModel
+    "归侨、侨眷合法权益受到侵害时，被侵害人有权要求有关主管部门依法处理，或者向人民法院提起诉讼。"
+    "仅核对第23条第1款第1句被侵害人救济权利。"
+    [.art23p1InfringedRemedyRight]
+
+@[legal_model] def art23p1RemedyMapping : EnumerationMapping art23p1RemedyModel :=
+  art23p1RemedyModel.mapSingleExplicit
+    "归侨、侨眷合法权益受到侵害时，被侵害人有权要求有关主管部门依法处理，或者向人民法院提起诉讼"
+    [.art23p1InfringedRemedyRight]
+
+@[norm_projection] def art23p1RemedyProjection : EnumerationProjection art23p1RemedyModel :=
+  art23p1RemedyMapping.statement .right "被侵害人"
+    (decode := art23p1RemedyMapping.decodeWrapped "归侨、侨眷合法权益受到侵害时，被侵害人有权")
+    (prerequisites := ["归侨、侨眷合法权益受到侵害"])
+
+@[legal_model] def art23p1SupportModel : LegalModel (List RemediesAndEnactmentNormClause) :=
+  (art23RemedyChannels.reading.source.atPosition (.ordinary 23) "1"
+    "归国华侨联合会应当给予支持和帮助。").literalModel
+    "归侨、侨眷合法权益受到侵害时，归国华侨联合会应当给予支持和帮助。"
+    "仅核对第23条第1款第2句侨联支持帮助义务。"
+    [.art23p1FederationSupportDuty]
+
+@[legal_model] def art23p1SupportMapping : EnumerationMapping art23p1SupportModel :=
+  art23p1SupportModel.mapSingleExplicit
+    "归国华侨联合会应当给予支持和帮助"
+    [.art23p1FederationSupportDuty]
+
+@[norm_projection] def art23p1SupportProjection : EnumerationProjection art23p1SupportModel :=
+  art23p1SupportMapping.statement .duty "归国华侨联合会"
+    (decode := art23p1SupportMapping.decodeWrapped "归国华侨联合会应当")
+    (prerequisites := ["归侨、侨眷合法权益受到侵害"])
+
+@[legal_model] def art24p1AdminModel : LegalModel (List RemediesAndEnactmentNormClause) :=
+  (art23RemedyChannels.reading.source.atPosition (.ordinary 24) "1"
+    "国家机关工作人员玩忽职守或者滥用职权，致使归侨、侨眷合法权益受到损害的，其所在单位或者上级主管机关应当责令改正或者给予行政处分；").literalModel
+    "国家机关工作人员玩忽职守或滥用职权致害的，其所在单位或上级主管机关应当责令改正或者给予行政处分。"
+    "仅核对第24条第1款前句行政改正与处分义务。"
+    [.art24p1AdminAccountability]
+
+@[legal_model] def art24p1AdminMapping : EnumerationMapping art24p1AdminModel :=
+  art24p1AdminModel.mapSingleExplicit
+    "国家机关工作人员玩忽职守或者滥用职权，致使归侨、侨眷合法权益受到损害的，其所在单位或者上级主管机关应当责令改正或者给予行政处分"
+    [.art24p1AdminAccountability]
+
+@[norm_projection] def art24p1AdminProjection : EnumerationProjection art24p1AdminModel :=
+  art24p1AdminMapping.statement .duty "所在单位或者上级主管机关"
+    (decode := art24p1AdminMapping.decodeWrapped
+      "国家机关工作人员玩忽职守或者滥用职权，致使归侨、侨眷合法权益受到损害的，其所在单位或者上级主管机关应当")
+    (prerequisites := ["国家机关工作人员玩忽职守或者滥用职权，致使归侨、侨眷合法权益受到损害"])
+
+@[legal_model] def art24p1CrimModel : LegalModel (List RemediesAndEnactmentNormClause) :=
+  (art23RemedyChannels.reading.source.atPosition (.ordinary 24) "1"
+    "构成犯罪的，依法追究刑事责任。").literalModel
+    "国家机关工作人员玩忽职守或滥用职权致害构成犯罪的，依法追究刑事责任。"
+    "仅核对第24条第1款后句刑事责任。"
+    [.art24p1CriminalLiability]
+
+@[legal_model] def art24p1CrimMapping : EnumerationMapping art24p1CrimModel :=
+  art24p1CrimModel.mapSingleExplicit
+    "构成犯罪的，依法追究刑事责任"
+    [.art24p1CriminalLiability]
+
+@[norm_projection] def art24p1CrimProjection : EnumerationProjection art24p1CrimModel :=
+  art24p1CrimMapping.statement .penalty "国家机关工作人员"
+    (decode := art24p1CrimMapping.decodeWrapped "构成犯罪的，")
+    (prerequisites := ["玩忽职守或者滥用职权，致使归侨、侨眷合法权益受到损害，构成犯罪的"])
+
+@[legal_model] def art25p1LiabModel : LegalModel (List RemediesAndEnactmentNormClause) :=
+  art25GeneralInfringement.reading.source.literalModel
+    "任何组织或者个人侵害归侨、侨眷的合法权益，造成财产损失或者其他损害的，依法承担民事责任；构成犯罪的，依法追究刑事责任。"
+    "仅核对第25条第1款民事与刑事责任。"
+    [.art25p1GeneralInfringementLiability]
+
+@[legal_model] def art25p1LiabMapping : EnumerationMapping art25p1LiabModel :=
+  art25p1LiabModel.mapSingleExplicit
+    "任何组织或者个人侵害归侨、侨眷的合法权益，造成归侨、侨眷财产损失或者其他损害的，依法承担民事责任；构成犯罪的，依法追究刑事责任"
+    [.art25p1GeneralInfringementLiability]
+
+@[norm_projection] def art25p1LiabProjection : EnumerationProjection art25p1LiabModel :=
+  art25p1LiabMapping.statement .penalty "任何组织或者个人"
+    (decode := art25p1LiabMapping.decodeExact
+      "侵害归侨、侨眷合法权益造成财产损失或其他损害的，依法承担民事责任；构成犯罪的，依法追究刑事责任"
+      "任何组织或者个人侵害归侨、侨眷的合法权益，造成归侨、侨眷财产损失或者其他损害的，依法承担民事责任；构成犯罪的，依法追究刑事责任")
+    (prerequisites := ["侵害归侨、侨眷的合法权益", "造成归侨、侨眷财产损失或者其他损害"])
+
+/-- 第26条第1款上游 N 记录（`S003.i_39[0]`）将分号后应由非法占用人承担的“造成损失的，依法承担赔偿责任”
+一并归于主体“有关主管部门”，存在跨分号民事赔偿义务主体倒置缺陷；仅保留逐字原文映射，不建立 `@[norm_projection]`。 -/
+@[legal_model] def art26p1LandModel : LegalModel (List RemediesAndEnactmentNormClause) :=
+  art26LandOccupation.reading.source.literalModel
+    "违反本法第9条第1款规定非法占用安置归侨的农场、林场合法使用的土地，有关主管部门应当责令退还，造成损失依法承担赔偿责任。"
+    "仅作第26条第1款逐字原文映射；上游 `S003.i_39[0]` 将非法占用人赔偿责任错归有关主管部门，不伪造投影。"
+    [.art26p1LandOccupationLiability]
+
+@[legal_model] def art26p1LandMapping : EnumerationMapping art26p1LandModel :=
+  art26p1LandModel.mapSingleExplicit
+    "违反本法第九条第一款规定，非法占用安置归侨的农场、林场合法使用的土地，有关主管部门应当责令退还；造成损失的，依法承担赔偿责任"
+    [.art26p1LandOccupationLiability]
+
+@[legal_model] def art29p1ScModel : LegalModel (List RemediesAndEnactmentNormClause) :=
+  art29ImplementingMakers.reading.source.literalModel
+    "国务院根据本法制定实施办法。"
+    "仅核对第29条第1款国务院实施办法制定权。"
+    [.art29p1StateCouncilMeasures]
+
+@[legal_model] def art29p1ScMapping : EnumerationMapping art29p1ScModel :=
+  art29p1ScModel.mapSingleExplicit
+    "国务院根据本法制定实施办法"
+    [.art29p1StateCouncilMeasures]
+
+@[norm_projection] def art29p1ScProjection : EnumerationProjection art29p1ScModel :=
+  art29p1ScMapping.statement .authority "国务院"
+    (decode := art29p1ScMapping.decodeWrapped "国务院")
+
+@[legal_model] def art29p2ProvModel : LegalModel (List RemediesAndEnactmentNormClause) :=
+  (art23RemedyChannels.reading.source.atPosition (.ordinary 29) "2"
+    "省、自治区、直辖市的人民代表大会常务委员会可以根据本法和国务院的实施办法，制定实施办法。").literalModel
+    "省、自治区、直辖市的人民代表大会常务委员会可以根据本法和国务院的实施办法制定实施办法。"
+    "仅核对第29条第2款省级人大常委会实施办法制定权。"
+    [.art29p2ProvincialMeasures]
+
+@[legal_model] def art29p2ProvMapping : EnumerationMapping art29p2ProvModel :=
+  art29p2ProvModel.mapSingleExplicit
+    "省、自治区、直辖市的人民代表大会常务委员会可以根据本法和国务院的实施办法，制定实施办法"
+    [.art29p2ProvincialMeasures]
+
+@[norm_projection] def art29p2ProvProjection : EnumerationProjection art29p2ProvModel :=
+  art29p2ProvMapping.statement .authority "省、自治区、直辖市的人民代表大会常务委员会"
+    (decode := art29p2ProvMapping.decodeWrapped "省、自治区、直辖市的人民代表大会常务委员会可以")
+
+@[legal_model] def art30p1EffectModel : LegalModel (List RemediesAndEnactmentNormClause) :=
+  art30CommencementBoundary.reading.source.literalModel
+    "本法自1991年1月1日起施行。"
+    "仅核对第30条第1款施行日期条款。"
+    [.art30p1Commencement]
+
+@[legal_model] def art30p1EffectMapping : EnumerationMapping art30p1EffectModel :=
+  art30p1EffectModel.mapSingleExplicit
+    "本法自1991年1月1日起施行"
+    [.art30p1Commencement]
+
+@[norm_projection] def art30p1EffectProjection : EnumerationProjection art30p1EffectModel :=
+  art30p1EffectMapping.statement .effect "本法"
+    (decode := art30p1EffectMapping.decodeWrapped "本法")
+    (proceduralTiming := some "1991年1月1日")
+
 end CnLaw.Semantics.Social.ReturnedOverseasChinese.RemediesAndEnactment

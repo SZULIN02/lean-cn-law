@@ -16,4 +16,9 @@ The [Law of the People's Republic of China on Guarding State Secrets](https://gd
 | 45 | Check opinions from both personnel and secrecy offices and approval under personnel and foreign affairs powers. Either a finding by the relevant authority of harm to national security or of major loss to national interests bars approval. A recorded approval can coexist with that bar. | `exit_bar_iff`, `procedure_iff`, `recorded_approval_with_bar` |
 | 42–45 | An unconfirmed entrustment, post, candidacy, management relationship or traveler status leaves the corresponding scope-dependent test unresolved. | `scope_unknown` |
 
+| Article | Three-valued result | Theorem |
+| --- | --- | --- |
+| Art. 30 | Missing grades remain open, unequal grades fail and equal grades require safeguards | `protection_status` |
+| Art. 31 | Connection without effective protection triggers the prohibition | `connection_status` |
+
 Use an unresolved input for missing or conflicting evidence about one fact. Competence, effectiveness of safeguards and findings by authorities require external evidence. The tests do not determine overall compliance, validity of approval or liability. The [existing topic](state-secrets-control.md) covers external provision under Article 37 and post-service restrictions under Article 46. Article 37 refers to other national rules and alone does not establish a universal approval requirement.

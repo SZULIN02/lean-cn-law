@@ -1,6 +1,6 @@
 ## 国歌法中应奏场合、漏奏与版本选择的证据边界
 
-[《中华人民共和国国歌法》](https://www.hmo.gov.cn/2026/08/21/ARTID1HoXzfgwQOKqL1VtN7c260821.shtml)（2017-10-01 起施行的版本，`cn_02_042`）
+[《中华人民共和国国歌法》](https://www.hmo.gov.cn/2026/08/21/ARTID1HoXzfgwQOKqL1VtN7c260821.shtml)（2017-09-01 通过公布，版别 `2017-09-01`，2017-10-01 起施行，`cn_02_042`）
 
 模块与命名空间均为 `CnLaw.Semantics.Constitutional.NationalAnthem.PerformanceEvidence`。
 

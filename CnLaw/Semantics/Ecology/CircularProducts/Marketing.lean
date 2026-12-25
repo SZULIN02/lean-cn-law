@@ -26,6 +26,14 @@ open CnLaw CnLaw.Organization
    fun design standard excessive waste pollution =>
      (design.and standard.not, excessive.and (waste.or pollution))⟩
 
+/-- 包装设计不合标与过度包装导致浪费或污染分开判断。 -/
+theorem packaging_status (design standard excessive waste pollution : FactStatus) :
+    packaging.expected design standard excessive waste pollution =
+      (standard.not.and design, (excessive.and waste).or (excessive.and pollution)) := by
+  have comm (x y : FactStatus) : x.and y = y.and x := by cases x <;> cases y <;> rfl
+  simp only [packaging, comm design]
+  cases excessive <;> cases waste <;> cases pollution <;> rfl
+
 theorem standard_independent (e w p : FactStatus) :
     (packaging.expected .established .negated e w p).1 = .established ∧
     (packaging.expected .established .undetermined e w p).1 = .undetermined := by
@@ -226,6 +234,15 @@ theorem resale_iff (k : Kind) (b s q : FactStatus) (m : Kind → Label) :
      externalFacts := ["销售、再利用电器电子产品属性、标识存在情况。"] },
    fun sold electronic label => sold.and (electronic.and label.present.not)⟩
 
+/-- 销售、再利用电器电子产品属性与缺标三项共同决定是否属于第一项。 -/
+theorem missing_reuse_status (sold electronic : FactStatus) (label : Label) :
+    missingReuse.expected sold electronic label =
+      if sold = .negated ∨ electronic = .negated ∨ label.present = .established then .negated
+      else if sold = .established ∧ electronic = .established ∧ label.present = .negated
+        then .established else .undetermined := by
+  simp only [missingReuse]
+  cases sold <;> cases electronic <;> cases label.present <;> rfl
+
 @[legal_model] def saleKinds : LegalModel (List Kind) :=
   ⟨{ source := .inEdition ⟨"cn_07_015", "2018-10-26"⟩ 56 "1.2"
        "没有再制造或者翻新产品标识的再制造或者翻新产品"
@@ -317,6 +334,23 @@ theorem missing_iff (k : Kind) (b s : FactStatus) (m : Kind → Label) :
        else base.and (ordered.and overdue)
      if seller = .established then ⟨listed, base, revoke, base.and loss⟩
      else ⟨listed, .undetermined, .undetermined, .undetermined⟩⟩
+
+/-- 列举行为独立核查，销售者确认后分查改正、吊销和赔偿，赔偿无需逾期。 -/
+theorem marketing_liability_status (t : Transaction) (seller violation ordered overdue loss : FactStatus) :
+    liability.expected t seller violation ordered overdue loss =
+      let listed := FactStatus.any [
+        missingReuse.expected t.sold t.reusedElectronics t.reuseLabel,
+        missingResale.expected .remanufactured (t.belongs .remanufactured) t.sold t.labels,
+        missingResale.expected .refurbished (t.belongs .refurbished) t.sold t.labels]
+      let base := listed.and violation
+      ⟨listed, if seller = .established then base else .undetermined,
+       if seller = .established ∧ ¬(ordered = .negated ∧ overdue = .established)
+         then .all [base, ordered, overdue] else .undetermined,
+       if seller = .established then loss.and base else .undetermined⟩ := by
+  have comm (x y : FactStatus) : x.and y = y.and x := by cases x <;> cases y <;> rfl
+  by_cases h : seller = .established <;>
+    simp [liability, h, FactStatus.any, FactStatus.or_negated, FactStatus.all, FactStatus.and_established, comm loss]
+  split <;> split <;> first | rfl | contradiction | grind
 
 theorem correction_iff (t : Transaction) (v o d l : FactStatus) :
     (liability.expected t .established v o d l).correction = .established ↔

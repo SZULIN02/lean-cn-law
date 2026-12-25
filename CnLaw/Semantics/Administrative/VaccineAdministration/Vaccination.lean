@@ -419,6 +419,19 @@ theorem unknown_category (c : Claim) (h : compensation.expected c = established)
        | none => undetermined
        | some (payment, limit) => ofBool (decide (payment ≤ limit)))⟩
 
+/-- 分别核对持有人未投保、保险公司赔付所需的投保与质量致害条件以及金额是否超限。 -/
+theorem insurance_status (f : Findings) (insured : FactStatus) (amounts : Option (Nat × Nat)) :
+    insurance.expected f insured amounts =
+      let withinLimit := match amounts with
+        | none => FactStatus.undetermined
+        | some pair => if pair.1 ≤ pair.2 then .established else .negated
+      (insured.not, FactStatus.all [insured, f.qualityHarm], withinLimit) := by
+  cases amounts with
+  | none => simp [insurance, FactStatus.all, FactStatus.and_established]
+  | some pair =>
+    obtain ⟨payment, limit⟩ := pair
+    by_cases h : payment ≤ limit <;> simp [insurance, FactStatus.all, FactStatus.and_established, FactStatus.ofBool, h]
+
 theorem coverage_limits (f : Findings) (i : FactStatus) (n : Nat) :
     let test := fun amounts => (insurance.expected f i amounts).2.2
     test none = undetermined ∧ test (some (0, 0)) = established ∧

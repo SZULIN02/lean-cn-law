@@ -305,6 +305,15 @@ example :
   let lacksProof := (trialProvenThreeProperties localTrial advanced suitable safe).not
   (recipient.and lacksProof).and causedLoss
 
+/-- 法定对象受损且当地试验或三性任一未证成才触发赔偿，证明待核本身不足以确认缺失。 -/
+theorem unproved_tech_compensation_status (farmer org localTrial advanced suitable safe loss : FactStatus) :
+    unprovedTechCompensation farmer org localTrial advanced suitable safe loss =
+      FactStatus.all [farmer.or org, FactStatus.any [localTrial.not, advanced.not, suitable.not, safe.not], loss] := by
+  rw [FactStatus.eq_iff_established_and_negated]
+  simp [unprovedTechCompensation, trialProvenThreeProperties, FactStatus.all, FactStatus.any, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff, FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff,
+    FactStatus.not_eq_established_iff, FactStatus.not_eq_negated_iff, and_assoc, or_assoc]
+
 @[legal_model] def trialAndLiabilityBinding := LegalModel.mk
   { source := art36Text
     methods := [.literal, .systematic]
@@ -438,6 +447,14 @@ example :
   let mayCharge := isStateInstitution.not.and listedForm
   let mustContract := match form with | some _ => .established | none => .undetermined
   (mustBeFree, mayCharge, mustContract)
+
+/-- 国家机构公益服务须无偿，明列五类形式须订约。不在五类之中的，订约与非国家机构收费待核，国家机构仍不能援引本款收费。 -/
+theorem service_fee_and_contract_status (state duty : FactStatus) (form : Option PaidServiceForm) :
+    serviceFeeAndContract state duty form =
+      match form with
+      | some _ => (state.and duty, state.not, .established)
+      | none => (state.and duty, if state = .established then .negated else .undetermined, .undetermined) := by
+  cases form <;> cases state <;> cases duty <;> rfl
 
 @[legal_model] def art24ServiceBinding := LegalModel.mk
   { source := art24p1Text

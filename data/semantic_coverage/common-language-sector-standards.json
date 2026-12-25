@@ -106,5 +106,17 @@
     "article": "21",
     "module": "CnLaw.Semantics.Constitutional.CommonLanguage.SectorStandards",
     "theorem": "CnLaw.Semantics.CommonLanguage.SectorStandards.ability_without_listed_role"
+  },
+  {
+    "law_id": "cn_02_036",
+    "article": "10",
+    "module": "CnLaw.Semantics.Constitutional.CommonLanguage.SectorStandards",
+    "theorem": "CnLaw.Semantics.CommonLanguage.SectorStandards.official_status"
+  },
+  {
+    "law_id": "cn_02_036",
+    "article": "14",
+    "module": "CnLaw.Semantics.Constitutional.CommonLanguage.SectorStandards",
+    "theorem": "CnLaw.Semantics.CommonLanguage.SectorStandards.displayCompliance_status"
   }
 ]

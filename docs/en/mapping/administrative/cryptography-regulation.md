@@ -17,6 +17,10 @@ Module `CnLaw.Semantics.Administrative.Cryptography.Regulation`, namespace `CnLa
 | 28(1–2) | Import licensing requires a national security or public interest ground and an encryption function. Export control also covers international obligations of China and does not require encryption. Commercial cryptography used in mass consumer products is excepted from both. | `trade_iff`, `export_only`, `consumer_override` |
 | 29 | Check recognition by the national cryptography authority for institutions using commercial cryptography in e-government electronic certification. General electronic certification alone does not suffice. | `recognition_iff`, `recognition_limits` |
 
+| Article | Three-valued result | Theorem |
+| --- | --- | --- |
+| Art. 26 | Separate equipment coverage from agency and certification checks | `service_gate_status` |
+
 ### Limits and question for review
 
 Each check concerns one object at one time. Missing or contradictory evidence leaves the affected fact undetermined. Where scope and performance are separate outputs, performance is assessed only within confirmed scope. Article 7 borrows the three grade names from the state secrets module without importing secrecy periods. Article 14 checks only the specified measures.

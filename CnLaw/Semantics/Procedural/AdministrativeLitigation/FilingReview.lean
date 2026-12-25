@@ -33,6 +33,16 @@ open CnLaw CnLaw.Organization
      externalFacts := ["受案范围及依法适用的复议前置要求。"] },
    fun withinScope mandatory => (withinScope.and mandatory.not, withinScope.and mandatory)⟩
 
+/-- 首次起诉按复议前置情况分别判断径诉资格和前置障碍，受案范围未明时不推定成立。 -/
+theorem firstChoice_status (scope mandatory : FactStatus) :
+    firstChoice.expected scope mandatory =
+      match mandatory with
+      | .established => (.negated, scope)
+      | .negated => (scope, .negated)
+      | .undetermined => if scope = .negated then (.negated, .negated)
+                         else (.undetermined, .undetermined) := by
+  cases scope <;> cases mandatory <;> decide
+
 theorem prerequisite_switch (m : FactStatus) :
     (firstChoice.expected .established m).1 = .established ↔ m = .negated := by
   cases m <;> decide
@@ -231,6 +241,14 @@ theorem copies_unknown (n : Option Nat) :
      (difficulty, if difficulty = .established then recorded.and (dated.and notified)
                   else .undetermined)⟩
 
+/-- 书写困难决定口头起诉资格，确认困难才合并核查笔录、注明日期的凭证和告知。 -/
+theorem oral_status (difficulty recorded dated notified : FactStatus) :
+    oral.expected difficulty recorded dated notified =
+      (difficulty, match difficulty with
+        | .established => FactStatus.all [recorded, dated, notified]
+        | _ => .undetermined) := by
+  cases difficulty <;> simp [oral, FactStatus.all, FactStatus.and_established]
+
 theorem oral_steps (a b c : FactStatus) :
     (oral.expected .established a b c).2 = .established ↔
       a = .established ∧ b = .established ∧ c = .established := by
@@ -273,6 +291,12 @@ theorem registration_iff (f : Requirement → FactStatus) (t p : FactStatus) :
    fun missing error guided told =>
      let duty := missing.or error
      (duty, duty.and (guided.and told).not)⟩
+
+/-- 欠缺或错误触发补正指导义务，义务成立时未指导或未一次告知均构成遗漏。 -/
+theorem correction_status (missing error guided told : FactStatus) :
+    correction.expected missing error guided told =
+      (missing.or error, (missing.or error).and (guided.not.or told.not)) := by
+  cases missing <;> cases error <;> cases guided <;> cases told <;> decide
 
 theorem guidance_alone (e : FactStatus) :
     (correction.expected .established e .established .negated).2 = .established ∧
@@ -325,6 +349,15 @@ theorem guidance_alone (e : FactStatus) :
    fun clock received dated unresolved =>
      (received.and dated, if received = .established then
        (sevenElapsed.expected clock).and unresolved else .undetermined)⟩
+
+/-- 收状未确认时不推算先予立案义务，已收状时凭证和七日期满仍不能判断分别核查。 -/
+theorem deferred_status (clock : Clock) (received dated unresolved : FactStatus) :
+    deferred.expected clock received dated unresolved =
+      match received with
+      | .established => (dated, (sevenElapsed.expected clock).and unresolved)
+      | .negated => (.negated, .undetermined)
+      | .undetermined => (if dated = .negated then .negated else .undetermined, .undetermined) := by
+  cases received <;> cases dated <;> rfl
 
 theorem initial_days (c : Clock) (n : Nat) :
     sevenElapsed.expected {c with needsCorrection := .negated, originalDays := some n} =
@@ -387,6 +420,15 @@ example :
          | .receiptMissing => accepted.and written.not
          | .noticeIncomplete => missed
        hit.or rest) .negated⟩
+
+/-- 拒收、收状未出凭证和补正告知不全分别支持投诉，收状待核时不能直接认定收后漏证。 -/
+theorem complaint_status (accepted written missed : FactStatus) :
+    complaint.expected accepted written missed =
+      match accepted with
+      | .negated => .established
+      | .established => written.not.or missed
+      | .undetermined => if missed = .established then .established else .undetermined := by
+  cases accepted <;> cases written <;> cases missed <;> decide
 
 theorem without_receipt (missed : FactStatus) :
     complaint.expected .established .negated missed = .established ∧

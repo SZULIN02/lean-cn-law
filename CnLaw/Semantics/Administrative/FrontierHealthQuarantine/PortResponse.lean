@@ -78,6 +78,14 @@ example : publication.expected .quarantine .established .established .undetermin
      scopeNote := "两项都是海关权限，不推定已经提出要求。" },
    fun crossing necessary => (crossing, crossing.and necessary)⟩
 
+/-- 申报权限取决于进出境，查阅旅行证件还须必要，任一条件明确为否即排除查阅。 -/
+theorem inspection_status (crossing necessary : FactStatus) :
+    inspection.expected crossing necessary =
+      (crossing, if crossing = .negated ∨ necessary = .negated then .negated
+        else if crossing = .established ∧ necessary = .established then .established
+        else .undetermined) := by
+  cases crossing <;> cases necessary <;> decide
+
 @[legal_model] def refusal :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
   ⟨{ source := ⟨⟨.registered "cn_04_009", "2024-06-28", 11, "3"⟩,
@@ -141,6 +149,14 @@ example : refusal.expected .negated .established .established .established =
      scopeNote := "第一项查触发后发卡与及时通知是否均已履行，第二项查优先诊治义务。发卡与就诊时持卡分别取证。" },
    fun possible issued notified holds =>
      (if possible = .established then issued.and notified else .undetermined, holds)⟩
+
+/-- 患病可能性确认后核发卡和通知，优先诊治独立取决于就诊时持卡。 -/
+theorem priority_status (possible issued notified holds : FactStatus) :
+    priority.expected possible issued notified holds =
+      (if possible ≠ .established then .undetermined
+       else if issued = .negated ∨ notified = .negated then .negated
+       else if issued = .established then notified else .undetermined, holds) := by
+  cases possible <;> cases issued <;> cases notified <;> rfl
 
 example : transfer.expected (fun _ => .negated) .established =
     (.negated, .undetermined) := by decide
@@ -249,6 +265,12 @@ theorem cause_controls (c : FactStatus) :
    fun named other =>
      (named .humanTissue).or ((named .pathogen).or ((named .biological).or other))⟩
 
+/-- 三类明列物品与其他涉及公共卫生安全的物品任选其一，全部排除才在范围外。 -/
+theorem goods_scope_status (named : Goods → FactStatus) (other : FactStatus) :
+    goodsScope.expected named other =
+      FactStatus.any [named .humanTissue, named .pathogen, named .biological, other] := by
+  simp [goodsScope, FactStatus.any, FactStatus.or_negated]
+
 @[legal_model, legal_non_action] inductive Regime where
   | drug | veterinary | device
   deriving DecidableEq, Repr
@@ -346,6 +368,16 @@ theorem chapter_iff (m n : FactStatus) :
      let due := chapter.expected major need
      (due, if due = .established then
        (filed .customs).and ((filed .health).and (filed .control)) else .undetermined)⟩
+
+/-- 重大疫情与口岸应急需要共同触发提请，触发后核对三部门参与情况。 -/
+theorem request_status (major need : FactStatus) (filed : Applicant → FactStatus) :
+    request.expected major need filed =
+      (major.and need,
+        if major = .established ∧ need = .established then
+          FactStatus.all [filed .customs, filed .health, filed .control]
+        else .undetermined) := by
+  simp [request, chapter, FactStatus.and_eq_established_iff, FactStatus.all,
+    FactStatus.and_established]
 
 @[legal_model] def supportBodies : LegalModel (List OrgType) :=
   ⟨{ source := ⟨⟨.registered "cn_04_009", "2024-06-28", 35, "2"⟩,

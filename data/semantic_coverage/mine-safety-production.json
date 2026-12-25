@@ -33,6 +33,12 @@
     "law_id": "cn_06_008",
     "article": "12",
     "module": "CnLaw.Semantics.Social.MineSafety.Production",
+    "theorem": "CnLaw.Semantics.MineSafety.Production.acceptance_status"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "12",
+    "module": "CnLaw.Semantics.Social.MineSafety.Production",
     "theorem": "CnLaw.Semantics.MineSafety.Production.organizer_difference"
   },
   {
@@ -40,6 +46,12 @@
     "article": "24",
     "module": "CnLaw.Semantics.Social.MineSafety.Production",
     "theorem": "CnLaw.Semantics.MineSafety.Production.voice_despite_absence"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "24",
+    "module": "CnLaw.Semantics.Social.MineSafety.Production",
+    "theorem": "CnLaw.Semantics.MineSafety.Production.union_meeting_status"
   },
   {
     "law_id": "cn_06_008",
@@ -99,6 +111,12 @@
     "law_id": "cn_06_008",
     "article": "36",
     "module": "CnLaw.Semantics.Social.MineSafety.Production",
+    "theorem": "CnLaw.Semantics.MineSafety.Production.response_status"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "36",
+    "module": "CnLaw.Semantics.Social.MineSafety.Production",
     "theorem": "CnLaw.Semantics.MineSafety.Production.coal_without_casualties"
   },
   {
@@ -106,5 +124,11 @@
     "article": "39",
     "module": "CnLaw.Semantics.Social.MineSafety.Production",
     "theorem": "CnLaw.Semantics.MineSafety.Production.prevention_no_substitute"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.MineSafety.Production",
+    "theorem": "CnLaw.Semantics.MineSafety.Production.restart_status"
   }
 ]

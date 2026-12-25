@@ -75,6 +75,13 @@ theorem mayResubmit_iff (s d : FactStatus) :
   let blocked := due.and (assessed.not.or adverse)
   (blocked, blocked.and government)
 
+/-- 应评价而未评价或审核不合格时禁止建设，政府投资项目还不得批准。 -/
+theorem bars_status (due assessed adverse government : FactStatus) :
+    bars due assessed adverse government =
+      let cause := FactStatus.any [assessed.not, adverse]
+      (FactStatus.all [due, cause], FactStatus.all [due, cause, government]) := by
+  cases due <;> cases assessed <;> cases adverse <;> cases government <;> rfl
+
 @[legal_model] def barsBinding : LegalModel
     (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
   ⟨{ source := barText, methods := [.literal, .systematic]

@@ -89,6 +89,11 @@ theorem unpaid_only (a m r : FactStatus) :
 
 example : debtor.expected ⟨.established, .undetermined, .negated, .negated⟩ = .undetermined := rfl
 
+theorem petition_status (f : Finances) :
+    (debtor.expected f, creditor.expected f) =
+      ((f.unpaidDue.and (f.insufficientAssets.or f.manifestInability)).or f.risk,
+       f.unpaidDue) := rfl
+
 /-- 核定日数与含本数上限的通用比较。 -/
 @[legal_auxiliary "通用可选自然数上界比较，不指定起算事件或法定长度"]
 def within (limit : Nat) : Option Nat → FactStatus
@@ -235,6 +240,16 @@ theorem missing_service (r : FactStatus) :
      if accepted = .negated ∧ declared = .established then .undetermined
      else accepted.and declared.not⟩
 
+/-- 受理后且宣告前才在期间内，未受理却已宣告的冲突记录待核。 -/
+theorem interval_status (accepted declared : FactStatus) :
+    interval.expected accepted declared =
+      match accepted, declared with
+      | .negated, .established => .undetermined
+      | .established, .negated => .established
+      | .negated, _ | _, .established => .negated
+      | _, _ => .undetermined := by
+  cases accepted <;> cases declared <;> decide
+
 /-- 输入核定的出资额和注册资本（分）。注册资本为零或出资超过分母时待复核。 -/
 @[legal_model] def stake : LegalModel (Option (Nat × Nat) → FactStatus) :=
   ⟨{ source := interval.reading.source
@@ -317,6 +332,16 @@ theorem one_fen (k : Nat) (hk : 0 < k) :
    fun a d draft =>
      if a = .negated ∧ d = .established then .undetermined
      else (interval.expected a d).and draft⟩
+
+/-- 债务人在受理后宣告前申请和解须附草案，受理与宣告冲突时无论草案如何均待核。 -/
+theorem settlement_status (a d draft : FactStatus) :
+    settlement.expected a d draft =
+      match a, d with
+      | .negated, .established => .undetermined
+      | .established, .negated => draft
+      | .negated, _ | _, .established => .negated
+      | _, _ => if draft = .negated then .negated else .undetermined := by
+  cases a <;> cases d <;> cases draft <;> decide
 
 theorem settlement_iff (a d draft : FactStatus) :
     settlement.expected a d draft = .established ↔

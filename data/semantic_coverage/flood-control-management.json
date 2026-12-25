@@ -13,9 +13,21 @@
   },
   {
     "law_id": "cn_05_028",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.FloodControl.Management",
+    "theorem": "CnLaw.Semantics.FloodControl.Management.reserve_status"
+  },
+  {
+    "law_id": "cn_05_028",
     "article": "22",
     "module": "CnLaw.Semantics.Economic.FloodControl.Management",
     "theorem": "CnLaw.Semantics.FloodControl.Management.obstruction_scope"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.FloodControl.Management",
+    "theorem": "CnLaw.Semantics.FloodControl.Management.prohibited_status"
   },
   {
     "law_id": "cn_05_028",
@@ -37,6 +49,12 @@
   },
   {
     "law_id": "cn_05_028",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.FloodControl.Management",
+    "theorem": "CnLaw.Semantics.FloodControl.Management.reclamation_status"
+  },
+  {
+    "law_id": "cn_05_028",
     "article": "27",
     "module": "CnLaw.Semantics.Economic.FloodControl.Management",
     "theorem": "CnLaw.Semantics.FloodControl.Management.site_trigger"
@@ -46,6 +64,12 @@
     "article": "27",
     "module": "CnLaw.Semantics.Economic.FloodControl.Management",
     "theorem": "CnLaw.Semantics.FloodControl.Management.distinct_reviews"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.FloodControl.Management",
+    "theorem": "CnLaw.Semantics.FloodControl.Management.works_status"
   },
   {
     "law_id": "cn_05_028",
@@ -70,6 +94,18 @@
     "article": "32",
     "module": "CnLaw.Semantics.Economic.FloodControl.Management",
     "theorem": "CnLaw.Semantics.FloodControl.Management.assistance_scope"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.FloodControl.Management",
+    "theorem": "CnLaw.Semantics.FloodControl.Management.safety_status"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.FloodControl.Management",
+    "theorem": "CnLaw.Semantics.FloodControl.Management.assistance_status"
   },
   {
     "law_id": "cn_05_028",

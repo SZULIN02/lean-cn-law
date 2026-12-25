@@ -10,6 +10,7 @@ import CnLaw.Kernel.InterpretiveAuthority
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislation
 import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Constitutional.EthnicUnity.Editions
+import CnLaw.Semantics.Constitutional.Election.OfficeExit
 import CnLaw.Semantics.Constitutional.GrassrootsAutonomy.Organizations
 import CnLaw.Semantics.Constitutional.Legislation.Promulgation
 import CnLaw.Semantics.Constitutional.LegislationLaw.AdministrativeRegulations
@@ -22,8 +23,10 @@ import CnLaw.Semantics.Constitutional.LegislationLaw.NpcProcedure
 import CnLaw.Semantics.Constitutional.LegislationLaw.StandingCommitteeProcedure
 import CnLaw.Semantics.Constitutional.LegislationLaw.SupportingAndTechnical
 import CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans
-import CnLaw.Semantics.Constitutional.Legislation.Editions
 import CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings
+import CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance
+import CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties
+import CnLaw.Semantics.Constitutional.Legislation.Editions
 import CnLawNormVerify.TemporalValidity
 import CnLaw.Generated.Constitution.NormVerify
 import CnLawNational.N.Constitutional.S007
@@ -90,27 +93,87 @@ def CnLawNormVerify.TemporalValidity.snapshot_cn_02_055_2026_03_12 : CnLawNormVe
 
 -- @norm-verify-text-mapping {"key":["cn_02_001","2022-03-11",88,0,"1","乡、民族乡、镇的人民政府和街道办事处可以根据实际情况建立居民列席有关会议的制度。"],"owners":["CnLaw.Semantics.Constitutional.LocalOrganization.AssignmentsAndCoordination"],"spans":[[0,1],[2,5],[6,12],[13,18]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",1,0,"1","为了健全国务院的组织和工作制度，保障和规范国务院行使职权，根据宪法，制定本法。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,15],[16,28],[29,33]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_02_002","2020-10-17",54,0,"1","县级以上的各级人民代表大会常务委员会组成人员，县级以上的各级人民代表大会专门委员会成员的代表职务被罢免的，其常务委员会组成人员或者专门委员会成员的职务相应撤销，由主席团或者常务委员会予以公告。"],"owners":["CnLaw.Semantics.Constitutional.Election.OfficeExit"],"spans":[[44,51],[54,72],[81,84]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",2,0,"1","中华人民共和国国务院，即中央人民政府，是最高国家权力机关的执行机关，是最高国家行政机关。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[11,18],[19,33],[34,43]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_02_002","2020-10-17",55,0,"1","全国人民代表大会代表，省、自治区、直辖市、设区的市、自治州的人民代表大会代表，可以向选举他的人民代表大会的常务委员会书面提出辞职。"],"owners":["CnLaw.Semantics.Constitutional.Election.OfficeExit"],"spans":[[0,38],[42,58]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",3,0,"2","国务院坚持以人民为中心、全心全意为人民服务，坚持和发展全过程人民民主，始终同人民保持密切联系，倾听人民的意见和建议，建设人民满意的法治政府、创新政府、廉洁政府和服务型政府。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[65,69],[70,74],[75,79],[80,85]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_02_002","2020-10-17",55,0,"1","常务委员会接受辞职，须经常务委员会组成人员的过半数通过。"],"owners":["CnLaw.Semantics.Constitutional.Election.OfficeExit"],"spans":[[0,9],[10,27]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",4,0,"1","国务院对全国人民代表大会负责并报告工作；在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[3,19],[20,33],[35,48]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_02_002","2020-10-17",55,0,"1","接受辞职的决议，须报送上一级人民代表大会常务委员会备案、公告。"],"owners":["CnLaw.Semantics.Constitutional.Election.OfficeExit"],"spans":[[0,7],[8,27],[28,30]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",5,0,"1","国务院由总理、副总理、国务委员、各部部长、各委员会主任、中国人民银行行长、审计长、秘书长组成。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[4,6],[7,10],[11,15],[16,20],[21,27],[28,36],[37,40],[41,44]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",1,0,"1","为了健全国务院的组织和工作制度，保障和规范国务院行使职权，根据宪法，制定本法。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,15],[16,28],[29,33],[34,38]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",5,0,"3","副总理、国务委员协助总理工作，按照分工负责分管领域工作；受总理委托，负责其他方面的工作或者专项任务；根据统一安排，代表国务院进行外事活动。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[15,27],[28,49],[50,68]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",2,0,"1","中华人民共和国国务院，即中央人民政府，是最高国家权力机关的执行机关，是最高国家行政机关。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,43]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",7,0,"1","国务院实行国务院全体会议和国务院常务会议制度。国务院全体会议由国务院全体成员组成。国务院常务会议由总理、副总理、国务委员、秘书长组成。总理召集和主持国务院全体会议和国务院常务会议。国务院工作中的重大问题，必须经国务院常务会议或者国务院全体会议讨论决定。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[52,55],[56,60],[61,64]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",3,0,"1","国务院坚持中国共产党的领导，坚持以马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观、习近平新时代中国特色社会主义思想为指导，坚决维护党中央权威和集中统一领导，坚决贯彻落实党中央决策部署，贯彻新发展理念，坚持依法行政，依照宪法和法律规定，全面正确履行政府职能。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,140]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",8,0,"1","国务院全体会议的主要任务是讨论决定政府工作报告、国民经济和社会发展规划等国务院工作中的重大事项，部署国务院的重要工作。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[17,23],[24,35],[48,58]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",3,0,"2","国务院坚持以人民为中心、全心全意为人民服务，坚持和发展全过程人民民主，始终同人民保持密切联系，倾听人民的意见和建议，建设人民满意的法治政府、创新政府、廉洁政府和服务型政府。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,85]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",8,0,"2","国务院常务会议的主要任务是讨论法律草案、审议行政法规草案，讨论、决定、通报国务院工作中的重要事项。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[13,19],[20,28],[29,48]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",4,0,"1","国务院对全国人民代表大会负责并报告工作；在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,55]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",8,0,"4","国务院根据需要召开总理办公会议和国务院专题会议。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[9,15],[16,23]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",4,0,"2","国务院应当自觉接受全国人民代表大会及其常务委员会的监督。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,27]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",9,0,"1","国务院发布的行政法规、决定、命令，向全国人民代表大会或者全国人民代表大会常务委员会提出的议案，任免人员，由总理签署。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,16],[17,46],[47,51]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",5,0,"1","国务院由总理、副总理、国务委员、各部部长、各委员会主任、中国人民银行行长、审计长、秘书长组成。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,6],[7,10],[11,15],[16,20],[21,27],[28,36],[37,40],[41,46]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",5,0,"2","国务院实行总理负责制。总理领导国务院的工作。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,21]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",5,0,"3","副总理、国务委员协助总理工作，按照分工负责分管领域工作；受总理委托，负责其他方面的工作或者专项任务；根据统一安排，代表国务院进行外事活动。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,27],[28,49],[50,68]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",6,0,"1","国务院行使宪法和有关法律规定的职权。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,17]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",7,0,"1","国务院实行国务院全体会议和国务院常务会议制度。国务院全体会议由国务院全体成员组成。国务院常务会议由总理、副总理、国务委员、秘书长组成。总理召集和主持国务院全体会议和国务院常务会议。国务院工作中的重大问题，必须经国务院常务会议或者国务院全体会议讨论决定。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,125]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",8,0,"1","国务院全体会议的主要任务是讨论决定政府工作报告、国民经济和社会发展规划等国务院工作中的重大事项，部署国务院的重要工作。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties","CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,23],[24,47],[48,58]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",8,0,"2","国务院常务会议的主要任务是讨论法律草案、审议行政法规草案，讨论、决定、通报国务院工作中的重要事项。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties","CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,19],[20,28],[29,48]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",8,0,"3","国务院全体会议和国务院常务会议讨论决定的事项，除依法需要保密的外，应当及时公布。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties","CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,39]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",8,0,"4","国务院根据需要召开总理办公会议和国务院专题会议。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties","CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,23]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",9,0,"1","国务院发布的行政法规、决定、命令，向全国人民代表大会或者全国人民代表大会常务委员会提出的议案，任免人员，由总理签署。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,16],[17,46],[47,57]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",10,0,"1","国务院秘书长在总理领导下，负责处理国务院的日常工作。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,25]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",10,0,"2","国务院设副秘书长若干人，协助秘书长工作。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,19]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",10,0,"3","国务院设立办公厅，由秘书长领导。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,15]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",11,0,"1","国务院组成部门的设立、撤销或者合并，经总理提出，由全国人民代表大会决定；在全国人民代表大会闭会期间，由全国人民代表大会常务委员会决定。国务院组成部门确定或者调整后，由全国人民代表大会或者全国人民代表大会常务委员会公布。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"],"spans":[[0,108]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",12,0,"1","国务院组成部门设部长（主任、行长、审计长）一人，副部长（副主任、副行长、副审计长）二至四人；委员会可以设委员五至十人。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"],"spans":[[0,58]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",12,0,"2","国务院组成部门实行部长（主任、行长、审计长）负责制。部长（主任、行长、审计长）领导本部门的工作，召集和主持部务（委务、行务、署务）会议，讨论决定本部门工作的重大问题；签署上报国务院的重要请示、报告和发布的命令、指示。副部长（副主任、副行长、副审计长）协助部长（主任、行长、审计长）工作。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"],"spans":[[0,142]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",12,0,"3","国务院副秘书长、各部副部长、各委员会副主任、中国人民银行副行长、副审计长由国务院任免。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"],"spans":[[0,7],[8,13],[14,21],[22,31],[32,42]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",13,0,"1","国务院可以根据工作需要和优化协同高效精简的原则，按照规定程序设立若干直属机构主管各项专门业务，设立若干办事机构协助总理办理专门事项。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"],"spans":[[0,65]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",13,0,"1","国务院可以根据工作需要和优化协同高效精简的原则，按照规定程序设立若干直属机构主管各项专门业务，设立若干办事机构协助总理办理专门事项。每个机构设负责人二至五人，由国务院任免。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"],"spans":[[0,65],[66,85]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",13,0,"1","每个机构设负责人二至五人，由国务院任免。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"],"spans":[[0,19]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",14,0,"1","国务院组成部门工作中的方针、政策、计划和重大行政措施，应当向国务院请示报告，由国务院决定。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"],"spans":[[0,44]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",14,0,"1","国务院组成部门工作中的方针、政策、计划和重大行政措施，应当向国务院请示报告，由国务院决定。根据法律和国务院的行政法规、决定、命令，主管部门可以在本部门的权限范围内发布命令、指示。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"],"spans":[[0,44],[45,88]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",14,0,"1","根据法律和国务院的行政法规、决定、命令，主管部门可以在本部门的权限范围内发布命令、指示。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"],"spans":[[0,43]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",14,0,"1","由国务院决定。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"],"spans":[[0,6]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",14,0,"2","国务院组成部门和具有行政管理职能的直属机构以及法律规定的机构，可以根据法律和国务院的行政法规、决定、命令，在本部门的权限范围内，制定规章。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"],"spans":[[0,68]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",15,0,"1","国务院统一领导全国地方各级国家行政机关的工作。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"],"spans":[[0,22]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",16,0,"1","国务院坚持科学决策、民主决策、依法决策，健全行政决策制度体系，规范重大行政决策程序，加强行政决策执行和评估，提高决策质量和效率。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"],"spans":[[0,63]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",17,0,"1","国务院健全行政监督制度，加强行政复议、备案审查、行政执法监督、政府督查等工作，坚持政务公开，自觉接受各方面监督，强化对行政权力运行的制约和监督。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"],"spans":[[0,71]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",18,0,"1","国务院组成人员应当坚决维护党中央权威和集中统一领导，模范遵守宪法和法律，认真履行职责，带头反对形式主义、官僚主义，为民务实，严守纪律，勤勉廉洁。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"],"spans":[[0,71]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",19,0,"1","国务院组成部门、直属机构、办事机构应当各司其职、各负其责、加强协调、密切配合，确保党中央、国务院各项工作部署贯彻落实。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"],"spans":[[0,58]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",20,0,"1","本法自公布之日起施行。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance"],"spans":[[0,10]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_02_016","2025-10-28",3,0,"2","居民委员会的设立、撤销、规模调整，由街道办事处提出，报不设区的市、市辖区的人民政府批准。"],"owners":["CnLaw.Semantics.Constitutional.ResidentsCommittee.Governance"],"spans":[[17,25],[26,43]],"unmappedClauses":[]}
 
@@ -1043,6 +1106,22 @@ end
   (CnLawNormVerify.TemporalValidity.commencementRegressions
     CnLaw.Semantics.Constitutional.EthnicUnity.Editions.commencement
     CnLawNormVerify.TemporalValidity.snapshot_cn_02_055_2026_03_12)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.Election.OfficeExit","key":["cn_02_002","2020-10-17",55,0,"1","接受辞职的决议，须报送上一级人民代表大会常务委员会备案、公告。","List CnLaw.Semantics.Constitutional.Election.OfficeExit.AcceptanceClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.Election.OfficeExit.resolutionClauses
+    CnLaw.Semantics.Constitutional.Election.OfficeExit.resolutionProjection
+    NormSemanticsPilot.electoral)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.Election.OfficeExit","key":["cn_02_002","2020-10-17",55,0,"1","常务委员会接受辞职，须经常务委员会组成人员的过半数通过。","List CnLaw.Semantics.Constitutional.Election.OfficeExit.AcceptanceClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.Election.OfficeExit.voteClauses
+    CnLaw.Semantics.Constitutional.Election.OfficeExit.voteProjection
+    NormSemanticsPilot.electoral)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.GrassrootsAutonomy.Organizations","key":["cn_02_033","2025-10-28",9,0,"1","村民委员会根据需要设人民调解、治安保卫、公共卫生、人居环境、老年人和妇女儿童工作等委员会。村民委员会成员可以兼任下属委员会的成员。人口少的村的村民委员会可以不设下属委员会，由村民委员会成员分工负责有关工作。","List CnLaw.Semantics.GrassrootsAutonomy.VillageProvision","enumeration"]}
 
@@ -3307,6 +3386,278 @@ end
     CnLaw.Semantics.LocalOrganization.countyTarget
     CnLaw.Semantics.LocalOrganization.countyTargetProjection
     NormSemanticsPilot.snapshot_cn_02_001)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings","key":["cn_02_007","2024-03-11",10,0,"1","国务院秘书长在总理领导下，负责处理国务院的日常工作。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.OrgMeetingsNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art10p1ClauseModel
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art10p1Projection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings","key":["cn_02_007","2024-03-11",3,0,"1","国务院坚持中国共产党的领导，坚持以马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观、习近平新时代中国特色社会主义思想为指导，坚决维护党中央权威和集中统一领导，坚决贯彻落实党中央决策部署，贯彻新发展理念，坚持依法行政，依照宪法和法律规定，全面正确履行政府职能。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.OrgMeetingsNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art3p1ClauseModel
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art3p1Projection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings","key":["cn_02_007","2024-03-11",9,0,"1","国务院发布的行政法规、决定、命令，向全国人民代表大会或者全国人民代表大会常务委员会提出的议案，任免人员，由总理签署。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.PremierSignableAct","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art9SignableActs
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art9SignableActsProjection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings","key":["cn_02_007","2024-03-11",4,0,"1","国务院对全国人民代表大会负责并报告工作；在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.OrgMeetingsNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art4p1ClauseModel
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art4p1Projection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings","key":["cn_02_007","2024-03-11",3,0,"2","国务院坚持以人民为中心、全心全意为人民服务，坚持和发展全过程人民民主，始终同人民保持密切联系，倾听人民的意见和建议，建设人民满意的法治政府、创新政府、廉洁政府和服务型政府。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.OrgMeetingsNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art3p2ClauseModel
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art3p2Projection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings","key":["cn_02_007","2024-03-11",4,0,"2","国务院应当自觉接受全国人民代表大会及其常务委员会的监督。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.OrgMeetingsNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art4p2ClauseModel
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art4p2Projection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings","key":["cn_02_007","2024-03-11",5,0,"2","国务院实行总理负责制。总理领导国务院的工作。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.OrgMeetingsNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art5p2ClauseModel
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art5p2Projection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings","key":["cn_02_007","2024-03-11",5,0,"3","副总理、国务委员协助总理工作，按照分工负责分管领域工作；受总理委托，负责其他方面的工作或者专项任务；根据统一安排，代表国务院进行外事活动。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.DeputyAssistChannel","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art5p3AssistChannels
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art5p3AssistChannelsProjection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings","key":["cn_02_007","2024-03-11",10,0,"2","国务院设副秘书长若干人，协助秘书长工作。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.OrgMeetingsNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art10p2ClauseModel
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art10p2Projection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings","key":["cn_02_007","2024-03-11",7,0,"1","国务院实行国务院全体会议和国务院常务会议制度。国务院全体会议由国务院全体成员组成。国务院常务会议由总理、副总理、国务委员、秘书长组成。总理召集和主持国务院全体会议和国务院常务会议。国务院工作中的重大问题，必须经国务院常务会议或者国务院全体会议讨论决定。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.OrgMeetingsNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art7ClauseModel
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art7Projection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings","key":["cn_02_007","2024-03-11",5,0,"1","国务院由总理、副总理、国务委员、各部部长、各委员会主任、中国人民银行行长、审计长、秘书长组成。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.MemberRole","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.stateCouncilMembers2024
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art5p1CompositionProjection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings","key":["cn_02_007","2024-03-11",2,0,"1","中华人民共和国国务院，即中央人民政府，是最高国家权力机关的执行机关，是最高国家行政机关。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.OrgMeetingsNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art2StatusClauseModel
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art2StatusProjection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings","key":["cn_02_007","2024-03-11",6,0,"1","国务院行使宪法和有关法律规定的职权。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.OrgMeetingsNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art6ClauseModel
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art6Projection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings","key":["cn_02_007","2024-03-11",10,0,"3","国务院设立办公厅，由秘书长领导。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.OrgMeetingsNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art10p3ClauseModel
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art10p3Projection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance","key":["cn_02_007","2024-03-11",12,0,"2","国务院组成部门实行部长（主任、行长、审计长）负责制。部长（主任、行长、审计长）领导本部门的工作，召集和主持部务（委务、行务、署务）会议，讨论决定本部门工作的重大问题；签署上报国务院的重要请示、报告和发布的命令、指示。副部长（副主任、副行长、副审计长）协助部长（主任、行长、审计长）工作。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.DeptGovNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art12p2ClauseModel
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art12p2Projection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance","key":["cn_02_007","2024-03-11",12,0,"1","国务院组成部门设部长（主任、行长、审计长）一人，副部长（副主任、副行长、副审计长）二至四人；委员会可以设委员五至十人。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.DeptGovNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art12p1ClauseModel
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art12p1Projection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance","key":["cn_02_007","2024-03-11",19,0,"1","国务院组成部门、直属机构、办事机构应当各司其职、各负其责、加强协调、密切配合，确保党中央、国务院各项工作部署贯彻落实。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.DeptGovNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art19ClauseModel
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art19Projection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance","key":["cn_02_007","2024-03-11",14,0,"1","由国务院决定。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.DeptGovNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art14p1DecisionClauseModel
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art14p1DecisionProjection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance","key":["cn_02_007","2024-03-11",12,0,"3","国务院副秘书长、各部副部长、各委员会副主任、中国人民银行副行长、副审计长由国务院任免。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.StateCouncilAppointedDeputy","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art12p3AppointedDeputies
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art12p3AppointedDeputiesProjection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance","key":["cn_02_007","2024-03-11",13,0,"1","每个机构设负责人二至五人，由国务院任免。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.DeptGovNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art13p1HeadsClauseModel
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art13p1HeadsProjection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance","key":["cn_02_007","2024-03-11",14,0,"1","国务院组成部门工作中的方针、政策、计划和重大行政措施，应当向国务院请示报告，由国务院决定。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.DeptGovNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art14p1ReportClauseModel
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art14p1ReportProjection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance","key":["cn_02_007","2024-03-11",16,0,"1","国务院坚持科学决策、民主决策、依法决策，健全行政决策制度体系，规范重大行政决策程序，加强行政决策执行和评估，提高决策质量和效率。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.DeptGovNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art16ClauseModel
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art16Projection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance","key":["cn_02_007","2024-03-11",20,0,"1","本法自公布之日起施行。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.DeptGovNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art20ClauseModel
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art20Projection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance","key":["cn_02_007","2024-03-11",18,0,"1","国务院组成人员应当坚决维护党中央权威和集中统一领导，模范遵守宪法和法律，认真履行职责，带头反对形式主义、官僚主义，为民务实，严守纪律，勤勉廉洁。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.DeptGovNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art18ClauseModel
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art18Projection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance","key":["cn_02_007","2024-03-11",11,0,"1","国务院组成部门的设立、撤销或者合并，经总理提出，由全国人民代表大会决定；在全国人民代表大会闭会期间，由全国人民代表大会常务委员会决定。国务院组成部门确定或者调整后，由全国人民代表大会或者全国人民代表大会常务委员会公布。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.DeptGovNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art11ClauseModel
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art11Projection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance","key":["cn_02_007","2024-03-11",14,0,"1","根据法律和国务院的行政法规、决定、命令，主管部门可以在本部门的权限范围内发布命令、指示。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.DeptGovNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art14p1OrdersClauseModel
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art14p1OrdersProjection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance","key":["cn_02_007","2024-03-11",13,0,"1","国务院可以根据工作需要和优化协同高效精简的原则，按照规定程序设立若干直属机构主管各项专门业务，设立若干办事机构协助总理办理专门事项。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.DeptGovNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art13p1EstablishClauseModel
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art13p1EstablishProjection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance","key":["cn_02_007","2024-03-11",14,0,"2","国务院组成部门和具有行政管理职能的直属机构以及法律规定的机构，可以根据法律和国务院的行政法规、决定、命令，在本部门的权限范围内，制定规章。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.DeptGovNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art14p2RulesClauseModel
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art14p2RulesProjection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance","key":["cn_02_007","2024-03-11",17,0,"1","国务院健全行政监督制度，加强行政复议、备案审查、行政执法监督、政府督查等工作，坚持政务公开，自觉接受各方面监督，强化对行政权力运行的制约和监督。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.DeptGovNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art17ClauseModel
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art17Projection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.DepartmentsAndGovernance","key":["cn_02_007","2024-03-11",15,0,"1","国务院统一领导全国地方各级国家行政机关的工作。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.DeptGovNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art15ClauseModel
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.art15Projection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties","key":["cn_02_007","2024-03-11",8,0,"2","国务院常务会议的主要任务是讨论法律草案、审议行政法规草案，讨论、决定、通报国务院工作中的重要事项。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties.MeetingScope","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties.executiveScope
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties.art8p2ExecutiveProjection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties","key":["cn_02_007","2024-03-11",8,0,"3","国务院全体会议和国务院常务会议讨论决定的事项，除依法需要保密的外，应当及时公布。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties.MeetingScope","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties.publicationScope
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties.art8p3PublicationProjection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties","key":["cn_02_007","2024-03-11",8,0,"1","国务院全体会议的主要任务是讨论决定政府工作报告、国民经济和社会发展规划等国务院工作中的重大事项，部署国务院的重要工作。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties.MeetingScope","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties.plenaryScope
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties.art8p1PlenaryProjection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties","key":["cn_02_007","2024-03-11",8,0,"4","国务院根据需要召开总理办公会议和国务院专题会议。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties.MeetingScope","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties.auxiliaryScope
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties.art8p4AuxiliaryProjection
+    NormSemanticsPilot.organic)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.editionNameRegressions

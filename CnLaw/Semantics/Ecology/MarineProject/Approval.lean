@@ -251,6 +251,35 @@ https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=101534
           .ofBool (if includeLimit then decide (n ≤ 700 * d.val) else decide (n < 700 * d.val)))
      (bounds.1.or (inside.not.or crosses), bounds.2.and (inside.and crosses.not))⟩
 
+/-- 面积口径一致时分别核对第18条不改变自然属性用海的下限与风电通知两分句，地方分句保留两种端点读法。 -/
+theorem windClauses_status (b : Bool) (unchanged i c : FactStatus)
+    (total : Option (Nat × {d : Nat // 0 < d})) :
+    (areaGround.expected .unchanged unchanged total, windClauses.expected b i c total) =
+      let central := i.not.or c
+      let localArea := i.and c.not
+      match total with
+      | none =>
+        (unchanged.and .undetermined, FactStatus.undetermined.or central,
+         FactStatus.undetermined.and localArea)
+      | some (n, d) =>
+        (if 700 * d.val ≤ n then unchanged else .negated,
+         if 700 * d.val ≤ n then .established else central,
+         if n < 700 * d.val ∨ (b = true ∧ n = 700 * d.val) then localArea else .negated) := by
+  cases total with
+  | none => rfl
+  | some pair =>
+    obtain ⟨n, d⟩ := pair
+    rcases Nat.lt_trichotomy n (700 * d.val) with h | h | h
+    · cases b <;> simp [areaGround, thresholds, windClauses, h, Nat.le_of_lt h, Nat.ne_of_lt h, Nat.not_le.mpr h,
+        FactStatus.ofBool, FactStatus.and_negated, FactStatus.negated_or, FactStatus.established_and]
+    · subst n
+      cases b <;> simp [areaGround, thresholds, windClauses, FactStatus.ofBool,
+        FactStatus.and_established, FactStatus.established_and,
+        FactStatus.established_or, FactStatus.negated_and]
+    · cases b <;> simp [areaGround, thresholds, windClauses, Nat.le_of_lt h, Nat.not_le.mpr h, Nat.ne_of_gt h,
+        Nat.not_lt.mpr (Nat.le_of_lt h), FactStatus.ofBool, FactStatus.and_established,
+        FactStatus.established_or, FactStatus.negated_and]
+
 /-- 对每一种面积精度，只有恰在端点才改变省管以内、不跨省项目的地方分句。 -/
 theorem wind_difference_iff (n d : Nat) (hd : 0 < d) :
     let test := fun b => windClauses.expected b .established .negated (some (n, ⟨d, hd⟩))

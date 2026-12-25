@@ -169,6 +169,15 @@ theorem rx_warning (a b c d : FactStatus) :
      (anyFact clinical.expected hit).or
        ((personal.and instructions.not).or (registered.and caution.not))⟩
 
+/-- 器械广告五类禁载内容和两种应标未标情形中任一成立即有障碍。 -/
+theorem device_barrier_status (hit : ClinicalContent → FactStatus)
+    (personal instructions registered caution : FactStatus) :
+    deviceBarrier.expected hit personal instructions registered caution =
+      FactStatus.any [
+        FactStatus.any [hit .assurance, hit .rate, hit .comparison, hit .endorsement, hit .other],
+        personal.and instructions.not, registered.and caution.not] := by
+  simp [deviceBarrier, anyFact, clinical, FactStatus.any, FactStatus.or_negated]
+
 theorem device_warnings (p i r c : FactStatus) :
     deviceBarrier.expected (fun _ => .negated) p i r c = .established ↔
       (p = .established ∧ i = .negated) ∨ (r = .established ∧ c = .negated) := by
@@ -318,6 +327,13 @@ theorem material_only_second (impact : FactStatus) :
      scopeNote := "仅判客观广告瑕疵，不由未履行查验推断证明不全。"
      externalFacts := ["内容是否不符、证明文件是否不全。"] },
    fun mismatch incomplete => mismatch.or incomplete⟩
+
+/-- 内容不符或证明不全任一成立即有瑕疵，两项均否才排除。 -/
+theorem defect_status (mismatch incomplete : FactStatus) :
+    defect.expected mismatch incomplete =
+      if mismatch = .established ∨ incomplete = .established then .established
+      else if mismatch = .negated ∧ incomplete = .negated then .negated else .undetermined := by
+  cases mismatch <;> cases incomplete <;> rfl
 
 /-- 按角色分别查验。结果依次为双项核验已完成、禁止设计制作代理、禁止发布。
 后两列只回答该角色在本款下对应的禁令。未核实身份或所问行为不属该角色时留未定。 -/
@@ -553,6 +569,14 @@ theorem checks_do_not_replace_review (s : Subject) :
    fun subject nameOnly reviewedBefore =>
      let general := priorBarrier.expected (some subject) reviewedBefore
      (general, if subject ∈ nameScope.expected then general.and nameOnly.not else .undetermined)⟩
+
+/-- 一般障碍取决于事前审查，名称例外仅在三类交集内排除障碍。 -/
+theorem review_comparison_status (subject : Subject) (nameOnly reviewedBefore : FactStatus) :
+    reviewComparison.expected subject nameOnly reviewedBefore =
+      (reviewedBefore.not, match subject with
+        | .drug | .device | .healthFood => (reviewedBefore.or nameOnly).not
+        | _ => .undetermined) := by
+  cases subject <;> cases nameOnly <;> cases reviewedBefore <;> rfl
 
 theorem name_only_difference (s : Subject) (h : s ∈ nameScope.expected) :
     reviewComparison.expected s .established .negated = (.established, .negated) ∧

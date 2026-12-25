@@ -280,6 +280,16 @@ outside 和 leak 分别为对外提供和泄露，otherUse 为用于统计以外
      let protectedData := e.fromSurvey.and (e.identifiable.or e.inferable)
      (protectedData.and (e.outside.or e.leak), protectedData.and e.otherUse)⟩
 
+/-- 对可识别或可推断身份的调查资料，分别核查外供泄露与统计外使用。 -/
+theorem prohibitions_status (e : DataEvent) :
+    prohibitions.expected e =
+      let identity := e.identifiable.or e.inferable
+      (FactStatus.all [e.fromSurvey, identity, e.outside.or e.leak],
+       FactStatus.all [e.fromSurvey, identity, e.otherUse]) := by
+  have assoc (a b c : FactStatus) : (a.and b).and c = a.and (b.and c) := by
+    cases a <;> cases b <;> cases c <;> rfl
+  simp [prohibitions, FactStatus.all, FactStatus.and_established, assoc]
+
 theorem disclosure_iff (e : DataEvent) :
     (prohibitions.expected e).1 = .established ↔
       (e.fromSurvey = .established ∧

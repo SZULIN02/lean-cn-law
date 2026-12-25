@@ -185,6 +185,29 @@ theorem report_unknown (u o : FactStatus) (d : Nat) (lo : 7200 < d) (hi : d ≤ 
        | _, _ => FactStatus.negated
      directReport.expected .established urgent ordinary⟩
 
+/-- 甲类或紧急事由优先核两小时，普通报告核二十四小时，紧急性待核时须普通事由成立且两档结果一致。 -/
+theorem case_report_status (k : Category) (p : Person) (designated appliesA emergency : FactStatus)
+    (elapsed : Option Nat) :
+    caseReport.expected k p designated appliesA emergency elapsed =
+      let ordinary := (k = .b ∧ (p ≠ .carrier ∨ designated = .established)) ∨
+        (k = .c ∧ p = .patient)
+      let urgent := if k = .a then FactStatus.established else emergency.or appliesA
+      match elapsed with
+      | none => .undetermined
+      | some seconds =>
+        let short := FactStatus.ofBool (decide (seconds ≤ 7200))
+        let long := FactStatus.ofBool (decide (seconds ≤ 86400))
+        if urgent = .established then short
+        else if ordinary then
+          if urgent = .negated then long else if short = long then short else .undetermined
+        else .undetermined := by
+  have swap (x y : FactStatus) : x.or y = y.or x := by cases x <;> cases y <;> rfl
+  simp only [caseReport, swap emergency appliesA]
+  cases elapsed with
+  | none => rfl
+  | some seconds =>
+    cases k <;> cases p <;> cases designated <;> cases appliesA.or emergency <;> rfl
+
 theorem case_missing (k : Category) (who : Person) (d a e : FactStatus) :
     caseReport.expected k who d a e none = .undetermined := by
   rfl
@@ -233,6 +256,16 @@ theorem warning_stages (r a s e g p : FactStatus) :
      scopeNote := "地域输入描述事件波及范围，不以跨省推定某一具体辖区受涉。"
      externalFacts := ["是否达到暴发或流行、波及所查辖区、波及多个省级行政区域。"] },
    fun outbreak affected cross => (outbreak.and affected, outbreak.and cross)⟩
+
+/-- 暴发或流行是公布前提，地方受影响与跨省分别决定两项公布义务。 -/
+theorem disclosure_status (o a c : FactStatus) :
+    disclosure.expected o a c =
+      match o with
+      | .established => (a, c)
+      | .negated => (.negated, .negated)
+      | .undetermined => (if a = .negated then .negated else .undetermined,
+       if c = .negated then .negated else .undetermined) := by
+  cases o <;> cases a <;> cases c <;> rfl
 
 theorem concurrent_disclosure (o a x : FactStatus) :
     ((disclosure.expected o a x).1 = .established ∧
@@ -343,6 +376,17 @@ theorem report_vs_decision (r i : FactStatus) :
      let special := (city.or cross).or (trunk.or border)
      (base.and special.not, base.and special)⟩
 
+/-- 甲类重大疫情下按四种特殊情形分配省级和国务院封锁决定权。 -/
+theorem blockade_status (a m city cross trunk border : FactStatus) :
+    blockade.expected a m city cross trunk border =
+      let base := a.and m
+      match (city.or cross).or (trunk.or border) with
+      | .established => (.negated, base)
+      | .negated => (base, .negated)
+      | .undetermined => if base = .negated then (.negated, .negated) else (.undetermined, .undetermined) := by
+  simp only [blockade]
+  cases a.and m <;> cases (city.or cross).or (trunk.or border) <;> rfl
+
 theorem exclusive (a m c x t b : FactStatus) :
     ¬ (blockade.expected a m c x t b).1 = .established ∨
       ¬ (blockade.expected a m c x t b).2 = .established := by
@@ -376,6 +420,18 @@ example : blockade.expected .established .established .negated .negated .undeter
       | .established => decided.and announced
       | _ => .undetermined,
       (individual.or regional).and prevented)⟩
+
+/-- 区域措施解除须原机关决定并宣布，劳动保障另涵盖因个体措施不能工作者。 -/
+theorem safeguards_status (i r d a p : FactStatus) :
+    safeguards.expected i r d a p =
+      let release := if r ≠ .established then FactStatus.undetermined
+        else if d = .negated ∨ a = .negated then .negated
+        else if d = .established ∧ a = .established then .established else .undetermined
+      (release, (i.and p).or (r.and p)) := by
+  have dist (x y z : FactStatus) : (x.or y).and z = (x.and z).or (y.and z) := by
+    cases x <;> cases y <;> cases z <;> rfl
+  simp only [safeguards, dist]
+  cases r <;> cases d <;> cases a <;> rfl
 
 theorem retention (i r d a p : FactStatus) :
     (safeguards.expected i r d a p).2 = .established ↔

@@ -60,6 +60,14 @@ example : warning.expected .established .established .established =
      (FactStatus.all [f.decision, f.publicNotice, f.nextLevel, f.peers], f.necessary)
      else (.undetermined, .undetermined)⟩
 
+/-- 确认政府主体后分别核对四项必办事项和越级上报必要性，主体未确认时两项都待核。 -/
+theorem launch_status (f : Launch) :
+    launch.expected f =
+      (if f.government = .established then
+         f.decision.and (f.publicNotice.and (f.nextLevel.and f.peers)) else .undetermined,
+       if f.government = .established then f.necessary else .undetermined) := by
+  cases h : f.government <;> simp [launch, h, FactStatus.all, FactStatus.and_established]
+
 theorem launch_iff (f : Launch) :
     (launch.expected f).1 = .established ↔
       f.government = .established ∧ f.decision = .established ∧
@@ -83,6 +91,16 @@ theorem leapfrog_no_substitute (d a p : FactStatus) :
      externalFacts := ["县级以上政府资格、实际启动、组织有关部门和按预案处置。"] },
    fun g started organized followed =>
      if g.and started = .established then organized.and followed else .undetermined⟩
+
+/-- 政府启动响应后，组织部门与遵循预案缺一即未完整履行，启动未确认时待核。 -/
+theorem plan_status (g started organized followed : FactStatus) :
+    plan.expected g started organized followed =
+      if g = .established ∧ started = .established then
+        if organized = .negated ∨ followed = .negated then .negated
+        else if organized = .established then followed else .undetermined
+      else .undetermined := by
+  simp [plan, FactStatus.and_eq_established_iff]
+  cases organized <;> cases followed <;> rfl
 
 theorem plan_iff (g s o f : FactStatus) :
     plan.expected g s o f = .established ↔
@@ -182,6 +200,15 @@ theorem alternatives_unknown (p i : FactStatus) :
      if g = .established ∧ (m ∈ health.expected ∨ m ∈ suspensions.expected)
      then withinScope.and (selection.expected f) else .undetermined⟩
 
+/-- 七种措施均须核对政府主体、实施范围和选择条件，超出范围即不符合。 -/
+theorem measure_check_status (g scope : FactStatus) (m : Measure) (f : Choice) :
+    measureCheck.expected g scope m f =
+      if g = .established then
+        FactStatus.all [scope, f.authority, f.procedure, f.fit,
+          f.alternatives.not.or (FactStatus.all [f.protection, f.lessHarm, f.lessImpact])]
+      else .undetermined := by
+  cases m <;> simp [measureCheck, health, suspensions, selection, FactStatus.all]
+
 example (m : Measure) (f : Choice) (scope : FactStatus) :
     measureCheck.expected .negated scope m f = .undetermined := by
   simp [measureCheck]
@@ -252,6 +279,16 @@ theorem missing_duration (d : FactStatus) :
      externalFacts := ["政府层级及地方属性、是否处于处置期间、供应与医疗服务事实。"] },
    fun localGov during supplies care =>
      if localGov.and during = .established then supplies.and care else .undetermined⟩
+
+/-- 处置期间地方政府须兼顾必需品和基本医疗，主体或期间未确认时待核。 -/
+theorem basic_care_status (localGov during supplies care : FactStatus) :
+    basicCare.expected localGov during supplies care =
+      if localGov = .established ∧ during = .established then
+        if supplies = .negated ∨ care = .negated then .negated
+        else if supplies = .established then care else .undetermined
+      else .undetermined := by
+  simp [basicCare, FactStatus.and_eq_established_iff]
+  cases supplies <;> cases care <;> rfl
 
 theorem care_iff (g d s c : FactStatus) :
     basicCare.expected g d s c = .established ↔
@@ -348,6 +385,16 @@ theorem adjustment_iff (g r l m : FactStatus) :
      externalFacts := ["县级以上政府身份、有效控制、及时宣布、停止执行。"] },
    fun g controlled announced stopped =>
      if g.and controlled = .established then announced.and stopped else .undetermined⟩
+
+/-- 政府在事件有效受控后须及时宣布解除并停止措施，受控未确认时不评履行。 -/
+theorem release_status (g controlled announced stopped : FactStatus) :
+    release.expected g controlled announced stopped =
+      if g = .established ∧ controlled = .established then
+        if announced = .negated ∨ stopped = .negated then .negated
+        else if announced = .established then stopped else .undetermined
+      else .undetermined := by
+  simp [release, FactStatus.and_eq_established_iff]
+  cases announced <;> cases stopped <;> rfl
 
 theorem release_iff (g c a s : FactStatus) :
     release.expected g c a s = .established ↔

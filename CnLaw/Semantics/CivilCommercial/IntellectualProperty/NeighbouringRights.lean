@@ -24,6 +24,15 @@ open CnLaw CnLaw.Organization CnLaw.TimePeriod
    fun publisher delivered grant =>
      if publisher = .established then delivered.and grant else .undetermined⟩
 
+/-- 出版者身份未确认时待核，确认后交付或专有授权任一被否定即不满足保护条件。 -/
+theorem exclusive_book_status (publisher delivered grant : FactStatus) :
+    exclusiveBook.expected publisher delivered grant =
+      if publisher ≠ .established then .undetermined
+      else if delivered = .negated ∨ grant = .negated then .negated
+      else if delivered = .established ∧ grant = .established then .established
+      else .undetermined := by
+  cases publisher <;> cases delivered <;> cases grant <;> decide
+
 @[legal_model] def bookPerformance : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_03_004", "2021-06-01"⟩ 34 "1"
         "著作权人应当按照合同约定期限交付作品。图书出版者应当按照合同约定的出版质量、期限出版图书。"
@@ -34,6 +43,13 @@ open CnLaw CnLaw.Organization CnLaw.TimePeriod
    fun contract delivery quality timely =>
      if contract = .established then (delivery, quality.and timely)
      else (.undetermined, .undetermined)⟩
+
+/-- 合同未确认时双方履约均待核，确认后交付期限与出版质量、期限分开判断。 -/
+theorem book_performance_status (contract delivery quality timely : FactStatus) :
+    bookPerformance.expected contract delivery quality timely =
+      if contract ≠ .established then (.undetermined, .undetermined)
+      else (delivery, (quality.not.or timely.not).not) := by
+  cases contract <;> cases quality <;> cases timely <;> rfl
 
 theorem book_exclusivity_iff (p d g : FactStatus) :
     exclusiveBook.expected p d g = .established ↔
@@ -142,6 +158,13 @@ theorem book_publisher_performance (d q t : FactStatus) :
          liveTransmissionRight.expected ++ fixationRight.expected ++
          recordedCopiesRight.expected ++ networkRight.expected then licence.and paid
      else .undetermined⟩
+
+/-- 未确认适用或仅涉身份、形象时待核，其余四项须同时取得许可并付酬。 -/
+theorem work_clearance_status (covered : FactStatus) (right : PerformerRight) (licence paid : FactStatus) :
+    workClearance.expected covered right licence paid =
+      if covered ≠ .established ∨ right = .identity ∨ right = .integrity then .undetermined
+      else (licence.not.or paid.not).not := by
+  cases right <;> cases covered <;> cases licence <;> cases paid <;> decide
 
 theorem performer_additional_clearance (r : PerformerRight) (l p : FactStatus) :
     workClearance.expected .established r l p = .established ↔
@@ -310,6 +333,14 @@ example :
      externalFacts := ["权利人身份、是否为保护上述权利。"] },
    fun holder purpose => if holder = .established then purpose else .undetermined⟩
 
+/-- 权利人身份未确认时待核，确认后本款授权取决于保护目的。 -/
+theorem may_protect_status (holder purpose : FactStatus) :
+    mayProtect.expected holder purpose =
+      match holder with
+      | .established => purpose
+      | .negated | .undetermined => .undetermined := by
+  cases holder <;> rfl
+
 theorem protective_purpose_required (h p : FactStatus) :
     mayProtect.expected h p = .established ↔ h = .established ∧ p = .established := by
   cases h <;> cases p <;> decide
@@ -370,6 +401,14 @@ theorem protective_purpose_required (h p : FactStatus) :
    fun x permission intent other =>
      (permission.not.and intent).and ((bypassGrounds.expected x).or other).not⟩
 
+/-- 许可、非故意或任一法定例外均排除禁令，无排除事由且仍有要件未明时待核。 -/
+theorem intentional_bypass_status (x : BypassFacts) (permission intent other : FactStatus) :
+    intentionalBypassBar.expected x permission intent other =
+      (FactStatus.any [permission, intent.not, bypassGrounds.expected x, other]).not := by
+  simp only [intentionalBypassBar]
+  generalize bypassGrounds.expected x = grounds
+  cases grounds <;> cases permission <;> cases intent <;> cases other <;> decide
+
 @[legal_model] def bypassLimits : LegalModel (BypassFacts → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_03_004", "2021-06-01"⟩ 50 "1"
         "下列情形可以避开技术措施，但不得向他人提供避开技术措施的技术、装置或者部件，不得侵犯权利人依法享有的其他权利："
@@ -382,6 +421,14 @@ theorem protective_purpose_required (h p : FactStatus) :
    fun x supply infringe =>
      if bypassGrounds.expected x = .established then supply.not.and infringe.not
      else .undetermined⟩
+
+/-- 避开事由未确认时待核，确认后对外提供或侵犯其他权利任一成立即违反限制。 -/
+theorem bypass_limits_status (x : BypassFacts) (supply infringe : FactStatus) :
+    bypassLimits.expected x supply infringe =
+      if bypassGrounds.expected x ≠ .established then .undetermined
+      else (supply.or infringe).not := by
+  by_cases h : bypassGrounds.expected x = .established <;>
+    simp [bypassLimits, h] <;> cases supply <;> cases infringe <;> rfl
 
 theorem five_bypass_grounds (x : BypassFacts) :
     bypassGrounds.expected x = .established ↔
@@ -445,6 +492,15 @@ example :
    fun editConsent deliberate unavoidable supplyConsent notice publicSupply =>
      ((editConsent.not.and deliberate).and unavoidable.not,
       (supplyConsent.not.and notice).and publicSupply)⟩
+
+/-- 分别判断删改和向公众提供两项禁令，技术上不可避免是否待核只影响删改一项。 -/
+theorem information_bars_status (editConsent deliberate unavoidable supplyConsent notice publicSupply : FactStatus) :
+    informationBars.expected editConsent deliberate unavoidable supplyConsent notice publicSupply =
+      ((FactStatus.any [editConsent, deliberate.not, unavoidable]).not,
+       (FactStatus.any [supplyConsent, notice.not, publicSupply.not]).not) := by
+  apply Prod.ext
+  · cases editConsent <;> cases deliberate <;> cases unavoidable <;> rfl
+  · cases supplyConsent <;> cases notice <;> cases publicSupply <;> rfl
 
 theorem information_edit_exception (e d u p k s : FactStatus) :
     (informationBars.expected e d u p k s).1 = .established ↔

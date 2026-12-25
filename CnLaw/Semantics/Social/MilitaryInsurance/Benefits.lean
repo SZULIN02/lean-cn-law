@@ -142,6 +142,12 @@ theorem exclusion_of_cause (g : Ground → FactStatus) (x : Ground) (h : g x = .
      let common := nature.and standard
      (common, common.and grade)⟩
 
+/-- 军人死亡和残疾保险均查性质和标准，残疾保险还须核定等级。 -/
+theorem basis_status (nature standard grade : FactStatus) :
+    basis.expected nature standard grade =
+      (FactStatus.all [nature, standard], FactStatus.all [nature, standard, grade]) := by
+  cases nature <;> cases standard <;> cases grade <;> rfl
+
 theorem grade_matters (n s g : FactStatus) :
     (basis.expected n s g).1 = .established ∧ (basis.expected n s g).2 ≠ .established ↔
       n = .established ∧ s = .established ∧ g ≠ .established := by

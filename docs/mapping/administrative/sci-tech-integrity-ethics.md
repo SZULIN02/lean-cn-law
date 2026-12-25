@@ -14,6 +14,10 @@
 | 112.2 | 成果虚假且发布或传播任一成立，即触发罚款条件。没收另看违法所得，吊销许可证件另看情节严重。未发布也未传播时只排除此路径。 | `circulation_measures`、`circulation_no_act`、`false_result_fine_status`、`false_result_confiscation_status`、`false_result_revocation_status` |
 | 113.1 | 从事科技活动时，违反管理规范即触发主管部门责令限期改正，未违反则不触发，是否违反待核则未定。严重性待核时，第107条第2款入库仍未定。主体不符或未核时两项均未定。 | `correction_before_seriousness`、`management_scope_pending`、`management_correction_status` |
 
+| 条款 | 三态判断 | 定理 |
+| --- | --- | --- |
+| 第107条 | 研发应用范围内分别按诚信和伦理同时违反或任一违反判定禁令 | `prohibition_status` |
+
 **待法学复核**　第107条第1款与第112条第1款的“违背科研诚信和科技伦理”，是要求同时违反，还是把两项独立事由并列？假设仅违反科研诚信，其他危害均已排除。只有并列读法触发责令改正。若两项财产条件均不具备，两种读法都不触发终止或撤销。两种假设均未获确认，不能据此认定立法缺陷。
 
 [《科技伦理审查办法（试行）》第2、4条](https://www.most.gov.cn/xxgk/xinxifenlei/fdzdgknr/fgzc/gfxwj/gfxwj2023/202310/t20231008_188309.html)可供核实活动范围和单位责任。[《科研失信行为调查处理规则》第36条](https://www.most.gov.cn/xxgk/xinxifenlei/fdzdgknr/fgzc/gfxwj/gfxwj2022/202209/t20220907_182313.html)规定作出入库处理决定后的报送事项。上述条款不足以确定这里的“和”如何解释。模型未计算这些配套程序。

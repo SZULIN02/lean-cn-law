@@ -16,6 +16,12 @@ Module `CnLaw.Semantics.Administrative.StateSecrets.Control`, namespace `CnLaw.S
 | 37 | Provision abroad or to a body set up domestically by an overseas party, or work-related access for engaged overseas personnel, invokes national rules. Regulation 44 requires assessment, a confidentiality agreement and follow-up on implementation. Article 21 approval cannot replace the agreement. | `foreign_iff`, `safeguards_iff`, `approval_without_agreement` |
 | 46 | On departure the unit must provide reminders and education, recover classified media and administer the post-service restriction period. Employment and travel abroad in breach of rules are barred during it. Duties for secrets known to the person continue after it ends. | `departure_iff`, `after_period` |
 
+| Article | Three-valued result | Theorem |
+| --- | --- | --- |
+| Art. 17 | The city route excludes top secret while special grants remain separate | `competence_status` |
+| Art. 17 | Prior safeguards and the existence of a superior determine the referral route | `referral_status` |
+| Art. 25 | Check routing, term, access, safeguards and both deadlines | `unclear_status` |
+
 Each check concerns one matter within the stated scope. Verify the actor, actual authority, validity of grants, timing and working-day counts externally. Unresolved facts stay unknown. A failed step does not decide liability or authorize disclosure. Article 17(2) covers original classification only. Special powers under paragraph 4 and derivative classification are separate.
 
 Article 25 here concerns matters meeting the law but absent from the classification schedule. Disputes over existing classifications follow regulation 26 separately. The model omits provincial filing, any further approval under specific rules, and the length of post-service restrictions. The [existing topic](state-secrets.md) covers articles 14, 20, 23 and 24.

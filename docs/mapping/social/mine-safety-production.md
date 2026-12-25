@@ -12,15 +12,15 @@
 | --- | --- | --- |
 | 7 | 安全设施与主体工程须同步设计、同步施工、同步投入生产和使用。任何一环不同步，整体即不满足。 | `all_stages` |
 | 8.1–2 | 安全规程与行业技术规范均须符合。主管部门批准不能补救不符合规程，也不能代替劳动行政主管部门参加安全设施设计审查。 | `review_iff`, `approval_cannot_cure` |
-| 12.1–2 | 施工前须获批且按该文件施工。竣工后分别核主管部门验收与劳动行政主管部门参加。设施不符标准，即使走过验收程序也不得验收或投产。 | `prior_approval`, `barred_despite_inspection` |
+| 12.1–2 | 施工前须获批且按该文件施工。竣工后分别核主管部门验收与劳动行政主管部门参加。设施不符标准，即使走过验收程序也不得验收或投产。 | `prior_approval`, `barred_despite_inspection`, `acceptance_status` |
 | 12.2 | 建设单位组织并在投产前验收合格，主管部门未验收，满足《安全生产法》的这项条件，未满足本法程序。两套条件也可同时满足。 | `organizer_difference`, `pass_before_use` |
-| 24.2 | 企业开会讨论安全生产，应有工会代表参加。代表缺席时，参加要求未满足，工会仍有提出意见和建议的权利。 | `voice_despite_absence` |
+| 24.2 | 企业开会讨论安全生产，应有工会代表参加。代表缺席时，参加要求未满足，工会仍有提出意见和建议的权利。 | `voice_despite_absence`、`union_meeting_status` |
 | 26.1–2 | 特种作业职工上岗前须受安全教育和培训，另须专门培训、考核合格并取得操作资格证书。身份不符或不明，特种作业判断未定。 | `special_work_iff`, `special_scope` |
 | 27.1 | 矿长须经过考核，具备安全专业知识、领导安全生产和处理事故的能力。单凭参加考核无法确认其余条件。 | `director_iff` |
 | 29.1–2 | 分别查录用未成年人从事井下劳动、分配女职工从事井下劳动。同一未成年女职工已在职，现仅分配井下任务，只命中本次分配禁令。地面工作不命中这两项，其他限制另查。 | `hiring_vs_assignment`, `protected_groups`, `underground_required` |
-| 36 | 发生事故即须立即组织抢救。伤亡未明时抢救义务确定，伤亡报告触发与否未定。确认伤亡后向两个职能部门均立即如实报告才满足该项。否认事故却确认其造成伤亡，三项均未定。 | `inconsistent_accident`, `rescue_without_casualties`, `dual_report` |
+| 36 | 发生事故即须立即组织抢救。伤亡未明时抢救义务确定，伤亡报告触发与否未定。确认伤亡后向两个职能部门均立即如实报告才满足该项。否认事故却确认其造成伤亡，三项均未定。 | `inconsistent_accident`, `rescue_without_casualties`, `dual_report`, `response_status` |
 | 36 | 无伤亡煤矿生产安全事故未触发本条伤亡报告条件，但触发煤矿条例的报告义务。 | `coal_without_casualties` |
-| 39 | 查明原因、提出防范措施均不能替代复产前消除现场危险。消险未核实，复产先决条件未定。 | `prevention_no_substitute` |
+| 39 | 查明原因、提出防范措施均不能替代复产前消除现场危险。消险未核实，复产先决条件未定。 | `prevention_no_substitute`、`restart_status` |
 
 ### 与其他规范怎样衔接
 

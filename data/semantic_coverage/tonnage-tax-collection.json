@@ -43,6 +43,12 @@
   },
   {
     "law_id": "cn_05_051",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.TonnageTax.Collection",
+    "theorem": "CnLaw.Semantics.Economic.TonnageTax.Collection.requisition_extension_status"
+  },
+  {
+    "law_id": "cn_05_051",
     "article": "14",
     "module": "CnLaw.Semantics.Economic.TonnageTax.Collection",
     "theorem": "CnLaw.Semantics.Economic.TonnageTax.Collection.proof_at_clearance"
@@ -52,6 +58,12 @@
     "article": "14",
     "module": "CnLaw.Semantics.Economic.TonnageTax.Collection",
     "theorem": "CnLaw.Semantics.Economic.TonnageTax.Collection.valid_without_extension"
+  },
+  {
+    "law_id": "cn_05_051",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.TonnageTax.Collection",
+    "theorem": "CnLaw.Semantics.Economic.TonnageTax.Collection.continuation_status"
   },
   {
     "law_id": "cn_05_051",

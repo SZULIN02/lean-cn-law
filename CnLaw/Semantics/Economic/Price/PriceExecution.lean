@@ -1,3 +1,4 @@
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Semantics.Economic.Price.PricingAuthority
 
 /-!
@@ -11,27 +12,27 @@ namespace CnLaw.Semantics.PriceExecution
 open CnLaw CnLaw.Organization CnLaw.Semantics.PricingAuthority
 
 @[legal_source] def art3p4 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_030", "1998-05-01", 3, "4"⟩
+  provision := ⟨.registered "cn_05_030", "1997-12-29", 3, "4"⟩
   quotation := "政府指导价，是指依照本法规定，由政府价格主管部门或者其他有关部门，按照定价权限和范围规定基准价及其浮动幅度，指导经营者制定的价格。"
 
 @[legal_source] def art3p5 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_030", "1998-05-01", 3, "5"⟩
+  provision := ⟨.registered "cn_05_030", "1997-12-29", 3, "5"⟩
   quotation := "政府定价，是指依照本法规定，由政府价格主管部门或者其他有关部门，按照定价权限和范围制定的价格。"
 
 @[legal_source] def art12p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_030", "1998-05-01", 12, "1"⟩
+  provision := ⟨.registered "cn_05_030", "1997-12-29", 12, "1"⟩
   quotation := "经营者进行价格活动，应当遵守法律、法规，执行依法制定的政府指导价、政府定价和法定的价格干预措施、紧急措施。"
 
 @[legal_source] def art30p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_030", "1998-05-01", 30, "1"⟩
+  provision := ⟨.registered "cn_05_030", "1997-12-29", 30, "1"⟩
   quotation := "当重要商品和服务价格显著上涨或者有可能显著上涨，国务院和省、自治区、直辖市人民政府可以对部分价格采取限定差价率或者利润率、规定限价、实行提价申报制度和调价备案制度等干预措施。"
 
 @[legal_source] def art31p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_030", "1998-05-01", 31, "1"⟩
+  provision := ⟨.registered "cn_05_030", "1997-12-29", 31, "1"⟩
   quotation := "当市场价格总水平出现剧烈波动等异常状态时，国务院可以在全国范围内或者部分区域内采取临时集中定价权限、部分或者全面冻结价格的紧急措施。"
 
 @[legal_source] def art32p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_030", "1998-05-01", 32, "1"⟩
+  provision := ⟨.registered "cn_05_030", "1997-12-29", 32, "1"⟩
   quotation := "依照本法第三十条、第三十一条的规定实行干预措施、紧急措施的情形消除后，应当及时解除干预措施、紧急措施。"
 
 @[legal_model] def outsideBand : LegalModel (Nat → Nat → Nat → Prop) :=
@@ -210,5 +211,64 @@ example : nonExecution.expected .established .established .negated 90 110 100 10
     .negated := by decide
 example : nonExecution.expected .established .negated .established 90 110 100 101 100 =
     .established := by decide
+
+/-- 第32条：实行干预措施、紧急措施的情形消除后，应当及时解除；情形未消除或尚未核定时不触发强制解除结论。 -/
+@[legal_model] def art32LiftingDuty : LegalModel (FactStatus → FactStatus → FactStatus) :=
+  ⟨{ source := art32p1
+     methods := [.literal]
+     conclusion := "实行干预措施或紧急措施且触发情形消除的，应当及时解除；情形消除后须另核是否已实际解除。"
+     scopeNote := "仅判断法定及时解除义务是否触发，不凭情形消除自动推定措施已被解除。"
+     externalFacts := ["是否正在实行第30条干预措施或第31条紧急措施、实行情形是否已经消除。"] },
+   fun measureActive groundsEliminated => measureActive.and groundsEliminated⟩
+
+theorem art32_lifting_duty_iff (active eliminated : FactStatus) :
+    (art32LiftingDuty.expected active eliminated = .established ↔
+      active = .established ∧ eliminated = .established) ∧
+    (art32LiftingDuty.expected active eliminated = .negated ↔
+      active = .negated ∨ eliminated = .negated) := by
+  simp [art32LiftingDuty, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
+
+/-! ## 逐条机器核验投影（第12、32条） -/
+
+@[legal_model, legal_non_action] inductive ExecutionNormClause where
+  | art12p1ComplianceDuty
+  | art32p1TimelyLifting
+  deriving DecidableEq, Repr
+
+@[legal_model] def art12p1Model : LegalModel (List ExecutionNormClause) :=
+  art12p1.literalModel
+    "第12条规定经营者进行价格活动应当遵守法律法规，执行依法制定的政府价格与法定干预、紧急措施。"
+    "仅核对第12条第1款经营者遵法执行义务。"
+    [.art12p1ComplianceDuty]
+
+@[legal_model] def art12p1Mapping : LegalModel.EnumerationMapping art12p1Model :=
+  art12p1Model.mapSingleExplicit
+    "经营者进行价格活动，应当遵守法律、法规，执行依法制定的政府指导价、政府定价和法定的价格干预措施、紧急措施"
+    [.art12p1ComplianceDuty]
+
+@[norm_projection] def art12p1Projection : LegalModel.EnumerationProjection art12p1Model :=
+  art12p1Mapping.statement .duty "经营者"
+    (decode := art12p1Mapping.decodeExact
+      "进行价格活动，应当遵守法律、法规，执行依法制定的政府指导价、政府定价和法定的价格干预措施、紧急措施"
+      "经营者进行价格活动，应当遵守法律、法规，执行依法制定的政府指导价、政府定价和法定的价格干预措施、紧急措施")
+
+@[legal_model] def art32p1Model : LegalModel (List ExecutionNormClause) :=
+  art32p1.literalModel
+    "第32条规定实行干预措施、紧急措施的情形消除后应当及时解除。"
+    "仅核对第32条第1款及时解除义务。"
+    [.art32p1TimelyLifting]
+
+@[legal_model] def art32p1Mapping : LegalModel.EnumerationMapping art32p1Model :=
+  art32p1Model.mapSingleExplicit
+    "依照本法第三十条、第三十一条的规定实行干预措施、紧急措施的情形消除后，应当及时解除干预措施、紧急措施"
+    [.art32p1TimelyLifting]
+
+@[norm_projection] def art32p1Projection : LegalModel.EnumerationProjection art32p1Model :=
+  art32p1Mapping.statement .duty "政府"
+    (decode := art32p1Mapping.decodeExact
+      "及时解除干预措施、紧急措施"
+      "依照本法第三十条、第三十一条的规定实行干预措施、紧急措施的情形消除后，应当及时解除干预措施、紧急措施")
+    (prerequisites := ["依照本法第三十条、第三十一条的规定实行干预措施、紧急措施的情形消除后"])
+    (proceduralTiming := some "及时")
 
 end CnLaw.Semantics.PriceExecution

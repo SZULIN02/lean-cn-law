@@ -63,6 +63,14 @@ theorem provincial_iff (p k r b : FactStatus) :
      externalFacts := ["国家基准气候站、国家基本气象站、大气本底站身份。"] },
    fun reference basic background => (reference.or basic).or background⟩
 
+/-- 按条例迁站时三类站任一确认即报中央审批，全部排除才走其他站程序。 -/
+theorem regulationCentral_status (r b a : FactStatus) :
+    regulationCentral.expected r b a =
+      if r = .established ∨ b = .established ∨ a = .established then .established
+      else if r = .negated ∧ b = .negated ∧ a = .negated then .negated
+      else .undetermined := by
+  cases r <;> cases b <;> cases a <;> rfl
+
 /-- 待复核。恰在本底站且另两项身份均否时，法律按余类分派与条例明列分派相反。 -/
 theorem background_difference_iff (p r b a : FactStatus) :
     (statutoryCentral.expected p .established r b = .negated ∧
@@ -160,6 +168,16 @@ example : construction.expected .undetermined .established .established =
        | .undetermined, _ => (.undetermined, .undetermined)
      else (.undetermined, .undetermined)⟩
 
+/-- 所属台站按职责发布两类信息，其他主体受禁止，身份不明或与职责冲突时两项待核。 -/
+theorem publicIssue_status (i : Bulletin) (s : FactStatus) (d : Bulletin → FactStatus) :
+    publicIssue.expected i s d =
+      if s = .established then (d i, .negated)
+      else if s = .negated ∧ d i ≠ .established then (.negated, .established)
+      else (.undetermined, .undetermined) := by
+  simp only [publicIssue]
+  generalize d i = v
+  cases i <;> cases s <;> cases v <;> decide
+
 theorem duty_iff (i : Bulletin) (s : FactStatus) (d : Bulletin → FactStatus) :
     (publicIssue.expected i s d).1 = .established ↔
       s = .established ∧ d i = .established := by
@@ -190,6 +208,12 @@ theorem conflicting_duty (i : Bulletin) :
      externalFacts := ["国务院或省级政府其他有关部门所属气象台站身份分别取证，专项性质、本系统用途。"] },
    fun national provincial specific ownSystem =>
      if national.or provincial = .established then specific.and ownSystem else .undetermined⟩
+
+/-- 国务院或省级其他有关部门所属台站须同时满足专项和本系统使用条件，主体未确认则待核。 -/
+theorem specialist_status (n p s o : FactStatus) :
+    specialist.expected n p s o =
+      if n = .established ∨ p = .established then s.and o else .undetermined := by
+  simp [specialist, FactStatus.or_eq_established_iff]
 
 theorem specialist_iff (n p s o : FactStatus) :
     specialist.expected n p s o = .established ↔

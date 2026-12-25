@@ -26,6 +26,13 @@ open CnLaw CnLaw.Organization
      externalFacts := ["按适用规定开齐开足、体育课时被占用。"] },
    fun full occupied => full.and occupied.not⟩
 
+/-- 体育课开齐开足且未被占用才合规，任一项明确违反即不合规。 -/
+theorem classes_status (f o : FactStatus) :
+    classes.expected f o =
+      if f = .negated ∨ o = .established then .negated
+      else if f = .established ∧ o = .negated then .established else .undetermined := by
+  cases f <;> cases o <;> rfl
+
 theorem classes_iff (full occupied : FactStatus) :
     classes.expected full occupied = .established ↔
       full = .established ∧ occupied = .negated := by
@@ -170,6 +177,18 @@ example : screening.expected (fun k => if k = .registrationOrTransfer then .esta
      | none => .undetermined
      | some none => .established
      | some (some timely) => timely.not)⟩
+
+/-- 适格纠纷无内部机制或未及时处理可申请仲裁，机制情况不明不等于没有机制。 -/
+theorem internal_route_status (e : FactStatus) (m : Option (Option FactStatus)) :
+    internalRoute.expected e m =
+      match m with
+      | some none => e
+      | some (some t) => t.not.and e
+      | none => if e = .negated then .negated else .undetermined := by
+  rcases m with _ | (_ | t)
+  · cases e <;> rfl
+  · cases e <;> rfl
+  · cases e <;> cases t <;> rfl
 
 theorem internal_iff (e : FactStatus) (m : Option (Option FactStatus)) :
     internalRoute.expected e m = .established ↔
@@ -345,6 +364,14 @@ theorem missing_award_time (f : AwardFacts) (c : FactStatus) :
      scopeNote := "仅核法院应否裁定撤销的实体标准，不判重新仲裁及中止程序。"
      externalFacts := ["合议庭审查结果、法院认定裁决违背社会公共利益。"] },
    fun verified publicHarm => (anyGround.expected verified).or publicHarm⟩
+
+/-- 法院核实任一撤销事由或认定违背公共利益即应撤销，两者均排除才否定。 -/
+theorem must_vacate_status (v : AwardFacts) (h : FactStatus) :
+    mustVacate.expected v h =
+      if h = .established then .established else if h = .negated then anyGround.expected v
+      else if anyGround.expected v = .established then .established else .undetermined := by
+  simp only [mustVacate]
+  cases h <;> cases anyGround.expected v <;> rfl
 
 theorem public_interest (f : AwardFacts) (h : anyGround.expected f = .negated)
     (c : FactStatus) (days : Option Nat) :

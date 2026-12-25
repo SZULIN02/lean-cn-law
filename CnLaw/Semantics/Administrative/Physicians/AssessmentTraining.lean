@@ -146,6 +146,14 @@ theorem physician_education_guarantee (i s r p : FactStatus) :
        (.undetermined, .undetermined)
      else (authority.or entrusted, entrusted)⟩
 
+/-- 主管部门可直接考核，合格机构或组织须获委托，两类主体身份冲突时主体和受托判断均待核。 -/
+theorem assessors_status (authority eligible delegated : FactStatus) :
+    assessors.expected authority eligible delegated =
+      match authority, eligible with
+      | .established, .established => (.undetermined, .undetermined)
+      | _, _ => (FactStatus.any [authority, eligible.and delegated], eligible.and delegated) := by
+  cases authority <;> cases eligible <;> cases delegated <;> decide
+
 theorem physician_assessor_authority (a e d : FactStatus) :
     (assessors.expected a e d).1 = .established ↔
       ¬(a = .established ∧ e = .established) ∧

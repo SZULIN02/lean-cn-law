@@ -1328,6 +1328,178 @@ class CommittedBenchmarkSyncTests(unittest.TestCase):
                     self.assertEqual(smc.main(["--check"]), 1)
 
 
+class OrganizationRebindingTests(unittest.TestCase):
+    TABLE = """\
+@[legal_model, legal_organization_use] def publishers :
+    OrganizationReferences publisherTerms :=
+  ⟨fun
+    | .national => some (.organizationType Parliament.National.expected)
+    | .local =>
+        some (.organizationType /- 地方 -/
+          Local.presidium)
+    | .central => some (.organization Council.id)
+    | .committee => some (.organizationType Local.committee)
+    | _ => none⟩
+"""
+
+    def edits(self, src):
+        return smc.generate_mutants_for_source(src, "Refs.lean", referents_only=True)[1]
+
+    def test_substitutions_keep_some_and_edit_only_one_sibling(self):
+        edits = self.edits(self.TABLE)
+        self.assertEqual(len(edits), 12)
+        self.assertEqual(len({m.fingerprint for m in edits}), 12)
+        self.assertEqual(self.edits(self.TABLE), edits)
+        self.assertEqual({m.line for m in smc.select_stratified_mutants(edits, 4)}, {4, 6, 8, 9})
+        for mutant in edits:
+            changed = smc.apply_mutant(self.TABLE, mutant)
+            self.assertEqual(changed.count("some ("), 4)
+            self.assertEqual(changed.count("/- 地方 -/"), 1)
+            self.assertEqual(changed.count("\n"), self.TABLE.count("\n"))
+            self.assertEqual(mutant.operator, "organization_rebind")
+            self.assertEqual(mutant.line, 1 + self.TABLE[:mutant.start_offset].count("\n"))
+        outputs = {smc.apply_mutant(self.TABLE, m) for m in edits}
+        self.assertEqual(len(outputs), 12)
+        self.assertIn(self.TABLE.replace("Local.presidium", "Parliament.National.expected"), outputs)
+        self.assertIn(self.TABLE.replace(".organization Council.id", ".organizationType Local.committee"), outputs)
+
+    def test_wrapper_forms_grouped_patterns_and_repeated_referents(self):
+        src = """\
+def cities : CnLaw.Organization.OrganizationReferences terms :=
+  terms.orgRefs fun
+  | (.central, _) => some (.organization nationalId)
+  | (.local, _) => some (.organizationType regional)
+  | (.other, _) => some (.organizationType regional)
+
+abbrev committees : OrganizationReferences committeesMap :=
+  { referent := fun | .a | .b => some (.organization first) | .c => some (.organization second) }
+
+def districts : Organization.OrganizationReferences mapping :=
+  ⟨fun x => match x.2 with
+    | .left => some (.organization l)
+    | .right => some (.organization r)
+    | _ => none⟩
+"""
+        edits = self.edits(src)
+        self.assertEqual([e.decl_name for e in edits], ["cities"] * 3 + ["committees"] * 2 + ["districts"] * 2)
+        self.assertEqual([e.replacement for e in edits],
+                         [".organizationType regional", ".organization nationalId", ".organization nationalId",
+                          ".organization second", ".organization first", ".organization r", ".organization l"])
+        selected = smc.select_stratified_mutants(edits, 3)
+        self.assertEqual([e.decl_name for e in selected], ["cities", "committees", "districts"])
+
+    def test_no_donors_from_proofs_decoys_nested_scopes_or_other_return_types(self):
+        src = (
+            '/- 外层 /- nested -/\n' + self.TABLE + '-/\n'
+            'def doc := r##"raw "#\n' + self.TABLE + '"##\n'
+            'def label := "example\n' + self.TABLE + '"\n'
+            'def «quoted\n' + self.TABLE + 'theorem decoy : True := by trivial\n» : Bool := true\n'
+            + self.TABLE.replace("def publishers", "theorem publishers")
+            + self.TABLE.replace("OrganizationReferences", "FakeOrganizationReferences")
+            + self.TABLE.replace("publisherTerms :=", "publisherTerms → Option OrgRef :=")
+            + self.TABLE.replace(".national =>", ".national x =>")
+            + self.TABLE.replace(".national =>", ".national => match x with | .nested =>")
+            + self.TABLE.replace(".national =>", ".national => if enabled then none else")
+        )
+        self.assertEqual(self.edits(src), [])
+        # An adjacent proof with a similar table must not supply a donor.
+        single = "def f : OrganizationReferences t := ⟨fun | .a => some (.organization org) | _ => none⟩\n"
+        self.assertEqual(self.edits(single + 'example : True := by trivial\n'), [])
+        self.assertEqual(self.edits(single + single.replace("org)", "other)")), [])
+
+    def test_downstream_doc_anchor_and_unknown_body_errors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rel = "Consumer.lean"
+            (root / rel).write_text("/-- Exact identity. -/\ntheorem check : True := rfl\n", encoding="utf-8")
+            decls, edits = smc.generate_mutants_for_source(self.TABLE, "Refs.lean", referents_only=True)
+            for err_line, expected in [(2, "KILLED"), (3, "INVALID")]:
+                output = (f"{rel}:1:0: error: Not a definitional equality\n"
+                          f"{rel}:{err_line}:25: error: Type mismatch")
+                with patch.object(smc, "_run_isolated_lean_compile", return_value=(0, "", rel, output, [rel])):
+                    record = smc._evaluate_one_mutant(self.TABLE, edits[0], decls, root=root, timeout_sec=5,
+                                                      downstream_rels=[rel])
+                self.assertEqual(record["status"], expected)
+                if expected == "KILLED":
+                    self.assertEqual(record["killed_by_declarations"], ["check"])
+
+    def test_lean_doc_diagnostic_and_rfl_must_belong_to_the_proof(self):
+        src = self.TABLE + "\n/-- Documented /- nested -/ anchor. -/\ntheorem exact : True := rfl\n"
+        decls, edits = smc.generate_mutants_for_source(src, "Refs.lean", referents_only=True)
+        line = src.splitlines().index("theorem exact : True := rfl") + 1
+        output = (f"Refs.lean:{line-1}:0: error: Not a definitional equality\n"
+                  f"Refs.lean:{line}:24: error: Type mismatch\n")
+        result = smc.classify_compile_result(1, output, edits[0], decls)
+        self.assertEqual(result[:4], ("KILLED", "local", "proof_rejected", ["exact"]))
+        for extra in [f"Refs.lean:{line-2}:0: error: unrelated", "Refs.lean:4:1: error: Type mismatch"]:
+            self.assertEqual(smc.classify_compile_result(1, output + extra, edits[0], decls)[0], "INVALID")
+        for prefix in ["/- ordinary -/", "-- /-- decoy -/", '/- nested /-- decoy -/ -/']:
+            text = src.replace("/-- Documented /- nested -/ anchor. -/", prefix)
+            decls, edits = smc.generate_mutants_for_source(text, "Refs.lean", referents_only=True)
+            self.assertEqual(smc.classify_compile_result(1, output, edits[0], decls)[0], "INVALID")
+
+    def test_standalone_attribute_anchors_for_adjacent_proofs(self):
+        # Lean 4.36.0 --stdin reports each rejected rfl twice. Replay its
+        # locations so the offline suite does not require a Lean toolchain.
+        src = """\
+inductive Ref where
+  | organization : Nat → Ref
+structure OrganizationReferences (index : Type) where
+  referent : index → Option Ref
+inductive Key where
+  | first | second
+def firstId := 1
+def secondId := 2
+def table : OrganizationReferences Key :=
+  ⟨fun | .first => some (.organization firstId)
+       | .second => some (.organization secondId)⟩
+
+/-- Check /- nested -/ the first key. -/
+@[simp]
+theorem first_rule : table.referent .first = some (.organization firstId) := rfl
+@[simp]
+theorem second_rule : table.referent .second = some (.organization secondId) := rfl
+"""
+        decls, edits = smc.generate_mutants_for_source(src, "Refs.lean", referents_only=True)
+        self.assertEqual(len(edits), 2)
+        self.assertEqual([(d.name, d.start_line, d.end_line) for d in decls[-2:]],
+                         [("first_rule", 13, 15), ("second_rule", 16, 17)])
+        for edit, anchor, proof, col, name in [(edits[0], 13, 15, 77, "first_rule"),
+                                               (edits[1], 16, 17, 80, "second_rule")]:
+            output = (f"<stdin>:{anchor}:0: error: Not a definitional equality: the left-hand side\n"
+                      f"<stdin>:{proof}:{col}: error: Type mismatch\n")
+            result = smc.classify_compile_result(1, output, edit, decls)
+            self.assertEqual(result[:4], ("KILLED", "local", "proof_rejected", [name]))
+        # A barrier must not be absorbed through a masked comment or command.
+        for barrier in ("/- ordinary /- nested -/ -/", "#check firstId", "def separate := 0"):
+            spaced = src.replace("@[simp]\ntheorem first", f"@[simp]\n{barrier}\ntheorem first")
+            ds = smc.parse_declarations(spaced, doc_starts={})
+            self.assertEqual(next(d.start_line for d in ds if d.name == "first_rule"), 16)
+        self.assertEqual(smc.parse_declarations(src)[-2].start_line, 15)
+
+    def test_single_file_opt_in_does_not_change_default_or_benchmark_operators(self):
+        for extended in (True, False):
+            _, edits = smc.generate_mutants_for_source(self.TABLE, "Refs.lean", include_extended=extended)
+            self.assertNotIn("organization_rebind", {e.operator for e in edits})
+        self.assertNotIn("organization_rebind", smc.OPERATOR_ORDER + smc.EXTENDED_OPERATOR_ORDER)
+        with contextlib.redirect_stderr(io.StringIO()):
+            for args in (["--check"], ["--benchmark"], ["--file", "missing", "--core-only"],
+                         ["--file", "missing", "--author-priority"]):
+                with self.assertRaises(SystemExit) as caught:
+                    smc.main(["--referents-only", *args])
+                self.assertEqual(caught.exception.code, 2)
+        with tempfile.TemporaryDirectory() as tmp, patch.object(smc, "ROOT", Path(tmp)):
+            (Path(tmp) / "Refs.lean").write_text(self.TABLE, encoding="utf-8")
+            out = Path(tmp) / "result.json"
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = smc.main(["--file", "Refs.lean", "--referents-only", "--dry-run",
+                                 "--json-out", str(out), "--max-mutants-per-module", "3"])
+            self.assertEqual(code, 0)
+            result = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(result["candidates_generated"], 12)
+            self.assertEqual(len(result["selected_mutants"]), 3)
+
+
 class ExtendedOperatorsTests(unittest.TestCase):
     SAMPLE_FACT_AND_TUPLE = """\
 namespace DemoThreeValued

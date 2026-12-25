@@ -70,6 +70,16 @@ open CnLaw CnLaw.Organization
        | _, _ => .undetermined
      (result, (m.or i).and localDraft)⟩
 
+/-- 按港口类别核审批，另按主要或重要港口及市县编制事实核报批前审核义务。 -/
+theorem planning_status (m i localDraft : FactStatus) (p : Plan) :
+    planning.expected m i localDraft p =
+      let approval := if m = .established ∧ i = .negated then major.expected p
+                      else if m = .negated ∧ i = .established then important.expected p
+                      else if m = .negated ∧ i = .negated then remaining.expected p
+                      else .undetermined
+      (approval, (m.and localDraft).or (i.and localDraft)) := by
+  cases m <;> cases i <;> cases localDraft <;> rfl
+
 theorem approval_routes (p : Plan) (d : FactStatus) :
     ((planning.expected .established .negated d p).1 = .established ↔
       p.departmentsConsulted = .established ∧ p.militaryConsulted = .established ∧
@@ -236,6 +246,14 @@ example : decisionTimes.expected (some 29) (some 19) = (.established, .establish
      | .negated, _ => written.and reasons
      | .undetermined, _ => .undetermined⟩
 
+/-- 许可核发证，拒绝核书面通知和理由，决定未明或拒绝却发证时待核。 -/
+theorem followUp_status (grant issued written reasons : FactStatus) :
+    followUp.expected grant issued written reasons =
+      if grant = .established then issued
+      else if grant = .negated ∧ issued ≠ .established then written.and reasons
+      else .undetermined := by
+  cases grant <;> cases issued <;> rfl
+
 theorem refusal_steps (w r : FactStatus) :
     (followUp.expected .negated .negated w r = .established ↔
       w = .established ∧ r = .established) ∧
@@ -270,6 +288,14 @@ example : followUp.expected .established .negated .established .established = .n
      externalFacts := ["是否装卸、是否过驳、各项是否已向指定机关报告。"] },
    fun handling transfer sent =>
      (handling.or transfer, FactStatus.all (details.expected.map sent))⟩
+
+/-- 危险货物装卸或过驳触发报告，五项内容另核是否齐全。 -/
+theorem report_status (handling transfer : FactStatus) (sent : Detail → FactStatus) :
+    report.expected handling transfer sent =
+      (transfer.or handling, (sent .name).and ((sent .properties).and
+        ((sent .packaging).and ((sent .time).and (sent .place))))) := by
+  simp only [report, details, List.map, FactStatus.all, FactStatus.and_established]
+  cases handling <;> cases transfer <;> rfl
 
 theorem reporting (h t : FactStatus) (f : Detail → FactStatus) :
     ((report.expected h t f).1 = .established ↔ h = .established ∨ t = .established) ∧
@@ -388,6 +414,12 @@ theorem deepWaterStandardAuthority_iff (m s : FactStatus) :
      externalFacts := ["行为是否发生在港口水域内、养殖或种植事实、倾倒泥土砂石事实、违反环保法规超标排放有毒有害物质事实。"] },
    fun inPortWaters farmOrPlant dumping excessToxic =>
      (inPortWaters.and farmOrPlant, inPortWaters.and (dumping.or excessToxic))⟩
+
+/-- 港口水域内养殖种植与倾倒或违法超标排放分开判断。 -/
+theorem portWatersProhibitions_status (inside farm dumping excess : FactStatus) :
+    portWatersProhibitions.expected inside farm dumping excess =
+      (farm.and inside, (inside.and dumping).or (inside.and excess)) := by
+  cases inside <;> cases farm <;> cases dumping <;> cases excess <;> rfl
 
 theorem portWatersProhibitions_iff (w f d t : FactStatus) :
     ((portWatersProhibitions.expected w f d t).1 = .established ↔ w = .established ∧ f = .established) ∧

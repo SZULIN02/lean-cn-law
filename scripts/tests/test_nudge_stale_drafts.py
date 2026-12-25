@@ -288,15 +288,40 @@ class TriggerAndDedupTests(unittest.TestCase):
         d_new = nudge.evaluate_draft_pr(just_opened, now=NOW)
         self.assertEqual((d_new.action, d_new.reason), ("skip", "active_draft"))
 
-        # Head SHA mismatch between PR and last commit node fails closed on Trigger A
-        mismatched = _make_pr(
-            hours_ago=5.0,
-            ci_state="SUCCESS",
-            head_oid="11111111" + "a" * 32,
-            commit_oid="22222222" + "b" * 32,
-        )
-        d_mismatch = nudge.evaluate_draft_pr(mismatched, now=NOW)
-        self.assertEqual((d_mismatch.action, d_mismatch.reason), ("skip", "active_draft"))
+    def test_both_triggers_require_current_head_and_clock_evidence(self) -> None:
+        for hours, ci in ((5.0, "SUCCESS"), (6.0, "FAILURE")):
+            for case in ("old_commit", "no_head", "no_oid", "short_oid", "empty_list",
+                         "no_time", "bad_push_time", "no_created"):
+                with self.subTest(hours=hours, case=case):
+                    pr = _make_pr(hours_ago=hours, ci_state=ci)
+                    commit = pr["commits"]["nodes"][0]["commit"]
+                    if case == "old_commit":
+                        commit["oid"] = "b" * 40
+                    elif case == "no_head":
+                        del pr["headRefOid"]
+                    elif case == "no_oid":
+                        del commit["oid"]
+                    elif case == "short_oid":
+                        pr["headRefOid"] = commit["oid"] = "1234abcd"
+                    elif case == "empty_list":
+                        pr["commits"]["nodes"] = []
+                    elif case == "no_time":
+                        del commit["committedDate"]
+                    elif case == "bad_push_time":
+                        commit["pushedDate"] = "not-a-time"
+                    elif case == "no_created":
+                        del pr["createdAt"]
+                    d = nudge.evaluate_draft_pr(pr, now=NOW)
+                    self.assertEqual((d.action, d.reason), ("skip", "missing_commit_metadata"))
+                    self.assertIsNone(d.age_hours)
+                    self.assertIsNone(d.comment_body)
+
+    def test_latest_push_takes_precedence_over_old_commit(self) -> None:
+        pr = _make_pr(hours_ago=24, pushed_hours_ago=1.0)
+        decision = nudge.evaluate_draft_pr(pr, now=NOW)
+        self.assertEqual((decision.reason, decision.age_hours), ("active_draft", 1.0))
+        pr["commits"]["nodes"][0]["commit"]["pushedDate"] = None
+        self.assertEqual(nudge.evaluate_draft_pr(pr, now=NOW).trigger, "ci_green")
 
     def test_trigger_b_stale_silent_threshold_boundaries(self) -> None:
         for ci_state in ("FAILURE", "ERROR", "PENDING", None):
@@ -583,6 +608,26 @@ class ApiPaginationAndApplyTests(unittest.TestCase):
             self.assertEqual(summary["posted"][0]["number"], 501)
             self.assertEqual(len(summary["skipped_at_apply"]), 1)
             self.assertEqual(summary["skipped_at_apply"][0]["number"], 502)
+
+    def test_apply_rechecks_full_head_and_skips_unverified_age(self) -> None:
+        head = "abcd1234" + "0" * 32
+        stale = _make_pr(503, head_oid=head, commit_oid="a" * 40, hours_ago=12)
+        moved = _make_pr(504, head_oid=head, hours_ago=8)
+        live = {"state": "open", "draft": True, "head": {"sha": head[:8] + "1" * 32}}
+        with (
+            patch.object(nudge, "fetch_open_draft_prs", return_value=[stale, moved]),
+            patch.object(nudge, "_gh_request", return_value=(live, {})) as fetch,
+            patch.object(nudge, "post_pr_comment") as post,
+        ):
+            summary, rc = nudge.execute_nudge_run(repo=nudge.DEFAULT_REPO, token="tok", apply=True, now=NOW)
+        self.assertEqual(rc, 0)
+        post.assert_not_called()
+        fetch.assert_called_once()
+        self.assertTrue(fetch.call_args.args[1].endswith("/pulls/504"))
+        self.assertEqual(summary["skip_reasons"], {"missing_commit_metadata": 1})
+        self.assertEqual(summary["skipped_at_apply"][0]["number"], 504)
+        self.assertEqual(summary["nudges"][0]["head_sha8"], head[:8])
+        self.assertNotIn(head, json.dumps(summary))
 
     def test_cli_json_output_and_flag_validation(self) -> None:
         sample = _make_pr(777, hours_ago=5.0, ci_state="SUCCESS")

@@ -11,6 +11,7 @@
 | 119(3)、120(1)第5项及引句 | 第15日按期申请，未领证即经营仍命中禁令。经营融资融券须持证且该项获核准，其他业务核准不能代替。 | `securities_unlicensed_cases`、`securities_margin_entry_cases`、`securities_timely_but_unlicensed` |
 | 123(2) | 股东或股东的关联人任一关系成立即纳入。对该对象，客户身份、融资融券属性、符合规定全部成立才解除该笔融资禁令。任一明确为否仍禁止，其余待核。另行担保仍禁止。 | `securities_related_recipient`、`securities_related_exclusion`、`securities_separate_guarantee`、`securities_related_outside` |
 | 128(2) | 经纪、承销、自营、做市、资产管理任意两类不同业务须分办。类别不明时义务待核，已知未混合仍可排除这次混合操作。同类只排除跨类组合。 | `securities_business_pairs`、`securities_business_missing`、`securities_separation_outside` |
+| 128.1 | `controls` 内控制度和有效隔离须同时具备。公司与客户、不同客户两类冲突都要防范，一类有效而另一类待核时，制度健全仍不足以确认通过。 | `firm_conflict_controls`、`margin_controls_pending` |
 | 129(3) | 即使自营与其他列明业务没有混合，借出本公司自营账户给他人使用仍命中禁令。 | `securities_account_cases`、`securities_unmixed_account_loan` |
 
 每项判断分别核同一主体和事项。除第118条外，主体不符或身份未核均返回未定。证据矛盾时对相应事实输入未定。日数由外部核定起算、顺延及先后关系，缺值不代表未申请。模型只查表列条件，不判整体合法性、处罚或其他款项。

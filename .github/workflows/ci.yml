@@ -43,7 +43,16 @@ jobs:
         id: changes
         run: |
           # A new or modified classifier must never opt its own PR out of checks.
-          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git show HEAD^1:scripts/verification/ci_scope.py > "$RUNNER_TEMP/ci_scope.py" 2>/dev/null; then
+          is_trusted_sync=false
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] &&
+             [ "$GITHUB_ACTOR" = "github-actions[bot]" ] &&
+             [ "$GITHUB_REPOSITORY" = "lean-cn-law/lean-cn-law" ] &&
+             { [ "$GITHUB_REF" = "refs/heads/bot/sync-status" ] || [ "$GITHUB_REF" = "refs/heads/bot/sync-contributors" ]; } &&
+             ! git rev-parse --quiet --verify HEAD^2 >/dev/null 2>&1; then
+            is_trusted_sync=true
+          fi
+          if { [ "$GITHUB_EVENT_NAME" = pull_request ] || [ "$is_trusted_sync" = true ]; } &&
+             git show HEAD^1:scripts/verification/ci_scope.py > "$RUNNER_TEMP/ci_scope.py" 2>/dev/null; then
             python3 -I "$RUNNER_TEMP/ci_scope.py" >> "$GITHUB_OUTPUT"
           else
             echo "Full verification for non-PR events or a base without a scope policy."
@@ -374,7 +383,16 @@ jobs:
         id: changes
         run: |
           # A new or modified classifier must never opt its own PR out of checks.
-          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git show HEAD^1:scripts/verification/ci_scope.py > "$RUNNER_TEMP/ci_scope.py" 2>/dev/null; then
+          is_trusted_sync=false
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] &&
+             [ "$GITHUB_ACTOR" = "github-actions[bot]" ] &&
+             [ "$GITHUB_REPOSITORY" = "lean-cn-law/lean-cn-law" ] &&
+             { [ "$GITHUB_REF" = "refs/heads/bot/sync-status" ] || [ "$GITHUB_REF" = "refs/heads/bot/sync-contributors" ]; } &&
+             ! git rev-parse --quiet --verify HEAD^2 >/dev/null 2>&1; then
+            is_trusted_sync=true
+          fi
+          if { [ "$GITHUB_EVENT_NAME" = pull_request ] || [ "$is_trusted_sync" = true ]; } &&
+             git show HEAD^1:scripts/verification/ci_scope.py > "$RUNNER_TEMP/ci_scope.py" 2>/dev/null; then
             python3 -I "$RUNNER_TEMP/ci_scope.py" >> "$GITHUB_OUTPUT"
           else
             echo "Full verification for non-PR events or a base without a scope policy."

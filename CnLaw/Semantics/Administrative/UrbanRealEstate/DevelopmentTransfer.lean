@@ -195,6 +195,14 @@ example :
 @[legal_model] def bars (granted recovered : FactStatus) (f : Transfer) : FactStatus × FactStatus :=
   (if granted = .established then (conditions f).not else .undetermined, recovered)
 
+/-- 出让方式确认后核对付款、权证与开发条件，依法收回独立判断。 -/
+theorem bars_status (granted recovered : FactStatus) (f : Transfer) :
+    bars granted recovered f =
+      (if granted ≠ .established then .undetermined
+       else (FactStatus.all [f.paidInFull.and f.landCertificate, progress f.development,
+         f.built.not.or f.houseCertificate]).not, recovered) := by
+  simp [bars, conditions, landPapers, builtPaper, FactStatus.all, FactStatus.and_established, ite_not]
+
 @[legal_model] def barRule := LegalModel.mk
   { source := .inEdition ⟨"cn_04_021", "2019-08-26"⟩ 38 "1"
         "下列房地产，不得转让："
@@ -273,6 +281,15 @@ theorem recovery_distinct (m : Nat) (hm : 24 ≤ m) (f : Transfer) (r : FactStat
     else (.established, approved.and waiver.not, waiver)
   else (.undetermined, .undetermined, .undetermined)
 
+/-- 划拨转让须报批，否决与免办并存时保留报批义务而两项后果待核。 -/
+theorem allocation_status (allocated approved waiver : FactStatus) :
+    allocation allocated approved waiver =
+      if allocated ≠ .established then (.undetermined, .undetermined, .undetermined)
+      else match approved, waiver with
+        | .negated, .established => (.established, .undetermined, .undetermined)
+        | a, w => (.established, a.and w.not, w) := by
+  cases allocated <;> cases approved <;> cases waiver <;> rfl
+
 @[legal_model] def allocationRule := LegalModel.mk
   { source := .inEdition ⟨"cn_04_021", "2019-08-26"⟩ 40 "1"
         "以划拨方式取得土地使用权的，转让房地产时，应当按照国务院规定，报有批准权的人民政府审批。有批准权的人民政府准予转让的，应当由受让方办理土地使用权出让手续，并依照国家有关规定缴纳土地使用权出让金。"
@@ -317,6 +334,14 @@ theorem contract_iff (s t : FactStatus) :
     else lawfulAuction.and paidFirst
   else .undetermined
 
+/-- 划拨抵押须依法拍卖且先缴款，否认拍卖却确认先缴时待核。 -/
+theorem priority_step_status (allocated auction paid : FactStatus) :
+    priorityStep allocated auction paid =
+      if allocated ≠ .established ∨ (auction = .negated ∧ paid = .established) then
+        .undetermined
+      else FactStatus.all [auction, paid] := by
+  cases allocated <;> cases auction <;> cases paid <;> rfl
+
 @[legal_model] def priorityRule := LegalModel.mk
   { source := .inEdition ⟨"cn_04_021", "2019-08-26"⟩ 51 "1"
         "设定房地产抵押权的土地使用权是以划拨方式取得的，依法拍卖该房地产后，应当从拍卖所得的价款中缴纳相当于应缴纳的土地使用权出让金的款额后，抵押权人方可优先受偿。"
@@ -336,6 +361,14 @@ theorem priority_iff (a sale paid : FactStatus) :
     FactStatus × FactStatus × FactStatus :=
   if afterSigning = .established then (.established, auctionNeeded, .established)
   else (.undetermined, .undetermined, .undetermined)
+
+/-- 确认签约后新增才排除抵押及优先受偿，同拍许可另看拍卖需要。 -/
+theorem additions_status (added needed : FactStatus) :
+    additions added needed =
+      match added with
+      | .established => (.established, needed, .established)
+      | _ => (.undetermined, .undetermined, .undetermined) := by
+  cases added <;> rfl
 
 @[legal_model] def additionsRule := LegalModel.mk
   { source := .inEdition ⟨"cn_04_021", "2019-08-26"⟩ 52 "1"

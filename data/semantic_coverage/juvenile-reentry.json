@@ -81,6 +81,18 @@
     "law_id": "cn_06_013",
     "article": "56",
     "module": "CnLaw.Semantics.Social.JuvenileReentry.Protection",
+    "theorem": "CnLaw.Semantics.Social.JuvenileReentry.Protection.pickup_notice_status"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "56",
+    "module": "CnLaw.Semantics.Social.JuvenileReentry.Protection",
+    "theorem": "CnLaw.Semantics.Social.JuvenileReentry.Protection.release_notice_status"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "56",
+    "module": "CnLaw.Semantics.Social.JuvenileReentry.Protection",
     "theorem": "CnLaw.Semantics.Social.JuvenileReentry.Protection.juvenile_pickup_uncertain"
   },
   {
@@ -94,6 +106,12 @@
     "article": "57",
     "module": "CnLaw.Semantics.Social.JuvenileReentry.Protection",
     "theorem": "CnLaw.Semantics.Social.JuvenileReentry.Protection.juvenile_local_support_gap"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "57",
+    "module": "CnLaw.Semantics.Social.JuvenileReentry.Protection",
+    "theorem": "CnLaw.Semantics.Social.JuvenileReentry.Protection.local_support_status"
   },
   {
     "law_id": "cn_06_013",

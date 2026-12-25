@@ -7,8 +7,11 @@ Module `CnLaw.Semantics.Administrative.DrugControl.Treatment` · Namespace `CnLa
 | Provision | Conditions and limits | Proofs |
 | --- | --- | --- |
 | 32(1) | Police may conduct necessary testing of suspected users. Compulsion also requires refusal and approval by the head of a public security organ at county level or above or its dispatched agency. Refusal alone leaves unresolved approval pending. | `forced_test_iff`, `approval_pending` |
+| 33(2) | The registered home qualifies, as does a current residence with fixed accommodation. | `venue_status` |
 | 33(1)–(2) | Community treatment lasts exactly 36 calendar months. Neither 35 nor 37 months qualifies, nor do 36 months plus extra days. An alternative to the registered domicile must be the current place of residence with a fixed abode. | `exact_term`, `plan_iff` |
+| 35(2) | Either serious breach or renewed use during treatment triggers reporting. | `report_status` |
 | 35(2) | A serious breach or renewed use during community treatment requires participating staff to report promptly to police. A serious breach also counts under Article 38. Reporting alone does not impose isolation. | `report_iff`, `breach_link` |
+| 38(1)(4) | Both readings require confirmed renewed use, with either prior treatment or both respectively. | `histories_criteria` |
 | 38(1)–(2) | Addiction plus refusal of community treatment, use during it, serious breach or subsequent relapse supplies the factual basis under paragraph 1. Item 2 has no separate repeat-use test. Severe addiction combined with difficulty overcoming it through community treatment separately permits a direct police decision. | `listed_iff`, `direct_without_list` |
 | 38(1)(4) | Pending legal review. Relapse after community treatment alone satisfies an either-history reading but fails a both-histories reading. With addiction confirmed and all other grounds negated, uncertainty on this item leaves paragraph 1 unresolved. | `history_difference` |
 | 39(1)–(2) | Pregnancy precludes compulsory isolation despite a listed ground. For a woman currently nursing her own child, the age test holds at 11 completed months and fails at 12 or 13. | `pregnancy_overrides`, `nursing_limit` |

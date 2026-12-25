@@ -9,9 +9,9 @@
 | 8(1)、(2) | 先核评估专业人员身份。通过资格考试归入评估师。确认未通过时，还须兼具专业知识和实践经验才能归入另一类。考试未知或资料冲突时不分类。 | `appraiser_iff`、`other_iff`、`unresolved_iff` |
 | 5 | 正在执业的专业人员须已加入评估机构且只在 1 家执业。机构数未知时，已查明未加入仍足以否定合规。 | `affiliation_iff`、`missing_count` |
 | 14(1)(2) | 按同一时点去重。0 家不满足第 5 条，0、1 家均未触发多机构禁令。两个以上含本数，2、3 家均触发。 | `concurrent_iff`、`practice_boundary` |
-| 14(1)(5)、(7) | 本人未承办而签署，单独触发第 5 项。即使实际承办，签署虚假或有重大遗漏的报告仍触发第 7 项。 | `unhandled_iff`、`signature_iff` |
-| 20(1)(6) | 同一份有重大遗漏的报告，个人已签而机构尚未出具时，个人签署禁令已触发，机构出具禁令尚未触发。 | `issue_iff`、`signed_before_issue` |
-| 18 | 委托人拒绝提供或不如实提供业务所需资料，机构可依法拒绝其履行合同的要求。合同双方关系未核实，两项合同权利均待定。 | `refusal_iff`、`parties_unverified` |
+| 14(1)(5)、(7) | 本人未承办而签署，单独触发第 5 项。即使实际承办，签署虚假或有重大遗漏的报告仍触发第 7 项。 | `unhandled_iff`、`signature_iff`、`unhandled_status`、`improper_signature_status` |
+| 20(1)(6) | 同一份有重大遗漏的报告，个人已签而机构尚未出具时，个人签署禁令已触发，机构出具禁令尚未触发。 | `issue_iff`、`signed_before_issue`、`improper_issue_status` |
+| 18 | 委托人拒绝提供或不如实提供业务所需资料，机构可依法拒绝其履行合同的要求。合同双方关系未核实，两项合同权利均待定。 | `refusal_iff`、`parties_unverified`、`refusal_status` |
 | 19 | 要求出具虚假报告或其他非法干预评估结果，任一即可。仅知拒供必要资料，虚假报告要求已排除而其他非法干预待核时，解除权仍待定。 | `termination_iff`、`withheld_only` |
 | 30 | 委托人对报告有异议可要求评估机构解释。按单项请求判断，单独请求重新评估时返回未决。 | `explanation_iff`、`other_request` |
 

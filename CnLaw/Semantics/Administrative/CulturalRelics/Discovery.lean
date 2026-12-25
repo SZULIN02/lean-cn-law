@@ -56,6 +56,12 @@ private def anyStatus {α : Type} (items : List α) (status : α → FactStatus)
     | .suspected => suspected
   (inActivity.and reportable, inActivity.and relic)
 
+/-- 活动中发现疑似文物即须保护现场并报告，国家所有和禁止行为另看文物属性。 -/
+theorem discovery_status (a r s : FactStatus) :
+    discovery a r s =
+      ((a.and r).or (a.and s), a.and r) := by
+  cases a <;> cases r <;> cases s <;> rfl
+
 @[legal_model] def discoveryBinding : LegalModel
     (FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
   ⟨{ source := discoveryText, methods := [.literal, .systematic]
@@ -129,6 +135,15 @@ example :
     | .paperMill => paperMill
     | .recycler => recycler
   listed.and mixed
+
+/-- 四类单位任一身份与文物混入情况共同决定拣选义务。 -/
+theorem jointSorting_status (b s p r m : FactStatus) :
+    jointSorting b s p r m =
+      if m = .negated then .negated
+      else if m = .established then FactStatus.any [b, s, p, r]
+      else (FactStatus.any [b, s, p, r]).and .undetermined := by
+  change (FactStatus.any [b, s, p, r]).and m = _
+  cases m <;> simp [FactStatus.and_established, FactStatus.and_negated]
 
 @[legal_model] def sortingBinding : LegalModel
     (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
@@ -221,6 +236,13 @@ example :
     | .transferBreach => transferBreach
   (act, act.and serious)
 
+/-- 隐匿不报或拒交须以发现文物为前提，违规移交可独立触发追缴和警告，罚款另需情节严重。 -/
+theorem consequences_status (r h f b s : FactStatus) :
+    consequences r h f b s =
+      let breach := (r.and (h.or f)).or b
+      (breach, breach.and s) := by
+  cases r <;> cases h <;> cases f <;> cases b <;> rfl
+
 @[legal_model] def consequencesBinding : LegalModel
     (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
   ⟨{ source := sanctionText, methods := [.literal, .systematic]
@@ -254,6 +276,14 @@ example :
     FactStatus) : FactStatus × FactStatus :=
   let duty := (disposition historic needed retained .undetermined).2.1
   consequences .negated .negated .negated (duty.and noncompliance) serious
+
+/-- 历史货币、研究必需和人民银行留用任一不成立即须移交，违规后再按情节判断罚款。 -/
+theorem sortingConsequences_status (h n p b s : FactStatus) :
+    sortingConsequences h n p b s =
+      let breach := (h.not.or (n.not.or p.not)).and b
+      (breach, breach.and s) := by
+  simp only [sortingConsequences, disposition, consequences_status]
+  cases h <;> cases n <;> cases p <;> cases b <;> rfl
 
 @[legal_model] def sortingConsequencesBinding : LegalModel
     (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=

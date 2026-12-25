@@ -6,15 +6,15 @@
 
 | 条款 | 前提与边界 | 定理 |
 | --- | --- | --- |
-| 3.1–2 | 一般设立规模含1000和3000户。999或3001户须另核实际需要和范围适当性。规模调整由街道办事处提出，报不设区的市或市辖区人民政府批准。 | `scale_routes`, `scale_missing`, `scale_missing_established_iff`, `approval_route` |
+| 3.1–2 | 一般设立规模含1000和3000户。999或3001户须另核实际需要和范围适当性。规模调整由街道办事处提出，报不设区的市或市辖区人民政府批准。 | `scale_routes`, `scale_missing`, `scale_missing_established_iff`, `approval_route`、`adjustment_status` |
 | 14.1–2 | 有选举权居民、每户派代表、居民代表三种方式中，最后一种另查居民意见。每届5年，补选沿用本届期限。 | `opinion_scope`, `remainder_iff` |
 | 19.1 | 依次按全体选民、户代表、居民代表计投票率。前两者须过1/2，第三者须超过2/3。 | `turnout_iff`, `turnout_unusable` |
-| 20.1–2 | 罢免联名按有选举权居民或户代表至少1/10、居民代表至少1/3计，另查理由说明。投票须沿用原方式、达到对应参与率，赞成者须过投票人员的1/2。 | `request_iff`, `recall_iff`, `recall_invalid` |
-| 24.1–2 | 成员出缺可经居民会议或居民代表会议补选。只核途径和本届剩余时间。按整月算，已过59个月剩1个月，达到或超过60个月不再给出本届时长。 | `vacancy_route`, `remainder_iff`, `no_remainder` |
+| 20.1–2 | 罢免联名按有选举权居民或户代表至少1/10、居民代表至少1/3计，另查理由说明。投票须沿用原方式、达到对应参与率，赞成者须过投票人员的1/2。 | `request_iff`, `recall_iff`, `recall_invalid`、`recall_status` |
+| 24.1–2 | 成员出缺可经居民会议或居民代表会议补选。只核途径和本届剩余时间。按整月算，已过59个月剩1个月，达到或超过60个月不再给出本届时长。会议类型已知而是否出缺待核时，补选途径仍待核。 | `vacancy_route`, `remainder_iff`, `no_remainder`、`replacement_status` |
 | 26.2 | 本社区年满18周岁的居民或户代表各按本类至少1/10、居民代表至少1/3提议，居委会应召集。通常至少提前10日通知。提前9日须另核特殊情况和临时通知。 | `petition_iff`, `notice_iff`, `notice_missing`, `notice_missing_established_iff` |
 | 27.1 | 全体成年居民或全体户代表中须有超过1/2到会。决定须经到会人员超过1/2通过。居民代表可以提议召开居民会议，但不能用居民代表名册计算到会比例。适用名册为空、到会人数超过名册人数或赞成票超过到会人数时，结果待核。适用名册非空且到会、赞成均为零时，未达到会门槛。 | `assembly_iff`, `resident_assembly_invalid`, `resident_assembly_empty_turnout`, `CnLaw.Semantics.ResidentsCommittee.Governance.distinct_bases` |
 | 29.1 | 居民代表会议按全体组成人员至少2/3到会，到会组成人员超过1/2赞成。列席者不计入。 | `delegate_iff`, `delegate_assembly_invalid`, `delegate_assembly_empty_turnout`, `two_thirds` |
-| 42.1 | 居委会为本社区公益活动或社区服务项目直接筹资，两类对象均须自愿。驻社区单位还须受益。 | `collection_iff` |
+| 42.1 | 居委会为本社区公益活动或社区服务项目直接筹资，两类对象均须自愿。驻社区单位还须受益。 | `collection_iff`、`collection_status` |
 
 ### 换一个分母，结果怎样变化？
 

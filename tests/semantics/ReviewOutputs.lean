@@ -1,5 +1,7 @@
 import CnLaw.Semantics.Administrative.Highway.HighwayFine
+import CnLaw.Semantics.Administrative.Reconsideration.Settlement
 import CnLaw.Semantics.CivilCommercial.Company.ReductionRepurchase
+import CnLaw.Semantics.CivilCommercial.ConsumerProtection.Defect
 import CnLaw.Semantics.CivilCommercial.Contracts.ConstructionAuditAppraisal
 import CnLaw.Semantics.CivilCommercial.Contracts.FinanceLeaseRefusal
 import CnLaw.Semantics.CivilCommercial.Contracts.FixedPriceAdjustment
@@ -18,13 +20,22 @@ import CnLaw.Semantics.CivilCommercial.Contracts.SaleFruits
 import CnLaw.Semantics.CivilCommercial.Contracts.WarehouseDamageNotice
 import CnLaw.Semantics.CivilCommercial.Contracts.WarehousePickup
 import CnLaw.Semantics.CivilCommercial.Contracts.WorkRetention
+import CnLaw.Semantics.CivilCommercial.IntellectualProperty.CopyrightAccess
+import CnLaw.Semantics.CivilCommercial.IntellectualProperty.CopyrightOwnership
+import CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentLicenseDisputes
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillRecourse
 import CnLaw.Semantics.CivilCommercial.Succession.Transmission
+import CnLaw.Semantics.Economic.CreditReporting.ObjectionComplaint
 import CnLaw.Semantics.Economic.MarketRegulation.AuctionCommission
 import CnLaw.Semantics.Economic.MarketRegulation.TenderAmounts
 import CnLaw.Semantics.Economic.SmePayments.SmeInterest
 import CnLaw.Semantics.Procedural.CivilProcedure.CourtFees
 import CnLaw.Semantics.Procedural.Extradition.ExtraditionReview
+
+-- 预期结果还直接引用下列模块，供变异检查按导入关系定位本测试。
+import CnLaw.Semantics.CivilCommercial.Company.CreditorNotice
+import CnLaw.Semantics.CivilCommercial.Company.Transactions
+import CnLaw.Semantics.Shared.ActionVocabulary
 
 /-! #3020 公开结果的全称约束与错接反例。检验既定模型，不扩展法条适用范围。 -/
 
@@ -536,3 +547,91 @@ example :
   decide
 
 end CnLaw.Semantics.PropertyDelegation
+
+namespace CnLaw.Semantics.PatentLicenseDisputes
+open CnLaw.TimePeriod
+
+-- 《专利法》2020 年修正本第52条。不愿协商和协商不成都可选择调解或起诉。
+-- https://www.cnipa.gov.cn/art/2020/11/23/art_97_155167.html
+example (d : Bool) (t : Talks) (r : Remedy) :
+    openRouteModel.expected d t r = true ↔ d = true ∧ (t = .unwilling ∨ t = .failed) :=
+  openRoute_iff d t r
+
+-- 第63条。强制许可决定和使用费裁决分别按本人收到相应通知之日起算三个月。
+-- 未核实收件日与已有日期但期间无法计算须分开保留。
+example (p : Party) (a : Act) (d : Bool) (ds : Receipts)
+    (c : DaySchedule) (f : Ymd) :
+    challengeModel.expected p a d ds c f =
+      if (p = .owner ∨ (p = .compulsoryLicensee ∧ a = .feeRuling)) ∧ d = true then
+        (match a with
+          | .licenceDecision => ds.decision
+          | .feeRuling => ds.ruling).map (fun s => window c s f)
+      else some (.determined false) := by
+  cases a <;> simp [challengeModel, challenge, listed_iff, receipt]
+
+end CnLaw.Semantics.PatentLicenseDisputes
+
+namespace CnLaw.Semantics.ReconsiderationSettlement
+
+-- 《行政复议法》2023 年修订本第41条第1项、第74条第2款。和解后撤回获准，
+-- 终止事由已具备，但机关尚未决定终止时不能提前触发再申请限制。这里不判最终受理。
+-- https://hunca.miit.gov.cn/zwgk/zcwj/flfg/art/2024/art_719196b6d7e540dc8adbe8b009933b04.html
+example (settled : Bool) (h : History) (q : RepeatRequest) :
+    (terminationGroundModel.expected h, settlementTestModel.expected settled h q) =
+      (h.withdrawn && h.approved,
+       if settled then
+         some (h.withdrawn && h.approved && h.terminationDecided &&
+           q.sameFacts && q.sameReasons && !q.provesInvoluntaryWithdrawal)
+       else none) := by
+  cases settled <;> rfl
+
+end CnLaw.Semantics.ReconsiderationSettlement
+
+namespace CnLaw.Semantics.CreditReporting
+open CnLaw.Organization
+
+-- 《征信业管理条例》（国务院令第631号）第25条第2款。按期核查处理后，
+-- 标注与书面答复均待核时仍待核，任一项明确不符合才否定。不另设答复期限。
+-- https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_f06d5be45fcf464abe3fbdb9b2b3b37c.html
+example (d : Nat) (hd : d ≤ 20) (m w : FactStatus) :
+    objectionSteps.expected ⟨m, some d, w⟩ = .negated ↔
+      m = .negated ∨ w = .negated := by
+  simp [objectionSteps, hd, FactStatus.ofBool, FactStatus.and_eq_negated_iff]
+
+end CnLaw.Semantics.CreditReporting
+
+namespace CnLaw.Semantics.CopyrightAccess
+open CnLaw.Organization CnLaw.Semantics.CopyrightOwnership
+
+-- 《著作权法》2020 年修正本第24条第1款第8项及本款共同条件。
+-- 馆藏复制的目的满足其一即可。作品名称标示待核不能当作未标示，条件欠缺也不推定侵权。
+-- https://www.ncac.gov.cn/xxfb/flfg/flfg_532/202103/t20210309_50530.html
+example (institution held copying display preserve credit title normal interests : FactStatus) :
+    compliantUse.expected (collectionCopy.expected institution held copying display preserve)
+      credit title normal interests = .negated ↔
+    institution = .negated ∨ held = .negated ∨ copying = .negated ∨
+      (display = .negated ∧ preserve = .negated) ∨ credit = .negated ∨
+      title = .negated ∨ normal = .negated ∨ interests = .negated := by
+  simp only [compliantUse, FactStatus.all_eq_negated_iff, List.mem_cons, exists_eq_or_imp,
+    collection_excluded_iff, or_assoc]
+  simp
+
+end CnLaw.Semantics.CopyrightAccess
+
+namespace CnLaw.Semantics.ConsumerDefect
+open Std.Time
+
+-- 《消费者权益保护法》2013 年修正本第23条第3款，沿用《民法典》第200至204条通常口径。
+-- 已核顺延天数和末日截止时点。由接受日独立计算界限，避免发现日和预期共用错误的 lastDay。
+-- https://www.samr.gov.cn/zfjcj/tzgg/art/2023/art_615af9ed6bcd4974bf853dd2e02bc663.html
+-- https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html
+example (accepted : PlainDate) (extensionDays : Nat) (discovered : Int) (filed : Option Int)
+    (ordered : accepted.toEpochDay.val ≤ discovered) :
+    allocate ⟨true, .durableGoods, true⟩ accepted (some discovered) (some extensionDays) filed =
+      if discovered ≤ (accepted.addMonthsClip 6).toEpochDay.val + extensionDays then
+        .operator
+      else .noShiftUnder23 := by
+  by_cases h : discovered ≤ (accepted.addMonthsClip 6).toEpochDay.val + extensionDays <;>
+    simp [allocate, eligible, Int.not_lt.mpr ordered, lastDay, h]
+
+end CnLaw.Semantics.ConsumerDefect

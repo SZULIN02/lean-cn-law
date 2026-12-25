@@ -26,6 +26,12 @@ open CnLaw CnLaw.Organization
    fun investor received inName =>
      if investor = .established then received.not.and inName else .undetermined⟩
 
+/-- 投资人身份确认后，已领照或未以企业名义经营均排除本项禁令，其余按领照和经营事实判断。 -/
+theorem pre_licence_status (investor received inName : FactStatus) :
+    preLicence.expected investor received inName =
+      if investor ≠ .established then .undetermined else (received.or inName.not).not := by
+  cases investor <;> cases received <;> cases inName <;> decide
+
 theorem investor_prelicence_iff (i r n : FactStatus) :
     preLicence.expected i r n = .established ↔
       i = .established ∧ r = .negated ∧ n = .established := by
@@ -91,6 +97,12 @@ theorem branch_applicant_unconfirmed (q : Applicant → FactStatus) (a r : FactS
    fun approved later parentOffice =>
      if approved = .established then later.and parentOffice else .undetermined⟩
 
+/-- 核准登记未确认时待核，确认后报送顺序与受报机关须同时符合要求。 -/
+theorem branch_filing_status (approved later parentOffice : FactStatus) :
+    branchFiling.expected approved later parentOffice =
+      if approved ≠ .established then .undetermined else (later.not.or parentOffice.not).not := by
+  cases approved <;> cases later <;> cases parentOffice <;> decide
+
 theorem branch_filing_sequence (a l p : FactStatus) :
     branchFiling.expected a l p = .established ↔
       a = .established ∧ l = .established ∧ p = .established := by
@@ -109,6 +121,14 @@ theorem branch_filing_without_approval (a l p : FactStatus) (h : a ≠ .establis
      scopeNote := "不判断分支机构是否成立、投资人责任或其他主体责任。"
      externalFacts := ["该企业设立该分支机构、所问责任属于该分支机构的民事责任。"] },
    fun founder civil => if founder = .established then civil else .undetermined⟩
+
+/-- 设立企业身份确认后按分支机构民事责任事实判断，身份未确认时待核。 -/
+theorem branch_bearer_status (founder civil : FactStatus) :
+    branchBearer.expected founder civil =
+      match founder with
+      | .established => civil
+      | .negated | .undetermined => .undetermined := by
+  cases founder <;> rfl
 
 theorem branch_bearer_basis (f c : FactStatus) :
     branchBearer.expected f c = .established ↔ f = .established ∧ c = .established := by

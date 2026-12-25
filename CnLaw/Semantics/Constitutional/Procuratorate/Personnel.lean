@@ -89,6 +89,19 @@ theorem spp_personnel_routes (p : Post) (r : Record) (h : r.scope = .established
          else r.congress.and (a.reported.and (a.superiorProposal.and a.superiorApproval))
        else .undetermined⟩
 
+/-- 地方院检察长须经本级人大选罢和上报提请批准，其余三职查检察长提请与常委会任免，范围或职务不明则待核。 -/
+theorem localProcedure_status (post : Option Post) (r : Record) (a : Approval) :
+    localProcedure.expected post r a =
+      if r.scope = .established then
+        match post with
+        | none => .undetermined
+        | some .chief => r.congress.and (a.reported.and (a.superiorProposal.and a.superiorApproval))
+        | some _ => r.proposal.and r.standingDecision
+      else .undetermined := by
+  rcases post with _ | p
+  · simp [localProcedure]
+  cases p <;> simp [localProcedure, localPosts]
+
 theorem local_chief_approval_chain (r : Record) (a : Approval) :
     localProcedure.expected (some .chief) r a = .established ↔
       r.scope = .established ∧ r.congress = .established ∧ a.reported = .established ∧
@@ -130,6 +143,14 @@ theorem local_nonchief_proposal (p : Post) (hp : p ≠ .chief) (r : Record) (a :
        else .undetermined
      | none => .undetermined⟩
 
+/-- 分院四职均查省级检察长提请和本级常委会任免，范围或职务未确认时待核。 -/
+theorem branchProcedure_status (post : Option Post) (s p d : FactStatus) :
+    branchProcedure.expected post s p d =
+      if post.isSome ∧ s = .established then p.and d else .undetermined := by
+  rcases post with _ | p'
+  · rfl
+  cases p' <;> simp [branchProcedure, branchPosts]
+
 theorem provincial_branch_four_posts (p : Post) (s t d : FactStatus) :
     branchProcedure.expected (some p) s t d = .established ↔
       s = .established ∧ t = .established ∧ d = .established := by
@@ -164,6 +185,19 @@ theorem procuratorate_unknown_post (r : Record) (a : Approval) (s t d : FactStat
      | some p => if competent = .established ∧ subordinate = .established then
          if p ∈ replacementPosts.expected then advice else .negated
        else .undetermined⟩
+
+/-- 全国或省级常委会撤换下级院三职须有本级检察长建议，检察员不在列，权限关系或职务不明则待核。 -/
+theorem replacement_status (post : Option Post) (c s a : FactStatus) :
+    replacement.expected post c s a =
+      if c = .established ∧ s = .established then
+        match post with
+        | none => .undetermined
+        | some .prosecutor => .negated
+        | some _ => a
+      else .undetermined := by
+  rcases post with _ | p
+  · simp [replacement]
+  cases p <;> simp [replacement, replacementPosts]
 
 theorem procuratorate_replacement_limits (p : Post) (c s a : FactStatus) :
     replacement.expected (some p) c s a = .established ↔
@@ -200,6 +234,17 @@ theorem prosecutor_appointment_not_replacement (g : FactStatus) (a : Approval) :
      (if r.supremeScope = .established then r.consulted.and r.determined else .undetermined,
       if r.localScope = .established then r.provincialTotalControl.and r.dynamicManagement
       else .undetermined)⟩
+
+/-- 最高检协商确定与地方省域总量控制和动态管理各查各的适用范围，互不代替。 -/
+theorem quota_status (r : QuotaRecord) :
+    quota.expected r =
+      ((match r.supremeScope with
+        | .established => r.consulted.and r.determined
+        | _ => .undetermined),
+       (match r.localScope with
+        | .established => r.provincialTotalControl.and r.dynamicManagement
+        | _ => .undetermined)) := by
+  cases hs : r.supremeScope <;> cases hl : r.localScope <;> simp [quota, hs, hl]
 
 theorem procuratorate_quota_requirements (r : QuotaRecord) :
     ((quota.expected r).1 = .established ↔ r.supremeScope = .established ∧

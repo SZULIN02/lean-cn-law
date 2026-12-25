@@ -33,6 +33,12 @@
     "law_id": "cn_04_050",
     "article": "38",
     "module": "CnLaw.Semantics.Administrative.UrbanPlanning.Permits",
+    "theorem": "CnLaw.Semantics.UrbanPlanning.Permits.grant_status"
+  },
+  {
+    "law_id": "cn_04_050",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.UrbanPlanning.Permits",
     "theorem": "CnLaw.Semantics.UrbanPlanning.Permits.collection_iff"
   },
   {
@@ -40,6 +46,12 @@
     "article": "40",
     "module": "CnLaw.Semantics.Administrative.UrbanPlanning.Permits",
     "theorem": "CnLaw.Semantics.UrbanPlanning.Permits.additional_missing"
+  },
+  {
+    "law_id": "cn_04_050",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.UrbanPlanning.Permits",
+    "theorem": "CnLaw.Semantics.UrbanPlanning.Permits.works_status"
   },
   {
     "law_id": "cn_04_050",

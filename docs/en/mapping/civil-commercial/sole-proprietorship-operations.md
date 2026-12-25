@@ -8,10 +8,10 @@ The quoted passages match the market regulator’s text and the pinned mirror `l
 
 | Article and paragraph | What changes the result? | Theorems |
 |---|---|---|
-| 13 §2 | The prohibition applies to an investor trading in the enterprise’s name before collecting its licence. An unconfirmed investor role leaves the result open. | `investor_prelicence_iff` · `prelicence_actor_unconfirmed` |
+| 13 §2 | The prohibition applies to an investor trading in the enterprise’s name before collecting its licence. An unconfirmed investor role leaves the result open. If the investor traded in the enterprise’s name but receipt of the licence is unclear, the bar remains open. | `investor_prelicence_iff` · `pre_licence_status` · `prelicence_actor_unconfirmed` |
 | 14 §1 | Either the investor or the investor’s authorized agent must apply to the registry at the branch location and collect the licence. Without a confirmed capacity, performance remains open. | `branch_steps_iff` · `branch_applicant_unconfirmed` |
-| 14 §2 | Registration details must go to the parent enterprise’s registry after approval. Without confirmed approval, filing compliance remains open. | `branch_filing_sequence` · `branch_filing_without_approval` |
-| 14 §3 | The establishing enterprise bears the branch’s civil liability. Filing with the wrong registry does not displace this attribution once the relationship and liability are established. | `branch_bearer_basis` · `branch_misdirected_filing` |
+| 14 §2 | Registration details must go to the parent enterprise’s registry after approval. Without confirmed approval, filing compliance remains open. Filing after registration with an unidentified office leaves compliance open. | `branch_filing_sequence` · `branch_filing_status` · `branch_filing_without_approval` |
+| 14 §3 | The establishing enterprise bears the branch’s civil liability. Filing with the wrong registry does not displace this attribution once the relationship and liability are established. Attribution remains open if the founding enterprise is unconfirmed. | `branch_bearer_basis` · `branch_bearer_status` · `branch_misdirected_filing` |
 | 21 | Both lawful books and accounting are required. The result is open exactly when evidence is unresolved on at least one and negative on neither. | `proprietor_accounts_complete` · `proprietor_accounts_pending` |
 | 22 | Once hiring is confirmed, check a lawful employment contract, workplace safety, timely pay and full pay together. Otherwise performance remains open. | `proprietor_employee_complete` · `proprietor_hiring_unconfirmed` |
 | 22 | Even with contract and safety requirements met, late payment or a shortfall defeats full compliance. | `proprietor_pay_deficiency` |

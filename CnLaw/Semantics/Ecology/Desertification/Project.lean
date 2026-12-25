@@ -20,6 +20,13 @@ open CnLaw CnLaw.Organization
      externalFacts := ["从事防沙治沙、从事开发利用、地点在沙化土地范围内。"] },
    fun control development inside => control.or (development.and inside)⟩
 
+/-- 防沙治沙直接触发规划义务，开发利用则须位于沙化土地范围内。 -/
+theorem planning_status (c d i : FactStatus) :
+    planning.expected c d i =
+      if c = .established ∨ (d = .established ∧ i = .established) then .established
+      else if c = .negated ∧ (d = .negated ∨ i = .negated) then .negated else .undetermined := by
+  cases c <;> cases d <;> cases i <;> decide
+
 theorem planning_iff (c d i : FactStatus) :
     planning.expected c d i = .established ↔
       c = .established ∨ d = .established ∧ i = .established := by
@@ -53,6 +60,14 @@ theorem planning_iff (c d i : FactStatus) :
        FactStatus.all (services.expected.map provided)
      else .undetermined⟩
 
+/-- 公益性质和部门资格都确认后才核地点和无偿指导是否齐备，否则履行情况待核。 -/
+theorem support_status (p c : FactStatus) (f : Service → FactStatus) :
+    support.expected p c f =
+      if p = .established ∧ c = .established then (f .site).and (f .freeGuidance)
+      else .undetermined := by
+  simp [support, services, FactStatus.all, FactStatus.and_established,
+    FactStatus.and_eq_established_iff]
+
 theorem support_iff (p c : FactStatus) (f : Service → FactStatus) :
     support.expected p c f = .established ↔
       (p = .established ∧ c = .established) ∧
@@ -75,6 +90,14 @@ theorem support_iff (p c : FactStatus) (f : Service → FactStatus) :
      if (state.or collective = .established ∧ state.and collective ≠ .established) then
        (.established, unable, entrusted.or joint)
      else (.undetermined, .undetermined, .undetermined)⟩
+
+/-- 恰有一种权属获确认时分别核治理、无能力时的许可及委托或合作引起的协议义务。 -/
+theorem holder_status (s c u e j : FactStatus) :
+    holder.expected s c u e j =
+      if (s = .established ∧ c ≠ .established) ∨ (c = .established ∧ s ≠ .established)
+      then (.established, u, e.or j)
+      else (.undetermined, .undetermined, .undetermined) := by
+  cases s <;> cases c <;> simp [holder, FactStatus.and, FactStatus.or]
 
 theorem holder_scope (s c u e j : FactStatus) :
     (holder.expected s c u e j).1 = .established ↔

@@ -26,6 +26,13 @@ open CnLaw CnLaw.Organization
      externalFacts := ["违纪事实和有关规定的适用条件。"] },
    fun breach rules => breach.and rules⟩
 
+/-- 预备役人员违纪且符合军委规定才有降衔依据。 -/
+theorem reduction_status (breach rules : FactStatus) :
+    reduction.expected breach rules =
+      if breach = .negated ∨ rules = .negated then .negated
+      else if breach = .established ∧ rules = .established then .established else .undetermined := by
+  cases breach <;> cases rules <;> decide
+
 /-- 同一人可能既被取消身份又被判刑。两项结果依次为相应取消、应当剥夺。 -/
 @[legal_model] def rankLoss :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus →
@@ -86,6 +93,18 @@ theorem separate_grounds (p : FactStatus) :
      let outside := pending.and away
      ⟨received, received.and complied.not, (pending.and away.not).and lacksApproval,
        outside, outside.and lacksApproval⟩⟩
+
+/-- 预备役人员接令报到与动员后未接通知的离开限制分开判断，已离开者并列两种批准口径。 -/
+theorem notice_status (order received complied away unit office : FactStatus) :
+    notice.expected order received complied away unit office =
+      let pending := order.and received.not
+      let missing := unit.not.or office.not
+      let outside := pending.and away
+      ⟨received, received.and complied.not, (pending.and away.not).and missing,
+       outside, outside.and missing⟩ := by
+  have dm (x y : FactStatus) : (x.and y).not = x.not.or y.not := by
+    cases x <;> cases y <;> decide
+  simp [notice, dm]
 
 theorem dual_approval (u l : FactStatus) :
     (notice.expected .established .negated .undetermined .negated u l).departureBar =
@@ -414,6 +433,26 @@ theorem officer_difference (n : Nat) :
        | some _ => (voluntary.expected years .undetermined .undetermined).1
      let reached := ageDuty.expected grade age
      ⟨barred, reached, (barred.not.or reached).and present, prior.and present.not⟩⟩
+
+/-- 预备役人员申请退出看四年门槛，另核到龄、期满或到龄后的禁退及限制消失后的再申请。 -/
+theorem interaction_status (grade : Option Grade) (age years : Option Nat) (present prior : FactStatus) :
+    interaction.expected grade age years present prior =
+      let short := match grade, years with
+        | some _, some n => FactStatus.ofBool (decide (n < 4))
+        | _, _ => .undetermined
+      let reached := ageDuty.expected grade age
+      ⟨short, reached, (short.not.or reached).and present, prior.and present.not⟩ := by
+  cases grade with
+  | none => rfl
+  | some g =>
+    cases years with
+    | none => cases g <;> rfl
+    | some n =>
+      by_cases h : n < 4
+      · cases g <;> simp [interaction, soldier, voluntary, minimum, h, Nat.not_le.mpr h,
+          FactStatus.ofBool, FactStatus.not]
+      · cases g <;> simp [interaction, soldier, voluntary, minimum, h, Nat.le_of_not_lt h,
+          FactStatus.ofBool, FactStatus.not]
 
 /-- 对任何类别，年数不足时，当前限制存在、已消失、从未适用分别产生不同组合。 -/
 theorem early_ceiling (g : Grade) (years age : Nat) (short : years < 4)

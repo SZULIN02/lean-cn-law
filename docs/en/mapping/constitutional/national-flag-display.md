@@ -3,6 +3,7 @@
 The [National Flag Law of the People’s Republic of China](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_5e1206b52a484dfdba6ea8b76d75a7f0.html) (national catalogue `cn_02_018`) was amended for the second time on 2020-10-17. [Presidential Order No. 59](https://www.court.gov.cn/xinshidai/xiangqing/263741.html) gives 2021-01-01 as the effective date of the amendment. The excerpts match the pinned mirror `lexifina/china-law@8cfb75cf/法律/国旗法`. The national committee of the political consultative conference starts on a separate line in Article 5 item 2. The catalogue skeleton assigns items 3 and 4 to `2.3` and `2.4`. The [model](../../../../CnLaw/Semantics/Constitutional/NationalFlag/Display.lean) follows the continuous official list at `1.3` and `1.4`.
 
 After death, an outstanding contribution to world peace alone allows referral for a half-mast decision. Draping requires a separate qualifying ground. A negative result concerns only the condition tested. Enter unresolved or contradictory evidence as unknown. The [registered theorems](../../../../data/semantic_coverage/national-flag-display.json) use the namespace `CnLaw.Semantics.NationalFlag.Display`.
+Module `CnLaw.Semantics.Constitutional.NationalFlag.Display`, namespace `CnLaw.Semantics.NationalFlag.Display`.
 
 | Article | Test and boundary | Proof |
 | --- | --- | --- |
@@ -19,6 +20,9 @@ After death, an outstanding contribution to world peace alone allows referral fo
 | 20 / 16(1) | Assume ceremonial draping alone and no other inappropriate circumstance. If Article 16 conditions hold and the event also qualifies as a private funeral, both findings stand and the combined assessment remains open. | `funeral_overlap` |
 | 23 | Check public setting, intent, insult to the national flag and the means used, including unlisted means. Minor cases go to the detention branch, others to criminal review. No routing without confirmed common conditions and a severity finding. Fading alone does not establish intent. | `common_iff`, `route_split`, `faded_without_intent` |
 | 23 | For minor cases check only the ceiling for detention proposed by public security organs. The inclusive 15-day cap admits 14 and 15 days and excludes 16. A different authority, missing days or 0 days leaves the check open. Positive duration is an input convention. | `detention_iff`, `detention_missing`, `detention_edges` |
+| 15(4) | Either the funeral body or the State Council can decide dates and venues. | `schedule_status` |
+| 17(3) | Check central, higher or prominent placement only when simultaneous display is confirmed. | `placement_status` |
+| 16, 20 | Conflicting permission and prohibition stay pending. Otherwise covering requires permission without a ban. | `funeralCheck_status` |
 
 For Article 5(2), the model uses the registered identifier of the CPC Central Committee solely to identify the name. The CPC Central Commission for Discipline Inspection has no separate registry entry. The model retains the quoted name and checks its location independently without assigning an organization identifier.
 

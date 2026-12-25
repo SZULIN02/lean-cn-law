@@ -112,5 +112,29 @@
     "article": "25",
     "module": "CnLaw.Semantics.Constitutional.ProcuratorOffice.SelectionAndRecusal",
     "theorem": "CnLaw.Semantics.ProcuratorOffice.SelectionAndRecusal.outside_subject"
+  },
+  {
+    "law_id": "cn_02_027",
+    "article": "15",
+    "module": "CnLaw.Semantics.Constitutional.ProcuratorOffice.SelectionAndRecusal",
+    "theorem": "CnLaw.Semantics.ProcuratorOffice.SelectionAndRecusal.fiveYears_status"
+  },
+  {
+    "law_id": "cn_02_027",
+    "article": "22",
+    "module": "CnLaw.Semantics.Constitutional.ProcuratorOffice.SelectionAndRecusal",
+    "theorem": "CnLaw.Semantics.ProcuratorOffice.SelectionAndRecusal.correction_status"
+  },
+  {
+    "law_id": "cn_02_027",
+    "article": "24",
+    "module": "CnLaw.Semantics.Constitutional.ProcuratorOffice.SelectionAndRecusal",
+    "theorem": "CnLaw.Semantics.ProcuratorOffice.SelectionAndRecusal.posts_status"
+  },
+  {
+    "law_id": "cn_02_027",
+    "article": "24",
+    "module": "CnLaw.Semantics.Constitutional.ProcuratorOffice.SelectionAndRecusal",
+    "theorem": "CnLaw.Semantics.ProcuratorOffice.SelectionAndRecusal.incompatible_status"
   }
 ]

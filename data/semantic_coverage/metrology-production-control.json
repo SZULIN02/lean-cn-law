@@ -13,6 +13,12 @@
   },
   {
     "law_id": "cn_05_005",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.Metrology.ProductionControl",
+    "theorem": "CnLaw.Semantics.Economic.Metrology.ProductionControl.standard_status"
+  },
+  {
+    "law_id": "cn_05_005",
     "article": "12",
     "module": "CnLaw.Semantics.Economic.Metrology.ProductionControl",
     "theorem": "CnLaw.Semantics.Economic.Metrology.ProductionControl.capacity_iff"
@@ -106,5 +112,11 @@
     "article": "15",
     "module": "CnLaw.Semantics.Economic.Metrology.ProductionControl",
     "theorem": "CnLaw.Semantics.Economic.Metrology.ProductionControl.missing_certificate_alone"
+  },
+  {
+    "law_id": "cn_05_005",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.Metrology.ProductionControl",
+    "theorem": "CnLaw.Semantics.Economic.Metrology.ProductionControl.quality_status"
   }
 ]

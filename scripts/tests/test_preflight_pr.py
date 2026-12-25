@@ -142,6 +142,57 @@ class StaticPitfallScannerTests(unittest.TestCase):
             )
             self.assertEqual(res.status, "PASS", res.items)
 
+    def test_legal_source_requires_top_level_theorem(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            lean = root / "CnLaw/Semantics/Social/Demo/SourceOnly.lean"
+            lean.parent.mkdir(parents=True, exist_ok=True)
+            rel = "CnLaw/Semantics/Social/Demo/SourceOnly.lean"
+            lean.write_text(
+                '@[legal_source] def demoSource : LawSource.SourceText := by sorry\n',
+                encoding="utf-8",
+                newline="\n",
+            )
+            res = preflight_pr.scan_static_pitfalls(root, [rel])
+            self.assertEqual(res.status, "FAIL")
+            self.assertTrue(any("@[legal_source]" in item for item in res.items))
+
+            lean.write_text(
+                '@[legal_source] def demoSource : LawSource.SourceText := by sorry\n'
+                'theorem demo_check : True := True.intro\n',
+                encoding="utf-8",
+                newline="\n",
+            )
+            res = preflight_pr.scan_static_pitfalls(root, [rel])
+            self.assertNotEqual(res.status, "FAIL", res.items)
+
+    def test_legal_source_ignores_inactive_declarations(self) -> None:
+        source = "@[legal_source] def src := 1\n"
+        proof = "theorem ok : True := True.intro\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rel = "CnLaw/Semantics/Social/Demo.lean"
+            lean = root / rel
+            lean.parent.mkdir(parents=True)
+            for code, expected in [
+                (source + "/- TODO:\n" + proof + "-/\n", "FAIL"),
+                (source + "/- outer /- nested -/\n" + proof + "-/\n", "FAIL"),
+                (source + 'def s := r#"\n' + proof + '"#\n', "FAIL"),
+                (source + "-- " + proof, "FAIL"),
+                (source + 'def s := "note\n' + proof + '"\n', "FAIL"),
+                (source + "def theoremLike := 2\n", "FAIL"),
+                ("/- outer /- nested -/\n" + source + "-/\n", "PASS"),
+                ("-- " + source, "PASS"),
+                ('def s := "@[legal_source] def fake := 1"\n', "PASS"),
+                ("@[legal_source, inline]\ndef src := 1\n", "FAIL"),
+                ("@[inline] @[legal_source]\ndef src := 1\n@[simp] private " + proof, "PASS"),
+                (source + "/- example -/ " + proof, "PASS"),
+            ]:
+                with self.subTest(code=code):
+                    lean.write_text(code, encoding="utf-8", newline="\n")
+                    result = preflight_pr.scan_static_pitfalls(root, [rel])
+                    self.assertEqual(result.status, expected, result.items)
+
     def test_legal_auxiliary_bypass_fails_static_scan(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -292,9 +343,279 @@ class PreflightOrchestrationTests(unittest.TestCase):
             self.assertTrue(any("verify_all.py --stage topic --base" in c for c in joined_cmds))
             self.assertTrue(any("theorem_map_build.py --check-topic --base" in c for c in joined_cmds))
             self.assertTrue(any("check_semantics_conformance.py --base" in c for c in joined_cmds))
+            self.assertTrue(any(f"build_norm_verify.py --check --base {'a' * 40}" in c for c in joined_cmds))
             self.assertTrue(any("build_norm_verify.py --required-base" in c for c in joined_cmds))
             self.assertTrue(any("scripts.tests.test_human_readability" in c for c in joined_cmds))
             self.assertTrue(any("semantic_mutation_check.py --file CnLaw/Semantics/Social/Demo/Rule.lean" in c for c in joined_cmds))
+
+    def test_norm_verify_triggers_on_shard_registration_and_generated_leaf_with_base(self) -> None:
+        base_sha = "b" * 40
+        for rel in (
+            "scripts/norm_verify_registrations/cn_04_004.json",
+            "CnLaw/Generated/Administrative/S004/NormVerify.lean",
+        ):
+            with self.subTest(changed_path=rel), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                target = root / rel
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text("{}\n" if rel.endswith(".json") else "-- @norm-verify-advisory\n", encoding="utf-8", newline="\n")
+                seen_cmds: list[list[str]] = []
+
+                def fake_run(cmd: list[str], cwd: Path) -> tuple[int, str]:
+                    seen_cmds.append(cmd)
+                    return 0, ""
+
+                with (
+                    patch.object(preflight_pr, "resolve_base_sha", return_value=base_sha),
+                    patch.object(
+                        preflight_pr,
+                        "collect_git_changes",
+                        return_value={
+                            "mapping": [],
+                            "committed": [rel],
+                            "uncommitted": [],
+                            "all": [rel],
+                        },
+                    ),
+                    patch.object(preflight_pr, "_run_subprocess", side_effect=fake_run),
+                ):
+                    code, results = preflight_pr.run_preflight(root, "origin/main", fast=True)
+
+                self.assertEqual(code, 0, results)
+                statuses = {r.name: r.status for r in results}
+                self.assertEqual(statuses["semantics_conformance"], "SKIP")
+                self.assertEqual(statuses["norm_verify"], "PASS")
+                joined_cmds = [" ".join(c) for c in seen_cmds]
+                self.assertTrue(
+                    any(f"build_norm_verify.py --check --base {base_sha}" in c for c in joined_cmds),
+                    joined_cmds,
+                )
+                self.assertTrue(
+                    any(f"build_norm_verify.py --required-base {base_sha}" in c for c in joined_cmds),
+                    joined_cmds,
+                )
+                self.assertTrue(
+                    any(f"build_norm_verify.py --require-complete-base {base_sha}" in c for c in joined_cmds),
+                    joined_cmds,
+                )
+
+    def test_unrelated_doc_change_skips_norm_verify(self) -> None:
+        base_sha = "c" * 40
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            doc = root / "docs/notes.md"
+            doc.parent.mkdir(parents=True, exist_ok=True)
+            doc.write_text("# Notes\n", encoding="utf-8", newline="\n")
+            seen_cmds: list[list[str]] = []
+
+            def fake_run(cmd: list[str], cwd: Path) -> tuple[int, str]:
+                seen_cmds.append(cmd)
+                return 0, ""
+
+            with (
+                patch.object(preflight_pr, "resolve_base_sha", return_value=base_sha),
+                patch.object(
+                    preflight_pr,
+                    "collect_git_changes",
+                    return_value={
+                        "mapping": [],
+                        "committed": ["docs/notes.md"],
+                        "uncommitted": [],
+                        "all": ["docs/notes.md"],
+                    },
+                ),
+                patch.object(preflight_pr, "_run_subprocess", side_effect=fake_run),
+            ):
+                code, results = preflight_pr.run_preflight(root, "origin/main", fast=True)
+
+            self.assertEqual(code, 0, results)
+            statuses = {r.name: r.status for r in results}
+            self.assertEqual(statuses["norm_verify"], "SKIP")
+            self.assertFalse(any("build_norm_verify.py" in " ".join(c) for c in seen_cmds))
+
+    def test_pr_receipt_current_prose_and_examples(self) -> None:
+        receipt = dict(version="merge-base-files-v1", base="a" * 40, head="b" * 40,
+                       merge_base="c" * 40, changed_files=7)
+        line = preflight_pr._receipt_line
+        wrong = line(dict(receipt, changed_files=9))
+        with tempfile.TemporaryDirectory() as tmp, patch.object(
+            preflight_pr, "_pr_diff_receipt", return_value=receipt
+        ):
+            root = Path(tmp)
+            body = root / "body.md"
+            for text, expected in (
+                ("本次共变更 7 个文件，新增 6 个文件。", "PASS"),
+                ("上一版共变更 9 个文件，本版共变更 7 个文件", "WARN"),
+                ("语义层修改 2 个文件，另有 5 个测试文件", "WARN"),
+                ("并非变更 9 个文件，而是实际变更 7 个文件", "WARN"),
+                (line(receipt), "PASS"),
+                (wrong, "FAIL"),
+                (line(dict(receipt, merge_base="d" * 40)), "FAIL"),
+                (line(receipt) + "\n" + wrong, "FAIL"),
+                (line(dict(receipt, head="d" * 40, changed_files=9)), "WARN"),
+                (line(dict(receipt, base="d" * 40, changed_files=9)), "WARN"),
+                (line(dict(receipt, changed_files=True)), "WARN"),
+                (line(dict(receipt, changed_files=-1)), "WARN"),
+                (wrong + " changed_files=12", "WARN"),
+                (wrong + " extra=1", "WARN"),
+                (wrong.replace("changed_files=9", "changed_files=09"), "WARN"),
+                (wrong.replace("head=", "base="), "WARN"),
+                (wrong.replace("b" * 40, "g" * 40), "WARN"),
+                (" " + wrong, "FAIL"),
+                ("  " + wrong, "FAIL"),
+                ("   " + wrong, "FAIL"),
+                ("PR-DIFF-RECEIPT {", "WARN"),
+                ("> " + wrong, "PASS"),
+                ("    " + wrong, "PASS"),
+                ("~~~text\n" + wrong + "\n~~~", "PASS"),
+                ("````json\n" + wrong + "\n```\n" + wrong + "\n````", "PASS"),
+                ("<!--\n" + wrong + "\n    -->", "PASS"),
+                ("<pre>\n" + wrong + "\n</pre>", "PASS"),
+                ("<CODE class=\"json\">\n" + wrong + "\n</CODE>", "PASS"),
+                ("> 示例\n" + wrong, "PASS"),
+                ("> 示例\n\n" + wrong, "FAIL"),
+                ("```git diff```\n\n" + wrong, "FAIL"),
+                ("注释形如 `<!--`\n\n" + wrong, "FAIL"),
+                ("- ```text\n  example\n  ```\n\n" + wrong, "FAIL"),
+                ("1. ~~~text\n  " + wrong + "\n  ~~~", "PASS"),
+                ("<!-- example -->\n" + wrong, "FAIL"),
+            ):
+                with self.subTest(text=text):
+                    body.write_text(text, encoding="utf-8")
+                    result = preflight_pr.check_pr_body_file_count(root, receipt["base"], body)
+                    self.assertEqual(result.status, expected, result)
+                    self.assertEqual(result.items[0], line(receipt))
+
+    def test_pr_receipt_counts_only_topic_files_and_pins_rename_detection(self) -> None:
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def git(*args):
+                return subprocess.check_output(["git", *args], cwd=root, text=True).strip()
+
+            git("init", "-q", "-b", "main")
+            git("config", "user.name", "PR count fixture")
+            git("config", "user.email", "fixture@example.invalid")
+            git("config", "commit.gpgsign", "false")
+            git("config", "diff.renames", "false")
+            (root / "first").write_bytes(b"unchanged content for rename")
+            git("add", ".")
+            git("commit", "-qm", "base")
+            fork = git("rev-parse", "HEAD")
+            git("switch", "-qc", "branch")
+            git("mv", "first", "renamed")
+            (root / "文件\nname").write_bytes(b"new")
+            git("add", ".")
+            git("commit", "-qm", "topic")
+            head = git("rev-parse", "HEAD")
+            git("switch", "-q", "main")
+            (root / "upstream-only").write_bytes(b"independent")
+            git("add", ".")
+            git("commit", "-qm", "upstream")
+            base = git("rev-parse", "HEAD")
+            git("switch", "-q", "branch")
+            self.assertEqual(git("diff", "--name-only", "-z", base + "..HEAD").count("\0"), 4)
+            receipt = preflight_pr._pr_diff_receipt(root, base)
+            self.assertEqual(receipt, dict(version="merge-base-files-v1", base=base, head=head,
+                                           merge_base=fork, changed_files=2))
+            body = root / "body.md"
+            changes = dict(committed=[], uncommitted=[], all=[], mapping=[])
+            with patch.object(preflight_pr, "collect_git_changes", return_value=changes), \
+                    patch.object(preflight_pr, "_run_subprocess", return_value=(0, "")):
+                for text, code, status in (
+                    ("上一版共变更 99 个文件，本次共变更 2 个文件。", 0, "WARN"),
+                    (preflight_pr._receipt_line(receipt), 0, "PASS"),
+                    (preflight_pr._receipt_line(dict(receipt, changed_files=99)), 1, "FAIL"),
+                ):
+                    body.write_text(text, encoding="utf-8")
+                    rc, results = preflight_pr.run_preflight(root, base, fast=True, pr_body_file=body)
+                    self.assertEqual(rc, code, results)
+                    self.assertIn(("pr_body_file_count", status), [(r.name, r.status) for r in results])
+
+                # Run outside the fixture: both checks must still read the same draft.
+                with patch.object(preflight_pr, "_run_subprocess", return_value=(0, "")) as run:
+                    rc, results = preflight_pr.run_preflight(
+                        root, base, fast=True, pr_body_file=Path("body.md")
+                    )
+                    result = next(r for r in results if r.name == "pr_body_file_count")
+                    self.assertEqual(rc, 1)
+                    self.assertIn("contradicts", result.detail)
+                    drafts = [args.args[0][-1] for args in run.call_args_list
+                              if "--check-draft" in args.args[0]]
+                    self.assertEqual(drafts, [str(body)])
+
+    def test_receipt_and_real_draft_readability_together(self):
+        # Do not stub the reader or Git. Exercise both checks on exactly the same bytes.
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.org",
+                            "commit", "-q", "--allow-empty", "-m", "base"], cwd=root, check=True)
+            receipt = preflight_pr._pr_diff_receipt(root, "HEAD")
+            line = preflight_pr._receipt_line(receipt)
+            wrong = preflight_pr._receipt_line(dict(receipt, changed_files=1))
+            draft = root / "body.md"
+            for text, readable, status in (
+                (line, True, "PASS"),
+                (wrong, True, "FAIL"),
+                ("   " + wrong, True, "FAIL"),
+                ("```text\n" + wrong + "\n```", True, "PASS"),
+                (line + '\n{"example":1}', False, "PASS"),
+            ):
+                with self.subTest(text=text):
+                    draft.write_text(text, encoding="utf-8")
+                    rc, log = preflight_pr._run_subprocess(
+                        [sys.executable, "-m", "scripts.tests.test_human_readability",
+                         "--check-draft", str(draft)], ROOT
+                    )
+                    self.assertEqual(rc, 0 if readable else 1, log)
+                    result = preflight_pr.check_pr_body_file_count(root, "HEAD", draft)
+                    self.assertEqual(result.status, status, result)
+
+    def test_receipt_does_not_guess_an_ambiguous_merge_base(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            body = Path(tmp) / "body.md"
+            body.write_text("No claim", encoding="utf-8")
+            with patch.object(preflight_pr, "resolve_base_sha", return_value="a" * 40), \
+                    patch.object(preflight_pr.subprocess, "check_output", return_value="one\ntwo\n"):
+                result = preflight_pr.check_pr_body_file_count(Path(tmp), "main", body)
+            self.assertEqual(result.status, "FAIL")
+            self.assertIn("unique merge base", result.detail)
+
+    def test_pr_body_file_count_ignores_unrelated_numbers_and_code_fences(self) -> None:
+        self.assertEqual(preflight_pr.parse_pr_body_total_file_claims("覆盖 4 条法条，新增 6 个文件。"), [])
+        self.assertEqual(
+            preflight_pr.parse_pr_body_total_file_claims("```\n共变更 99 个文件\n```\n"),
+            [],
+        )
+        self.assertEqual(
+            preflight_pr.parse_pr_body_total_file_claims("changed 3 files; total of 4 files\n"),
+            [(3, "changed 3 files"), (4, "total of 4 files")],
+        )
+
+    def test_collect_local_evolution_cues_detects_only_expired_manifests(self) -> None:
+        import datetime as dt
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ver = root / "scripts" / "verification"
+            ver.mkdir(parents=True)
+            (ver / "old_transition.json").write_text(
+                json.dumps({"expires_on": "2026-12-20", "grandfathered_prs": [1]}),
+                encoding="utf-8",
+            )
+            (ver / "active_transition.json").write_text(
+                json.dumps({"expires_on": "2026-12-28", "grandfathered_prs": [2]}),
+                encoding="utf-8",
+            )
+            cues = preflight_pr.collect_local_evolution_cues(root, today=dt.date(2026, 12, 24))
+            self.assertEqual(len(cues), 1)
+            self.assertIn("old_transition.json", cues[0])
+            self.assertIn("4d overdue", cues[0])
 
 
 if __name__ == "__main__":

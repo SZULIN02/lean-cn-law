@@ -106,5 +106,29 @@
     "article": "57",
     "module": "CnLaw.Semantics.Constitutional.PublicOffice.SanctionProcedure",
     "theorem": "CnLaw.Semantics.PublicOffice.SanctionProcedure.impact_required"
+  },
+  {
+    "law_id": "cn_02_046",
+    "article": "43",
+    "module": "CnLaw.Semantics.Constitutional.PublicOffice.SanctionProcedure",
+    "theorem": "CnLaw.Semantics.PublicOffice.SanctionProcedure.hearing_status"
+  },
+  {
+    "law_id": "cn_02_046",
+    "article": "47",
+    "module": "CnLaw.Semantics.Constitutional.PublicOffice.SanctionProcedure",
+    "theorem": "CnLaw.Semantics.PublicOffice.SanctionProcedure.recusal_status"
+  },
+  {
+    "law_id": "cn_02_046",
+    "article": "48",
+    "module": "CnLaw.Semantics.Constitutional.PublicOffice.SanctionProcedure",
+    "theorem": "CnLaw.Semantics.PublicOffice.SanctionProcedure.superior_status"
+  },
+  {
+    "law_id": "cn_02_046",
+    "article": "55",
+    "module": "CnLaw.Semantics.Constitutional.PublicOffice.SanctionProcedure",
+    "theorem": "CnLaw.Semantics.PublicOffice.SanctionProcedure.applications_status"
   }
 ]

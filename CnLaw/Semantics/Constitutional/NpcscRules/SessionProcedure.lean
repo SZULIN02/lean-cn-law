@@ -301,6 +301,12 @@ theorem npcsc_answer_mismatch (m a : Mode) (h o : FactStatus) (hne : m ≠ a) :
      scopeNote := "以实际答复场合为准，不能从审议去向推定。" },
    fun standing council => standing.or council⟩
 
+/-- 在专委会会议上答复质询后，专委会向常委会或委员长会议报告均可，两处都未报告才是否定。 -/
+theorem committeeReport_status (s c : FactStatus) :
+    committeeReport.expected s c =
+      if s = .established ∨ c = .established then .established else if s = .negated ∧ c = .negated then .negated else .undetermined := by
+  cases s <;> cases c <;> rfl
+
 theorem npcsc_report_alternatives (s c : FactStatus) :
     committeeReport.expected s c = .established ↔ s = .established ∨ c = .established := by
   cases s <;> cases c <;> decide

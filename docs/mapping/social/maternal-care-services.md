@@ -6,9 +6,9 @@
 
 | 条款 | 核验问题与边界 | 定理 |
 | --- | --- | --- |
-| 7第1、2款 | 核对医疗保健机构为公民提供的服务。婚前卫生指导、卫生咨询和医学检查须齐备。仅有检查不能代替前两类。 | `premarital_service_scope_iff` |
+| 7第1、2款 | 核对医疗保健机构为公民提供的服务。婚前卫生指导、卫生咨询和医学检查须齐备。仅有检查不能代替前两类。 | `premarital_service_scope_iff`、`premarital_coverage_status` |
 | 11 | 受检本人对该次结果持异议，可申请医学技术鉴定。本人受检事实未确认时结论未定。申请依据不能证明已取得医学鉴定证明。 | `premarital_applicant_iff`、`premarital_applicant_pending` |
-| 14第1、2款 | 医疗保健机构服务对象属育龄妇女或孕产妇即可，两类可重合。母婴保健指导、孕妇产妇保健、胎儿保健均确认时，整体结果取决于新生儿保健。 | `maternity_service_scope_iff`、`maternity_newborn_pending`、`maternity_newborn_status_of_eligible` |
+| 14第1、2款 | 医疗保健机构服务对象属育龄妇女或孕产妇即可，两类可重合。母婴保健指导、孕妇产妇保健、胎儿保健均确认时，整体结果取决于新生儿保健。 | `maternity_service_scope_iff`、`maternity_coverage_status`、`maternity_newborn_pending`、`maternity_newborn_status_of_eligible` |
 | 20 | 妇女曾生育严重缺陷患儿时，夫妻双方均须在再次妊娠前到县级以上医疗保健机构检查，含县级。任一方受检时间或机构层级明确不符即否定。无明确欠缺但有待核项则未定。生育史未明则未定。 | `repeat_pregnancy_both_iff`、`repeat_pregnancy_late_exam`、`repeat_pregnancy_unknown_history`、`repeat_pregnancy_exam_negated_iff`、`repeat_pregnancy_exam_pending_iff` |
 | 22 | 不能住院分娩时，须由同一名受过培训且具备相应能力的接生人员实行消毒接生。院外分娩本身不能证明不能住院。 | `delivery_safeguards_iff`、`delivery_scope_pending` |
 | 23前段 | 医疗保健机构或家庭接生人员须依国务院卫生行政部门规定出具统一制发的出生医学证明。主体不在列、身份未明或同一主体兼记机构和个人，均未定。恰有一类身份成立时，程序或出证任一项明确不符即否定，无明确欠缺但有待核项则未定。 | `birth_certificate_compliance_iff`、`birth_certificate_negated_iff`、`birth_certificate_pending_iff`、`birth_certificate_other_actor`、`birth_certificate_conflicting_roles`、`home_birth_procedure_pending` |

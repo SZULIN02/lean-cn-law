@@ -70,6 +70,14 @@ theorem exact_term (t : Option (Nat × Bool)) :
      externalFacts := ["拟执行地与户籍地、现居住地的关系及当地固定住所。"] },
    fun home current fixed => home.or (current.and fixed)⟩
 
+/-- 户籍地可执行社区戒毒，异地须为有固定住所的现居住地，两路均排除才否定。 -/
+theorem venue_status (home current fixed : FactStatus) :
+    venue.expected home current fixed =
+      if home = .established ∨ (current = .established ∧ fixed = .established) then .established
+      else if home = .negated ∧ (current = .negated ∨ fixed = .negated) then .negated
+      else .undetermined := by
+  cases home <;> cases current <;> cases fixed <;> decide
+
 theorem plan_iff (t : Option (Nat × Bool)) (h c f : FactStatus) :
     (communityTerm.expected t).and (venue.expected h c f) = .established ↔
       t = some (36, false) ∧ (h = .established ∨ c = .established ∧ f = .established) := by
@@ -88,6 +96,13 @@ example : [some (35, false), some (36, false), some (36, true), some (37, false)
      scopeNote := "一般违约的批评教育另查，报告不代表已经作出强制隔离决定。"
      externalFacts := ["严重违反协议、期间再次吸食或注射毒品。"] },
    fun serious reuse => serious.or reuse⟩
+
+/-- 严重违约或期间复吸均触发报告，两项均排除才否定报告义务。 -/
+theorem report_status (serious reuse : FactStatus) :
+    report.expected serious reuse =
+      if serious = .established ∨ reuse = .established then .established
+      else if serious = .negated ∧ reuse = .negated then .negated else .undetermined := by
+  cases serious <;> cases reuse <;> decide
 
 theorem report_iff (s u : FactStatus) :
     report.expected s u = .established ↔ s = .established ∨ u = .established := by
@@ -173,6 +188,15 @@ theorem listed_iff (a : FactStatus) (e : Ground → FactStatus) :
       status := .unverified
       applies := fun _ => True
       holds := fun h => (h.community.and h.isolation).and h.usedAgain = .established })⟩
+
+/-- 两种候选解释都须确认事后复吸，分别要求至少一种经历或两种经历均获确认。 -/
+theorem histories_criteria (h : History) :
+    (histories.expected.1.holds h ↔ h.usedAgain = .established ∧
+      (h.community = .established ∨ h.isolation = .established)) ∧
+    (histories.expected.2.holds h ↔ h.usedAgain = .established ∧
+      h.community = .established ∧ h.isolation = .established) := by
+  simp [histories, FactStatus.and_eq_established_iff, FactStatus.or_eq_established_iff]
+  grind
 
 /-- 仅经社区戒毒后复吸即可区分两种假设。其他项均否定时，第四项待核会传至第一款。 -/
 theorem history_difference :

@@ -193,6 +193,15 @@ theorem pending_arrears (v : FactStatus) :
    fun both c => (if both then c.poorCharacter.and c.insult else
      c.poorCharacter.or c.insult).and c.adverseImpact⟩
 
+/-- 品行不良与侮辱学生按并列或择一两种读法判断，两者都要求影响恶劣。 -/
+theorem misconduct_status (both : Bool) (c : Conduct) :
+    misconduct.expected both c =
+      if both then FactStatus.all [c.poorCharacter, c.insult, c.adverseImpact]
+      else FactStatus.all [FactStatus.any [c.poorCharacter, c.insult], c.adverseImpact] := by
+  rcases c with ⟨character, insult, impact⟩
+  cases both <;> simp [misconduct, FactStatus.all, FactStatus.and_established, FactStatus.any, FactStatus.or_negated]
+  cases character <;> cases insult <;> cases impact <;> rfl
+
 @[legal_model] def readings : LegalModel (Bool → Interpretation.Candidate Conduct) :=
   ⟨{ source := misconduct.reading.source
      methods := [.literal]

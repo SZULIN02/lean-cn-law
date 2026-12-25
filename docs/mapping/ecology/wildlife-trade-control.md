@@ -8,11 +8,11 @@
 
 | 条款 | 条件与边界 | 定理 |
 | --- | --- | --- |
-| 32(1) | 为出售、购买、利用发布广告，动物和禁用猎捕工具不另问行为违法性。制品须同时证实发布与基础行为违法。食用本身未列作广告目的。 | `wildlife_ad_split`, `wildlife_product_ad_iff` |
+| 32(1) | 为出售、购买、利用发布广告，动物和禁用猎捕工具不另问行为违法性。制品须同时证实发布与基础行为违法。食用本身未列作广告目的。仅为食用发布的广告不触发本条禁令。 | `wildlife_ad_split`, `wildlife_product_ad_iff`, `advertising_status` |
 | 33(1) | 网络平台、商品交易市场、餐饮场所为违法出售、购买、食用或利用提供展示、交易或消费服务，须核实服务与违法行为的关联。其他主体归属未定或已否定时保留未决。 | `wildlife_service_iff`, `wildlife_other_provider` |
 | 34(1)–(3) | 县内运输、携带或寄递现列动物时，两种读法对一般凭证义务结论相反。两类调出动物均随是否出县判断。五组动物出县均须另附检疫证明。出县制品仅第一款两组有一般凭证要求，第三款未列制品。 | `wildlife_county_readings`, `wildlife_removed_crossing`, `wildlife_animal_crossing`, `wildlife_product_crossing` |
 | 34(1)–(3) | 动物出县时，第一款核相应许可证、批准文件副本或专用标识，第二款核合法来源证明或专用标识。仅有第二款其他合法来源证明不能满足第一款。标识不能替代检疫证明。两款均须另附检疫证明，只有相应批准文件副本和检疫证明也能满足第一款动物出县的凭证要求。 | `wildlife_crossing_evidence`, `wildlife_mark_no_substitute`, `wildlife_origin_routes` |
-| 34(4) | 铁路、道路、水运、民航、邮政、快递等企业遇托运、携带或交寄动物或制品须查验，未查清是否合规时禁运结论待核。 | `wildlife_carrier_split` |
+| 34(4) | 铁路、道路、水运、民航、邮政、快递等企业遇托运、携带或交寄动物或制品须查验，未查清是否合规时禁运结论待核。即使证件不合规，交付不明时查验义务与禁运均待核。 | `wildlife_carrier_split`、`carrierChecks_status` |
 | 37(1)–(2) | 公约名录内的动物或制品进出口均触发手续，国家重点身份单独只触发出口。国务院野生动物保护主管部门或国务院批准之外，还须取得国家濒危物种进出口管理机构核发的允许进出口证明书。 | `wildlife_border_direction`, `wildlife_border_documents` |
 | 40(1) | 境外引种须主管部门批准，列名另须证明书。只有进口批准文件时，虽有海关办理进境检疫所列文件之一，列名引种仍缺证，名录归属待核且已获批准时手续待核。已获批准但列名未明且两种文件均缺时，引种手续待核，海关列举文件确定欠缺。 | `wildlife_introduction_status`, `wildlife_introduction_listed`, `wildlife_introduction_unlisted`, `wildlife_customs_insufficient` |
 | 42(1)–(2) | 伪造、变造、买卖、转让、租借任一行为即可触发凭证禁令。全部排除才可否定。另核有依法应公开的发放情况而未公开，不能由凭证被滥用推定。逐证件核对发放类别，狩猎证应查许可证书的发放情况。 | `wildlife_instrument_status`, `wildlife_disclosure_pending`, `wildlife_mark_transfer`, `wildlife_document_clear` |

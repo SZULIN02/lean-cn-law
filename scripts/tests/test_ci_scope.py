@@ -301,6 +301,168 @@ class ScopeTests(unittest.TestCase):
             merge()
             self.assertTrue(ci_scope.needs_browser_tests("pull_request", root))
 
+    def test_trusted_sync_dispatch_fast_path_and_fail_closed_boundaries(self):
+        trusted = dict(
+            ref="refs/heads/bot/sync-status",
+            actor="github-actions[bot]",
+            repository="lean-cn-law/lean-cn-law",
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def git(*args):
+                return subprocess.check_output([
+                    "git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                    "-c", "commit.gpgsign=false", *args,
+                ], cwd=root, text=True).strip()
+
+            git("init", "-q")
+            for rel, text in (
+                ("README.md", "base\n"),
+                ("docs/STATUS.md", "base\n"),
+                ("reports/norm_verify_article_conclusions.json", "{}\n"),
+                ("site/index.html", "<html>base</html>\n"),
+                ("site/assets/contributors.json", "[]\n"),
+                ("CnLaw.lean", "import CnLaw.Kernel\n"),
+                ("scripts/tool.py", "print(1)\n"),
+            ):
+                p = root / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(text, encoding="utf-8", newline="\n")
+            git("add", "--", ".")
+            git("commit", "-qm", "base")
+            base = git("rev-parse", "HEAD")
+
+            def commit_single():
+                git("commit", "-qm", "sync")
+
+            def reset():
+                git("reset", "--hard", "-q", base)
+
+            # 1. Pure non-Lean status/conclusions/dashboard refresh -> fast path
+            (root / "README.md").write_text("5.55%\n", encoding="utf-8", newline="\n")
+            (root / "docs/STATUS.md").write_text("5.55%\n", encoding="utf-8", newline="\n")
+            (root / "reports/norm_verify_article_conclusions.json").write_text('{"covered":1291}\n', encoding="utf-8", newline="\n")
+            (root / "site/index.html").write_text("<html>5.55%</html>\n", encoding="utf-8", newline="\n")
+            git("add", "--", "README.md", "docs/STATUS.md", "reports/norm_verify_article_conclusions.json", "site/index.html")
+            commit_single()
+            self.assertTrue(ci_scope.docs_only("workflow_dispatch", root, **trusted))
+            # Untrusted actor, ref, repository, or bare workflow_dispatch stay full CI
+            self.assertFalse(ci_scope.docs_only("workflow_dispatch", root))
+            self.assertFalse(ci_scope.docs_only("workflow_dispatch", root, **{**trusted, "actor": "someone"}))
+            self.assertFalse(ci_scope.docs_only("workflow_dispatch", root, **{**trusted, "ref": "refs/heads/main"}))
+            self.assertFalse(ci_scope.docs_only("workflow_dispatch", root, **{**trusted, "repository": "fork/lean-cn-law"}))
+            self.assertFalse(ci_scope.docs_only("push", root, **trusted))
+
+            # 2. Pure contributor wall refresh on bot/sync-contributors -> fast path
+            reset()
+            (root / "site/assets/contributors.json").write_text('[{"login":"a"}]\n', encoding="utf-8", newline="\n")
+            (root / "README.md").write_text("updated wall\n", encoding="utf-8", newline="\n")
+            git("add", "--", "site/assets/contributors.json", "README.md")
+            commit_single()
+            self.assertTrue(
+                ci_scope.docs_only(
+                    "workflow_dispatch",
+                    root,
+                    ref="refs/heads/bot/sync-contributors",
+                    actor="github-actions[bot]",
+                    repository="lean-cn-law/lean-cn-law",
+                )
+            )
+
+            # 3. Any .lean or script change forces full Lean CI
+            for extra_path, extra_text in (
+                ("CnLaw.lean", "import CnLaw.Kernel\nimport CnLaw.New\n"),
+                ("scripts/tool.py", "print(2)\n"),
+            ):
+                reset()
+                (root / "README.md").write_text("5.55%\n", encoding="utf-8", newline="\n")
+                (root / extra_path).write_text(extra_text, encoding="utf-8", newline="\n")
+                git("add", "--", "README.md", extra_path)
+                commit_single()
+                self.assertFalse(ci_scope.docs_only("workflow_dispatch", root, **trusted), extra_path)
+
+            # 4. Deletion or executable bit forces full CI
+            reset()
+            git("rm", "-q", "site/index.html")
+            commit_single()
+            self.assertFalse(ci_scope.docs_only("workflow_dispatch", root, **trusted))
+
+            reset()
+            git("update-index", "--chmod=+x", "README.md")
+            commit_single()
+            self.assertFalse(ci_scope.docs_only("workflow_dispatch", root, **trusted))
+
+            # 5. Merge commit (HEAD^2 present), root commit (no HEAD^1), empty commit, and symlink all stay full CI
+            reset()
+            (root / "README.md").write_text("merge-like\n", encoding="utf-8", newline="\n")
+            git("add", "--", "README.md")
+            tree = git("write-tree")
+            topic = git("commit-tree", tree, "-p", base, "-m", "topic")
+            git("update-ref", "HEAD", git("commit-tree", tree, "-p", base, "-p", topic, "-m", "merge"))
+            self.assertFalse(ci_scope.docs_only("workflow_dispatch", root, **trusted))
+
+            reset()
+            git("commit", "--allow-empty", "-qm", "empty-sync")
+            self.assertFalse(ci_scope.docs_only("workflow_dispatch", root, **trusted))
+
+            with patch.object(
+                ci_scope.subprocess,
+                "run",
+                return_value=subprocess.CompletedProcess(["git"], 1),
+            ), patch.object(
+                ci_scope.subprocess,
+                "check_output",
+                side_effect=[b"parent", b":000000 120000 0000000 1234567 A\0README.md\0"],
+            ):
+                self.assertFalse(ci_scope.docs_only("workflow_dispatch", root, **trusted))
+
+            # 6. CLI invocation via env vars outputs docs_only=true and needs_browser_tests=true
+            reset()
+            (root / "README.md").write_text("cli-check\n", encoding="utf-8", newline="\n")
+            git("add", "--", "README.md")
+            commit_single()
+            cli = subprocess.run(
+                [sys.executable, str(ROOT / "scripts/verification/ci_scope.py")],
+                cwd=root,
+                env={
+                    **ci_scope.os.environ,
+                    "GITHUB_EVENT_NAME": "workflow_dispatch",
+                    "GITHUB_REF": "refs/heads/bot/sync-status",
+                    "GITHUB_ACTOR": "github-actions[bot]",
+                    "GITHUB_REPOSITORY": "lean-cn-law/lean-cn-law",
+                },
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertEqual(cli.stdout.splitlines(), ["docs_only=true", "needs_browser_tests=true"])
+
+            # 7. Root commit without HEAD^1 fails closed
+            with tempfile.TemporaryDirectory() as root_only_tmp:
+                ro = Path(root_only_tmp)
+                subprocess.check_output(["git", "init", "-q"], cwd=ro)
+                (ro / "README.md").write_text("init\n", encoding="utf-8", newline="\n")
+                subprocess.check_output(
+                    ["git", "-c", "user.name=Test", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", "add", "README.md"],
+                    cwd=ro,
+                )
+                subprocess.check_output(
+                    ["git", "-c", "user.name=Test", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", "commit", "-qm", "root"],
+                    cwd=ro,
+                )
+                self.assertFalse(ci_scope.docs_only("workflow_dispatch", ro, **trusted))
+
+        # 8. Static invariant: SYNC_NON_LEAN_FILES never includes Lean, scripts, workflows, or corpus
+        for p in ci_scope.SYNC_NON_LEAN_FILES:
+            self.assertFalse(p.endswith(".lean"), p)
+            self.assertFalse(p.startswith(("scripts/", ".github/", "corpus/", "CnLaw/", "CnLawNational/")), p)
+
+        # 9. Workflow wiring: both verify and verify-national enforce trusted sync guard + non-merge check
+        ci_wf = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        self.assertEqual(ci_wf.count("is_trusted_sync=true"), 2)
+        self.assertEqual(ci_wf.count("! git rev-parse --quiet --verify HEAD^2"), 2)
+
 
 class WorkflowTests(unittest.TestCase):
     def test_only_pr_runs_supersede_each_other_and_wall_batches_are_independent(self):

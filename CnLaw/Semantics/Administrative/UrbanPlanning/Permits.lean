@@ -79,6 +79,14 @@ theorem filing_only (l : FactStatus) :
    fun zone fixed documents signed =>
      (zone.and fixed.not, documents.and signed)⟩
 
+/-- 规划区内条件未定禁止出让，领取用地规划许可证另核项目文件和签约。 -/
+theorem grant_status (zone fixed docs signed : FactStatus) :
+    grant.expected zone fixed docs signed =
+      (if zone = .negated ∨ fixed = .established then .negated
+       else if zone = .established ∧ fixed = .negated then .established else .undetermined,
+       signed.and docs) := by
+  cases zone <;> cases fixed <;> cases docs <;> cases signed <;> rfl
+
 theorem grant_bar (z f d s : FactStatus) :
     (grant.expected z f d s).1 = .established ↔ z = .established ∧ f = .negated := by
   simp only [grant]
@@ -101,6 +109,14 @@ example : grant.expected .established .negated .established .established =
      scopeNote := "限建设工程规划许可申请。首项为应交而未交，第二项不代替材料齐备或实际核发。"
      externalFacts := ["需建设单位编制、已提交修建性详细规划、符合控制性详细规划、符合规划条件。"] },
    fun needed submitted plan terms => (needed.and submitted.not, plan.and terms)⟩
+
+/-- 需要修建性详细规划而未交才算缺交，核发符合性另看控规和规划条件。 -/
+theorem works_status (needed submitted plan terms : FactStatus) :
+    works.expected needed submitted plan terms =
+      (if needed = .negated ∨ submitted = .established then .negated
+       else if needed = .established ∧ submitted = .negated then .established else .undetermined,
+       terms.and plan) := by
+  cases needed <;> cases submitted <;> cases plan <;> cases terms <;> rfl
 
 theorem additional_missing (n s p t : FactStatus) :
     (works.expected n s p t).1 = .established ↔ n = .established ∧ s = .negated := by

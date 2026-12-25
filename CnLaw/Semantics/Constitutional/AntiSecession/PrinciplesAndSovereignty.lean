@@ -282,4 +282,181 @@ example :
     art3ForeignInterferenceBarred ⟨.established, .established, .negated, "普通经贸往来"⟩ = .negated := by
   decide
 
+/-! ## 逐条原文—规则机器核验投影（第 1 至 4 条） -/
+
+/-- 第 1 至 4 条原文核验分句标识。第 1 条“根据宪法”与第 2 条两段首句因上游 `S037` 未抽取，
+单独保留逐字原文映射而不附投影，诚实保持部分核验状态。 -/
+@[legal_model, legal_non_action] inductive PrinciplesNormClause where
+  | art1p1PurposeClauses
+  | art1p1EnactmentClause
+  | art1p1ConstitutionalBasis
+  | art2p1OneChinaPreamble
+  | art2p1CommonDuty
+  | art2p2PartOfChina
+  | art2p2SecessionProhibition
+  | art3p1CivilWarLegacy
+  | art3p2InternalAffair
+  | art4p1SacredDuty
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt1p1ExtractedModel : LegalModel (List PrinciplesNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_037", "2005-03-14"⟩ (.ordinary 1) "1"
+    "为了反对和遏制“台独”分裂势力分裂国家，促进祖国和平统一，维护台湾海峡地区和平稳定，维护国家主权和领土完整，维护中华民族的根本利益，根据宪法，制定本法。").literalModel
+    "定位第 1 条第 1 款上游已抽取的五项立法目的与制定本法分句（不含上游漏抽的“根据宪法”）。"
+    "仅绑定上游 S037.i_0 实际抽取部分；“根据宪法”另由无投影词义映射保持透明。"
+    [.art1p1PurposeClauses, .art1p1EnactmentClause]
+
+@[legal_model] def nvArt1p1ExtractedMap : EnumerationMapping nvArt1p1ExtractedModel :=
+  nvArt1p1ExtractedModel.mapAtoms [
+    ("为了反对和遏制“台独”分裂势力分裂国家，促进祖国和平统一，维护台湾海峡地区和平稳定，维护国家主权和领土完整，维护中华民族的根本利益",
+      .art1p1PurposeClauses),
+    ("制定本法", .art1p1EnactmentClause)]
+
+@[legal_auxiliary "按上游 S037.i_0 的“制定反分裂国家法以……”格式严格拆分解码目的与制定分句，未知输入返回 none。"]
+private def decodeArt1p1Extracted (text : String) : Option (List PrinciplesNormClause) := do
+  let body ← text.dropPrefix? "制定反分裂国家法以"
+  let bodyStr := body.toString
+  guard (!bodyStr.isEmpty)
+  let p ← nvArt1p1ExtractedMap.decode ("为了" ++ bodyStr)
+  let e ← nvArt1p1ExtractedMap.decode "制定本法"
+  return p ++ e
+
+@[norm_projection] def nvArt1p1ExtractedProj : EnumerationProjection nvArt1p1ExtractedModel :=
+  nvArt1p1ExtractedMap.statement .purpose "国家"
+    (decode := decodeArt1p1Extracted)
+    (variants := [(fun _ => "制定反分裂国家法以其他目的", none), (fun _ => "", none)])
+    (wrongActors := ["外国势力"])
+
+@[legal_model] def nvArt1p1ConstBasisModel : LegalModel (List PrinciplesNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_037", "2005-03-14"⟩ (.ordinary 1) "1"
+    "为了反对和遏制“台独”分裂势力分裂国家，促进祖国和平统一，维护台湾海峡地区和平稳定，维护国家主权和领土完整，维护中华民族的根本利益，根据宪法，制定本法。").literalModel
+    "定位第 1 条“根据宪法”合宪依据分句（上游 S037.i_0 结构化字段未抽取，故不附投影）。"
+    "保留逐字原文映射，不掩盖上游漏抽。"
+    [.art1p1ConstitutionalBasis]
+
+@[legal_model] def nvArt1p1ConstBasisMap : EnumerationMapping nvArt1p1ConstBasisModel :=
+  nvArt1p1ConstBasisModel.mapSingleExplicit "根据宪法" [.art1p1ConstitutionalBasis]
+
+-- 第 2 条第 1 款首句未入上游 S037.i_1 引文，保留无投影逐字映射。
+@[legal_model] def nvArt2p1PreambleModel : LegalModel (List PrinciplesNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_037", "2005-03-14"⟩ (.ordinary 2) "1"
+    "世界上只有一个中国，大陆和台湾同属一个中国，中国的主权和领土完整不容分割。").literalModel
+    "定位第 2 条第 1 款首句一个中国原则与主权领土完整不容分割宣示（上游 S037.i_1 未涵盖首句）。"
+    "保留逐字原文映射，不伪造未抽取记录的投影。"
+    [.art2p1OneChinaPreamble]
+
+@[legal_model] def nvArt2p1PreambleMap : EnumerationMapping nvArt2p1PreambleModel :=
+  nvArt2p1PreambleModel.mapSingleExplicit
+    "世界上只有一个中国，大陆和台湾同属一个中国，中国的主权和领土完整不容分割。"
+    [.art2p1OneChinaPreamble]
+
+@[legal_model] def nvArt2p1DutyModel : LegalModel (List PrinciplesNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_037", "2005-03-14"⟩ (.ordinary 2) "1"
+    "维护国家主权和领土完整是包括台湾同胞在内的全中国人民的共同义务。").literalModel
+    "定位第 2 条第 1 款末句全中国人民维护国家主权和领土完整的共同义务。"
+    "仅用于第 2 条第 1 款上游已抽取记录核对。"
+    [.art2p1CommonDuty]
+
+@[legal_model] def nvArt2p1DutyMap : EnumerationMapping nvArt2p1DutyModel :=
+  nvArt2p1DutyModel.mapSingleExplicit
+    "维护国家主权和领土完整是包括台湾同胞在内的全中国人民的共同义务。"
+    [.art2p1CommonDuty]
+
+@[norm_projection] def nvArt2p1DutyProj : EnumerationProjection nvArt2p1DutyModel :=
+  nvArt2p1DutyMap.statement .duty "包括台湾同胞在内的全中国人民"
+    (decode := nvArt2p1DutyMap.decodeExact
+      "维护国家主权和领土完整"
+      "维护国家主权和领土完整是包括台湾同胞在内的全中国人民的共同义务。")
+    (variants := [(fun _ => "其他义务", none), (fun _ => "", none)])
+    (wrongActors := ["外国势力"])
+
+-- 第 2 条第 2 款首句未入上游 S037.i_2 引文，保留无投影逐字映射。
+@[legal_model] def nvArt2p2PreambleModel : LegalModel (List PrinciplesNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_037", "2005-03-14"⟩ (.ordinary 2) "2"
+    "台湾是中国的一部分。").literalModel
+    "定位第 2 条第 2 款首句“台湾是中国的一部分。”（上游 S037.i_2 未涵盖首句）。"
+    "保留逐字原文映射，不伪造未抽取记录的投影。"
+    [.art2p2PartOfChina]
+
+@[legal_model] def nvArt2p2PreambleMap : EnumerationMapping nvArt2p2PreambleModel :=
+  nvArt2p2PreambleModel.mapSingleExplicit "台湾是中国的一部分。" [.art2p2PartOfChina]
+
+@[legal_model] def nvArt2p2ProhibitionModel : LegalModel (List PrinciplesNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_037", "2005-03-14"⟩ (.ordinary 2) "2"
+    "国家绝不允许“台独”分裂势力以任何名义、任何方式把台湾从中国分裂出去。").literalModel
+    "定位第 2 条第 2 款末句禁止任何名义方式分裂国家规则。"
+    "仅用于第 2 条第 2 款上游已抽取记录核对。"
+    [.art2p2SecessionProhibition]
+
+@[legal_model] def nvArt2p2ProhibitionMap : EnumerationMapping nvArt2p2ProhibitionModel :=
+  nvArt2p2ProhibitionModel.mapSingleExplicit
+    "国家绝不允许“台独”分裂势力以任何名义、任何方式把台湾从中国分裂出去。"
+    [.art2p2SecessionProhibition]
+
+@[norm_projection] def nvArt2p2ProhibitionProj : EnumerationProjection nvArt2p2ProhibitionModel :=
+  nvArt2p2ProhibitionMap.statement .prohibition "国家"
+    (decode := nvArt2p2ProhibitionMap.decodeExact
+      "绝不允许“台独”分裂势力以任何名义、任何方式把台湾从中国分裂出去"
+      "国家绝不允许“台独”分裂势力以任何名义、任何方式把台湾从中国分裂出去。")
+    (variants := [(fun _ => "允许以特定方式分裂", none), (fun _ => "", none)])
+    (wrongActors := ["外国势力"])
+
+@[legal_model] def nvArt3p1Model : LegalModel (List PrinciplesNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_037", "2005-03-14"⟩ (.ordinary 3) "1"
+    "台湾问题是中国内战的遗留问题。").literalModel
+    "定位第 3 条第 1 款台湾问题历史性质界定。"
+    "仅用于第 3 条第 1 款原文核对。"
+    [.art3p1CivilWarLegacy]
+
+@[legal_model] def nvArt3p1Map : EnumerationMapping nvArt3p1Model :=
+  nvArt3p1Model.mapSingleExplicit "台湾问题是中国内战的遗留问题。" [.art3p1CivilWarLegacy]
+
+@[norm_projection] def nvArt3p1Proj : EnumerationProjection nvArt3p1Model :=
+  nvArt3p1Map.statement .composition "台湾问题"
+    (decode := nvArt3p1Map.decodeExact
+      "界定台湾问题的性质为中国内战的遗留问题"
+      "台湾问题是中国内战的遗留问题。")
+    (variants := [(fun _ => "其他问题", none), (fun _ => "", none)])
+    (wrongActors := ["外国势力"])
+
+@[legal_model] def nvArt3p2Model : LegalModel (List PrinciplesNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_037", "2005-03-14"⟩ (.ordinary 3) "2"
+    "解决台湾问题，实现祖国统一，是中国的内部事务，不受任何外国势力的干涉。").literalModel
+    "定位第 3 条第 2 款中国内部事务及排斥任何外国势力干涉原则。"
+    "仅用于第 3 条第 2 款原文核对。"
+    [.art3p2InternalAffair]
+
+@[legal_model] def nvArt3p2Map : EnumerationMapping nvArt3p2Model :=
+  nvArt3p2Model.mapSingleExplicit
+    "解决台湾问题，实现祖国统一，是中国的内部事务，不受任何外国势力的干涉。"
+    [.art3p2InternalAffair]
+
+@[norm_projection] def nvArt3p2Proj : EnumerationProjection nvArt3p2Model :=
+  nvArt3p2Map.statement .purpose "中国"
+    (decode := nvArt3p2Map.decodeExact
+      "解决台湾问题、实现祖国统一是中国的内部事务，不受任何外国势力干涉"
+      "解决台湾问题，实现祖国统一，是中国的内部事务，不受任何外国势力的干涉。")
+    (variants := [(fun _ => "受外国势力干涉", none), (fun _ => "", none)])
+    (wrongActors := ["外国势力"])
+
+@[legal_model] def nvArt4p1Model : LegalModel (List PrinciplesNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_037", "2005-03-14"⟩ (.ordinary 4) "1"
+    "完成统一祖国的大业是包括台湾同胞在内的全中国人民的神圣职责。").literalModel
+    "定位第 4 条第 1 款全中国人民完成统一祖国大业的神圣职责。"
+    "仅用于第 4 条第 1 款原文核对。"
+    [.art4p1SacredDuty]
+
+@[legal_model] def nvArt4p1Map : EnumerationMapping nvArt4p1Model :=
+  nvArt4p1Model.mapSingleExplicit
+    "完成统一祖国的大业是包括台湾同胞在内的全中国人民的神圣职责。"
+    [.art4p1SacredDuty]
+
+@[norm_projection] def nvArt4p1Proj : EnumerationProjection nvArt4p1Model :=
+  nvArt4p1Map.statement .duty "包括台湾同胞在内的全中国人民"
+    (decode := nvArt4p1Map.decodeExact
+      "完成统一祖国的大业"
+      "完成统一祖国的大业是包括台湾同胞在内的全中国人民的神圣职责。")
+    (variants := [(fun _ => "其他职责", none), (fun _ => "", none)])
+    (wrongActors := ["外国势力"])
+
 end CnLaw.Semantics.Constitutional.AntiSecession.PrinciplesAndSovereignty

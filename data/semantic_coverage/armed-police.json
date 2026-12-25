@@ -25,6 +25,12 @@
   },
   {
     "law_id": "cn_04_053",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.ArmedPolice.ArmedPolice",
+    "theorem": "CnLaw.Semantics.ArmedPolice.art10_command_authorized_status"
+  },
+  {
+    "law_id": "cn_04_053",
     "article": "11",
     "module": "CnLaw.Semantics.Administrative.ArmedPolice.ArmedPolice",
     "theorem": "CnLaw.Semantics.ArmedPolice.art11_art14_below_county_negated"
@@ -37,6 +43,12 @@
   },
   {
     "law_id": "cn_04_053",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.ArmedPolice.ArmedPolice",
+    "theorem": "CnLaw.Semantics.ArmedPolice.art11_demand_eligible_status"
+  },
+  {
+    "law_id": "cn_04_053",
     "article": "14",
     "module": "CnLaw.Semantics.Administrative.ArmedPolice.ArmedPolice",
     "theorem": "CnLaw.Semantics.ArmedPolice.art14_duty_target_unit_iff"
@@ -46,6 +58,12 @@
     "article": "14",
     "module": "CnLaw.Semantics.Administrative.ArmedPolice.ArmedPolice",
     "theorem": "CnLaw.Semantics.ArmedPolice.art14_duty_target_unit_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_053",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.ArmedPolice.ArmedPolice",
+    "theorem": "CnLaw.Semantics.ArmedPolice.art14_guidance_eligible_status"
   },
   {
     "law_id": "cn_04_053",
@@ -67,9 +85,21 @@
   },
   {
     "law_id": "cn_04_053",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.ArmedPolice.ArmedPolice",
+    "theorem": "CnLaw.Semantics.ArmedPolice.art20_control_and_transfer_duty_status"
+  },
+  {
+    "law_id": "cn_04_053",
     "article": "24",
     "module": "CnLaw.Semantics.Administrative.ArmedPolice.ArmedPolice",
     "theorem": "CnLaw.Semantics.ArmedPolice.art24_vs_art25_credential_presenter_split"
+  },
+  {
+    "law_id": "cn_04_053",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.ArmedPolice.ArmedPolice",
+    "theorem": "CnLaw.Semantics.ArmedPolice.art24_priority_transit_authorized_status"
   },
   {
     "law_id": "cn_04_053",
@@ -88,6 +118,12 @@
     "article": "25",
     "module": "CnLaw.Semantics.Administrative.ArmedPolice.ArmedPolice",
     "theorem": "CnLaw.Semantics.ArmedPolice.art25_loss_undetermined"
+  },
+  {
+    "law_id": "cn_04_053",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.ArmedPolice.ArmedPolice",
+    "theorem": "CnLaw.Semantics.ArmedPolice.art25_emergency_requisition_authorized_status"
   },
   {
     "law_id": "cn_04_053",
@@ -145,8 +181,20 @@
   },
   {
     "law_id": "cn_04_053",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.ArmedPolice.ArmedPolice",
+    "theorem": "CnLaw.Semantics.ArmedPolice.art45_penalty_authorized_status"
+  },
+  {
+    "law_id": "cn_04_053",
     "article": "46",
     "module": "CnLaw.Semantics.Administrative.ArmedPolice.ArmedPolice",
     "theorem": "CnLaw.Semantics.ArmedPolice.art46_criminal_liability_iff"
+  },
+  {
+    "law_id": "cn_04_053",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.ArmedPolice.ArmedPolice",
+    "theorem": "CnLaw.Semantics.ArmedPolice.art46_criminal_liability_attached_status"
   }
 ]

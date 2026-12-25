@@ -8,7 +8,7 @@ import CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans
 
 - 正式法名：《中华人民共和国国防教育法》（`cn_04_038`）
 - 版本与施行日：2024 年 9 月 13 日第十四届全国人民代表大会常务委员会第十一次会议修订通过，
-  自 2024 年 9 月 21 日起施行（edition: `"2024-09-21"`）
+  自 2024 年 9 月 21 日起施行（edition: `"2024-09-13"`）
 - 本模块覆盖条款：第 1、2、3、4、5、6、7、8、9、10、11、13、14、15、16、17、18、19 条（共 18 条；
   第 12 条全民国防教育日已由既有模块 `CnLaw.Semantics.Administrative.DefenseEducation.BasesAndLiability` 建模并登记，本模块不重复登记）
 
@@ -64,7 +64,7 @@ private theorem fs_or_neg (a b : FactStatus) :
 /-- 第 1 条三部上位法全集。 -/
 @[legal_model] def art1ParentLawsScope : LegalModel (List Art1ParentLaw) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 1, "1"⟩, "为了普及和加强国防教育，发扬爱国主义精神，促进国防建设和社会主义精神文明建设，根据宪法和《中华人民共和国国防法》、《中华人民共和国教育法》，制定本法。"⟩
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 1, "1"⟩, "为了普及和加强国防教育，发扬爱国主义精神，促进国防建设和社会主义精神文明建设，根据宪法和《中华人民共和国国防法》、《中华人民共和国教育法》，制定本法。"⟩
     "第 1 条明确本法依据宪法、《中华人民共和国国防法》和《中华人民共和国教育法》制定，旨在普及加强国防教育、发扬爱国主义精神及促进国防和精神文明建设。"
     "仅刻画立法依据与宗旨一致性，不替代下位实施细则。"
     [.constitution, .nationalDefenseLaw, .educationLaw]
@@ -112,12 +112,12 @@ theorem art1_measure_aligned_iff (law : Art1ParentLaw) (c s : FactStatus) :
 /-- 第 2 条六大内容维度全集。 -/
 @[legal_model] def art2DimensionsScope : LegalModel (List Art2ContentDimension) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 2, "1"⟩, "国家在全体公民中开展以爱国主义为核心，以履行国防义务为目的，与国防和军队建设有关的理论、知识、技能以及科技、法律、心理等方面的国防教育。"⟩
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 2, "1"⟩, "国家在全体公民中开展以爱国主义为核心，以履行国防义务为目的，与国防和军队建设有关的理论、知识、技能以及科技、法律、心理等方面的国防教育。"⟩
     "第 2 条明列理论、知识、技能、科技、法律、心理六大内容维度，并以爱国主义为核心、以履行国防义务为目的在全体公民中开展。"
     "具体不同群体的教育内容深浅由第 6 条分类实施原则及第 33 条大纲细化。"
     (methods := [.literal, .systematic])
     (supporting := [
-      .related ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 2, "2"⟩, "国防教育是建设和巩固国防的基础，是增强民族凝聚力、提高全民素质的重要途径。"⟩
+      .related ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 2, "2"⟩, "国防教育是建设和巩固国防的基础，是增强民族凝聚力、提高全民素质的重要途径。"⟩
         "第 2 条第 2 款确立国防教育的基础地位与全民素质功能。"])
     [.theory, .knowledge, .skills, .scienceAndTech, .law, .psychology]
 
@@ -173,7 +173,7 @@ theorem art2_program_qualifies_iff (d : Art2ContentDimension) (p o r : FactStatu
 @[legal_model] def art3GuidanceModel :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 3, "1"⟩, "国防教育坚持以马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观、习近平新时代中国特色社会主义思想为指导，坚持总体国家安全观，培育和践行社会主义核心价值观，铸牢中华民族共同体意识，使全体公民增强国防观念、强化忧患意识、掌握国防知识、提高国防技能，依法履行国防义务。"⟩
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 3, "1"⟩, "国防教育坚持以马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观、习近平新时代中国特色社会主义思想为指导，坚持总体国家安全观，培育和践行社会主义核心价值观，铸牢中华民族共同体意识，使全体公民增强国防观念、强化忧患意识、掌握国防知识、提高国防技能，依法履行国防义务。"⟩
     "国防教育工作须同时贯彻法定指导思想、总体国家安全观、社会主义核心价值观与铸牢中华民族共同体意识。"
     "公民增强国防观念等四项目标的达成评估由具体考核机制核定。"
     art3GuidanceCompliant
@@ -202,7 +202,7 @@ theorem art3_guidance_iff (g s v c : FactStatus) :
 @[legal_model] def art4LeadershipSystemModel :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 4, "1"⟩, "坚持中国共产党对国防教育工作的领导，建立集中统一、分工负责、军地协同的国防教育领导体制。"⟩
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 4, "1"⟩, "坚持中国共产党对国防教育工作的领导，建立集中统一、分工负责、军地协同的国防教育领导体制。"⟩
     "国防教育领导体制须同时坚持党的领导并满足集中统一、分工负责、军地协同三项机制特征。"
     "具体机构职权划分详见第 5 条。"
     art4LeadershipSystemCompliant
@@ -241,12 +241,12 @@ attribute [legal_auxiliary "用于验证第 5 条第 2 款“县级以上”主�
 /-- 第 5 条明列六类主体全集。 -/
 @[legal_model] def art5OrgansScope : LegalModel (List Art5GovernanceOrgan) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 5, "1"⟩, "中央全民国防教育主管部门负责全国国防教育工作的指导、监督和统筹协调。中央国家机关各部门在各自的职责范围内负责国防教育工作。中央军事委员会机关有关部门按照职责分工，协同中央全民国防教育主管部门开展国防教育。"⟩
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 5, "1"⟩, "中央全民国防教育主管部门负责全国国防教育工作的指导、监督和统筹协调。中央国家机关各部门在各自的职责范围内负责国防教育工作。中央军事委员会机关有关部门按照职责分工，协同中央全民国防教育主管部门开展国防教育。"⟩
     "第 5 条两款将指导、监督和统筹协调职责赋予中央及县级以上地方全民国防教育主管部门，将职责范围内开展职责赋予中央与地方有关部门，将协同开展职责赋予中央军委机关有关部门和驻地军事机关。"
     "乡镇级机关不具有第 5 条第 2 款县级以上指导监督统筹协调权限。"
     (methods := [.literal, .systematic])
     (supporting := [
-      .related ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 5, "2"⟩, "县级以上地方全民国防教育主管部门负责本行政区域内国防教育工作的指导、监督和统筹协调；其他有关部门在规定的职责范围内开展国防教育工作。驻地军事机关协同地方全民国防教育主管部门开展国防教育。"⟩
+      .related ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 5, "2"⟩, "县级以上地方全民国防教育主管部门负责本行政区域内国防教育工作的指导、监督和统筹协调；其他有关部门在规定的职责范围内开展国防教育工作。驻地军事机关协同地方全民国防教育主管部门开展国防教育。"⟩
         "第 5 条第 2 款确立县级以上地方主管门槛及驻地军事机关协同机制。"])
     [.centralDefenseEduDept, .centralStateOrganDept, .cmcOrganRelatedDept,
      .localCountyAndAboveDefenseEduDept, .localOtherRelatedDept, .stationedMilitaryOrgan]
@@ -254,7 +254,7 @@ attribute [legal_auxiliary "用于验证第 5 条第 2 款“县级以上”主�
 /-- 第 5 条机关词项映射。 -/
 @[legal_model] def art5OrgansMapping : LegalModel.EnumerationMapping art5OrgansScope :=
   art5OrgansScope.mapAtoms
-    [("中央全民国防教育主管部门", .centralDefenseEduDept),
+    [("中央全民国防教育主管部门负责", .centralDefenseEduDept),
      ("中央国家机关各部门", .centralStateOrganDept),
      ("中央军事委员会机关有关部门", .cmcOrganRelatedDept),
      ("县级以上地方全民国防教育主管部门", .localCountyAndAboveDefenseEduDept),
@@ -323,7 +323,7 @@ theorem art5_competence_iff (o : Art5GovernanceOrgan) (w : FactStatus) :
 @[legal_model] def art6ImplementationModel :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 6, "1"⟩, "国防教育贯彻全民参与、长期坚持、讲求实效的方针，实行经常教育与集中教育相结合、普及教育与重点教育相结合、理论教育与行为教育相结合的原则，针对不同对象确定相应的教育内容分类组织实施。"⟩
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 6, "1"⟩, "国防教育贯彻全民参与、长期坚持、讲求实效的方针，实行经常教育与集中教育相结合、普及教育与重点教育相结合、理论教育与行为教育相结合的原则，针对不同对象确定相应的教育内容分类组织实施。"⟩
     "国防教育组织实施须同时遵循三项方针、三结合原则并针对不同对象分类确定教育内容。"
     "具体分类对象（学校、国家机关、企事业单位、民兵预备役、基层群众等）由第二、三章细化。"
     art6ImplementationCompliant
@@ -354,7 +354,7 @@ theorem art6_implementation_iff (p c1 c2 c3 t : FactStatus) :
 /-- 第 7 条第 3 款组织主体全集。 -/
 @[legal_model] def art7OrgsScope : LegalModel (List Art7OrgSubject) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 7, "3"⟩, "一切国家机关和武装力量、各政党和各人民团体、企业事业组织、社会组织和其他组织，都应当组织本地区、本部门、本单位开展国防教育。"⟩
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 7, "3"⟩, "一切国家机关和武装力量、各政党和各人民团体、企业事业组织、社会组织和其他组织，都应当组织本地区、本部门、本单位开展国防教育。"⟩
     "第 7 条第 3 款将组织本地区、本部门、本单位开展国防教育的强制义务赋予七类组织主体。"
     "拒不开展国防教育活动的法律责任见既有模块第 36 条。"
     [.stateOrgan, .armedForces, .politicalParty, .peoplesOrganization,
@@ -401,12 +401,12 @@ theorem art6_implementation_iff (p c1 c2 c3 t : FactStatus) :
 @[legal_model] def art7RightsAndDutiesModel :
     LegalModel (FactStatus → Art7OrgSubject → FactStatus → Art7RightsAndDutiesResult) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 7, "1"⟩, "中华人民共和国公民都有接受国防教育的权利和义务。"⟩
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 7, "1"⟩, "中华人民共和国公民都有接受国防教育的权利和义务。"⟩
     "中华人民共和国公民同时享有接受国防教育的权利并负有接受国防教育的义务（非中国公民返回否定）；七类组织主体均负有组织本地区、本部门、本单位开展国防教育的义务。"
     "第 7 条第 2 款宣示普及和加强国防教育是全社会的共同责任。"
     (methods := [.literal, .systematic])
     (supporting := [
-      .related ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 7, "2"⟩, "普及和加强国防教育是全社会的共同责任。"⟩
+      .related ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 7, "2"⟩, "普及和加强国防教育是全社会的共同责任。"⟩
         "第 7 条第 2 款规定全社会共同责任。",
       art7OrgsScope.asRelatedSupport "第 7 条第 3 款明列七类组织主体开展义务。"])
     art7EvaluateRightsAndDuties
@@ -441,12 +441,12 @@ theorem art7_rights_and_duties_iff (c : FactStatus) (o : Art7OrgSubject) (s : Fa
 /-- 第 8 条专项主管部门与群团组织全集。 -/
 @[legal_model] def art8ActorsScope : LegalModel (List Art8SectorOrMassOrg) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 8, "1"⟩, "国防动员、兵役、退役军人事务、国防科研生产、边防海防、人民防空、国防交通等工作的主管部门，依照本法和有关法律、法规的规定，开展国防教育。"⟩
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 8, "1"⟩, "国防动员、兵役、退役军人事务、国防科研生产、边防海防、人民防空、国防交通等工作的主管部门，依照本法和有关法律、法规的规定，开展国防教育。"⟩
     "第 8 条第 1 款明列七类涉国防专项工作主管部门依法开展国防教育，第 2 款要求工会、共青团、妇联和其他群团组织在各自工作范围内开展国防教育。"
     "两款分轨：专项部门依据本法及有关法律法规开展，群团组织在各自工作范围内开展。"
     (methods := [.literal, .systematic])
     (supporting := [
-      .related ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 8, "2"⟩, "工会、共产主义青年团、妇女联合会和其他群团组织，应当在各自的工作范围内开展国防教育。"⟩
+      .related ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 8, "2"⟩, "工会、共产主义青年团、妇女联合会和其他群团组织，应当在各自的工作范围内开展国防教育。"⟩
         "第 8 条第 2 款规定群团组织在各自工作范围内开展国防教育。"])
     [.defenseMobilizationDept, .conscriptionDept, .veteransAffairsDept,
      .defenseSciTechIndustryDept, .borderCoastalDefenseDept, .civilAirDefenseDept,
@@ -523,7 +523,7 @@ attribute [legal_auxiliary "用于验证第 9 条专属中央军委规定轨道�
 /-- 第 9 条武装力量全集。 -/
 @[legal_model] def art9ForcesScope : LegalModel (List Art9ArmedForce) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 9, "1"⟩, "中国人民解放军、中国人民武装警察部队按照中央军事委员会的有关规定开展国防教育。"⟩
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 9, "1"⟩, "中国人民解放军、中国人民武装警察部队按照中央军事委员会的有关规定开展国防教育。"⟩
     "中国人民解放军与中国人民武装警察部队按中央军事委员会有关规定开展国防教育；非两支武装力量主体不适用本条专属军委轨道。"
     "军队内部国防教育具体内容与实施细则由中央军委规定。"
     [.pla, .peoplesArmedPolice]
@@ -572,7 +572,7 @@ theorem art9_cmc_regulations_iff (f : Art9ArmedForce) (p : FactStatus) :
 @[legal_model] def art10SocialActivityModel :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 10, "1"⟩, "国家支持、鼓励社会组织和个人开展有益于国防教育的活动。"⟩
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 10, "1"⟩, "国家支持、鼓励社会组织和个人开展有益于国防教育的活动。"⟩
     "社会组织和个人开展的活动须同时满足主体适格且实质有益于国防教育，方受国家支持和鼓励。"
     "盗用国防教育名义骗取钱财等非有益违法行为依既有模块第 39 条处理。"
     art10SocialActivityEncouraged
@@ -594,7 +594,7 @@ theorem art10_social_activity_iff (s b : FactStatus) :
 @[legal_model] def art11CommendationModel :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 11, "1"⟩, "对在国防教育工作中做出突出贡献的组织和个人，按照国家有关规定给予表彰、奖励。"⟩
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 11, "1"⟩, "对在国防教育工作中做出突出贡献的组织和个人，按照国家有关规定给予表彰、奖励。"⟩
     "在国防教育工作中做出突出贡献且符合国家有关规定的组织和个人给予表彰、奖励。"
     "具体表彰奖励项目与评审权限依国家表彰奖励规定核定。"
     art11CommendationEligible
@@ -623,14 +623,14 @@ theorem art11_commendation_iff (c p : FactStatus) :
 @[legal_model] def art13DutiesModel :
     LegalModel (FactStatus → FactStatus → Art13SchoolGovernanceResult) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 13, "2"⟩, "教育行政部门应当将国防教育列入工作计划，加强对学校国防教育的组织、指导和监督，并对学校国防教育工作定期进行考核。"⟩
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 13, "2"⟩, "教育行政部门应当将国防教育列入工作计划，加强对学校国防教育的组织、指导和监督，并对学校国防教育工作定期进行考核。"⟩
     "教育行政部门负有列入工作计划、组织指导监督及定期考核学校国防教育工作之强制职责；学校负有列入工作和教学计划并采取有效措施保证质量效果之强制职责。"
     "定期考核周期及量化指标由各级教育行政部门另行制定。"
     (methods := [.literal, .systematic])
     (supporting := [
-      .related ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 13, "1"⟩, "学校国防教育是全民国防教育的基础，是实施素质教育的重要内容。"⟩
+      .related ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 13, "1"⟩, "学校国防教育是全民国防教育的基础，是实施素质教育的重要内容。"⟩
         "第 13 条第 1 款确立学校国防教育基础定位。",
-      .related ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 13, "3"⟩, "学校应当将国防教育列入学校的工作和教学计划，采取有效措施，保证国防教育的质量和效果。"⟩
+      .related ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 13, "3"⟩, "学校应当将国防教育列入学校的工作和教学计划，采取有效措施，保证国防教育的质量和效果。"⟩
         "第 13 条第 3 款确立学校工作教学计划及质量保障义务。"])
     art13EvaluateDuties
 
@@ -655,21 +655,21 @@ theorem art13_duties_iff (e s : FactStatus) :
 /-- 第二章四类学校学段全集。 -/
 @[legal_model] def schoolStagesScope : LegalModel (List SchoolStage) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 14, "1"⟩, "小学和初级中学应当将国防教育的内容纳入有关课程，将课堂教学与课外活动相结合，使小学生具备一定的国防意识、初中学生掌握初步的国防知识和国防技能。"⟩
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 14, "1"⟩, "小学和初级中学应当将国防教育的内容纳入有关课程，将课堂教学与课外活动相结合，使小学生具备一定的国防意识、初中学生掌握初步的国防知识和国防技能。"⟩
     "第二章将学校国防教育精确划分为小学、初级中学、高中阶段学校和普通高等学校四类学段，分别配置递增的课程与军事训练法定义务。"
     "职业高中、中专、技工学校等均归属“高中阶段学校”；具体学段认定依教育法与职业教育法核定。"
     (methods := [.literal, .systematic])
     (supporting := [
-      .related ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 15, "1"⟩, "高中阶段学校应当在有关课程中安排专门的国防教育内容，将课堂教学与军事训练相结合，使学生掌握基本的国防理论、知识和技能，具备基本的国防观念。"⟩
+      .related ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 15, "1"⟩, "高中阶段学校应当在有关课程中安排专门的国防教育内容，将课堂教学与军事训练相结合，使学生掌握基本的国防理论、知识和技能，具备基本的国防观念。"⟩
         "第 15 条第 1 款规范高中阶段学校。",
-      .related ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 15, "2"⟩, "普通高等学校应当设置国防教育课程，加强国防教育相关学科建设，开展形式多样的国防教育活动，使学生掌握必要的国防理论、知识和技能，具备较强的国防观念。"⟩
+      .related ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 15, "2"⟩, "普通高等学校应当设置国防教育课程，加强国防教育相关学科建设，开展形式多样的国防教育活动，使学生掌握必要的国防理论、知识和技能，具备较强的国防观念。"⟩
         "第 15 条第 2 款规范普通高等学校。"])
     [.primarySchool, .juniorHighSchool, .seniorHighStageSchool, .regularHigherEducation]
 
 /-- 第二章学校学段词项映射。 -/
 @[legal_model] def schoolStagesMapping : LegalModel.EnumerationMapping schoolStagesScope :=
   schoolStagesScope.mapAtoms
-    [("小学", .primarySchool),
+    [("小学和", .primarySchool),
      ("初级中学", .juniorHighSchool),
      ("高中阶段学校", .seniorHighStageSchool),
      ("普通高等学校", .regularHigherEducation)]
@@ -705,13 +705,13 @@ theorem art13_duties_iff (e s : FactStatus) :
 @[legal_model] def art14PrimaryJuniorModel :
     LegalModel (SchoolStage → FactStatus → FactStatus → Art14PrimaryJuniorResult) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 14, "2"⟩, "小学和初级中学可以组织学生开展以国防教育为主题的少年军校活动。教育行政部门、共产主义青年团和其他有关部门应当加强对少年军校活动的指导与管理。"⟩
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 14, "2"⟩, "小学和初级中学可以组织学生开展以国防教育为主题的少年军校活动。教育行政部门、共产主义青年团和其他有关部门应当加强对少年军校活动的指导与管理。"⟩
     "第 14 条专适于小学和初级中学：第 1 款强制纳入有关课程并结合课外活动；第 2 款许可开展少年军校并由教育部门、共青团及其他有关部门强制指导管理；第 3 款许可根据需要聘请校外辅导员。"
     "高中阶段学校与普通高等学校另依第 15、17 条适用更高标准。"
     (methods := [.literal, .systematic])
     (supporting := [
       schoolStagesScope.asRelatedSupport "第 14 条第 1 款确立小学和初级中学课程融入与课外活动结合义务。",
-      .related ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 14, "3"⟩, "小学和初级中学可以根据需要聘请校外辅导员，协助学校开展多种形式的国防教育活动。"⟩
+      .related ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 14, "3"⟩, "小学和初级中学可以根据需要聘请校外辅导员，协助学校开展多种形式的国防教育活动。"⟩
         "第 14 条第 3 款规定根据需要聘请校外辅导员许可。"])
     art14EvaluatePrimaryJunior
 
@@ -758,12 +758,12 @@ theorem art14_primary_junior_iff (s : SchoolStage) (y n : FactStatus) :
 @[legal_model] def art15StageDutyModel :
     LegalModel (SchoolStage → FactStatus → Art15SecondaryAndHigherResult) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 15, "1"⟩, "高中阶段学校应当在有关课程中安排专门的国防教育内容，将课堂教学与军事训练相结合，使学生掌握基本的国防理论、知识和技能，具备基本的国防观念。"⟩
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 15, "1"⟩, "高中阶段学校应当在有关课程中安排专门的国防教育内容，将课堂教学与军事训练相结合，使学生掌握基本的国防理论、知识和技能，具备基本的国防观念。"⟩
     "高中阶段学校须在有关课程中安排专门国防教育内容并结合军事训练；普通高等学校须独立设置国防教育课程、加强相关学科建设并开展形式多样活动；小学和初中不适用本条。"
     "两款义务按学段严格分流，并体现基础观念、基本观念与较强观念三档递增要求。"
     (methods := [.literal, .systematic])
     (supporting := [
-      .related ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 15, "2"⟩, "普通高等学校应当设置国防教育课程，加强国防教育相关学科建设，开展形式多样的国防教育活动，使学生掌握必要的国防理论、知识和技能，具备较强的国防观念。"⟩
+      .related ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 15, "2"⟩, "普通高等学校应当设置国防教育课程，加强国防教育相关学科建设，开展形式多样的国防教育活动，使学生掌握必要的国防理论、知识和技能，具备较强的国防观念。"⟩
         "第 15 条第 2 款规定普通高等学校独立设课与学科建设义务。"])
     art15EvaluateStageDuty
 
@@ -792,7 +792,7 @@ theorem art15_stage_duty_iff (s : SchoolStage) (a : FactStatus) :
 @[legal_model] def art16ConscriptionPublicityModel :
     LegalModel (SchoolStage → FactStatus → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 16, "1"⟩, "学校国防教育应当与兵役宣传教育相结合，增强学生依法服兵役的意识，营造服兵役光荣的良好氛围。"⟩
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 16, "1"⟩, "学校国防教育应当与兵役宣传教育相结合，增强学生依法服兵役的意识，营造服兵役光荣的良好氛围。"⟩
     "各级各类学校开展国防教育均应当与兵役宣传教育相结合。"
     "不限于高校征兵阶段，适用于全部学段学校国防教育。"
     art16CombineWithConscriptionPublicity
@@ -835,16 +835,16 @@ theorem art16_conscription_publicity_iff (s : SchoolStage) (c : FactStatus) :
 @[legal_model] def art17MilitaryTrainingModel :
     LegalModel (SchoolStage → FactStatus → FactStatus → Art17MilitaryTrainingResult) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 17, "1"⟩, "普通高等学校、高中阶段学校应当按照规定组织学生军事训练。"⟩
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 17, "1"⟩, "普通高等学校、高中阶段学校应当按照规定组织学生军事训练。"⟩
     "仅普通高等学校与高中阶段学校负有强制组织学生军事训练义务（小学与初中明确排除）；实施须由学校军训机构或军事教员承担，学校须加强安全保障，驻地军事机关应当协助。"
     "学生因伤病免训、缓训情形由配套军事训练规定另核。"
     (methods := [.literal, .systematic])
     (supporting := [
-      .related ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 17, "2"⟩, "普通高等学校、高中阶段学校学生的军事训练，由学校负责军事训练的机构或者军事教员组织实施。"⟩
+      .related ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 17, "2"⟩, "普通高等学校、高中阶段学校学生的军事训练，由学校负责军事训练的机构或者军事教员组织实施。"⟩
         "第 17 条第 2 款规定军训实施主体。",
-      .related ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 17, "3"⟩, "学校组织军事训练活动，应当采取措施，加强安全保障。"⟩
+      .related ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 17, "3"⟩, "学校组织军事训练活动，应当采取措施，加强安全保障。"⟩
         "第 17 条第 3 款确立军训安全保障义务。",
-      .related ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 17, "4"⟩, "驻地军事机关应当协助学校组织学生军事训练。"⟩
+      .related ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 17, "4"⟩, "驻地军事机关应当协助学校组织学生军事训练。"⟩
         "第 17 条第 4 款确立驻地军事机关协助义务。"])
     art17EvaluateMilitaryTraining
 
@@ -887,12 +887,12 @@ attribute [legal_auxiliary "用于验证第 18 条第 2 款“县级以上”学
 /-- 第 18 条明列五类学生军训管理机关全集。 -/
 @[legal_model] def art18AuthoritiesScope : LegalModel (List Art18TrainingAuthority) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 18, "1"⟩, "中央全民国防教育主管部门、国务院教育行政部门、中央军事委员会机关有关部门负责全国学生军事训练工作。"⟩
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 18, "1"⟩, "中央全民国防教育主管部门、国务院教育行政部门、中央军事委员会机关有关部门负责全国学生军事训练工作。"⟩
     "全国学生军事训练由中央全民国防教育主管部门、国务院教育行政部门、中央军委机关有关部门三方负责；地方组织指导监督由县级以上地方政府教育行政部门和驻地军事机关承担。"
     "乡镇级不具有第 18 条第 2 款法定军训管理监督职责。"
     (methods := [.literal, .systematic])
     (supporting := [
-      .related ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 18, "2"⟩, "县级以上地方人民政府教育行政部门和驻地军事机关应当加强对学生军事训练工作的组织、指导和监督。"⟩
+      .related ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 18, "2"⟩, "县级以上地方人民政府教育行政部门和驻地军事机关应当加强对学生军事训练工作的组织、指导和监督。"⟩
         "第 18 条第 2 款确立地方县级以上教育部门与驻地军事机关监督职责。"])
     [.centralDefenseEduDept, .stateCouncilEducationDept, .cmcOrganRelatedDept,
      .localCountyAndAboveEducationDept, .stationedMilitaryOrgan]
@@ -969,12 +969,12 @@ theorem art18_authority_iff (a : Art18TrainingAuthority) (w : FactStatus) :
 @[legal_model] def art19SyllabusModel :
     LegalModel (SchoolStage → FactStatus → FactStatus → Art19SyllabusResult) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 19, "1"⟩, "普通高等学校、高中阶段学校应当按照学生军事训练大纲，加强军事技能训练，磨练学生意志品质，增强组织纪律性，提高军事训练水平。"⟩
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 19, "1"⟩, "普通高等学校、高中阶段学校应当按照学生军事训练大纲，加强军事技能训练，磨练学生意志品质，增强组织纪律性，提高军事训练水平。"⟩
     "普通高校与高中阶段学校应当按学生军事训练大纲加强训练；大纲须由国务院教育行政部门与中央军委机关有关部门共同制定，任一方单方制定均不满足第 2 款共同制定要件。"
     "对照第 33 条第 1 款全民国防教育大纲由中央全民国防教育主管部门组织制定，两类大纲制定主体不同。"
     (methods := [.literal, .systematic])
     (supporting := [
-      .related ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 19, "2"⟩, "学生军事训练大纲由国务院教育行政部门、中央军事委员会机关有关部门共同制定。"⟩
+      .related ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 19, "2"⟩, "学生军事训练大纲由国务院教育行政部门、中央军事委员会机关有关部门共同制定。"⟩
         "第 19 条第 2 款规定学生军事训练大纲由军地两部门共同制定。"])
     art19EvaluateSyllabus
 
@@ -989,5 +989,730 @@ theorem art19_syllabus_iff (s : SchoolStage) (e c : FactStatus) :
     ((art19EvaluateSyllabus s e c).syllabusJointlyFormulatedValid = .negated ↔
       e = .negated ∨ c = .negated) := by
   cases s <;> simp [art19EvaluateSyllabus, fs_and_est, fs_and_neg]
+
+/-! ## NormVerify 类型化规范投影（第 1–11、13–19 条） -/
+
+/-- 本模块所涉条款（第 1–11、13–19 条）各规范句及上游抽取遗漏/重句逐字映射项枚举。 -/
+@[legal_model, legal_non_action] inductive GenSchoolNormClause where
+  | art1PurposeGoal
+  | art1Enactment
+  | art1LegalBasisOmitted
+  | art2p1Core
+  | art2p1Purpose
+  | art2p1DefenseEdu
+  | art2p1ContentOmitted
+  | art2p2Nature
+  | art3Guidance
+  | art4Leadership
+  | art5p1CentralDept
+  | art5p1CentralOrgans
+  | art5p1CmcOrgans
+  | art5p2LocalDept
+  | art5p2OtherDepts
+  | art5p2StationedMilitary
+  | art6Principles
+  | art7p1CitizenRightAndDuty
+  | art7p2AllSocietyDuty
+  | art7p3AllOrgsDuty
+  | art8p1SectorDepts
+  | art8p2MassOrgs
+  | art9ArmedForces
+  | art10EncourageSocial
+  | art11Commendation
+  | art13p1SchoolBasis
+  | art13p2EduDeptDuty
+  | art13p3SchoolPlanDuty
+  | art14p1PrimaryJuniorCurriculum
+  | art14p2YouthMilitarySchoolPerm
+  | art14p2YouthMilitarySchoolSupervise
+  | art14p3ExternalCounselorPerm
+  | art15p1SeniorHighContent
+  | art15p2CollegeCourse
+  | art16ConscriptionPublicity
+  | art17p1MandatoryTraining
+  | art17p2TrainingInstructor
+  | art17p3SafetyGuarantee
+  | art17p4StationedMilitaryAssist
+  | art18p1NationalTrainingAuth
+  | art18p2LocalTrainingSupervise
+  | art19p1FollowSyllabus
+  | art19p2JointFormulateSyllabus
+  deriving DecidableEq, Repr
+
+@[legal_model] def art1PurposeNormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 1, "1"⟩,
+     "为了普及和加强国防教育，发扬爱国主义精神，促进国防建设和社会主义精神文明建设，根据宪法和《中华人民共和国国防法》、《中华人民共和国教育法》，制定本法。"⟩
+    "第 1 条立法目的与制定本法主句（对应 `CnLawNational.N.Administrative.S038.i_0[0]` 已抽取字段）。"
+    "上游 `i_0[0]` 未在结构字段中收录“根据宪法和《中华人民共和国国防法》、《中华人民共和国教育法》”，该段由下方 `art1LegalBasisOmittedMap` 独立逐字映射且不附加 `@[norm_projection]`。"
+    [.art1PurposeGoal, .art1Enactment]
+
+@[legal_model] def art1PurposeNormMap : LegalModel.EnumerationMapping art1PurposeNormScope :=
+  art1PurposeNormScope.mapAtoms
+    [("为了普及和加强国防教育，发扬爱国主义精神，促进国防建设和社会主义精神文明建设", .art1PurposeGoal),
+     ("制定本法", .art1Enactment)]
+
+@[norm_projection] def art1PurposeNormProj : LegalModel.EnumerationProjection art1PurposeNormScope :=
+  art1PurposeNormMap.statement .purpose "国家"
+    (decode := art1PurposeNormMap.decodeWrappedParts "以" [("", ""), ("为了", "")])
+
+@[legal_model] def art1LegalBasisOmittedScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 1, "1"⟩,
+     "为了普及和加强国防教育，发扬爱国主义精神，促进国防建设和社会主义精神文明建设，根据宪法和《中华人民共和国国防法》、《中华人民共和国教育法》，制定本法。"⟩
+    "第 1 条三部上位法制定依据逐字映射（上游 `S038.i_0[0]` 结构字段遗漏该依据从句，不附加 `@[norm_projection]`）。"
+    "与 `art1ParentLawsMapping` 共同完整覆盖第 1 条制定依据原文。"
+    [.art1LegalBasisOmitted]
+
+@[legal_model] def art1LegalBasisOmittedMap : LegalModel.EnumerationMapping art1LegalBasisOmittedScope :=
+  art1LegalBasisOmittedScope.mapSingleExplicit
+    "根据宪法和《中华人民共和国国防法》、《中华人民共和国教育法》" [.art1LegalBasisOmitted]
+
+@[legal_model] def art2p1ProjectedNormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 2, "1"⟩,
+     "国家在全体公民中开展以爱国主义为核心，以履行国防义务为目的，与国防和军队建设有关的理论、知识、技能以及科技、法律、心理等方面的国防教育。"⟩
+    "第 2 条第 1 款主干目的与对象（对应 `CnLawNational.N.Administrative.S038.i_1[0]` 已抽取字段）。"
+    "上游 `i_1[0]` 未在结构字段中收录“与国防和军队建设有关的理论、知识、技能以及科技、法律、心理等方面”，该段由下方 `art2p1ContentOmittedMap` 独立逐字映射且不附加 `@[norm_projection]`。"
+    [.art2p1Core, .art2p1Purpose, .art2p1DefenseEdu]
+
+@[legal_model] def art2p1ProjectedNormMap : LegalModel.EnumerationMapping art2p1ProjectedNormScope :=
+  art2p1ProjectedNormScope.mapAtoms
+    [("国家在全体公民中开展以爱国主义为核心", .art2p1Core),
+     ("以履行国防义务为目的", .art2p1Purpose),
+     ("的国防教育", .art2p1DefenseEdu)]
+
+@[norm_projection] def art2p1ProjectedNormProj : LegalModel.EnumerationProjection art2p1ProjectedNormScope :=
+  art2p1ProjectedNormMap.statement .purpose "国家"
+    (territorialScope := some "全体公民")
+    (decode := fun text => do
+      let [head, tail] := text.splitOn "、" | none
+      let mid ← tail.dropSuffix? "的国防教育"
+      let a ← art2p1ProjectedNormMap.decode ("国家" ++ head)
+      let b ← art2p1ProjectedNormMap.decode mid.toString
+      let c ← art2p1ProjectedNormMap.decode "的国防教育"
+      return a ++ b ++ c)
+
+@[legal_model] def art2p1ContentOmittedScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 2, "1"⟩,
+     "国家在全体公民中开展以爱国主义为核心，以履行国防义务为目的，与国防和军队建设有关的理论、知识、技能以及科技、法律、心理等方面的国防教育。"⟩
+    "第 2 条第 1 款六维内容限定逐字映射（上游 `S038.i_1[0]` 结构字段遗漏该限定，不附加 `@[norm_projection]`）。"
+    "与 `art2DimensionsMapping` 共同完整覆盖第 2 条第 1 款内容限定原文。"
+    [.art2p1ContentOmitted]
+
+@[legal_model] def art2p1ContentOmittedMap : LegalModel.EnumerationMapping art2p1ContentOmittedScope :=
+  art2p1ContentOmittedScope.mapSingleExplicit
+    "与国防和军队建设有关的理论、知识、技能以及科技、法律、心理等方面" [.art2p1ContentOmitted]
+
+@[legal_model] def art2p2NormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 2, "2"⟩,
+     "国防教育是建设和巩固国防的基础，是增强民族凝聚力、提高全民素质的重要途径。"⟩
+    "第 2 条第 2 款确立国防教育基础地位与重要途径。"
+    "对应 `CnLawNational.N.Administrative.S038.i_2[0]`。"
+    [.art2p2Nature]
+
+@[legal_model] def art2p2NormMap : LegalModel.EnumerationMapping art2p2NormScope :=
+  art2p2NormScope.mapSingleExplicit
+    "国防教育是建设和巩固国防的基础，是增强民族凝聚力、提高全民素质的重要途径" [.art2p2Nature]
+
+@[norm_projection] def art2p2NormProj : LegalModel.EnumerationProjection art2p2NormScope :=
+  art2p2NormMap.statement .purpose "国家"
+
+@[legal_model] def art3NormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 3, "1"⟩,
+     "国防教育坚持以马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观、习近平新时代中国特色社会主义思想为指导，坚持总体国家安全观，培育和践行社会主义核心价值观，铸牢中华民族共同体意识，使全体公民增强国防观念、强化忧患意识、掌握国防知识、提高国防技能，依法履行国防义务。"⟩
+    "第 3 条确立国防教育指导思想与总体目标。"
+    "对应 `CnLawNational.N.Administrative.S038.i_3[0]`。"
+    [.art3Guidance]
+
+@[legal_model] def art3NormMap : LegalModel.EnumerationMapping art3NormScope :=
+  art3NormScope.mapSingleExplicit
+    "国防教育坚持以马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观、习近平新时代中国特色社会主义思想为指导，坚持总体国家安全观，培育和践行社会主义核心价值观，铸牢中华民族共同体意识，使全体公民增强国防观念、强化忧患意识、掌握国防知识、提高国防技能，依法履行国防义务"
+    [.art3Guidance]
+
+@[norm_projection] def art3NormProj : LegalModel.EnumerationProjection art3NormScope :=
+  art3NormMap.statement .purpose "国家"
+
+@[legal_model] def art4NormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 4, "1"⟩,
+     "坚持中国共产党对国防教育工作的领导，建立集中统一、分工负责、军地协同的国防教育领导体制。"⟩
+    "第 4 条确立党的领导与集中统一、分工负责、军地协同的国防教育领导体制。"
+    "对应 `CnLawNational.N.Administrative.S038.i_4[0]`。"
+    [.art4Leadership]
+
+@[legal_model] def art4NormMap : LegalModel.EnumerationMapping art4NormScope :=
+  art4NormScope.mapSingleExplicit
+    "坚持中国共产党对国防教育工作的领导，建立集中统一、分工负责、军地协同的国防教育领导体制"
+    [.art4Leadership]
+
+@[norm_projection] def art4NormProj : LegalModel.EnumerationProjection art4NormScope :=
+  art4NormMap.statement .purpose "国家"
+
+@[legal_model] def art5p1CentralDeptScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 5, "1"⟩,
+     "中央全民国防教育主管部门负责全国国防教育工作的指导、监督和统筹协调。"⟩
+    "第 5 条第 1 款第 1 句确立中央全民国防教育主管部门全国指导监督统筹协调职权。"
+    "对应 `CnLawNational.N.Administrative.S038.i_5[0]`。"
+    [.art5p1CentralDept]
+
+@[legal_model] def art5p1CentralDeptMap : LegalModel.EnumerationMapping art5p1CentralDeptScope :=
+  art5p1CentralDeptScope.mapSingleExplicit
+    "中央全民国防教育主管部门负责全国国防教育工作的指导、监督和统筹协调" [.art5p1CentralDept]
+
+@[norm_projection] def art5p1CentralDeptProj : LegalModel.EnumerationProjection art5p1CentralDeptScope :=
+  art5p1CentralDeptMap.statement .authority "中央全民国防教育主管部门"
+    (territorialScope := some "全国")
+    (decode := art5p1CentralDeptMap.decodeWrapped "中央全民国防教育主管部门")
+
+@[legal_model] def art5p1CentralOrgansScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 5, "1"⟩,
+     "中央国家机关各部门在各自的职责范围内负责国防教育工作。"⟩
+    "第 5 条第 1 款第 2 句确立中央国家机关各部门职责范围内负责国防教育工作义务。"
+    "对应 `CnLawNational.N.Administrative.S038.i_5[1]`。"
+    [.art5p1CentralOrgans]
+
+@[legal_model] def art5p1CentralOrgansMap : LegalModel.EnumerationMapping art5p1CentralOrgansScope :=
+  art5p1CentralOrgansScope.mapSingleExplicit
+    "中央国家机关各部门在各自的职责范围内负责国防教育工作" [.art5p1CentralOrgans]
+
+@[norm_projection] def art5p1CentralOrgansProj : LegalModel.EnumerationProjection art5p1CentralOrgansScope :=
+  art5p1CentralOrgansMap.statement .duty "中央国家机关各部门"
+    (territorialScope := some "各自职责范围内")
+    (decode := art5p1CentralOrgansMap.decodeWrapped "中央国家机关各部门")
+
+@[legal_model] def art5p1CmcOrgansScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 5, "1"⟩,
+     "中央军事委员会机关有关部门按照职责分工，协同中央全民国防教育主管部门开展国防教育。"⟩
+    "第 5 条第 1 款第 3 句确立中央军委机关有关部门按分工协同开展国防教育义务。"
+    "对应 `CnLawNational.N.Administrative.S038.i_5[2]`。"
+    [.art5p1CmcOrgans]
+
+@[legal_model] def art5p1CmcOrgansMap : LegalModel.EnumerationMapping art5p1CmcOrgansScope :=
+  art5p1CmcOrgansScope.mapSingleExplicit
+    "中央军事委员会机关有关部门按照职责分工，协同中央全民国防教育主管部门开展国防教育" [.art5p1CmcOrgans]
+
+@[norm_projection] def art5p1CmcOrgansProj : LegalModel.EnumerationProjection art5p1CmcOrgansScope :=
+  art5p1CmcOrgansMap.statement .duty "中央军事委员会机关有关部门"
+    (decode := art5p1CmcOrgansMap.decodeWrapped "中央军事委员会机关有关部门")
+
+@[legal_model] def art5p2LocalDeptScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 5, "2"⟩,
+     "县级以上地方全民国防教育主管部门负责本行政区域内国防教育工作的指导、监督和统筹协调；"⟩
+    "第 5 条第 2 款第 1 句确立县级以上地方全民国防教育主管部门本行政区域指导监督统筹协调职权。"
+    "对应 `CnLawNational.N.Administrative.S038.i_6[0]`。"
+    [.art5p2LocalDept]
+
+@[legal_model] def art5p2LocalDeptMap : LegalModel.EnumerationMapping art5p2LocalDeptScope :=
+  art5p2LocalDeptScope.mapSingleExplicit
+    "县级以上地方全民国防教育主管部门负责本行政区域内国防教育工作的指导、监督和统筹协调" [.art5p2LocalDept]
+
+@[norm_projection] def art5p2LocalDeptProj : LegalModel.EnumerationProjection art5p2LocalDeptScope :=
+  art5p2LocalDeptMap.statement .authority "县级以上地方全民国防教育主管部门"
+    (territorialScope := some "本行政区域")
+    (decode := art5p2LocalDeptMap.decodeWrapped "县级以上地方全民国防教育主管部门")
+
+@[legal_model] def art5p2OtherDeptsScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 5, "2"⟩,
+     "其他有关部门在规定的职责范围内开展国防教育工作。"⟩
+    "第 5 条第 2 款第 2 句确立其他有关部门在规定职责范围内开展国防教育工作义务。"
+    "对应 `CnLawNational.N.Administrative.S038.i_6[1]`。"
+    [.art5p2OtherDepts]
+
+@[legal_model] def art5p2OtherDeptsMap : LegalModel.EnumerationMapping art5p2OtherDeptsScope :=
+  art5p2OtherDeptsScope.mapSingleExplicit
+    "其他有关部门在规定的职责范围内开展国防教育工作" [.art5p2OtherDepts]
+
+@[norm_projection] def art5p2OtherDeptsProj : LegalModel.EnumerationProjection art5p2OtherDeptsScope :=
+  art5p2OtherDeptsMap.statement .duty "其他有关部门"
+    (territorialScope := some "规定的职责范围内")
+    (decode := art5p2OtherDeptsMap.decodeWrapped "其他有关部门")
+
+@[legal_model] def art5p2StationedMilScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 5, "2"⟩,
+     "驻地军事机关协同地方全民国防教育主管部门开展国防教育。"⟩
+    "第 5 条第 2 款第 3 句确立驻地军事机关协同地方主管部门开展国防教育义务。"
+    "对应 `CnLawNational.N.Administrative.S038.i_6[2]`。"
+    [.art5p2StationedMilitary]
+
+@[legal_model] def art5p2StationedMilMap : LegalModel.EnumerationMapping art5p2StationedMilScope :=
+  art5p2StationedMilScope.mapSingleExplicit
+    "驻地军事机关协同地方全民国防教育主管部门开展国防教育" [.art5p2StationedMilitary]
+
+@[norm_projection] def art5p2StationedMilProj : LegalModel.EnumerationProjection art5p2StationedMilScope :=
+  art5p2StationedMilMap.statement .duty "驻地军事机关"
+    (decode := art5p2StationedMilMap.decodeWrapped "驻地军事机关")
+
+@[legal_model] def art6NormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 6, "1"⟩,
+     "国防教育贯彻全民参与、长期坚持、讲求实效的方针，实行经常教育与集中教育相结合、普及教育与重点教育相结合、理论教育与行为教育相结合的原则，针对不同对象确定相应的教育内容分类组织实施。"⟩
+    "第 6 条确立国防教育方针、三结合原则与分类组织实施要求。"
+    "对应 `CnLawNational.N.Administrative.S038.i_7[0]`。"
+    [.art6Principles]
+
+@[legal_model] def art6NormMap : LegalModel.EnumerationMapping art6NormScope :=
+  art6NormScope.mapSingleExplicit
+    "国防教育贯彻全民参与、长期坚持、讲求实效的方针，实行经常教育与集中教育相结合、普及教育与重点教育相结合、理论教育与行为教育相结合的原则，针对不同对象确定相应的教育内容分类组织实施"
+    [.art6Principles]
+
+@[norm_projection] def art6NormProj : LegalModel.EnumerationProjection art6NormScope :=
+  art6NormMap.statement .purpose "国家"
+
+@[legal_model] def art7p1VerbatimScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 7, "1"⟩,
+     "中华人民共和国公民都有接受国防教育的权利和义务。"⟩
+    "第 7 条第 1 款公民接受国防教育权利与义务逐字映射（上游 `S038.i_8[0]` 与 `i_8[1]` 共享完全相同整句 `quote`，受适配器同款重句唯一解析边界所限，不附加 `@[norm_projection]`）。"
+    "实质规则已由 `art7EvaluateRightsAndDuties` 与 `art7_rights_and_duties_iff` 全称刻画。"
+    [.art7p1CitizenRightAndDuty]
+
+@[legal_model] def art7p1VerbatimMap : LegalModel.EnumerationMapping art7p1VerbatimScope :=
+  art7p1VerbatimScope.mapSingleExplicit
+    "中华人民共和国公民都有接受国防教育的权利和义务" [.art7p1CitizenRightAndDuty]
+
+@[legal_model] def art7p2NormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 7, "2"⟩,
+     "普及和加强国防教育是全社会的共同责任。"⟩
+    "第 7 条第 2 款确立普及和加强国防教育为全社会共同责任。"
+    "对应 `CnLawNational.N.Administrative.S038.i_9[0]`。"
+    [.art7p2AllSocietyDuty]
+
+@[legal_model] def art7p2NormMap : LegalModel.EnumerationMapping art7p2NormScope :=
+  art7p2NormScope.mapSingleExplicit
+    "普及和加强国防教育是全社会的共同责任" [.art7p2AllSocietyDuty]
+
+@[norm_projection] def art7p2NormProj : LegalModel.EnumerationProjection art7p2NormScope :=
+  art7p2NormMap.statement .duty "全社会"
+    (decode := art7p2NormMap.decodeWrapped "" "是全社会的共同责任")
+
+@[legal_model] def art7p3NormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 7, "3"⟩,
+     "一切国家机关和武装力量、各政党和各人民团体、企业事业组织、社会组织和其他组织，都应当组织本地区、本部门、本单位开展国防教育。"⟩
+    "第 7 条第 3 款确立七类组织组织本地区本部门本单位开展国防教育的强制义务。"
+    "对应 `CnLawNational.N.Administrative.S038.i_10[0]`。"
+    [.art7p3AllOrgsDuty]
+
+@[legal_model] def art7p3NormMap : LegalModel.EnumerationMapping art7p3NormScope :=
+  art7p3NormScope.mapSingleExplicit
+    "一切国家机关和武装力量、各政党和各人民团体、企业事业组织、社会组织和其他组织，都应当组织本地区、本部门、本单位开展国防教育"
+    [.art7p3AllOrgsDuty]
+
+@[norm_projection] def art7p3NormProj : LegalModel.EnumerationProjection art7p3NormScope :=
+  art7p3NormMap.statement .duty
+    "一切国家机关和武装力量、各政党和各人民团体、企业事业组织、社会组织和其他组织"
+    (territorialScope := some "本地区、本部门、本单位")
+    (decode := art7p3NormMap.decodeWrapped
+      "一切国家机关和武装力量、各政党和各人民团体、企业事业组织、社会组织和其他组织，都应当")
+
+@[legal_model] def art8p1NormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 8, "1"⟩,
+     "国防动员、兵役、退役军人事务、国防科研生产、边防海防、人民防空、国防交通等工作的主管部门，依照本法和有关法律、法规的规定，开展国防教育。"⟩
+    "第 8 条第 1 款确立七类专项工作主管部门依法开展国防教育义务。"
+    "对应 `CnLawNational.N.Administrative.S038.i_11[0]`。"
+    [.art8p1SectorDepts]
+
+@[legal_model] def art8p1NormMap : LegalModel.EnumerationMapping art8p1NormScope :=
+  art8p1NormScope.mapSingleExplicit
+    "国防动员、兵役、退役军人事务、国防科研生产、边防海防、人民防空、国防交通等工作的主管部门，依照本法和有关法律、法规的规定，开展国防教育"
+    [.art8p1SectorDepts]
+
+@[norm_projection] def art8p1NormProj : LegalModel.EnumerationProjection art8p1NormScope :=
+  art8p1NormMap.statement .duty
+    "国防动员、兵役、退役军人事务、国防科研生产、边防海防、人民防空、国防交通等工作的主管部门"
+    (decode := art8p1NormMap.decodeWrapped
+      "国防动员、兵役、退役军人事务、国防科研生产、边防海防、人民防空、国防交通等工作的主管部门，")
+
+@[legal_model] def art8p2NormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 8, "2"⟩,
+     "工会、共产主义青年团、妇女联合会和其他群团组织，应当在各自的工作范围内开展国防教育。"⟩
+    "第 8 条第 2 款确立群团组织在各自工作范围内开展国防教育义务。"
+    "对应 `CnLawNational.N.Administrative.S038.i_12[0]`。"
+    [.art8p2MassOrgs]
+
+@[legal_model] def art8p2NormMap : LegalModel.EnumerationMapping art8p2NormScope :=
+  art8p2NormScope.mapSingleExplicit
+    "工会、共产主义青年团、妇女联合会和其他群团组织，应当在各自的工作范围内开展国防教育"
+    [.art8p2MassOrgs]
+
+@[norm_projection] def art8p2NormProj : LegalModel.EnumerationProjection art8p2NormScope :=
+  art8p2NormMap.statement .duty "工会、共产主义青年团、妇女联合会和其他群团组织"
+    (territorialScope := some "各自的工作范围内")
+    (decode := art8p2NormMap.decodeWrapped "工会、共产主义青年团、妇女联合会和其他群团组织，应当")
+
+@[legal_model] def art9NormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 9, "1"⟩,
+     "中国人民解放军、中国人民武装警察部队按照中央军事委员会的有关规定开展国防教育。"⟩
+    "第 9 条确立解放军和武警部队按照中央军委有关规定开展国防教育。"
+    "对应 `CnLawNational.N.Administrative.S038.i_13[0]`。"
+    [.art9ArmedForces]
+
+@[legal_model] def art9NormMap : LegalModel.EnumerationMapping art9NormScope :=
+  art9NormScope.mapSingleExplicit
+    "中国人民解放军、中国人民武装警察部队按照中央军事委员会的有关规定开展国防教育" [.art9ArmedForces]
+
+@[norm_projection] def art9NormProj : LegalModel.EnumerationProjection art9NormScope :=
+  art9NormMap.statement .duty "中国人民解放军、中国人民武装警察部队"
+    (decode := art9NormMap.decodeWrapped "中国人民解放军、中国人民武装警察部队")
+
+@[legal_model] def art10NormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 10, "1"⟩,
+     "国家支持、鼓励社会组织和个人开展有益于国防教育的活动。"⟩
+    "第 10 条确立国家支持、鼓励社会组织和个人开展有益于国防教育的活动。"
+    "对应 `CnLawNational.N.Administrative.S038.i_14[0]`。"
+    [.art10EncourageSocial]
+
+@[legal_model] def art10NormMap : LegalModel.EnumerationMapping art10NormScope :=
+  art10NormScope.mapSingleExplicit
+    "国家支持、鼓励社会组织和个人开展有益于国防教育的活动" [.art10EncourageSocial]
+
+@[norm_projection] def art10NormProj : LegalModel.EnumerationProjection art10NormScope :=
+  art10NormMap.statement .purpose "国家"
+    (decode := art10NormMap.decodeWrapped "国家")
+
+@[legal_model] def art11NormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 11, "1"⟩,
+     "对在国防教育工作中做出突出贡献的组织和个人，按照国家有关规定给予表彰、奖励。"⟩
+    "第 11 条确立突出贡献表彰、奖励机制。"
+    "对应 `CnLawNational.N.Administrative.S038.i_15[0]`。"
+    [.art11Commendation]
+
+@[legal_model] def art11NormMap : LegalModel.EnumerationMapping art11NormScope :=
+  art11NormScope.mapSingleExplicit
+    "对在国防教育工作中做出突出贡献的组织和个人，按照国家有关规定给予表彰、奖励" [.art11Commendation]
+
+@[norm_projection] def art11NormProj : LegalModel.EnumerationProjection art11NormScope :=
+  art11NormMap.statement .other "国家"
+    (prerequisites := ["在国防教育工作中做出突出贡献"])
+
+@[legal_model] def art13p1NormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 13, "1"⟩,
+     "学校国防教育是全民国防教育的基础，是实施素质教育的重要内容。"⟩
+    "第 13 条第 1 款确立学校国防教育基础定位。"
+    "对应 `CnLawNational.N.Administrative.S038.i_17[0]`。"
+    [.art13p1SchoolBasis]
+
+@[legal_model] def art13p1NormMap : LegalModel.EnumerationMapping art13p1NormScope :=
+  art13p1NormScope.mapSingleExplicit
+    "学校国防教育是全民国防教育的基础，是实施素质教育的重要内容" [.art13p1SchoolBasis]
+
+@[norm_projection] def art13p1NormProj : LegalModel.EnumerationProjection art13p1NormScope :=
+  art13p1NormMap.statement .composition "学校国防教育"
+    (decode := art13p1NormMap.decodeWrapped "学校国防教育")
+
+@[legal_model] def art13p2NormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 13, "2"⟩,
+     "教育行政部门应当将国防教育列入工作计划，加强对学校国防教育的组织、指导和监督，并对学校国防教育工作定期进行考核。"⟩
+    "第 13 条第 2 款确立教育行政部门工作计划、组织指导监督与定期考核职责。"
+    "对应 `CnLawNational.N.Administrative.S038.i_18[0]`。"
+    [.art13p2EduDeptDuty]
+
+@[legal_model] def art13p2NormMap : LegalModel.EnumerationMapping art13p2NormScope :=
+  art13p2NormScope.mapSingleExplicit
+    "教育行政部门应当将国防教育列入工作计划，加强对学校国防教育的组织、指导和监督，并对学校国防教育工作定期进行考核"
+    [.art13p2EduDeptDuty]
+
+@[norm_projection] def art13p2NormProj : LegalModel.EnumerationProjection art13p2NormScope :=
+  art13p2NormMap.statement .duty "教育行政部门"
+    (proceduralTiming := some "定期")
+    (decode := art13p2NormMap.decodeWrapped "教育行政部门应当")
+
+@[legal_model] def art13p3NormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 13, "3"⟩,
+     "学校应当将国防教育列入学校的工作和教学计划，采取有效措施，保证国防教育的质量和效果。"⟩
+    "第 13 条第 3 款确立学校工作教学计划与质量效果保障义务。"
+    "对应 `CnLawNational.N.Administrative.S038.i_19[0]`。"
+    [.art13p3SchoolPlanDuty]
+
+@[legal_model] def art13p3NormMap : LegalModel.EnumerationMapping art13p3NormScope :=
+  art13p3NormScope.mapSingleExplicit
+    "学校应当将国防教育列入学校的工作和教学计划，采取有效措施，保证国防教育的质量和效果"
+    [.art13p3SchoolPlanDuty]
+
+@[norm_projection] def art13p3NormProj : LegalModel.EnumerationProjection art13p3NormScope :=
+  art13p3NormMap.statement .duty "学校"
+    (decode := art13p3NormMap.decodeWrapped "学校应当")
+
+@[legal_model] def art14p1NormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 14, "1"⟩,
+     "小学和初级中学应当将国防教育的内容纳入有关课程，将课堂教学与课外活动相结合，使小学生具备一定的国防意识、初中学生掌握初步的国防知识和国防技能。"⟩
+    "第 14 条第 1 款确立小学和初级中学课程融入与课外活动结合义务。"
+    "对应 `CnLawNational.N.Administrative.S038.i_20[0]`。"
+    [.art14p1PrimaryJuniorCurriculum]
+
+@[legal_model] def art14p1NormMap : LegalModel.EnumerationMapping art14p1NormScope :=
+  art14p1NormScope.mapSingleExplicit
+    "小学和初级中学应当将国防教育的内容纳入有关课程，将课堂教学与课外活动相结合，使小学生具备一定的国防意识、初中学生掌握初步的国防知识和国防技能"
+    [.art14p1PrimaryJuniorCurriculum]
+
+@[norm_projection] def art14p1NormProj : LegalModel.EnumerationProjection art14p1NormScope :=
+  art14p1NormMap.statement .duty "小学和初级中学"
+    (decode := art14p1NormMap.decodeWrapped "小学和初级中学应当")
+
+@[legal_model] def art14p2PermScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 14, "2"⟩,
+     "小学和初级中学可以组织学生开展以国防教育为主题的少年军校活动。"⟩
+    "第 14 条第 2 款第 1 句确立小学和初级中学组织少年军校活动的许可。"
+    "对应 `CnLawNational.N.Administrative.S038.i_21[0]`。"
+    [.art14p2YouthMilitarySchoolPerm]
+
+@[legal_model] def art14p2PermMap : LegalModel.EnumerationMapping art14p2PermScope :=
+  art14p2PermScope.mapSingleExplicit
+    "小学和初级中学可以组织学生开展以国防教育为主题的少年军校活动" [.art14p2YouthMilitarySchoolPerm]
+
+@[norm_projection] def art14p2PermProj : LegalModel.EnumerationProjection art14p2PermScope :=
+  art14p2PermMap.statement .permission "小学和初级中学"
+    (decode := art14p2PermMap.decodeWrapped "小学和初级中学可以")
+
+@[legal_model] def art14p2SupScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 14, "2"⟩,
+     "教育行政部门、共产主义青年团和其他有关部门应当加强对少年军校活动的指导与管理。"⟩
+    "第 14 条第 2 款第 2 句确立相关部门加强少年军校活动指导与管理义务。"
+    "对应 `CnLawNational.N.Administrative.S038.i_21[1]`。"
+    [.art14p2YouthMilitarySchoolSupervise]
+
+@[legal_model] def art14p2SupMap : LegalModel.EnumerationMapping art14p2SupScope :=
+  art14p2SupScope.mapSingleExplicit
+    "教育行政部门、共产主义青年团和其他有关部门应当加强对少年军校活动的指导与管理"
+    [.art14p2YouthMilitarySchoolSupervise]
+
+@[norm_projection] def art14p2SupProj : LegalModel.EnumerationProjection art14p2SupScope :=
+  art14p2SupMap.statement .duty "教育行政部门、共产主义青年团和其他有关部门"
+    (decode := art14p2SupMap.decodeWrapped "教育行政部门、共产主义青年团和其他有关部门应当")
+
+@[legal_model] def art14p3NormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 14, "3"⟩,
+     "小学和初级中学可以根据需要聘请校外辅导员，协助学校开展多种形式的国防教育活动。"⟩
+    "第 14 条第 3 款确立小学和初级中学根据需要聘请校外辅导员的许可。"
+    "对应 `CnLawNational.N.Administrative.S038.i_22[0]`。"
+    [.art14p3ExternalCounselorPerm]
+
+@[legal_model] def art14p3NormMap : LegalModel.EnumerationMapping art14p3NormScope :=
+  art14p3NormScope.mapSingleExplicit
+    "小学和初级中学可以根据需要聘请校外辅导员，协助学校开展多种形式的国防教育活动"
+    [.art14p3ExternalCounselorPerm]
+
+@[norm_projection] def art14p3NormProj : LegalModel.EnumerationProjection art14p3NormScope :=
+  art14p3NormMap.statement .permission "小学和初级中学"
+    (prerequisites := ["根据需要"])
+    (decode := art14p3NormMap.decodeWrapped "小学和初级中学可以")
+
+@[legal_model] def art15p1NormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 15, "1"⟩,
+     "高中阶段学校应当在有关课程中安排专门的国防教育内容，将课堂教学与军事训练相结合，使学生掌握基本的国防理论、知识和技能，具备基本的国防观念。"⟩
+    "第 15 条第 1 款确立高中阶段学校专门国防教育内容与军训结合义务。"
+    "对应 `CnLawNational.N.Administrative.S038.i_23[0]`。"
+    [.art15p1SeniorHighContent]
+
+@[legal_model] def art15p1NormMap : LegalModel.EnumerationMapping art15p1NormScope :=
+  art15p1NormScope.mapSingleExplicit
+    "高中阶段学校应当在有关课程中安排专门的国防教育内容，将课堂教学与军事训练相结合，使学生掌握基本的国防理论、知识和技能，具备基本的国防观念"
+    [.art15p1SeniorHighContent]
+
+@[norm_projection] def art15p1NormProj : LegalModel.EnumerationProjection art15p1NormScope :=
+  art15p1NormMap.statement .duty "高中阶段学校"
+    (decode := art15p1NormMap.decodeWrapped "高中阶段学校应当")
+
+@[legal_model] def art15p2NormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 15, "2"⟩,
+     "普通高等学校应当设置国防教育课程，加强国防教育相关学科建设，开展形式多样的国防教育活动，使学生掌握必要的国防理论、知识和技能，具备较强的国防观念。"⟩
+    "第 15 条第 2 款确立普通高等学校设置国防教育课程与学科建设义务。"
+    "对应 `CnLawNational.N.Administrative.S038.i_24[0]`。"
+    [.art15p2CollegeCourse]
+
+@[legal_model] def art15p2NormMap : LegalModel.EnumerationMapping art15p2NormScope :=
+  art15p2NormScope.mapSingleExplicit
+    "普通高等学校应当设置国防教育课程，加强国防教育相关学科建设，开展形式多样的国防教育活动，使学生掌握必要的国防理论、知识和技能，具备较强的国防观念"
+    [.art15p2CollegeCourse]
+
+@[norm_projection] def art15p2NormProj : LegalModel.EnumerationProjection art15p2NormScope :=
+  art15p2NormMap.statement .duty "普通高等学校"
+    (decode := art15p2NormMap.decodeWrapped "普通高等学校应当")
+
+@[legal_model] def art16NormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 16, "1"⟩,
+     "学校国防教育应当与兵役宣传教育相结合，增强学生依法服兵役的意识，营造服兵役光荣的良好氛围。"⟩
+    "第 16 条确立学校国防教育与兵役宣传教育相结合义务。"
+    "对应 `CnLawNational.N.Administrative.S038.i_25[0]`。"
+    [.art16ConscriptionPublicity]
+
+@[legal_model] def art16NormMap : LegalModel.EnumerationMapping art16NormScope :=
+  art16NormScope.mapSingleExplicit
+    "学校国防教育应当与兵役宣传教育相结合，增强学生依法服兵役的意识，营造服兵役光荣的良好氛围"
+    [.art16ConscriptionPublicity]
+
+@[norm_projection] def art16NormProj : LegalModel.EnumerationProjection art16NormScope :=
+  art16NormMap.statement .duty "学校国防教育"
+    (decode := art16NormMap.decodeWrapped "学校国防教育应当")
+
+@[legal_model] def art17p1NormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 17, "1"⟩,
+     "普通高等学校、高中阶段学校应当按照规定组织学生军事训练。"⟩
+    "第 17 条第 1 款确立普通高等学校、高中阶段学校组织学生军事训练义务。"
+    "对应 `CnLawNational.N.Administrative.S038.i_26[0]`。"
+    [.art17p1MandatoryTraining]
+
+@[legal_model] def art17p1NormMap : LegalModel.EnumerationMapping art17p1NormScope :=
+  art17p1NormScope.mapSingleExplicit
+    "普通高等学校、高中阶段学校应当按照规定组织学生军事训练" [.art17p1MandatoryTraining]
+
+@[norm_projection] def art17p1NormProj : LegalModel.EnumerationProjection art17p1NormScope :=
+  art17p1NormMap.statement .duty "普通高等学校、高中阶段学校"
+    (decode := art17p1NormMap.decodeWrapped "普通高等学校、高中阶段学校应当")
+
+@[legal_model] def art17p2NormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 17, "2"⟩,
+     "普通高等学校、高中阶段学校学生的军事训练，由学校负责军事训练的机构或者军事教员组织实施。"⟩
+    "第 17 条第 2 款确立学生军事训练由学校军训机构或军事教员组织实施。"
+    "对应 `CnLawNational.N.Administrative.S038.i_27[0]`。"
+    [.art17p2TrainingInstructor]
+
+@[legal_model] def art17p2NormMap : LegalModel.EnumerationMapping art17p2NormScope :=
+  art17p2NormScope.mapSingleExplicit
+    "普通高等学校、高中阶段学校学生的军事训练，由学校负责军事训练的机构或者军事教员组织实施"
+    [.art17p2TrainingInstructor]
+
+@[norm_projection] def art17p2NormProj : LegalModel.EnumerationProjection art17p2NormScope :=
+  art17p2NormMap.statement .duty "学校负责军事训练的机构或者军事教员"
+    (decode := art17p2NormMap.decodeExact
+      "组织实施普通高等学校、高中阶段学校学生的军事训练"
+      "普通高等学校、高中阶段学校学生的军事训练，由学校负责军事训练的机构或者军事教员组织实施")
+
+@[legal_model] def art17p3NormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 17, "3"⟩,
+     "学校组织军事训练活动，应当采取措施，加强安全保障。"⟩
+    "第 17 条第 3 款确立学校组织军训活动的安全保障义务。"
+    "对应 `CnLawNational.N.Administrative.S038.i_28[0]`。"
+    [.art17p3SafetyGuarantee]
+
+@[legal_model] def art17p3NormMap : LegalModel.EnumerationMapping art17p3NormScope :=
+  art17p3NormScope.mapSingleExplicit
+    "学校组织军事训练活动，应当采取措施，加强安全保障" [.art17p3SafetyGuarantee]
+
+@[norm_projection] def art17p3NormProj : LegalModel.EnumerationProjection art17p3NormScope :=
+  art17p3NormMap.statement .duty "学校"
+    (prerequisites := ["组织军事训练活动"])
+    (decode := art17p3NormMap.decodeExact
+      "组织军事训练活动时采取措施，加强安全保障"
+      "学校组织军事训练活动，应当采取措施，加强安全保障")
+
+@[legal_model] def art17p4NormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 17, "4"⟩,
+     "驻地军事机关应当协助学校组织学生军事训练。"⟩
+    "第 17 条第 4 款确立驻地军事机关协助学校组织学生军事训练义务。"
+    "对应 `CnLawNational.N.Administrative.S038.i_29[0]`。"
+    [.art17p4StationedMilitaryAssist]
+
+@[legal_model] def art17p4NormMap : LegalModel.EnumerationMapping art17p4NormScope :=
+  art17p4NormScope.mapSingleExplicit
+    "驻地军事机关应当协助学校组织学生军事训练" [.art17p4StationedMilitaryAssist]
+
+@[norm_projection] def art17p4NormProj : LegalModel.EnumerationProjection art17p4NormScope :=
+  art17p4NormMap.statement .duty "驻地军事机关"
+    (decode := art17p4NormMap.decodeWrapped "驻地军事机关应当")
+
+@[legal_model] def art18p1NormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 18, "1"⟩,
+     "中央全民国防教育主管部门、国务院教育行政部门、中央军事委员会机关有关部门负责全国学生军事训练工作。"⟩
+    "第 18 条第 1 款确立中央三方机关负责全国学生军事训练工作职权。"
+    "对应 `CnLawNational.N.Administrative.S038.i_30[0]`。"
+    [.art18p1NationalTrainingAuth]
+
+@[legal_model] def art18p1NormMap : LegalModel.EnumerationMapping art18p1NormScope :=
+  art18p1NormScope.mapSingleExplicit
+    "中央全民国防教育主管部门、国务院教育行政部门、中央军事委员会机关有关部门负责全国学生军事训练工作"
+    [.art18p1NationalTrainingAuth]
+
+@[norm_projection] def art18p1NormProj : LegalModel.EnumerationProjection art18p1NormScope :=
+  art18p1NormMap.statement .authority
+    "中央全民国防教育主管部门、国务院教育行政部门、中央军事委员会机关有关部门"
+    (territorialScope := some "全国")
+    (decode := art18p1NormMap.decodeWrapped
+      "中央全民国防教育主管部门、国务院教育行政部门、中央军事委员会机关有关部门")
+
+@[legal_model] def art18p2NormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 18, "2"⟩,
+     "县级以上地方人民政府教育行政部门和驻地军事机关应当加强对学生军事训练工作的组织、指导和监督。"⟩
+    "第 18 条第 2 款确立地方县级以上教育部门与驻地军事机关组织指导监督学生军训职责。"
+    "对应 `CnLawNational.N.Administrative.S038.i_31[0]`。"
+    [.art18p2LocalTrainingSupervise]
+
+@[legal_model] def art18p2NormMap : LegalModel.EnumerationMapping art18p2NormScope :=
+  art18p2NormScope.mapSingleExplicit
+    "县级以上地方人民政府教育行政部门和驻地军事机关应当加强对学生军事训练工作的组织、指导和监督"
+    [.art18p2LocalTrainingSupervise]
+
+@[norm_projection] def art18p2NormProj : LegalModel.EnumerationProjection art18p2NormScope :=
+  art18p2NormMap.statement .duty "县级以上地方人民政府教育行政部门和驻地军事机关"
+    (territorialScope := some "县级以上地方")
+    (decode := art18p2NormMap.decodeWrapped "县级以上地方人民政府教育行政部门和驻地军事机关应当")
+
+@[legal_model] def art19p1NormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 19, "1"⟩,
+     "普通高等学校、高中阶段学校应当按照学生军事训练大纲，加强军事技能训练，磨练学生意志品质，增强组织纪律性，提高军事训练水平。"⟩
+    "第 19 条第 1 款确立普通高等学校、高中阶段学校按照学生军事训练大纲加强训练的义务。"
+    "对应 `CnLawNational.N.Administrative.S038.i_32[0]`。"
+    [.art19p1FollowSyllabus]
+
+@[legal_model] def art19p1NormMap : LegalModel.EnumerationMapping art19p1NormScope :=
+  art19p1NormScope.mapSingleExplicit
+    "普通高等学校、高中阶段学校应当按照学生军事训练大纲，加强军事技能训练，磨练学生意志品质，增强组织纪律性，提高军事训练水平"
+    [.art19p1FollowSyllabus]
+
+@[norm_projection] def art19p1NormProj : LegalModel.EnumerationProjection art19p1NormScope :=
+  art19p1NormMap.statement .duty "普通高等学校、高中阶段学校"
+    (decode := art19p1NormMap.decodeWrapped "普通高等学校、高中阶段学校应当")
+
+@[legal_model] def art19p2NormScope : LegalModel (List GenSchoolNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_038", "2024-09-13", .ordinary 19, "2"⟩,
+     "学生军事训练大纲由国务院教育行政部门、中央军事委员会机关有关部门共同制定。"⟩
+    "第 19 条第 2 款确立学生军事训练大纲由国务院教育行政部门与中央军委机关有关部门共同制定。"
+    "对应 `CnLawNational.N.Administrative.S038.i_33[0]`。"
+    [.art19p2JointFormulateSyllabus]
+
+@[legal_model] def art19p2NormMap : LegalModel.EnumerationMapping art19p2NormScope :=
+  art19p2NormScope.mapSingleExplicit
+    "学生军事训练大纲由国务院教育行政部门、中央军事委员会机关有关部门共同制定"
+    [.art19p2JointFormulateSyllabus]
+
+@[norm_projection] def art19p2NormProj : LegalModel.EnumerationProjection art19p2NormScope :=
+  art19p2NormMap.statement .authority "国务院教育行政部门、中央军事委员会机关有关部门"
+    (decode := art19p2NormMap.decodeExact
+      "共同制定学生军事训练大纲"
+      "学生军事训练大纲由国务院教育行政部门、中央军事委员会机关有关部门共同制定")
 
 end CnLaw.Semantics.Administrative.NationalDefenseEducationFull.GeneralAndSchoolEducation

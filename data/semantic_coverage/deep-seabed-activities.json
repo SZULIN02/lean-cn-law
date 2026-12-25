@@ -55,6 +55,18 @@
   },
   {
     "law_id": "cn_07_017",
+    "article": "9",
+    "module": "CnLaw.Semantics.Ecology.DeepSeabed.Activities",
+    "theorem": "CnLaw.Semantics.DeepSeabed.Activities.workSafetyCompliance_iff"
+  },
+  {
+    "law_id": "cn_07_017",
+    "article": "9",
+    "module": "CnLaw.Semantics.Ecology.DeepSeabed.Activities",
+    "theorem": "CnLaw.Semantics.DeepSeabed.Activities.workSafetyCompliance_negated_iff"
+  },
+  {
+    "law_id": "cn_07_017",
     "article": "11",
     "module": "CnLaw.Semantics.Ecology.DeepSeabed.Activities",
     "theorem": "CnLaw.Semantics.DeepSeabed.Activities.seabed_trigger_status"

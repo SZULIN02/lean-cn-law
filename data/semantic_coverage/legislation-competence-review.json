@@ -94,5 +94,23 @@
     "article": "105",
     "module": "CnLaw.Semantics.Constitutional.Legislation.CompetenceReview",
     "theorem": "CnLaw.Semantics.Legislation.CompetenceReview.missing_priority"
+  },
+  {
+    "law_id": "cn_02_035",
+    "article": "11",
+    "module": "CnLaw.Semantics.Constitutional.Legislation.CompetenceReview",
+    "theorem": "CnLaw.Semantics.Legislation.CompetenceReview.liberty_status"
+  },
+  {
+    "law_id": "cn_02_035",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.Legislation.CompetenceReview",
+    "theorem": "CnLaw.Semantics.Legislation.CompetenceReview.delegation_status"
+  },
+  {
+    "law_id": "cn_02_035",
+    "article": "105",
+    "module": "CnLaw.Semantics.Constitutional.Legislation.CompetenceReview",
+    "theorem": "CnLaw.Semantics.Legislation.CompetenceReview.trigger_status"
   }
 ]

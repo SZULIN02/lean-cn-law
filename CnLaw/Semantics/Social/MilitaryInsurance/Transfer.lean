@@ -25,6 +25,14 @@ open CnLaw CnLaw.Organization
      externalFacts := ["军人身份与记录一致性、退出现役、相应基本养老保险参保事实。"] },
    fun valid released insured => inScope valid (released.and insured)⟩
 
+/-- 军人身份核准后，退役与参加基本养老保险共同触发国家补助。 -/
+theorem pension_grant_status (valid released insured : FactStatus) :
+    pensionGrant.expected valid released insured =
+      if valid ≠ .established then .undetermined
+      else if released = .negated ∨ insured = .negated then .negated
+      else if released = .established then insured else .undetermined := by
+  cases valid <;> cases released <;> cases insured <;> rfl
+
 theorem discharge_grant_iff (v r i) :
     pensionGrant.expected v r i = .established ↔
       v = .established ∧ r = .established ∧ i = .established := by

@@ -61,6 +61,24 @@
   },
   {
     "law_id": "cn_06_014",
+    "article": "20",
+    "module": "CnLaw.Semantics.Social.PublicWelfareDonation.ProjectDisclosure",
+    "theorem": "CnLaw.Semantics.Social.PublicWelfareDonation.ProjectDisclosure.customs_supervision_iff"
+  },
+  {
+    "law_id": "cn_06_014",
+    "article": "20",
+    "module": "CnLaw.Semantics.Social.PublicWelfareDonation.ProjectDisclosure",
+    "theorem": "CnLaw.Semantics.Social.PublicWelfareDonation.ProjectDisclosure.overseas_affairs_supervision_iff"
+  },
+  {
+    "law_id": "cn_06_014",
+    "article": "20",
+    "module": "CnLaw.Semantics.Social.PublicWelfareDonation.ProjectDisclosure",
+    "theorem": "CnLaw.Semantics.Social.PublicWelfareDonation.ProjectDisclosure.overseas_affairs_county_boundary"
+  },
+  {
+    "law_id": "cn_06_014",
     "article": "22",
     "module": "CnLaw.Semantics.Social.PublicWelfareDonation.ProjectDisclosure",
     "theorem": "CnLaw.Semantics.Social.PublicWelfareDonation.ProjectDisclosure.disclosure_iff"

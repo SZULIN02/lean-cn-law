@@ -43,6 +43,18 @@
   },
   {
     "law_id": "cn_02_004",
+    "article": "38",
+    "module": "CnLaw.Semantics.Constitutional.Procuratorate.Personnel",
+    "theorem": "CnLaw.Semantics.Procuratorate.Personnel.localProcedure_status"
+  },
+  {
+    "law_id": "cn_02_004",
+    "article": "38",
+    "module": "CnLaw.Semantics.Constitutional.Procuratorate.Personnel",
+    "theorem": "CnLaw.Semantics.Procuratorate.Personnel.branchProcedure_status"
+  },
+  {
+    "law_id": "cn_02_004",
     "article": "39",
     "module": "CnLaw.Semantics.Constitutional.Procuratorate.Personnel",
     "theorem": "CnLaw.Semantics.Procuratorate.Personnel.procuratorate_replacement_limits"
@@ -61,6 +73,12 @@
   },
   {
     "law_id": "cn_02_004",
+    "article": "39",
+    "module": "CnLaw.Semantics.Constitutional.Procuratorate.Personnel",
+    "theorem": "CnLaw.Semantics.Procuratorate.Personnel.replacement_status"
+  },
+  {
+    "law_id": "cn_02_004",
     "article": "41",
     "module": "CnLaw.Semantics.Constitutional.Procuratorate.Personnel",
     "theorem": "CnLaw.Semantics.Procuratorate.Personnel.procuratorate_quota_requirements"
@@ -70,6 +88,12 @@
     "article": "41",
     "module": "CnLaw.Semantics.Constitutional.Procuratorate.Personnel",
     "theorem": "CnLaw.Semantics.Procuratorate.Personnel.local_quota_dynamic_pending"
+  },
+  {
+    "law_id": "cn_02_004",
+    "article": "41",
+    "module": "CnLaw.Semantics.Constitutional.Procuratorate.Personnel",
+    "theorem": "CnLaw.Semantics.Procuratorate.Personnel.quota_status"
   },
   {
     "law_id": "cn_02_004",

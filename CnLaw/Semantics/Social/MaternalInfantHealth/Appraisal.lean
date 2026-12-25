@@ -51,6 +51,15 @@ attribute [legal_auxiliary "非本条明列的结果类别"] ResultKind.other
   | some .other => .negated
   | some _ => objection
 
+/-- 医学技术鉴定只涵盖三类结果的异议，类别不明且未排除异议时待核。 -/
+theorem in_scope_status (kind : Option ResultKind) (objection : FactStatus) :
+    inScope kind objection =
+      if kind = some .other ∨ objection = .negated then .negated
+      else if kind = none then .undetermined else objection := by
+  cases kind with
+  | none => cases objection <;> rfl
+  | some k => cases k <;> cases objection <;> rfl
+
 @[legal_model] def scopeBinding :=
   LegalModel.mk { source := art25, methods := [.literal]
                   conclusion := "可以设立只授予权限；三类结果任一有异议即属本条鉴定事项。"

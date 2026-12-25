@@ -43,6 +43,16 @@ private theorem absent (x : FactStatus) : x.not = .established ↔ x = .negated 
        ⟨need, duty, duty.and (hosted.and priorPass)⟩
      else ⟨.undetermined, .undetermined, .undetermined⟩⟩
 
+/-- 主体确认后按需要判断建标，非试点最高标准须由主管部门主持并在使用前考核合格。 -/
+theorem standard_status (unit need highest pilot hosted priorPass : FactStatus) :
+    standard.expected unit need highest pilot hosted priorPass =
+      match unit with
+      | .established =>
+        ⟨need, highest.and pilot.not,
+         FactStatus.all [highest, pilot.not, hosted, priorPass]⟩
+      | _ => ⟨.undetermined, .undetermined, .undetermined⟩ := by
+  cases unit <;> cases highest <;> cases pilot <;> cases hosted <;> cases priorPass <;> rfl
+
 theorem highest_use_iff (n h t a p : FactStatus) :
     (standard.expected .established n h t a p).satisfied = .established ↔
       (h = .established ∧ t = .negated) ∧ a = .established ∧ p = .established := by
@@ -192,6 +202,23 @@ theorem import_rule_unresolved (r : FactStatus) :
          ⟨verified.and performance, .undetermined, .undetermined⟩
        else ⟨verified.and performance, qualified, qualified.and issued.not⟩
      else ⟨.undetermined, .undetermined, .undetermined⟩⟩
+
+/-- 确认制造或修理后分别核查检定与性能、出证义务及缺证，合格认定与性能冲突时后两项待核。 -/
+theorem quality_status (unit : FactStatus) (w : Work)
+    (verified performance qualified issued : FactStatus) :
+    quality.expected unit w verified performance qualified issued =
+      if unit = .established ∧ (w.makes = .established ∨ w.repairs = .established) then
+        let cert := if performance = .negated ∧ qualified = .established then
+            FactStatus.undetermined else qualified
+        ⟨FactStatus.all [verified, performance], cert,
+         if performance = .negated ∧ qualified = .established then .undetermined
+         else (qualified.not.or issued).not⟩
+      else ⟨.undetermined, .undetermined, .undetermined⟩ := by
+  simp only [quality, FactStatus.and_eq_established_iff, FactStatus.or_eq_established_iff,
+    FactStatus.all, FactStatus.and_established]
+  split
+  · cases performance <;> cases qualified <;> cases issued <;> cases verified <;> rfl
+  · rfl
 
 theorem verification_iff (w : Work) (v p q i : FactStatus) :
     (quality.expected .established w v p q i).verifiedAndConforming = .established ↔

@@ -13,6 +13,18 @@
   },
   {
     "law_id": "cn_05_056",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions",
+    "theorem": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions.selfUseTaxDuty_established_iff"
+  },
+  {
+    "law_id": "cn_05_056",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions",
+    "theorem": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions.selfUseTaxDuty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_056",
     "article": "16",
     "module": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions",
     "theorem": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions.reserves_missing"
@@ -49,6 +61,54 @@
   },
   {
     "law_id": "cn_05_056",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions",
+    "theorem": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions.isLowAbundanceField_iff"
+  },
+  {
+    "law_id": "cn_05_056",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions",
+    "theorem": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions.isLowAbundanceField_boundaries"
+  },
+  {
+    "law_id": "cn_05_056",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions",
+    "theorem": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions.isTertiaryRecovery_listed_iff"
+  },
+  {
+    "law_id": "cn_05_056",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions",
+    "theorem": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions.isTertiaryRecovery_other_iff"
+  },
+  {
+    "law_id": "cn_05_056",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions",
+    "theorem": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions.isHeavyOil_iff"
+  },
+  {
+    "law_id": "cn_05_056",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions",
+    "theorem": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions.isHeavyOil_boundaries"
+  },
+  {
+    "law_id": "cn_05_056",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions",
+    "theorem": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions.isHighPourPointOil_iff"
+  },
+  {
+    "law_id": "cn_05_056",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions",
+    "theorem": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions.isHighPourPointOil_boundaries"
+  },
+  {
+    "law_id": "cn_05_056",
     "article": "6",
     "module": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions",
     "theorem": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions.gas_reduction_iff"
@@ -73,6 +133,36 @@
   },
   {
     "law_id": "cn_05_056",
+    "article": "6",
+    "module": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions",
+    "theorem": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions.statutoryExemption_established_iff"
+  },
+  {
+    "law_id": "cn_05_056",
+    "article": "6",
+    "module": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions",
+    "theorem": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions.statutoryExemption_negated_iff"
+  },
+  {
+    "law_id": "cn_05_056",
+    "article": "6",
+    "module": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions",
+    "theorem": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions.statutoryReductionTier_some_iff"
+  },
+  {
+    "law_id": "cn_05_056",
+    "article": "6",
+    "module": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions",
+    "theorem": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions.statutoryReductionPercent_values"
+  },
+  {
+    "law_id": "cn_05_056",
+    "article": "6",
+    "module": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions",
+    "theorem": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions.stateCouncilRelief_iff"
+  },
+  {
+    "law_id": "cn_05_056",
     "article": "7",
     "module": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions",
     "theorem": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions.provincial_ground_iff"
@@ -82,6 +172,18 @@
     "article": "7",
     "module": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions",
     "theorem": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions.tailings_without_loss"
+  },
+  {
+    "law_id": "cn_05_056",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions",
+    "theorem": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions.provincialReliefProcedure_established_iff"
+  },
+  {
+    "law_id": "cn_05_056",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions",
+    "theorem": "CnLaw.Semantics.Economic.ResourceTax.ReliefConditions.provincialReliefProcedure_negated_iff"
   },
   {
     "law_id": "cn_05_056",

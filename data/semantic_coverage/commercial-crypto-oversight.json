@@ -7,6 +7,12 @@
   },
   {
     "law_id": "cn_04_070",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.Cryptography.CommercialOversight",
+    "theorem": "CnLaw.Semantics.Cryptography.CommercialOversight.forced_transfer_status"
+  },
+  {
+    "law_id": "cn_04_070",
     "article": "24",
     "module": "CnLaw.Semantics.Administrative.Cryptography.CommercialOversight",
     "theorem": "CnLaw.Semantics.Cryptography.CommercialOversight.crypto_technical_iff"
@@ -22,6 +28,12 @@
     "article": "27",
     "module": "CnLaw.Semantics.Administrative.Cryptography.CommercialOversight",
     "theorem": "CnLaw.Semantics.Cryptography.CommercialOversight.crypto_review_duty"
+  },
+  {
+    "law_id": "cn_04_070",
+    "article": "27",
+    "module": "CnLaw.Semantics.Administrative.Cryptography.CommercialOversight",
+    "theorem": "CnLaw.Semantics.Cryptography.CommercialOversight.procurement_status"
   },
   {
     "law_id": "cn_04_070",

@@ -368,6 +368,14 @@ theorem civil_discipline_no_clock (a : FactStatus) (p : Penalty) (s d : Ymd) :
    fun applies p elapsed repent again =>
      inScope applies (if p = .expulsion then .negated else elapsed.and (repent.and again.not))⟩
 
+/-- 适用范围内开除不自动解除，其他处分须期满、有悔改且未再违纪违法。 -/
+theorem automatic_release_status (applies : FactStatus) (p : Penalty)
+    (elapsed repent again : FactStatus) :
+    automatic.expected applies p elapsed repent again =
+      if applies ≠ .established then .undetermined
+      else if p = .expulsion then .negated else FactStatus.all [elapsed, repent, again.not] := by
+  simp [automatic, inScope, ite_not, FactStatus.all, FactStatus.and_established]
+
 theorem civil_automatic_release (p : Penalty) (e r a : FactStatus) :
     automatic.expected .established p e r a = .established ↔
       p ≠ .expulsion ∧ e = .established ∧ r = .established ∧ a = .negated := by

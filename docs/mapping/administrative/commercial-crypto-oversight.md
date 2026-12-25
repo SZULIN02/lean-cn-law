@@ -15,6 +15,11 @@
 | 38 | 复用第28条的范围和大众消费类例外。分别查实际进口与进口违规、实际出口与出口违规。进口事实不能与出口违规拼接。例外成立时两项制度均不适用，处罚判断均留待核实。各方向范围未确认时该项待核，范围已确认时取该方向行为与违规的三值合取。 | `crypto_trade_referral_iff`、`crypto_consumer_referral`、`crypto_cross_direction`、`crypto_import_pending`、`crypto_import_in_scope`、`crypto_export_pending`、`crypto_export_in_scope` |
 | 40 | 处分须核实所列部门或单位的工作人员在密码工作中的行为。非法提供履职知悉的个人隐私已足以满足信息和行为要件，部门违反禁令不能确定个人责任。 | `crypto_staff_scope`、`crypto_privacy_discipline` |
 
+| 条款 | 三态判断 | 定理 |
+| --- | --- | --- |
+| 第21条 | 行政主体已确认时同时核对行政手段和强制转让 | `forced_transfer_status` |
+| 第27条 | 运营者身份已确认时同时核对采购与国家安全风险 | `procurement_status` |
+
 ### 证据和适用范围
 
 每次核同一对象和时点。单项证据缺失或冲突记为未定。主体范围未经确认时不判断相应行为后果。第24条逐类检查全部适用要求，确认某类无适用要求时该类满足，适用性不明则待核。第31条与第40条共用信息与行为条件，主体分别输入。第40条只查披露分支。

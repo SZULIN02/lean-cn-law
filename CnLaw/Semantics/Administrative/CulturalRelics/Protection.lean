@@ -48,6 +48,15 @@ private def scopedResult (scope result : FactStatus) : FactStatus :=
        | .undetermined => .undetermined
      FactStatus.all [w.specialNeed, w.safe, procedure]⟩
 
+/-- 保护范围内特殊作业须保证安全并按级别取得事先同意和批准，级别待核时仍可排除不满足共同条件的作业。 -/
+theorem protectedArea_status (n : FactStatus) (w : Works) :
+    protectedArea.expected n w =
+      w.specialNeed.and (w.safe.and
+        (if n = .established then w.centralConsentBefore.and w.provincialGovApproval
+         else if n = .negated then w.superiorConsentBefore.and w.designatingGovApproval
+         else .undetermined)) := by
+  cases n <;> simp [protectedArea, FactStatus.all, FactStatus.and_established]
+
 theorem protected_requirements (w : Works) :
     (protectedArea.expected .established w = .established ↔
       w.specialNeed = .established ∧ w.safe = .established ∧
@@ -126,6 +135,18 @@ example : controlZone.expected .established .established .undetermined .establis
      | .negated, .established => (.undetermined, .undetermined)
      | _, _ => (feasible.not.or chosen, scopedResult chosen (measures.and approval))⟩
 
+/-- 原址保护可行性与实际选择决定优先要求是否满足，选定后另核措施及分级批准，矛盾输入两项待核。 -/
+theorem inPlace_status (g : Option Grade) (f x m c a : FactStatus) :
+    inPlace.expected g f x m c a =
+      if f = .negated ∧ x = .established then (.undetermined, .undetermined)
+      else (x.or f.not, if x = .established then
+              m.and (match g with
+                | none => .undetermined
+                | some .ungraded => c
+                | some _ => a)
+            else .undetermined) := by
+  cases f <;> cases x <;> rfl
+
 theorem priority_and_permit (g : Option Grade) (m c a : FactStatus) :
     inPlace.expected g .established .negated m c a = (.negated, .undetermined) ∧
     inPlace.expected g .negated .established m c a = (.undetermined, .undetermined) ∧
@@ -161,6 +182,24 @@ theorem priority_and_permit (g : Option Grade) (m c a : FactStatus) :
          | .ungraded => r.provincialDepartmentApproval
          | _ => r.provincialApproval
        (result, result)⟩
+
+/-- 全国重点文物保护单位禁止拆除，迁移须省报国务院批准，其他级别按各自程序同时判断迁移和拆除。 -/
+theorem removal_status (g : Option Grade) (r : Removal) :
+    removal.expected g r =
+      match g with
+      | none => (.undetermined, .undetermined)
+      | some .national => (r.provincialSubmission.and r.councilApproval, .negated)
+      | some .provincial =>
+        let ok := r.provincialApproval.and r.priorCentralConsent
+        (ok, ok)
+      | some .ungraded => (r.provincialDepartmentApproval, r.provincialDepartmentApproval)
+      | some .city | some .county => (r.provincialApproval, r.provincialApproval) := by
+  cases g with
+  | none => rfl
+  | some grade =>
+    cases grade <;> try rfl
+    cases r with
+    | mk a c _ _ _ => cases a <;> cases c <;> rfl
 
 /-- 即使省级迁移报批齐全，仍可能未履行原址保护优先义务。 -/
 theorem approval_without_priority (m c p s a d : FactStatus) :
@@ -207,6 +246,15 @@ theorem local_distinction (s a d : FactStatus) :
        | .negated => r.departmentApproval
        | .undetermined => .undetermined
      FactStatus.all [r.planByExcavator, r.consultedBefore, decision]⟩
+
+/-- 科研发掘须提交计划并事先征求意见，全国重点单位另走审核报批程序。 -/
+theorem research_status (n : FactStatus) (r : Research) :
+    research.expected n r =
+      r.planByExcavator.and (r.consultedBefore.and
+        (if n = .negated then r.departmentApproval
+         else if n = .established then r.reviewedThenSubmitted.and r.councilApproval
+         else .undetermined)) := by
+  cases n <;> simp [research, FactStatus.all, FactStatus.and_established]
 
 theorem research_routes (r : Research) :
     (research.expected .established r = .established ↔
@@ -285,6 +333,12 @@ theorem rescue_procedure (e : Excavation) :
      let power := localUnit.and supervised
      (.established, power, scopedResult power first)⟩
 
+/-- 中央可全国调拨，省级须同时具备属地和主管关系，省级权限确定后再看一级文物备案。 -/
+theorem allocation_status (l s f : FactStatus) :
+    allocation.expected l s f =
+      (.established, s.and l, if l = .established ∧ s = .established then f else .undetermined) := by
+  cases l <;> cases s <;> rfl
+
 theorem territorial_limit (l s f : FactStatus) :
     ((allocation.expected l s f).2.1 = .established ↔
       l = .established ∧ s = .established) ∧
@@ -302,6 +356,13 @@ theorem territorial_limit (l s f : FactStatus) :
      scopeNote := "限国有文物收藏单位之间因举办展览、科学研究等需要借用的情形。"
      externalFacts := ["一级属性、主管备案、同步中央备案。"] },
    fun first regular simultaneous => regular.and (first.not.or simultaneous)⟩
+
+/-- 国有单位间借用须向主管部门备案，一级文物还须同时向国务院文物行政部门备案。 -/
+theorem filings_status (f r c : FactStatus) :
+    filings.expected f r c =
+      if f = .established then r.and c
+      else if f = .negated then r else r.and (c.or .undetermined) := by
+  cases f <;> cases r <;> cases c <;> rfl
 
 theorem simultaneous_filing (f r c : FactStatus) :
     filings.expected f r c = .established ↔

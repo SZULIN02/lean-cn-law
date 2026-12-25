@@ -94,5 +94,23 @@
     "article": "14",
     "module": "CnLaw.Semantics.Economic.StampDuty.PriceAndVenue",
     "theorem": "CnLaw.Semantics.Economic.StampDuty.PriceAndVenue.agent_unresolved"
+  },
+  {
+    "law_id": "cn_05_063",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.StampDuty.PriceAndVenue",
+    "theorem": "CnLaw.Semantics.Economic.StampDuty.PriceAndVenue.art12_other_exemptions_iff"
+  },
+  {
+    "law_id": "cn_05_063",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.StampDuty.PriceAndVenue",
+    "theorem": "CnLaw.Semantics.Economic.StampDuty.PriceAndVenue.art12_state_council_relief_requires_npcsc_filing"
+  },
+  {
+    "law_id": "cn_05_063",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.StampDuty.PriceAndVenue",
+    "theorem": "CnLaw.Semantics.Economic.StampDuty.PriceAndVenue.art14_securities_withholding_requires_tax_and_interest"
   }
 ]

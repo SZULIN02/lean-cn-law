@@ -49,6 +49,18 @@
   },
   {
     "law_id": "cn_04_028",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Rewards",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Rewards.procedure_status"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Rewards",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Rewards.entitlement_status"
+  },
+  {
+    "law_id": "cn_04_028",
     "article": "45",
     "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Rewards",
     "theorem": "CnLaw.Semantics.TechnologyTransfer.Rewards.fallback_iff"

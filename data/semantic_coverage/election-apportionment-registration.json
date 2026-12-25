@@ -130,5 +130,11 @@
     "article": "29",
     "module": "CnLaw.Semantics.Constitutional.Election.ApportionmentRegistration",
     "theorem": "CnLaw.Semantics.Constitutional.Election.ApportionmentRegistration.voter_calendar_margin"
+  },
+  {
+    "law_id": "cn_02_002",
+    "article": "27",
+    "module": "CnLaw.Semantics.Constitutional.Election.ApportionmentRegistration",
+    "theorem": "CnLaw.Semantics.Constitutional.Election.ApportionmentRegistration.rollUpdate_status"
   }
 ]

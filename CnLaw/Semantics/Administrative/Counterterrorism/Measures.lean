@@ -24,6 +24,13 @@ open CnLaw CnLaw.Organization
     fun inScope designated published =>
       if inScope = .established then designated.and published else .undetermined⟩
 
+/-- 仅在范围明确时核对认定与公告是否均成立。 -/
+theorem announcement_status (scope designated published : FactStatus) :
+    announcement.expected scope designated published =
+      if scope ≠ .established then .undetermined
+      else FactStatus.all [designated, published] := by
+  cases scope <;> cases designated <;> cases published <;> rfl
+
 theorem announcement_iff (s d p : FactStatus) :
     announcement.expected s d p = .established ↔
       s = .established ∧ d = .established ∧ p = .established := by
@@ -43,6 +50,13 @@ theorem announcement_iff (s d p : FactStatus) :
         if objects = .negated ∧ filed = .established then (.undetermined, .undetermined)
         else (objects, objects.and filed)
       else (.undetermined, .undetermined)⟩
+
+/-- 分别核对申请权与申请行为，主体未确认或不服与申请记录矛盾时两项待核。 -/
+theorem petition_status (subject objects filed : FactStatus) :
+    petition.expected subject objects filed =
+      if subject ≠ .established ∨ (objects = .negated ∧ filed = .established)
+      then (.undetermined, .undetermined) else (objects, objects.and filed) := by
+  cases subject <;> cases objects <;> cases filed <;> rfl
 
 theorem petition_steps (s o f : FactStatus) :
     (petition.expected s o f).2 = .established ↔
@@ -84,6 +98,12 @@ theorem right_before_filing (f : FactStatus) :
       | some r => if competent = .established then .ofBool (outcomes.expected.contains r)
                   else .undetermined⟩
 
+/-- 有权机关作出维持或撤销决定才确认终局性，其余待核。 -/
+theorem finality_status (competent : FactStatus) (result : Option Outcome) :
+    finality.expected competent result =
+      if competent = .established ∧ result.isSome then .established else .undetermined := by
+  cases competent <;> rcases result with _ | (_ | _) <;> rfl
+
 theorem finality_iff (c : FactStatus) (r : Option Outcome) :
     finality.expected c r = .established ↔ c = .established ∧ r ≠ none := by
   cases c <;> cases r with
@@ -107,6 +127,13 @@ theorem missing_result (c : FactStatus) : finality.expected c none = .undetermin
       if covered = .established then (.established, unclear.or refused)
       else (.undetermined, .undetermined)⟩
 
+/-- 范围内须查验身份，身份不明或拒查时禁止服务，范围未确认时两项待核。 -/
+theorem passenger_status (covered unclear refused : FactStatus) :
+    passenger.expected covered unclear refused =
+      if covered ≠ .established then (.undetermined, .undetermined)
+      else (.established, FactStatus.any [unclear, refused]) := by
+  cases covered <;> cases unclear <;> cases refused <;> rfl
+
 theorem refusal_iff (s u r : FactStatus) :
     (passenger.expected s u r).2 = .established ↔
       s = .established ∧ (u = .established ∨ r = .established) := by
@@ -126,6 +153,12 @@ example : passenger.expected .established .undetermined .negated =
     fun manager key entering =>
       if manager.and key = .established then entering else .undetermined⟩
 
+/-- 管理主体和重点目标均确认后按进入事实判断安检义务。 -/
+theorem station_status (manager key entering : FactStatus) :
+    station.expected manager key entering =
+      if manager = .established ∧ key = .established then entering else .undetermined := by
+  simp [station, FactStatus.and_eq_established_iff]
+
 theorem station_iff (m k e : FactStatus) :
     station.expected m k e = .established ↔
       m = .established ∧ k = .established ∧ e = .established := by
@@ -141,6 +174,13 @@ theorem station_iff (m k e : FactStatus) :
      externalFacts := ["是否为相关营运单位，三类配备各自是否符合规定。"] },
     fun covered staff equipment facilities =>
       if covered = .established then staff.and (equipment.and facilities) else .undetermined⟩
+
+/-- 确认营运单位适用后须同时配备安保人员、设备和设施。 -/
+theorem operator_status (covered staff equipment facilities : FactStatus) :
+    operator.expected covered staff equipment facilities =
+      if covered ≠ .established then .undetermined
+      else FactStatus.all [staff, equipment, facilities] := by
+  simp [operator, ite_not, FactStatus.all, FactStatus.and_established]
 
 theorem provision_iff (s a b c : FactStatus) :
     operator.expected s a b c = .established ↔
@@ -160,6 +200,13 @@ theorem provision_iff (s a b c : FactStatus) :
     fun investigation county higher risk selection =>
       if investigation = .established then (county.or higher).and (risk.and selection)
       else .undetermined⟩
+
+/-- 调查已确认时同时核对县级以上批准、危险程度和措施选择。 -/
+theorem order_status (investigation county higher risk selection : FactStatus) :
+    order.expected investigation county higher risk selection =
+      if investigation ≠ .established then .undetermined
+      else FactStatus.all [county.or higher, risk, selection] := by
+  simp [order, ite_not, FactStatus.all, FactStatus.and_established]
 
 theorem order_iff (i c h r s : FactStatus) :
     order.expected i c h r s = .established ↔
@@ -218,6 +265,14 @@ example : duration.expected (some (0, false)) = .established ∧
      scopeNote := "仅就正在采取的第53条约束措施判断两项解除依据，不据此授权续行。"
      externalFacts := ["是否仍需继续、有关期限是否届满、公安机关是否已立案侦查。"] },
     fun needed expired filed => needed.not.or (expired.and filed.not)⟩
+
+/-- 无需继续或期满未立案任一成立即应解除，两条路径均排除才否定。 -/
+theorem release_status (needed expired filed : FactStatus) :
+    release.expected needed expired filed =
+      if needed = .negated ∨ (expired = .established ∧ filed = .negated) then .established
+      else if needed = .established ∧ (expired = .negated ∨ filed = .established)
+        then .negated else .undetermined := by
+  cases needed <;> cases expired <;> cases filed <;> rfl
 
 theorem release_iff (n e f : FactStatus) :
     release.expected n e f = .established ↔

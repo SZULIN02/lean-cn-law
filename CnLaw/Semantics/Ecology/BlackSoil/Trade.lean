@@ -22,6 +22,14 @@ open CnLaw CnLaw.Organization
 @[legal_model] def prohibited (theft excessive illegalTrade : FactStatus) : FactStatus :=
   (theft.or excessive).or illegalTrade
 
+/-- 盗挖、滥挖、非法买卖任一成立即受禁，全部排除才判否。 -/
+theorem black_soil_ban_status (t e i : FactStatus) :
+    prohibited t e i =
+      if t = .established ∨ e = .established ∨ i = .established then .established
+      else if t = .negated ∧ e = .negated ∧ i = .negated then .negated
+      else .undetermined := by
+  cases t <;> cases e <;> cases i <;> rfl
+
 @[legal_model] def ban : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := art20
      methods := [.literal]
@@ -51,6 +59,17 @@ attribute [legal_auxiliary "适用范围尚待外部核定的技术状态"] Scop
   | .special covered => covered.not
   | .outside => .negated
   | .unresolved => .undetermined
+
+/-- 直接适用或特殊范围确认有关法律未规定该行为时进入第三十二条，范围外排除，依据不明待核。 -/
+theorem black_soil_access_status (s : Scope) :
+    access s =
+      match s with
+      | .direct | .special .negated => .established
+      | .outside | .special .established => .negated
+      | .unresolved | .special .undetermined => .undetermined := by
+  cases s with
+  | special covered => cases covered <;> rfl
+  | _ => rfl
 
 @[legal_source] def art37 : LawSource.SourceText where
   provision := ⟨.registered "cn_07_021", "2022-06-24", ArticleId.ordinary 37, "1"⟩

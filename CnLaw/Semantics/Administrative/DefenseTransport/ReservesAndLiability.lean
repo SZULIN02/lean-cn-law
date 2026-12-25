@@ -304,6 +304,12 @@ theorem reserve_mobilization_cross_tier_and_lower_barred :
     | none => FactStatus.negated
   FactStatus.and hasCause lostReserveValue
 
+/-- 储备物资有法定事由时仍须丧失储备价值，无事由时不能据此改用途或报废。 -/
+theorem reserveDisposalSubstantiveMet_status (c : Option ReserveDisposalCause) (v : FactStatus) :
+    reserveDisposalSubstantiveMet c v =
+      if c.isSome then v else .negated := by
+  cases c <;> cases v <;> rfl
+
 @[legal_source] def sourceArt54p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_061", "2016-09-03", 54, "1"⟩
   quotation := "国防交通储备物资因产品技术升级、更新换代或者主要技术性能低于使用维护要求，丧失储备价值的，可以改变用途或者作报废处理。"
@@ -351,6 +357,14 @@ theorem reserve_mobilization_cross_tier_and_lower_barred :
     (techAppraised agencyReviewed financeApproved : FactStatus) : FactStatus :=
   let tierMatched := FactStatus.ofBool (agencyTier == reserveTier && financeTier == reserveTier)
   FactStatus.all [tierMatched, techAppraised, agencyReviewed, financeApproved]
+
+/-- 主管机构和财政部门均须与储备层级匹配，技术鉴定、审核及审批缺一不可。 -/
+theorem reserveDisposalApproved_status (t a f : ReserveTier) (x y z : FactStatus) :
+    reserveDisposalApproved t a f x y z =
+      if a = t ∧ f = t then x.and (y.and z) else .negated := by
+  cases t <;> cases a <;> cases f <;>
+    simp [reserveDisposalApproved, FactStatus.all, FactStatus.and_established,
+      FactStatus.established_and, FactStatus.ofBool] <;> rfl
 
 @[legal_model] def reserveDisposalProcedureBinding :
     LegalModel (ReserveTier → ReserveTier → ReserveTier → FactStatus → FactStatus → FactStatus → FactStatus) :=

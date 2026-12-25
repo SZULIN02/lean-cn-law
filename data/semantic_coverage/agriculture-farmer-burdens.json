@@ -19,6 +19,24 @@
   },
   {
     "law_id": "cn_05_015",
+    "article": "67",
+    "module": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens",
+    "theorem": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens.isFarmerOrOrgScope_status"
+  },
+  {
+    "law_id": "cn_05_015",
+    "article": "67",
+    "module": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens",
+    "theorem": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens.art67Violation_status"
+  },
+  {
+    "law_id": "cn_05_015",
+    "article": "67",
+    "module": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens",
+    "theorem": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens.art67RefusalRightLiteral_status"
+  },
+  {
+    "law_id": "cn_05_015",
     "article": "73",
     "module": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens",
     "theorem": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens.art73_majority_iff"
@@ -61,6 +79,12 @@
   },
   {
     "law_id": "cn_05_015",
+    "article": "73",
+    "module": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens",
+    "theorem": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens.art73LawfulFundAndLabor_status"
+  },
+  {
+    "law_id": "cn_05_015",
     "article": "74",
     "module": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens",
     "theorem": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens.art74_violation_iff"
@@ -88,6 +112,24 @@
     "article": "93",
     "module": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens",
     "theorem": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens.art93_criminal_referral_iff"
+  },
+  {
+    "law_id": "cn_05_015",
+    "article": "93",
+    "module": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens",
+    "theorem": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens.art93DisciplineClauseBound_status"
+  },
+  {
+    "law_id": "cn_05_015",
+    "article": "93",
+    "module": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens",
+    "theorem": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens.art93DisciplineBroad_status"
+  },
+  {
+    "law_id": "cn_05_015",
+    "article": "93",
+    "module": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens",
+    "theorem": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens.art93CriminalReferral_status"
   },
   {
     "law_id": "cn_05_015",
@@ -127,8 +169,26 @@
   },
   {
     "law_id": "cn_05_015",
+    "article": "96",
+    "module": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens",
+    "theorem": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens.art96Discipline_status"
+  },
+  {
+    "law_id": "cn_05_015",
+    "article": "96",
+    "module": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens",
+    "theorem": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens.art96Damages_status"
+  },
+  {
+    "law_id": "cn_05_015",
     "article": "98",
     "module": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens",
     "theorem": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens.art98_subject_scope_iff"
+  },
+  {
+    "law_id": "cn_05_015",
+    "article": "98",
+    "module": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens",
+    "theorem": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens.isFarmerScope_status"
   }
 ]

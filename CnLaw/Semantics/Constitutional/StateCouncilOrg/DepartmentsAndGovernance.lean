@@ -7,9 +7,9 @@ import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings
 
 /-!
-# 形式化范围：《中华人民共和国国务院组织法》（2024 年 3 月 11 日修订通过并公布施行）第 11—13、15—20 条
+# 形式化范围：《中华人民共和国国务院组织法》（2024 年 3 月 11 日修订通过并公布施行）第 11—20 条
 
-本模块承接同专题 `OrganizationAndMeetings.lean`（第 1—10 条）与既有 `Organization/Authority.lean`（第 14 条部门规章与行政措施），补齐《中华人民共和国国务院组织法》（`cn_02_007`）剩余全部 **9 条**（第 11、12、13、15、16、17、18、19、20 条）的条号登记（具体范围与外部事实边界见各条文 `scopeNote` 与 `externalFacts`）。
+本模块承接同专题 `OrganizationAndMeetings.lean`（第 1—10 条），覆盖《中华人民共和国国务院组织法》（`cn_02_007`）第 11—20 条全部 10 条的强三值语义建模与逐款规范投影核验（第 14 条与既有 `Organization/Authority.lean` 跨法部门规章主体映射相互衔接；具体范围与外部事实边界见各条文 `scopeNote` 与 `externalFacts`）。
 
 ## 阅读导航
 1. **组成部门设立撤销合并（第 11 条）**：总理提出 → 全国人大（在会期间）或全国人大常委会（闭会期间）决定 → 由全国人大或常委会公布之三步法定程序。
@@ -230,10 +230,10 @@ theorem art11_dept_change_full_iff
 
 @[legal_model] def art12DeptKindsMapping : EnumerationMapping art12DeptKinds :=
   art12DeptKinds.mapAtoms
-    [("部长", .ministry),
-     ("主任", .commission),
-     ("行长", .centralBank),
-     ("审计长", .auditOffice)]
+    [("设部长", .ministry),
+     ("（主任", .commission),
+     ("、行长", .centralBank),
+     ("、审计长）一人", .auditOffice)]
 
 /-- 第 12 条第 1 款职数配置合规核验：
 - 正职（部长/主任/行长/审计长）：严格 `heads = 1`；
@@ -355,7 +355,7 @@ theorem art12p2_dept_governance_full_iff (ih cm sg idp ah : FactStatus) :
      ("各部副部长", .viceMinister),
      ("各委员会副主任", .viceCommissionDirector),
      ("中国人民银行副行长", .deputyPbocGovernor),
-     ("副审计长", .deputyAuditorGeneral)]
+     ("副审计长由国务院任免", .deputyAuditorGeneral)]
 
 /-- 第 12 条第 3 款：任免主体须为国务院。 -/
 @[legal_model] def validArt12p3Appointment
@@ -470,6 +470,100 @@ theorem art12_vs_art13_minimum_leadership_contrast (k : ConstituentDeptKind) (h 
   rw [art12p1_staffing_valid_iff] at hv
   omega
 
+/-! ## 三之二、组成部门重大请示报告、发布命令指示与部门规章制定权（第 14 条） -/
+
+/-- 第 14 条第 2 款明列的三类部门规章制定主体及非适格对照边界。 -/
+@[legal_model, legal_non_action] inductive Art14RulemakingOrganKind where
+  | constituentDept
+  | directAdminAgency
+  | lawDesignatedAgency
+  | otherAgency
+  deriving DecidableEq, Repr
+
+attribute [legal_auxiliary "用于刻画不具有行政管理职能的直属机构或无法律明文规定的其他机构对照边界，非第 14 条第 2 款正面列举主体"] Art14RulemakingOrganKind.otherAgency
+
+@[legal_model] def art14RulemakingOrgans : LegalModel (List Art14RulemakingOrganKind) :=
+  LegalModel.literal
+    (stateCouncilOrgFamily.source .revised2024 14 "2"
+      "国务院组成部门和具有行政管理职能的直属机构以及法律规定的机构，可以根据法律和国务院的行政法规、决定、命令，在本部门的权限范围内，制定规章。")
+    "第 14 条第 2 款明列三类部门规章制定主体：国务院组成部门、具有行政管理职能的直属机构以及法律规定的机构。"
+    "与《立法法》第 91 条部门规章制定主体口径保持一致，具体规章制定程序与备案审查另依《立法法》核验。"
+    [.constituentDept, .directAdminAgency, .lawDesignatedAgency]
+
+@[legal_model] def art14RulemakingOrgansMapping : EnumerationMapping art14RulemakingOrgans :=
+  art14RulemakingOrgans.mapAtoms
+    [("国务院组成部门", .constituentDept),
+     ("具有行政管理职能的直属机构", .directAdminAgency),
+     ("法律规定的机构", .lawDesignatedAgency)]
+
+/-- 第 14 条双款三项权限与程序核验输出：
+1. 第 1 款前句：组成部门工作中的方针、政策、计划和重大行政措施须向国务院请示报告并由国务院决定；
+2. 第 1 款后句：主管部门根据法律和国务院行政法规、决定、命令在本部门权限范围内发布命令、指示；
+3. 第 2 款：三类适格机构根据法律和国务院行政法规、决定、命令在本部门权限范围内制定规章。 -/
+@[legal_model] structure Art14DepartmentPowerCheck where
+  majorPolicyReportAndDecisionValid : FactStatus
+  ordersAndDirectivesValid : FactStatus
+  departmentalRulesValid : FactStatus
+  deriving DecidableEq, Repr
+
+@[legal_model] def evalArt14DepartmentPowers
+    (isMajorPolicyMeasure reportedToStateCouncil decidedByStateCouncil
+     isCompetentDept basedOnLawAndScActs withinDeptAuthority : FactStatus)
+    (rulemakingOrgan : Option Art14RulemakingOrganKind) : Art14DepartmentPowerCheck :=
+  let majorOk :=
+    FactStatus.or (FactStatus.not isMajorPolicyMeasure)
+      (FactStatus.and reportedToStateCouncil decidedByStateCouncil)
+  let orderOk := FactStatus.all [isCompetentDept, basedOnLawAndScActs, withinDeptAuthority]
+  let organOk : FactStatus := match rulemakingOrgan with
+    | some .constituentDept | some .directAdminAgency | some .lawDesignatedAgency => .established
+    | some .otherAgency => .negated
+    | none => .undetermined
+  let ruleOk := FactStatus.all [organOk, basedOnLawAndScActs, withinDeptAuthority]
+  { majorPolicyReportAndDecisionValid := majorOk
+    ordersAndDirectivesValid := orderOk
+    departmentalRulesValid := ruleOk }
+
+@[legal_model] def art14DepartmentPowersBinding :
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → Option Art14RulemakingOrganKind → Art14DepartmentPowerCheck) :=
+  LegalModel.literal
+    (stateCouncilOrgFamily.source .revised2024 14 "1"
+      "国务院组成部门工作中的方针、政策、计划和重大行政措施，应当向国务院请示报告，由国务院决定。根据法律和国务院的行政法规、决定、命令，主管部门可以在本部门的权限范围内发布命令、指示。")
+    "综合核验第 14 条第 1 款重大行政措施请示报告及国务院决定、主管部门发布命令指示，以及第 2 款部门规章制定权要件。"
+    "非方针、政策、计划和重大行政措施不触发第 1 款请示报告硬性前置要求；部门规章与命令指示均受上位法依据与本部门权限范围双重限定。"
+    evalArt14DepartmentPowers
+    (methods := [.literal, .systematic])
+    (supporting := [art14RulemakingOrgans.asRelatedSupport "第 14 条第 2 款部门规章制定主体与权限依据。"])
+    (externalFacts := ["待审事项是否属于方针政策计划或重大行政措施、是否已请示报告并经国务院决定、上位法依据及本部门法定权限范围。"])
+
+/-- 第 14 条全输出全称定理：第 1 款请示决定链、命令指示发布权与第 2 款规章制定权之精确充要刻画。 -/
+theorem art14_department_powers_full_iff
+    (maj rep dec comp law auth : FactStatus) (org : Option Art14RulemakingOrganKind) :
+    ((evalArt14DepartmentPowers maj rep dec comp law auth org).majorPolicyReportAndDecisionValid = .established ↔
+        maj = .negated ∨ (rep = .established ∧ dec = .established)) ∧
+    ((evalArt14DepartmentPowers maj rep dec comp law auth org).majorPolicyReportAndDecisionValid = .negated ↔
+        maj = .established ∧ (rep = .negated ∨ dec = .negated)) ∧
+    ((evalArt14DepartmentPowers maj rep dec comp law auth org).ordersAndDirectivesValid = .established ↔
+        comp = .established ∧ law = .established ∧ auth = .established) ∧
+    ((evalArt14DepartmentPowers maj rep dec comp law auth org).ordersAndDirectivesValid = .negated ↔
+        comp = .negated ∨ law = .negated ∨ auth = .negated) ∧
+    ((evalArt14DepartmentPowers maj rep dec comp law auth org).departmentalRulesValid = .established ↔
+        (org = some .constituentDept ∨ org = some .directAdminAgency ∨ org = some .lawDesignatedAgency) ∧
+        law = .established ∧ auth = .established) ∧
+    ((evalArt14DepartmentPowers maj rep dec comp law auth org).departmentalRulesValid = .negated ↔
+        org = some .otherAgency ∨ law = .negated ∨ auth = .negated) := by
+  dsimp only [evalArt14DepartmentPowers]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · cases maj <;> cases rep <;> cases dec <;> decide
+  · cases maj <;> cases rep <;> cases dec <;> decide
+  · cases comp <;> cases law <;> cases auth <;> decide
+  · cases comp <;> cases law <;> cases auth <;> decide
+  · cases org with
+    | none => cases law <;> cases auth <;> decide
+    | some o => cases o <;> cases law <;> cases auth <;> decide
+  · cases org with
+    | none => cases law <;> cases auth <;> decide
+    | some o => cases o <;> cases law <;> cases auth <;> decide
+
 /-! ## 四、统一领导地方行政机关、行政决策与行政监督（第 15—17 条） -/
 
 /-- 第 15 条边界对照所用地方国家机关类别。 -/
@@ -489,7 +583,7 @@ attribute [legal_auxiliary "用于刻画地方人大、法院、检察院、监�
     [.localAdminOrgan]
 
 @[legal_model] def art15SupervisedOrgansMapping : EnumerationMapping art15SupervisedOrgans :=
-  art15SupervisedOrgans.mapSingle "全国地方各级国家行政机关"
+  art15SupervisedOrgans.mapSingleExplicit "全国地方各级国家行政机关" [.localAdminOrgan]
 
 /-- 第 15 条：核验目标机关是否受国务院统一领导（行政机关属性与全国地方地域属性采用强三值合取，任一必要条件已否即返回 `.negated`）。 -/
 @[legal_model] def underStateCouncilUnifiedLeadership
@@ -751,5 +845,331 @@ theorem art20_effective_date_boundaries :
     lookupStateCouncilOrgAtYmd ⟨2024, 3, 11⟩ = some (.unique stateCouncilOrg2024) ∧
     lookupStateCouncilOrgAtYmd ⟨2024, 2, 30⟩ = none := by
   decide
+
+/-! ## 七、逐条逐款原文词项映射与规范投影核验（第 11—20 条） -/
+
+/-- 第 11—20 条逐款规范文本核验条款锚点。 -/
+@[legal_model, legal_non_action] inductive DeptGovNormClause where
+  | art11DeptChangeProcedure
+  | art12p1Staffing
+  | art12p2HeadResponsibility
+  | art13p1EstablishAgencies
+  | art13p1AgencyHeadsAppointment
+  | art14p1ReportToStateCouncil
+  | art14p1StateCouncilDecision
+  | art14p1DepartmentOrders
+  | art14p2DepartmentRules
+  | art15UnifiedLeadership
+  | art16AdminDecision
+  | art17AdminSupervision
+  | art18MemberConduct
+  | art19Coordination
+  | art20EffectiveDate
+  deriving DecidableEq, Repr
+
+@[legal_model] def art11ClauseModel : LegalModel (List DeptGovNormClause) :=
+  art11DeptChangeActions.withExpected [.art11DeptChangeProcedure]
+    "第 11 条组成部门设立、撤销或合并经总理提出、全国人大或常委会决定并公布整款锚点。"
+
+@[legal_model] def art11ClauseMapping : EnumerationMapping art11ClauseModel :=
+  art11ClauseModel.mapSingleExplicit
+    "国务院组成部门的设立、撤销或者合并，经总理提出，由全国人民代表大会决定；在全国人民代表大会闭会期间，由全国人民代表大会常务委员会决定。国务院组成部门确定或者调整后，由全国人民代表大会或者全国人民代表大会常务委员会公布"
+    [.art11DeptChangeProcedure]
+
+@[norm_projection] def art11Projection : EnumerationProjection art11ClauseModel :=
+  art11ClauseMapping.statement .procedure "总理"
+    (decode := art11ClauseMapping.decodeExact
+      "提出国务院组成部门的设立、撤销或者合并，由全国人民代表大会决定；在全国人民代表大会闭会期间，由全国人民代表大会常务委员会决定。国务院组成部门确定或者调整后，由全国人民代表大会或者全国人民代表大会常务委员会公布"
+      "国务院组成部门的设立、撤销或者合并，经总理提出，由全国人民代表大会决定；在全国人民代表大会闭会期间，由全国人民代表大会常务委员会决定。国务院组成部门确定或者调整后，由全国人民代表大会或者全国人民代表大会常务委员会公布")
+    (proceduralTiming := some "在全国人民代表大会闭会期间")
+    (wrongActors := ["国务院办公厅"])
+    (variants := [(fun t => t.replace "或者合并" "", none),
+                  (fun t => t.replace "或者全国人民代表大会常务委员会公布" "", none)])
+
+@[legal_model] def art12p1ClauseModel : LegalModel (List DeptGovNormClause) :=
+  art12DeptKinds.withExpected [.art12p1Staffing]
+    "第 12 条第 1 款组成部门正副职及委员会委员职数配置整款锚点。"
+
+@[legal_model] def art12p1ClauseMapping : EnumerationMapping art12p1ClauseModel :=
+  art12p1ClauseModel.mapSingleExplicit
+    "国务院组成部门设部长（主任、行长、审计长）一人，副部长（副主任、副行长、副审计长）二至四人；委员会可以设委员五至十人"
+    [.art12p1Staffing]
+
+@[norm_projection] def art12p1Projection : EnumerationProjection art12p1ClauseModel :=
+  art12p1ClauseMapping.statement .other "国务院组成部门"
+    (decode := art12p1ClauseMapping.decodeWrapped "国务院组成部门" "")
+    (quantityConstraint := some "副部长二至四人；委员五至十人")
+    (wrongActors := ["国务院直属机构"])
+    (variants := [(fun t => t.replace "二至四人" "二至五人", none),
+                  (fun t => t.replace "；委员会可以设委员五至十人" "", none)])
+
+@[legal_model] def art12p2ClauseModel : LegalModel (List DeptGovNormClause) :=
+  LegalModel.literal
+    (stateCouncilOrgFamily.source .revised2024 12 "2"
+      "国务院组成部门实行部长（主任、行长、审计长）负责制。部长（主任、行长、审计长）领导本部门的工作，召集和主持部务（委务、行务、署务）会议，讨论决定本部门工作的重大问题；签署上报国务院的重要请示、报告和发布的命令、指示。副部长（副主任、副行长、副审计长）协助部长（主任、行长、审计长）工作。")
+    "第 12 条第 2 款组成部门首长负责制与副职协助职责整款锚点。"
+    "对应本模块 `evalArt12p2DeptGovernance`。"
+    [.art12p2HeadResponsibility]
+
+@[legal_model] def art12p2ClauseMapping : EnumerationMapping art12p2ClauseModel :=
+  art12p2ClauseModel.mapSingleExplicit
+    "国务院组成部门实行部长（主任、行长、审计长）负责制。部长（主任、行长、审计长）领导本部门的工作，召集和主持部务（委务、行务、署务）会议，讨论决定本部门工作的重大问题；签署上报国务院的重要请示、报告和发布的命令、指示。副部长（副主任、副行长、副审计长）协助部长（主任、行长、审计长）工作"
+    [.art12p2HeadResponsibility]
+
+@[norm_projection] def art12p2Projection : EnumerationProjection art12p2ClauseModel :=
+  art12p2ClauseMapping.statement .other "国务院组成部门"
+    (decode := art12p2ClauseMapping.decodeWrapped "国务院组成部门" "")
+    (wrongActors := ["国务院办事机构"])
+    (variants := [(fun t => t.replace "和发布的命令、指示" "", none),
+                  (fun t => t.replace "负责制" "集体负责制", none)])
+
+@[norm_projection] def art12p3AppointedDeputiesProjection :
+    EnumerationProjection art12p3AppointedDeputies :=
+  art12p3AppointedDeputiesMapping.statement .authority "国务院"
+    (decode := art12p3AppointedDeputiesMapping.decodeStrippedSplit "、" "任免" "" "" "由国务院任免")
+    (wrongActors := ["国务院办公厅"])
+    (variants := [(fun t => t.replace "、副审计长" "", none),
+                  (fun t => t.replace "、中国人民银行副行长" "", some false)])
+
+@[legal_model] def art13p1EstablishClauseModel : LegalModel (List DeptGovNormClause) :=
+  LegalModel.literal
+    (stateCouncilOrgFamily.source .revised2024 13 "1"
+      "国务院可以根据工作需要和优化协同高效精简的原则，按照规定程序设立若干直属机构主管各项专门业务，设立若干办事机构协助总理办理专门事项。")
+    "第 13 条前句国务院设立直属机构与办事机构条款锚点。"
+    "精确对应第 13 条第 1 条设立权限规范记录。"
+    [.art13p1EstablishAgencies]
+
+@[legal_model] def art13p1EstablishClauseMapping : EnumerationMapping art13p1EstablishClauseModel :=
+  art13p1EstablishClauseModel.mapSingleExplicit
+    "国务院可以根据工作需要和优化协同高效精简的原则，按照规定程序设立若干直属机构主管各项专门业务，设立若干办事机构协助总理办理专门事项"
+    [.art13p1EstablishAgencies]
+
+@[norm_projection] def art13p1EstablishProjection :
+    EnumerationProjection art13p1EstablishClauseModel :=
+  art13p1EstablishClauseMapping.statement .authority "国务院"
+    (decode := art13p1EstablishClauseMapping.decodeWrapped
+      "国务院可以根据工作需要和优化协同高效精简的原则，按照规定程序" "")
+    (prerequisites := ["根据工作需要和优化协同高效精简的原则", "按照规定程序"])
+    (wrongActors := ["国务院办公厅"])
+    (variants := [(fun t => t.replace "，设立若干办事机构协助总理办理专门事项" "", none),
+                  (fun t => t.replace "直属机构" "组成部门", none)])
+
+@[legal_model] def art13p1HeadsClauseModel : LegalModel (List DeptGovNormClause) :=
+  LegalModel.literal
+    (stateCouncilOrgFamily.source .revised2024 13 "1"
+      "每个机构设负责人二至五人，由国务院任免。")
+    "第 13 条末句直属机构与办事机构负责人职数及国务院任免权条款锚点。"
+    "精确对应第 13 条第 2 条任免权限规范记录。"
+    [.art13p1AgencyHeadsAppointment]
+
+@[legal_model] def art13p1HeadsClauseMapping : EnumerationMapping art13p1HeadsClauseModel :=
+  art13p1HeadsClauseModel.mapSingleExplicit
+    "每个机构设负责人二至五人，由国务院任免"
+    [.art13p1AgencyHeadsAppointment]
+
+@[norm_projection] def art13p1HeadsProjection :
+    EnumerationProjection art13p1HeadsClauseModel :=
+  art13p1HeadsClauseMapping.statement .authority "国务院"
+    (decode := art13p1HeadsClauseMapping.decodeExact
+      "任免每个机构的负责人"
+      "每个机构设负责人二至五人，由国务院任免")
+    (prerequisites := ["每个机构设负责人二至五人"])
+    (quantityConstraint := some "二至五人")
+    (wrongActors := ["国务院办公厅"])
+    (variants := [(fun t => t.replace "负责人" "副职", none),
+                  (fun t => t.replace "任免" "任命", none)])
+
+@[legal_model] def art14p1ReportClauseModel : LegalModel (List DeptGovNormClause) :=
+  LegalModel.literal
+    (stateCouncilOrgFamily.source .revised2024 14 "1"
+      "国务院组成部门工作中的方针、政策、计划和重大行政措施，应当向国务院请示报告，由国务院决定。")
+    "第 14 条第 1 款前句组成部门重大事项向国务院请示报告义务条款锚点。"
+    "精确对应第 14 条第 1 款第 1 条请示报告义务规范记录。"
+    [.art14p1ReportToStateCouncil]
+
+@[legal_model] def art14p1ReportClauseMapping : EnumerationMapping art14p1ReportClauseModel :=
+  art14p1ReportClauseModel.mapSingleExplicit
+    "国务院组成部门工作中的方针、政策、计划和重大行政措施，应当向国务院请示报告，由国务院决定"
+    [.art14p1ReportToStateCouncil]
+
+@[norm_projection] def art14p1ReportProjection :
+    EnumerationProjection art14p1ReportClauseModel :=
+  art14p1ReportClauseMapping.statement .duty "国务院组成部门"
+    (decode := art14p1ReportClauseMapping.decodeWrapped "国务院组成部门" "，由国务院决定")
+    (wrongActors := ["国务院直属机构"])
+    (variants := [(fun t => t.replace "和重大行政措施" "", none),
+                  (fun t => t.replace "请示报告" "备案", none)])
+
+@[legal_model] def art14p1DecisionClauseModel : LegalModel (List DeptGovNormClause) :=
+  LegalModel.literal
+    (stateCouncilOrgFamily.source .revised2024 14 "1"
+      "由国务院决定。")
+    "第 14 条第 1 款国务院决定组成部门重大事项权限条款锚点。"
+    "精确对应第 14 条第 1 款第 2 条国务院决定权规范记录。"
+    [.art14p1StateCouncilDecision]
+
+@[legal_model] def art14p1DecisionClauseMapping : EnumerationMapping art14p1DecisionClauseModel :=
+  art14p1DecisionClauseModel.mapSingleExplicit "由国务院决定" [.art14p1StateCouncilDecision]
+
+@[norm_projection] def art14p1DecisionProjection :
+    EnumerationProjection art14p1DecisionClauseModel :=
+  art14p1DecisionClauseMapping.statement .authority "国务院"
+    (decode := art14p1DecisionClauseMapping.decodeExact
+      "决定国务院组成部门工作中的方针、政策、计划和重大行政措施"
+      "由国务院决定")
+    (prerequisites := ["国务院组成部门向国务院请示报告"])
+    (wrongActors := ["国务院办公厅"])
+    (variants := [(fun t => t.replace "和重大行政措施" "", none),
+                  (fun t => t.replace "决定" "备案", none)])
+
+@[legal_model] def art14p1OrdersClauseModel : LegalModel (List DeptGovNormClause) :=
+  LegalModel.literal
+    (stateCouncilOrgFamily.source .revised2024 14 "1"
+      "根据法律和国务院的行政法规、决定、命令，主管部门可以在本部门的权限范围内发布命令、指示。")
+    "第 14 条第 1 款后句主管部门在本部门权限范围内发布命令、指示条款锚点。"
+    "精确对应第 14 条第 1 款第 3 条主管部门命令指示发布权限规范记录。"
+    [.art14p1DepartmentOrders]
+
+@[legal_model] def art14p1OrdersClauseMapping : EnumerationMapping art14p1OrdersClauseModel :=
+  art14p1OrdersClauseModel.mapSingleExplicit
+    "根据法律和国务院的行政法规、决定、命令，主管部门可以在本部门的权限范围内发布命令、指示"
+    [.art14p1DepartmentOrders]
+
+@[norm_projection] def art14p1OrdersProjection :
+    EnumerationProjection art14p1OrdersClauseModel :=
+  art14p1OrdersClauseMapping.statement .permission "主管部门"
+    (decode := art14p1OrdersClauseMapping.decodeWrapped
+      "根据法律和国务院的行政法规、决定、命令，主管部门可以" "")
+    (prerequisites := ["根据法律和国务院的行政法规、决定、命令"])
+    (territorialScope := some "本部门的权限范围内")
+    (wrongActors := ["国务院办公厅"])
+    (variants := [(fun t => t.replace "、指示" "", none),
+                  (fun t => t.replace "在本部门的权限范围内" "", none)])
+
+@[legal_model] def art14p2RulesClauseModel : LegalModel (List DeptGovNormClause) :=
+  art14RulemakingOrgans.withExpected [.art14p2DepartmentRules]
+    "第 14 条第 2 款适格部门制定规章条款锚点。"
+
+@[legal_model] def art14p2RulesClauseMapping : EnumerationMapping art14p2RulesClauseModel :=
+  art14p2RulesClauseModel.mapSingleExplicit
+    "国务院组成部门和具有行政管理职能的直属机构以及法律规定的机构，可以根据法律和国务院的行政法规、决定、命令，在本部门的权限范围内，制定规章"
+    [.art14p2DepartmentRules]
+
+@[norm_projection] def art14p2RulesProjection :
+    EnumerationProjection art14p2RulesClauseModel :=
+  art14p2RulesClauseMapping.statement .permission
+    "国务院组成部门和具有行政管理职能的直属机构以及法律规定的机构"
+    (decode := art14p2RulesClauseMapping.decodeExact
+      "在本部门的权限范围内制定规章"
+      "国务院组成部门和具有行政管理职能的直属机构以及法律规定的机构，可以根据法律和国务院的行政法规、决定、命令，在本部门的权限范围内，制定规章")
+    (prerequisites := ["根据法律和国务院的行政法规、决定、命令"])
+    (territorialScope := some "本部门的权限范围内")
+    (wrongActors := ["国务院办事机构"])
+    (variants := [(fun t => t.replace "制定规章" "制定行政法规", none),
+                  (fun t => t.replace "在本部门的权限范围内" "", none)])
+
+@[legal_model] def art15ClauseModel : LegalModel (List DeptGovNormClause) :=
+  art15SupervisedOrgans.withExpected [.art15UnifiedLeadership]
+    "第 15 条国务院统一领导全国地方各级国家行政机关工作整款锚点。"
+
+@[legal_model] def art15ClauseMapping : EnumerationMapping art15ClauseModel :=
+  art15ClauseModel.mapSingleExplicit
+    "国务院统一领导全国地方各级国家行政机关的工作"
+    [.art15UnifiedLeadership]
+
+@[norm_projection] def art15Projection : EnumerationProjection art15ClauseModel :=
+  art15ClauseMapping.statement .authority "国务院"
+    (decode := art15ClauseMapping.decodeWrapped "国务院" "")
+    (territorialScope := some "全国地方各级国家行政机关")
+    (wrongActors := ["全国人民代表大会"])
+    (variants := [(fun t => t.replace "全国地方各级" "省级", none),
+                  (fun t => t.replace "国家行政机关" "国家机关", none)])
+
+@[legal_model] def art16ClauseModel : LegalModel (List DeptGovNormClause) :=
+  art16DecisionPrinciples.withExpected [.art16AdminDecision]
+    "第 16 条国务院行政决策三原则、制度程序与执行评估整款锚点。"
+
+@[legal_model] def art16ClauseMapping : EnumerationMapping art16ClauseModel :=
+  art16ClauseModel.mapSingleExplicit
+    "国务院坚持科学决策、民主决策、依法决策，健全行政决策制度体系，规范重大行政决策程序，加强行政决策执行和评估，提高决策质量和效率"
+    [.art16AdminDecision]
+
+@[norm_projection] def art16Projection : EnumerationProjection art16ClauseModel :=
+  art16ClauseMapping.statement .duty "国务院"
+    (decode := art16ClauseMapping.decodeWrapped "国务院" "")
+    (wrongActors := ["国务院办公厅"])
+    (variants := [(fun t => t.replace "、依法决策" "", none),
+                  (fun t => t.replace "和评估" "", none)])
+
+@[legal_model] def art17ClauseModel : LegalModel (List DeptGovNormClause) :=
+  art17SupervisionMechanisms.withExpected [.art17AdminSupervision]
+    "第 17 条国务院行政监督制度、政务公开与制约监督整款锚点。"
+
+@[legal_model] def art17ClauseMapping : EnumerationMapping art17ClauseModel :=
+  art17ClauseModel.mapSingleExplicit
+    "国务院健全行政监督制度，加强行政复议、备案审查、行政执法监督、政府督查等工作，坚持政务公开，自觉接受各方面监督，强化对行政权力运行的制约和监督"
+    [.art17AdminSupervision]
+
+@[norm_projection] def art17Projection : EnumerationProjection art17ClauseModel :=
+  art17ClauseMapping.statement .duty "国务院"
+    (decode := art17ClauseMapping.decodeWrapped "国务院" "")
+    (wrongActors := ["国务院办公厅"])
+    (variants := [(fun t => t.replace "、政府督查" "", none),
+                  (fun t => t.replace "坚持政务公开，" "", none)])
+
+@[legal_model] def art18ClauseModel : LegalModel (List DeptGovNormClause) :=
+  LegalModel.literal
+    (stateCouncilOrgFamily.source .revised2024 18 "1"
+      "国务院组成人员应当坚决维护党中央权威和集中统一领导，模范遵守宪法和法律，认真履行职责，带头反对形式主义、官僚主义，为民务实，严守纪律，勤勉廉洁。")
+    "第 18 条国务院组成人员七项履职与廉洁纪律要求整款锚点。"
+    "对应本模块 `evalArt18MemberConduct`。"
+    [.art18MemberConduct]
+
+@[legal_model] def art18ClauseMapping : EnumerationMapping art18ClauseModel :=
+  art18ClauseModel.mapSingleExplicit
+    "国务院组成人员应当坚决维护党中央权威和集中统一领导，模范遵守宪法和法律，认真履行职责，带头反对形式主义、官僚主义，为民务实，严守纪律，勤勉廉洁"
+    [.art18MemberConduct]
+
+@[norm_projection] def art18Projection : EnumerationProjection art18ClauseModel :=
+  art18ClauseMapping.statement .duty "国务院组成人员"
+    (decode := art18ClauseMapping.decodeWrapped "国务院组成人员应当" "")
+    (wrongActors := ["国务院办公厅"])
+    (variants := [(fun t => t.replace "、官僚主义" "", none),
+                  (fun t => t.replace "，勤勉廉洁" "", none)])
+
+@[legal_model] def art19ClauseModel : LegalModel (List DeptGovNormClause) :=
+  art19CoordinatedOrgans.withExpected [.art19Coordination]
+    "第 19 条三类国务院机构协同配合落实部署整款锚点。"
+
+@[legal_model] def art19ClauseMapping : EnumerationMapping art19ClauseModel :=
+  art19ClauseModel.mapSingleExplicit
+    "国务院组成部门、直属机构、办事机构应当各司其职、各负其责、加强协调、密切配合，确保党中央、国务院各项工作部署贯彻落实"
+    [.art19Coordination]
+
+@[norm_projection] def art19Projection : EnumerationProjection art19ClauseModel :=
+  art19ClauseMapping.statement .duty "国务院组成部门、直属机构、办事机构"
+    (decode := art19ClauseMapping.decodeWrapped "国务院组成部门、直属机构、办事机构应当" "")
+    (wrongActors := ["地方各级人民政府"])
+    (variants := [(fun t => t.replace "、密切配合" "", none),
+                  (fun t => t.replace "党中央、" "", none)])
+
+@[legal_model] def art20ClauseModel : LegalModel (List DeptGovNormClause) :=
+  LegalModel.literal
+    (stateCouncilOrgFamily.source .revised2024 20 "1"
+      "本法自公布之日起施行。")
+    "第 20 条自公布之日起施行时间效力整款锚点。"
+    "对应本模块 `lookupStateCouncilOrgAtYmd`。"
+    [.art20EffectiveDate]
+
+@[legal_model] def art20ClauseMapping : EnumerationMapping art20ClauseModel :=
+  art20ClauseModel.mapSingleExplicit "本法自公布之日起施行" [.art20EffectiveDate]
+
+@[norm_projection] def art20Projection : EnumerationProjection art20ClauseModel :=
+  art20ClauseMapping.statement .effect "本法"
+    (decode := art20ClauseMapping.decodeWrapped "本法" "")
+    (proceduralTiming := some "自公布之日起")
+    (wrongActors := ["国务院"])
+    (variants := [(fun t => t.replace "公布之日" "通过之日", none),
+                  (fun t => t.replace "施行" "废止", none)])
 
 end CnLaw.Semantics.Constitutional.StateCouncilOrg

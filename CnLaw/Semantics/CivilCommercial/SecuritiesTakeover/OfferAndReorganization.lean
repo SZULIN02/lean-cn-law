@@ -183,4 +183,90 @@ example :
         r.supporting.map (fun s => (s.source.provision.article, s.source.provision.paragraph)))) =
     [(67, "1", []), (70, "1", []), (72, "1", []), (74, "1", []), (74, "2", []), (76, "1", []), (77, "2", [])] := by rfl
 
+/-- 已核定完成后实际履行的计入日数。未核履行时间不推定迟延。 -/
+@[legal_model] def withinFifteen : Option Nat → FactStatus
+  | none => .undetermined
+  | some n => .ofBool (decide (n ≤ 15))
+
+theorem takeover_fifteen_result (n : Option Nat) :
+    withinFifteen n = match n with
+      | none => .undetermined
+      | some k => if k < 16 then .established else .negated := by
+  cases n with
+  | none => rfl
+  | some k =>
+    by_cases h : k ≤ 15 <;> simp [withinFifteen, FactStatus.ofBool, h, Nat.lt_succ_iff]
+
+/-- 第一项是义务触发，第二项是三项均按期完成。尚未触发时不评价履行。 -/
+@[legal_model] def completionReport :
+    LegalModel (FactStatus → FactStatus → Option Nat → Option Nat → Option Nat → FactStatus × FactStatus) :=
+  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 76 "2"
+       "收购行为完成后，收购人应当在十五日内将收购情况报告国务院证券监督管理机构和证券交易所，并予公告。"
+     methods := [.literal]
+     conclusion := "完成即触发。向监管机构、交易所分别报告并公告均受十五日上限约束，含本数。"
+     scopeNote := "只核实际履行的时限，不推断尚未查到记录的行为是否遗漏。"
+     assumptions := ["日数从收购完成起依法核定，零表示完成后当日。尚未完成却填入履行日数视为矛盾。"]
+     externalFacts := ["收购人、完成状态、向监管机构和交易所报告及公告各自的计入日数，含起算及顺延认定。"] },
+   fun scope done regulator exchange notice =>
+     if scope ≠ .established then (.undetermined, .undetermined)
+     else if done = .established then
+       (.established, FactStatus.all [withinFifteen regulator, withinFifteen exchange, withinFifteen notice])
+     else if regulator = none ∧ exchange = none ∧ notice = none then (done, .undetermined)
+     else (.undetermined, .undetermined)⟩
+
+theorem takeover_report_unready (s d : FactStatus) (r x a : Option Nat)
+    (h : s ≠ .established ∨ d ≠ .established) :
+    completionReport.expected s d r x a =
+      if s = .established ∧ d = .negated ∧ r = none ∧ x = none ∧ a = none
+      then (.negated, .undetermined) else (.undetermined, .undetermined) := by
+  cases s <;> cases d <;> simp_all [completionReport]
+
+theorem takeover_report_deadline (r x a : Nat) :
+    completionReport.expected .established .established (some r) (some x) (some a) =
+      (.established, if max r (max x a) < 16 then .established else .negated) := by
+  by_cases hr : r ≤ 15 <;> by_cases hx : x ≤ 15 <;> by_cases ha : a ≤ 15 <;>
+    simp [completionReport, withinFifteen, hr, hx, ha, FactStatus.ofBool, FactStatus.all] <;>
+    split <;> first | rfl | omega
+
+theorem takeover_report_incomplete (r x a : Option Nat) (h : r = none ∨ x = none ∨ a = none) :
+    completionReport.expected .established .established r x a =
+      (.established, if (∃ n, r = some n ∧ 15 < n) ∨ (∃ n, x = some n ∧ 15 < n) ∨
+          (∃ n, a = some n ∧ 15 < n) then .negated else .undetermined) := by
+  classical
+  cases r <;> cases x <;> cases a <;> simp_all [completionReport, withinFifteen, FactStatus.all,
+    FactStatus.ofBool] <;> (repeat' split) <;> first | rfl | simp_all only [decide_eq_true_eq, decide_eq_false_iff_not] <;> omega
+
+/-- 分别核对触发与履行。已完成时，任何一项逾期都足以否定全部按期。 -/
+theorem takeover_report_components (s d : FactStatus) (r x a : Option Nat) :
+    (completionReport.expected s d r x a).1 =
+      (if s ≠ .established then .undetermined
+       else if d = .established then .established
+       else if r = none ∧ x = none ∧ a = none then d else .undetermined) ∧
+    (completionReport.expected s d r x a).2 =
+      (if s ≠ .established ∨ d ≠ .established then .undetermined
+       else if withinFifteen r = .negated ∨ withinFifteen x = .negated ∨
+          withinFifteen a = .negated then .negated
+       else if withinFifteen r = .established ∧ withinFifteen x = .established ∧
+          withinFifteen a = .established then .established else .undetermined) := by
+  by_cases h : s ≠ .established ∨ d ≠ .established
+  · rw [takeover_report_unready s d r x a h]
+    cases s <;> cases d <;> simp_all <;> split <;> decide
+  · simp at h
+    obtain ⟨rfl, rfl⟩ := h
+    simp [completionReport]
+    generalize withinFifteen r = u, withinFifteen x = v, withinFifteen a = w
+    cases u <;> cases v <;> cases w <;> decide
+
+example : ∀ d ∈ [14, 15, 16],
+    (completionReport.expected .established .established (some 0) (some 15) (some d)).2 =
+      if d = 16 then .negated else .established := by decide
+
+
+example : completionReport.expected .established .established none (some 16) (some 15) =
+    (.established, .negated) := rfl
+
+example : [completionReport.reading].map
+    (fun r => (r.source.provision.article, r.source.provision.paragraph)) =
+    [(76, "2")] := rfl
+
 end CnLaw.Semantics.SecuritiesTakeover

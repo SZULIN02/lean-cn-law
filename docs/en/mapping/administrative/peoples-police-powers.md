@@ -15,6 +15,12 @@ Module `CnLaw.Semantics.Administrative.PeoplePolice.Powers`, namespace `CnLaw.Se
 | 48 para. 3 | A disciplinary breach and necessity for the particular measure permit discretionary suspension or confinement. | `measure_iff` |
 | [Regulations on Supervision of Public Security Organs](https://xzfg.moj.gov.cn/law/download?LawID=483&t=1776290361112&type=pdf#page=4), Article 12, effective 2011-10-01 | Check the supervisory unit’s assessment and decision and the same-level chief supervisor’s approval before execution. Suspension lasts 10 to 60 days and confinement 1 to 7 days. Both endpoints count. Missing days leave the result open. | `inspection_iff`, `duration_iff`, `duration_edges` |
 
+| Article | Three-valued result | Theorem |
+| --- | --- | --- |
+| Art. 9 | Check each ground, including scene suspicion with unknown identity | `basis_status` |
+| Art. 32 | Check objection, continued execution and obedience after rejection separately | `objection_status` |
+| Art. 48 | Execution requires breach, necessity, decision and approval for confirmed police with consistent records | `inspection_status` |
+
 ### Scope
 
 Articles 11 and 17 of the [rules on continued questioning](https://gat.xinjiang.gov.cn/gat/flfg/201803/2107eaa25205444699e1ecfa5fcfa29f/files/%E5%85%AC%E5%AE%89%E6%9C%BA%E5%85%B3%E9%80%82%E7%94%A8%E7%BB%A7%E7%BB%AD%E7%9B%98%E9%97%AE%E8%A7%84%E5%AE%9A.pdf) provide an ordinary 12-hour limit and staged extensions. A direct extension from 12 to 48 hours is prohibited. The clock checks only the statutory ceiling. It does not assess those stages, records or overall legality. Special circumstances, necessity, approving level, causation and legal duties require external findings. Fees, damages and responsibility for consequences under Article 32 are outside scope. Article 33 is read as requiring a report upon refusal. The joint assessment covers superior decisions and orders only. Supervisory time limits apply here only to public security organs. These distinctions do not establish a legislative defect.

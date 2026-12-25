@@ -78,6 +78,13 @@ example : formalDecision.expected ⟨2024,8,31⟩ ⟨2025,2,28⟩ .established .
      | .negated => (reasons, if issued = .established then .undetermined else reasons)
      | .undetermined => (.undetermined, .undetermined)⟩
 
+/-- 批准后核发证，拒绝后核说明理由，拒绝却发证时保留理由结果并将综合判断留待核实。 -/
+theorem follow_up_status (a i r : FactStatus) :
+    followUp.expected a i r =
+      let duty := if a = .established then i else if a = .negated then r else .undetermined
+      (duty, if a = .negated ∧ i = .established then .undetermined else duty) := by
+  cases a <;> cases i <;> rfl
+
 theorem follow_up_iff (a i r : FactStatus) :
     (followUp.expected a i r).1 = .established ↔
       (a = .established ∧ i = .established) ∨
@@ -117,6 +124,22 @@ theorem compulsory_pending (s : FactStatus) :
      | none | some [] => .undetermined
      | some (y :: ys) => .ofBool (atLeastThird.meets
          ((y :: ys).countP fun n => decide (5 ≤ n)) (ys.length + 1))⟩
+
+/-- 非空名册按五年以上经验人数是否达到三分之一判断，名册缺失或空白时待核。 -/
+theorem experience_status (roster : Option (List Nat)) :
+    experience.expected roster =
+      match roster with
+      | none => .undetermined
+      | some ys =>
+        if ys.isEmpty then .undetermined
+        else if ys.length ≤ 3 * (ys.filter fun n => decide (5 ≤ n)).length then .established else .negated := by
+  rcases roster with _ | (_ | ⟨y, ys⟩)
+  · rfl
+  · rfl
+  · simp only [experience, atLeastThird, RatioThreshold.meets, Nat.one_mul,
+      List.countP_eq_length_filter, List.length_cons, List.isEmpty_cons, FactStatus.ofBool]
+    simp
+    split <;> simp_all
 
 @[legal_model] def composition : LegalModel (Option (List Nat) → FactStatus) :=
   ⟨{ source := ⟨⟨.registered "cn_04_040", "2018-12-29", 21, "2"⟩,
@@ -258,6 +281,13 @@ theorem property_iff (s : FactStatus) (f : Asset → FactStatus) :
      scopeNote := "只核本款适用条件，不认定侵占或终止后的财产归属。"
      externalFacts := ["是否民办学校、是否存续、是否该校资产。"] },
    fun school active own => scopedResult school (active.and own)⟩
+
+/-- 民办学校身份确认后，学校存续且资产属于该校才适用管理使用规则。 -/
+theorem management_status (s a o : FactStatus) :
+    management.expected s a o =
+      if s ≠ .established then .undetermined else if a = .negated ∨ o = .negated then .negated
+      else if a = .established ∧ o = .established then .established else .undetermined := by
+  cases s <;> cases a <;> cases o <;> rfl
 
 theorem all_assets (s a o : FactStatus) :
     management.expected s a o = .established ↔

@@ -968,6 +968,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Print canonical-directory fragmentation summary per law_id",
     )
     parser.add_argument("--top", type=int, default=20, help="Max fragmented laws to show (default: 20)")
+    parser.add_argument("--with-followups", action="store_true", help="With --lookup, also fetch pending durable follow-ups from agent-queue")
+    parser.add_argument("--followups-file", type=Path, default=None, help="With --lookup, read durable follow-ups from a local JSON file")
     parser.add_argument("--strict", action="store_true", help="Also exit non-zero on non-blocking tautology warnings")
     parser.add_argument("--json", action="store_true", help="Emit machine-readable JSON output")
     args = parser.parse_args(argv)
@@ -983,6 +985,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         article = args.lookup[1] if len(args.lookup) == 2 else None
         index = build_article_index(ROOT)
         result = lookup_article(index, law_id, article)
+        pending_fups: list[dict] = []
+        if args.followups_file is not None or args.with_followups:
+            import rsi_self_evolution as rse  # noqa: PLC0415
+
+            items = (
+                rse.load_followups_file(args.followups_file)
+                if args.followups_file is not None
+                else rse.fetch_cached_followups()
+            )
+            pending_fups = rse.lookup_open_law_followups(items, result["law_id"], result.get("article"))
+            if pending_fups:
+                result["pending_followups"] = pending_fups
         if args.json:
             print(json.dumps(result, ensure_ascii=False, indent=2))
         else:
@@ -997,6 +1011,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                     f"  Canonical directory: {frag['canonical_directory']} "
                     f"({frag['directory_count']} dir(s), {frag['module_count']} module(s), {frag['article_count']} article(s))"
                 )
+            if pending_fups:
+                print(f"  Pending durable follow-ups ({len(pending_fups)}):")
+                for fup in pending_fups[:8]:
+                    print(f"    - [{fup['id']}] {fup['target']}: {fup['goal']} (acceptance: {fup['acceptance']})")
         return 0
 
     if args.fragmentation_report:

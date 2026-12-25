@@ -243,7 +243,7 @@ theorem art3_principles_full_iff (a b c d e f : FactStatus) :
 
 @[legal_model] def art4PowerOrgansMapping : EnumerationMapping art4PowerOrgans :=
   art4PowerOrgans.mapAtoms
-    [("全国人民代表大会", .npc),
+    [("对全国人民代表大会负责并报告工作", .npc),
      ("全国人民代表大会常务委员会", .npcsc)]
 
 @[legal_model, legal_organization_use] def art4PowerOrgansRefs :
@@ -329,14 +329,14 @@ theorem art4_supervision_always_established_vs_reporting_switch
 
 @[legal_model] def stateCouncilMembers2024Mapping : EnumerationMapping stateCouncilMembers2024 :=
   stateCouncilMembers2024.mapAtoms
-    [("总理", .premier),
+    [("国务院由总理", .premier),
      ("副总理", .vicePremier),
      ("国务委员", .stateCouncillor),
      ("各部部长", .minister),
      ("各委员会主任", .commissionDirector),
      ("中国人民银行行长", .pbocGovernor),
      ("审计长", .auditorGeneral),
-     ("秘书长", .secretaryGeneral)]
+     ("秘书长组成", .secretaryGeneral)]
 
 /-- 将本法第 5 条组成职务与既有宪法第 86 条 `Constitution.Personnel.Office` 精确对齐；
 `pbocGovernor` 在宪法第 86 条七类列举中无对应明列项（返回 `none`）。 -/
@@ -434,7 +434,7 @@ theorem art5p2_leads_state_council_iff (role : Option MemberRole) :
 
 @[legal_model] def art5p3AssistChannelsMapping : EnumerationMapping art5p3AssistChannels :=
   art5p3AssistChannels.mapAtoms
-    [("按照分工负责分管领域工作", .assignedPortfolio),
+    [("副总理、国务委员协助总理工作，按照分工负责分管领域工作", .assignedPortfolio),
      ("受总理委托，负责其他方面的工作或者专项任务", .premierEntrustedTask),
      ("根据统一安排，代表国务院进行外事活动", .unifiedForeignAffairs)]
 
@@ -519,8 +519,8 @@ theorem art6_power_basis_iff (constBasis lawBasis : FactStatus) :
 @[legal_model] def art7StatutoryDecisionMeetingsMapping :
     EnumerationMapping art7StatutoryDecisionMeetings :=
   art7StatutoryDecisionMeetings.mapAtoms
-    [("国务院全体会议", .plenaryMeeting),
-     ("国务院常务会议", .executiveMeeting)]
+    [("实行国务院全体会议", .plenaryMeeting),
+     ("和国务院常务会议制度", .executiveMeeting)]
 
 /-- 第 8 条第 4 款规定的两类按需召开会议（总理办公会议与国务院专题会议）。 -/
 @[legal_model] def art8p4AuxiliaryMeetings : LegalModel (List CouncilMeetingKind) :=
@@ -546,7 +546,7 @@ theorem art6_power_basis_iff (constBasis lawBasis : FactStatus) :
 @[legal_model] def art7ExecutiveMeetingMembersMapping :
     EnumerationMapping art7ExecutiveMeetingMembers :=
   art7ExecutiveMeetingMembers.mapAtoms
-    [("总理", .premier),
+    [("由总理", .premier),
      ("副总理", .vicePremier),
      ("国务委员", .stateCouncillor),
      ("秘书长", .secretaryGeneral)]
@@ -752,7 +752,7 @@ theorem art8_task_and_publication_iff
   art9SignableActs.mapAtoms
     [("国务院发布的行政法规、决定、命令", .adminRegDecisionOrOrder),
      ("向全国人民代表大会或者全国人民代表大会常务委员会提出的议案", .billToNpcOrNpcsc),
-     ("任免人员", .personnelAppointmentOrRemoval)]
+     ("任免人员，由总理签署", .personnelAppointmentOrRemoval)]
 
 /-- 第 9 条：核验给定文书的签署人是否符合“由总理签署”的法定要求。 -/
 @[legal_model] def isValidArt9Signing
@@ -865,5 +865,264 @@ theorem art10_deputy_assistance_iff
     | succ k =>
       have hk : 1 ≤ k + 1 := Nat.succ_le_succ (Nat.zero_le k)
       cases asg <;> simp [evalArt10Secretariat, FactStatus.ofBool, FactStatus.and, hk]
+
+/-! ## 六、逐条逐款原文词项映射与规范投影核验（第 1—7、9—10 条；第 8 条由 MeetingDuties 核验） -/
+
+/-- 第 1—7、9—10 条逐款规范文本核验条款锚点。
+注：第 1 条上游抽取记录省略“根据宪法，制定本法”并使用非原文主体“国家”，因此本模块补齐第 1 条全文词项映射但不伪造投影，如实保留 `partial` 供复核。 -/
+@[legal_model, legal_non_action] inductive OrgMeetingsNormClause where
+  | art1EnactmentClause
+  | art2ConstitutionalStatus
+  | art3p1GuidingPrinciples
+  | art3p2PeopleCentered
+  | art4p1Accountability
+  | art4p2Supervision
+  | art5p2PremierResponsibility
+  | art6PowerBasis
+  | art7MeetingSystem
+  | art10p1SecretaryGeneral
+  | art10p2DeputySecretaryGenerals
+  | art10p3GeneralOffice
+  deriving DecidableEq, Repr
+
+@[legal_model] def art1EnactmentClauseModel : LegalModel (List OrgMeetingsNormClause) :=
+  art1Purposes.withExpected [.art1EnactmentClause]
+    "补齐第 1 条“制定本法”词项映射；上游规范抽取记录省略“根据宪法，制定本法”并改写主体为“国家”，故不建投影，如实保持 partial。"
+
+@[legal_model] def art1EnactmentClauseMapping : EnumerationMapping art1EnactmentClauseModel :=
+  art1EnactmentClauseModel.mapSingleExplicit "制定本法" [.art1EnactmentClause]
+
+@[legal_model] def art2StatusClauseModel : LegalModel (List OrgMeetingsNormClause) :=
+  art2Positions.withExpected [.art2ConstitutionalStatus]
+    "第 2 条国务院三重宪法定位整句条款锚点。"
+
+@[legal_model] def art2StatusClauseMapping : EnumerationMapping art2StatusClauseModel :=
+  art2StatusClauseModel.mapSingleExplicit
+    "中华人民共和国国务院，即中央人民政府，是最高国家权力机关的执行机关，是最高国家行政机关"
+    [.art2ConstitutionalStatus]
+
+@[norm_projection] def art2StatusProjection : EnumerationProjection art2StatusClauseModel :=
+  art2StatusClauseMapping.statement .composition "中华人民共和国国务院"
+    (decode := art2StatusClauseMapping.decodeWrapped "中华人民共和国国务院，" "")
+    (wrongActors := ["国务院办公厅"])
+    (variants := [(fun t => t.replace "是最高国家行政机关" "", none),
+                  (fun t => t.replace "中央人民政府" "地方人民政府", none)])
+
+@[legal_model] def art3p1ClauseModel : LegalModel (List OrgMeetingsNormClause) :=
+  LegalModel.literal
+    (stateCouncilOrgFamily.source .revised2024 3 "1"
+      "国务院坚持中国共产党的领导，坚持以马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观、习近平新时代中国特色社会主义思想为指导，坚决维护党中央权威和集中统一领导，坚决贯彻落实党中央决策部署，贯彻新发展理念，坚持依法行政，依照宪法和法律规定，全面正确履行政府职能。")
+    "第 3 条第 1 款坚持党的领导、指导思想与依法全面履职整款锚点。"
+    "对应本模块 `evalArt3Principles` 第 1 款核验分量。"
+    [.art3p1GuidingPrinciples]
+
+@[legal_model] def art3p1ClauseMapping : EnumerationMapping art3p1ClauseModel :=
+  art3p1ClauseModel.mapSingleExplicit
+    "国务院坚持中国共产党的领导，坚持以马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观、习近平新时代中国特色社会主义思想为指导，坚决维护党中央权威和集中统一领导，坚决贯彻落实党中央决策部署，贯彻新发展理念，坚持依法行政，依照宪法和法律规定，全面正确履行政府职能"
+    [.art3p1GuidingPrinciples]
+
+@[norm_projection] def art3p1Projection : EnumerationProjection art3p1ClauseModel :=
+  art3p1ClauseMapping.statement .purpose "国务院"
+    (decode := art3p1ClauseMapping.decodeWrapped "国务院" "")
+    (wrongActors := ["全国人民代表大会"])
+    (variants := [(fun t => t.replace "坚持依法行政，" "", none),
+                  (fun t => t.replace "全面正确履行政府职能" "履行政府职能", none)])
+
+@[legal_model] def art3p2ClauseModel : LegalModel (List OrgMeetingsNormClause) :=
+  art3GovGoals.withExpected [.art3p2PeopleCentered]
+    "第 3 条第 2 款以人民为中心、全过程人民民主与建设四型政府整款锚点。"
+
+@[legal_model] def art3p2ClauseMapping : EnumerationMapping art3p2ClauseModel :=
+  art3p2ClauseModel.mapSingleExplicit
+    "国务院坚持以人民为中心、全心全意为人民服务，坚持和发展全过程人民民主，始终同人民保持密切联系，倾听人民的意见和建议，建设人民满意的法治政府、创新政府、廉洁政府和服务型政府"
+    [.art3p2PeopleCentered]
+
+@[norm_projection] def art3p2Projection : EnumerationProjection art3p2ClauseModel :=
+  art3p2ClauseMapping.statement .purpose "国务院"
+    (decode := art3p2ClauseMapping.decodeWrapped "国务院" "")
+    (wrongActors := ["国务院办公厅"])
+    (variants := [(fun t => t.replace "廉洁政府和" "", none),
+                  (fun t => t.replace "全过程人民民主" "人民民主", none)])
+
+@[legal_model] def art4p1ClauseModel : LegalModel (List OrgMeetingsNormClause) :=
+  art4SessionStates.withExpected [.art4p1Accountability]
+    "第 4 条第 1 款国务院向全国人大及闭会期间向常委会负责并报告工作整款锚点。"
+
+@[legal_model] def art4p1ClauseMapping : EnumerationMapping art4p1ClauseModel :=
+  art4p1ClauseModel.mapSingleExplicit
+    "国务院对全国人民代表大会负责并报告工作；在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作"
+    [.art4p1Accountability]
+
+@[norm_projection] def art4p1Projection : EnumerationProjection art4p1ClauseModel :=
+  art4p1ClauseMapping.statement .duty "国务院"
+    (decode := art4p1ClauseMapping.decodeWrapped "国务院" "")
+    (proceduralTiming := some "在全国人民代表大会闭会期间")
+    (wrongActors := ["国务院总理"])
+    (variants := [(fun t => t.replace "并报告工作" "", none),
+                  (fun t => t.replace "常务委员会" "委员会", none)])
+
+@[legal_model] def art4p2ClauseModel : LegalModel (List OrgMeetingsNormClause) :=
+  LegalModel.literal
+    (stateCouncilOrgFamily.source .revised2024 4 "2"
+      "国务院应当自觉接受全国人民代表大会及其常务委员会的监督。")
+    "第 4 条第 2 款国务院自觉接受全国人大及其常委会监督整款锚点。"
+    "对应本模块 `mustAcceptSupervisionFrom`。"
+    [.art4p2Supervision]
+
+@[legal_model] def art4p2ClauseMapping : EnumerationMapping art4p2ClauseModel :=
+  art4p2ClauseModel.mapSingleExplicit
+    "国务院应当自觉接受全国人民代表大会及其常务委员会的监督"
+    [.art4p2Supervision]
+
+@[norm_projection] def art4p2Projection : EnumerationProjection art4p2ClauseModel :=
+  art4p2ClauseMapping.statement .duty "国务院"
+    (decode := art4p2ClauseMapping.decodeWrapped "国务院应当" "")
+    (wrongActors := ["国务院办公厅"])
+    (variants := [(fun t => t.replace "及其常务委员会" "", none),
+                  (fun t => t.replace "自觉接受" "接受", none)])
+
+@[norm_projection] def art5p1CompositionProjection :
+    EnumerationProjection stateCouncilMembers2024 :=
+  stateCouncilMembers2024Mapping.statement .composition "国务院"
+    (decode := stateCouncilMembers2024Mapping.decodeSplit "、" "国务院" "")
+    (wrongActors := ["国务院办公厅"])
+    (variants := [(fun t => t.replace "、中国人民银行行长" "", some false),
+                  (fun t => t.replace "、秘书长" "", none)])
+
+@[legal_model] def art5p2ClauseModel : LegalModel (List OrgMeetingsNormClause) :=
+  LegalModel.literal
+    (stateCouncilOrgFamily.source .revised2024 5 "2"
+      "国务院实行总理负责制。总理领导国务院的工作。")
+    "第 5 条第 2 款总理负责制整款锚点。"
+    "对应本模块 `leadsStateCouncilWork`。"
+    [.art5p2PremierResponsibility]
+
+@[legal_model] def art5p2ClauseMapping : EnumerationMapping art5p2ClauseModel :=
+  art5p2ClauseModel.mapSingleExplicit
+    "国务院实行总理负责制。总理领导国务院的工作"
+    [.art5p2PremierResponsibility]
+
+@[norm_projection] def art5p2Projection : EnumerationProjection art5p2ClauseModel :=
+  art5p2ClauseMapping.statement .other "国务院"
+    (decode := art5p2ClauseMapping.decodeWrapped "国务院" "")
+    (wrongActors := ["国务院办公厅"])
+    (variants := [(fun t => t.replace "。总理领导国务院的工作" "", none),
+                  (fun t => t.replace "总理负责制" "集体负责制", none)])
+
+@[norm_projection] def art5p3AssistChannelsProjection :
+    EnumerationProjection art5p3AssistChannels :=
+  art5p3AssistChannelsMapping.statement .duty "副总理、国务委员"
+    (decode := art5p3AssistChannelsMapping.decodeSplit "；" "副总理、国务委员" "")
+    (wrongActors := ["秘书长"])
+    (variants := [(fun t => t.replace "；根据统一安排，代表国务院进行外事活动" "", some false),
+                  (fun t => t.replace "受总理委托，" "", none)])
+
+@[legal_model] def art6ClauseModel : LegalModel (List OrgMeetingsNormClause) :=
+  LegalModel.literal
+    (stateCouncilOrgFamily.source .revised2024 6 "1"
+      "国务院行使宪法和有关法律规定的职权。")
+    "第 6 条国务院行使宪法和有关法律规定职权整款锚点。"
+    "对应本模块 `hasStateCouncilPowerBasis`。"
+    [.art6PowerBasis]
+
+@[legal_model] def art6ClauseMapping : EnumerationMapping art6ClauseModel :=
+  art6ClauseModel.mapSingleExplicit
+    "国务院行使宪法和有关法律规定的职权"
+    [.art6PowerBasis]
+
+@[norm_projection] def art6Projection : EnumerationProjection art6ClauseModel :=
+  art6ClauseMapping.statement .authority "国务院"
+    (decode := art6ClauseMapping.decodeWrapped "国务院" "")
+    (wrongActors := ["国务院办公厅"])
+    (variants := [(fun t => t.replace "和有关法律" "", none),
+                  (fun t => t.replace "宪法和" "", none)])
+
+@[legal_model] def art7ClauseModel : LegalModel (List OrgMeetingsNormClause) :=
+  art7StatutoryDecisionMeetings.withExpected [.art7MeetingSystem]
+    "第 7 条国务院全体会议和常务会议制度及重大问题必经讨论决定整款锚点。"
+
+@[legal_model] def art7ClauseMapping : EnumerationMapping art7ClauseModel :=
+  art7ClauseModel.mapSingleExplicit
+    "国务院实行国务院全体会议和国务院常务会议制度。国务院全体会议由国务院全体成员组成。国务院常务会议由总理、副总理、国务委员、秘书长组成。总理召集和主持国务院全体会议和国务院常务会议。国务院工作中的重大问题，必须经国务院常务会议或者国务院全体会议讨论决定"
+    [.art7MeetingSystem]
+
+@[norm_projection] def art7Projection : EnumerationProjection art7ClauseModel :=
+  art7ClauseMapping.statement .procedure "国务院"
+    (decode := art7ClauseMapping.decodeWrapped "国务院" "")
+    (prerequisites := ["讨论决定国务院工作中的重大问题"])
+    (wrongActors := ["国务院办公厅"])
+    (variants := [(fun t => t.replace "或者国务院全体会议" "", none),
+                  (fun t => t.replace "、秘书长" "", none)])
+
+@[norm_projection] def art9SignableActsProjection :
+    EnumerationProjection art9SignableActs :=
+  art9SignableActsMapping.statement .procedure "总理"
+    (decode := fun text => do
+      let rest ← text.dropPrefix? "签署"
+      art9SignableActsMapping.decodeWrappedParts "，"
+        [("", ""), ("", ""), ("", "，由总理签署")] rest.toString)
+    (wrongActors := ["国务院秘书长"])
+    (variants := [(fun t => t.replace "，任免人员" "", none),
+                  (fun t => t.replace "或者全国人民代表大会常务委员会" "", none)])
+
+@[legal_model] def art10p1ClauseModel : LegalModel (List OrgMeetingsNormClause) :=
+  LegalModel.literal
+    (stateCouncilOrgFamily.source .revised2024 10 "1"
+      "国务院秘书长在总理领导下，负责处理国务院的日常工作。")
+    "第 10 条第 1 款秘书长日常工作职责整款锚点。"
+    "对应本模块 `evalArt10Secretariat` 第 1 款分量。"
+    [.art10p1SecretaryGeneral]
+
+@[legal_model] def art10p1ClauseMapping : EnumerationMapping art10p1ClauseModel :=
+  art10p1ClauseModel.mapSingleExplicit
+    "国务院秘书长在总理领导下，负责处理国务院的日常工作"
+    [.art10p1SecretaryGeneral]
+
+@[norm_projection] def art10p1Projection : EnumerationProjection art10p1ClauseModel :=
+  art10p1ClauseMapping.statement .duty "国务院秘书长"
+    (decode := art10p1ClauseMapping.decodeWrapped "国务院秘书长" "")
+    (wrongActors := ["国务院副秘书长"])
+    (variants := [(fun t => t.replace "在总理领导下，" "", none),
+                  (fun t => t.replace "日常工作" "专项工作", none)])
+
+@[legal_model] def art10p2ClauseModel : LegalModel (List OrgMeetingsNormClause) :=
+  LegalModel.literal
+    (stateCouncilOrgFamily.source .revised2024 10 "2"
+      "国务院设副秘书长若干人，协助秘书长工作。")
+    "第 10 条第 2 款副秘书长设置与协助职责整款锚点。"
+    "对应本模块 `evalArt10Secretariat` 第 2 款分量。"
+    [.art10p2DeputySecretaryGenerals]
+
+@[legal_model] def art10p2ClauseMapping : EnumerationMapping art10p2ClauseModel :=
+  art10p2ClauseModel.mapSingleExplicit
+    "国务院设副秘书长若干人，协助秘书长工作"
+    [.art10p2DeputySecretaryGenerals]
+
+@[norm_projection] def art10p2Projection : EnumerationProjection art10p2ClauseModel :=
+  art10p2ClauseMapping.statement .other "国务院"
+    (decode := art10p2ClauseMapping.decodeWrapped "国务院" "")
+    (wrongActors := ["国务院办公厅"])
+    (variants := [(fun t => t.replace "若干人" "二人", none),
+                  (fun t => t.replace "，协助秘书长工作" "", none)])
+
+@[legal_model] def art10p3ClauseModel : LegalModel (List OrgMeetingsNormClause) :=
+  LegalModel.literal
+    (stateCouncilOrgFamily.source .revised2024 10 "3"
+      "国务院设立办公厅，由秘书长领导。")
+    "第 10 条第 3 款办公厅设立与秘书长领导整款锚点。"
+    "对应本模块 `evalArt10Secretariat` 第 3 款分量。"
+    [.art10p3GeneralOffice]
+
+@[legal_model] def art10p3ClauseMapping : EnumerationMapping art10p3ClauseModel :=
+  art10p3ClauseModel.mapSingleExplicit
+    "国务院设立办公厅，由秘书长领导"
+    [.art10p3GeneralOffice]
+
+@[norm_projection] def art10p3Projection : EnumerationProjection art10p3ClauseModel :=
+  art10p3ClauseMapping.statement .other "国务院"
+    (decode := art10p3ClauseMapping.decodeWrapped "国务院" "")
+    (wrongActors := ["国务院秘书长"])
+    (variants := [(fun t => t.replace "，由秘书长领导" "", none),
+                  (fun t => t.replace "秘书长" "副秘书长", none)])
 
 end CnLaw.Semantics.Constitutional.StateCouncilOrg

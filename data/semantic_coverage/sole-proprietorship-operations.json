@@ -9,6 +9,12 @@
     "law_id": "cn_03_014",
     "article": "13",
     "module": "CnLaw.Semantics.CivilCommercial.SoleProprietorship.Operations",
+    "theorem": "CnLaw.Semantics.SoleProprietorship.Operations.pre_licence_status"
+  },
+  {
+    "law_id": "cn_03_014",
+    "article": "13",
+    "module": "CnLaw.Semantics.CivilCommercial.SoleProprietorship.Operations",
     "theorem": "CnLaw.Semantics.SoleProprietorship.Operations.prelicence_actor_unconfirmed"
   },
   {
@@ -33,6 +39,12 @@
     "law_id": "cn_03_014",
     "article": "14",
     "module": "CnLaw.Semantics.CivilCommercial.SoleProprietorship.Operations",
+    "theorem": "CnLaw.Semantics.SoleProprietorship.Operations.branch_filing_status"
+  },
+  {
+    "law_id": "cn_03_014",
+    "article": "14",
+    "module": "CnLaw.Semantics.CivilCommercial.SoleProprietorship.Operations",
     "theorem": "CnLaw.Semantics.SoleProprietorship.Operations.branch_filing_without_approval"
   },
   {
@@ -40,6 +52,12 @@
     "article": "14",
     "module": "CnLaw.Semantics.CivilCommercial.SoleProprietorship.Operations",
     "theorem": "CnLaw.Semantics.SoleProprietorship.Operations.branch_bearer_basis"
+  },
+  {
+    "law_id": "cn_03_014",
+    "article": "14",
+    "module": "CnLaw.Semantics.CivilCommercial.SoleProprietorship.Operations",
+    "theorem": "CnLaw.Semantics.SoleProprietorship.Operations.branch_bearer_status"
   },
   {
     "law_id": "cn_03_014",

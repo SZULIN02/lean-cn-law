@@ -2,7 +2,7 @@ name: PR Governance
 
 # Trusted-metadata PR governance, replacing the Verify workflow_run
 # subscription that used to live in triage-and-label.yml. On each non-draft PR
-# event it applies missing dept:/track:/escalation labels, refreshes the
+# event it applies missing dept:/kind:/high-impact/escalation labels, refreshes the
 # `merge-gate` commit status and maintains one warning comment about other open
 # PRs covering the same statute or overlapping files.
 #
@@ -84,17 +84,16 @@ jobs:
         github.event.pull_request.draft == false)) &&
       (needs.resolve.result == 'success' || needs.resolve.result == 'skipped')
     concurrency:
-      # A label-only refresh must not replace a waiting full classification
-      # (e.g. synchronize during an overlap scan). Keep the per-PR writer
-      # serialized and retain pending runs up to the Actions queue limit.
-      # Single-item manual runs share the normalized PR number group with
+      # Serialize per-PR governance writes without cancelling an in-progress
+      # run. Single-item manual runs share the normalized PR number group with
       # event runs; backfill and other dispatches use their own group.
+      # Note: GitHub Actions concurrency only accepts `group` and
+      # `cancel-in-progress`; never add unsupported keys such as `queue:`.
       group: >-
         pr-governance-${{
           github.event.pull_request.number ||
           needs.resolve.outputs.scope ||
           format('dispatch-{0}', github.run_id) }}
-      queue: max
       cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:

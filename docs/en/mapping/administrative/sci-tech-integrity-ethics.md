@@ -14,6 +14,10 @@
 | 112.2 | Either publication or dissemination of false results meets the fine threshold. Confiscation depends on unlawful gains and licence revocation on serious circumstances. Absence of both publication and dissemination rules out only this route. | `circulation_measures`, `circulation_no_act`, `false_result_fine_status`, `false_result_confiscation_status`, `false_result_revocation_status` |
 | 113.1 | For covered activities, a breach of management rules triggers a departmental order to correct within a time limit. A confirmed absence of breach rules it out. An unresolved breach leaves the trigger open. Unknown severity leaves database entry under Article 107(2) open. Both remain open for an ineligible or unconfirmed actor. | `correction_before_seriousness`, `management_scope_pending`, `management_correction_status` |
 
+| Article | Three-valued result | Theorem |
+| --- | --- | --- |
+| Art. 107 | Compare joint and alternative breaches of integrity and ethics | `prohibition_status` |
+
 **Question for legal review.** In Articles 107(1) and 112(1), does the shared verb require a breach of both research integrity and ethics, or does it introduce independent grounds? Consider an integrity breach alone with no other harm. Only the independent reading triggers correction. Without either financial condition neither reading triggers termination or revocation. Both readings are unverified. This comparison establishes no legislative defect.
 
 [Measures for Ethics Review of Scientific and Technological Activities (Trial), Articles 2 and 4](https://www.most.gov.cn/xxgk/xinxifenlei/fdzdgknr/fgzc/gfxwj/gfxwj2023/202310/t20231008_188309.html) inform the external assessment of coverage and unit responsibility. [Rules for Investigation and Handling of Research Misconduct, Article 36](https://www.most.gov.cn/xxgk/xinxifenlei/fdzdgknr/fgzc/gfxwj/gfxwj2022/202209/t20220907_182313.html) address reporting after a database entry decision. Neither provision resolves the conjunction here. These procedures are outside the model.

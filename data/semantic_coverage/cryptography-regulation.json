@@ -73,6 +73,12 @@
   },
   {
     "law_id": "cn_04_070",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.Cryptography.Regulation",
+    "theorem": "CnLaw.Semantics.Cryptography.Regulation.service_gate_status"
+  },
+  {
+    "law_id": "cn_04_070",
     "article": "27",
     "module": "CnLaw.Semantics.Administrative.Cryptography.Regulation",
     "theorem": "CnLaw.Semantics.Cryptography.Regulation.assessment_iff"

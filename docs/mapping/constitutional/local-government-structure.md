@@ -11,7 +11,7 @@
 | 70(3) | 乡和民族乡设乡长、副乡长，镇设镇长、副镇长。普通乡任一职明确未设则否，两职均已设才肯定，其余待核。正副职均已设置时，只有民族乡还要核乡长是否为建立民族乡的少数民族公民。该资格未核时结果未定。 | `ethnicTownship_posts_iff`, `rural_qualification_boundary`, `ordinary_township_posts_status`, `town_posts_iff` |
 | 72 | 政府法定任期与第9条人大任期同为5年。报4年或6年均不符，缺值未定。仅比较年数，不推算届满日。 | `government_term_matches_congress`, `government_term_edges` |
 | 77(1)–(2) | 按第70条各款配对正职。对全部十一类区划，负责和主持政府工作的职名均须与本级正职相符。任一职名缺失则待核，两项齐备但有一项不符则否。限通常分工，未核代理。 | `county_chief_both_roles`, `local_head_roles_by_unit`, `head_evidence_missing` |
-| 78 | 县级以上含县级。重大问题须由常务会议或全体会议讨论决定。县长主持工作仍不能替代会议。层级或重大性未确认时，本项未定。 | `major_decision_meeting_iff`, `county_chief_cannot_replace_meeting` |
+| 78 | 县级以上含县级。重大问题须由常务会议或全体会议讨论决定。县长主持工作仍不能替代会议。层级或重大性未确认时，本项未定。 | `major_decision_meeting_iff`, `county_chief_cannot_replace_meeting`、`majorDecision_status` |
 | 79(3) | 两组政府的工作部门设立、增加、减少或合并均核依程序报请批准及向本级人大常委会备案。合并已报批但备案待核，结果未定。部门归属及“等”的范围需外核。 | `department_change_requirements`, `department_merger_filing` |
 | 83(1)–(2) | 本级统一领导与依法接受业务指导或领导并存。省、自治区、直辖市只核国务院主管部门的业务关系，自治州、县、自治县、市、市辖区只核上级政府主管部门的业务关系。部门身份或法律、行政法规依据未确认时未定。 | `municipality_city_directions`, `department_direction_by_unit`, `department_direction_scope` |
 | 85(1) | 省、自治区设派出机关须有必要性并经国务院批准。省的证明改变必要性和批准决定，自治区的证明改变批准机关身份，缺失身份未定。 | `province_dispatch_necessity`, `region_dispatch_approver` |

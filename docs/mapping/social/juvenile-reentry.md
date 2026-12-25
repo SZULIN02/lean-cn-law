@@ -12,8 +12,8 @@
 | 53(1) | 拘留、逮捕、在未成年犯管教所服刑任一项成立，均须与成年人分别关押、管理和教育。只分开关押仍可能欠缺管理或教育。 | `juvenile_separation_failure`、`juvenile_custody_scope` |
 | 53(1)–(2) | 单独接受社区矫正时须与成年人分别进行，不触发关押要求。前款任一情形下尚未完成义务教育的，公安、检察、审判、司法行政机关须与教育行政部门配合保障继续就学。 | `juvenile_schooling_scope`、`juvenile_community_only` |
 | 55 | 社区矫正机构须告知安置帮教规定。矫正关系已确认时，告知缺口只取告知状态的三值否定，告知情况待核时缺口也待核。矫正关系未确认时，告知和配合两项均待核。另按就学、就业等每个问题查是否配合安置帮教工作部门，不能从问题尚未解决推定未配合。 | `juvenile_support_missing`、`juvenile_notice_independent`、`juvenile_notice_gap_eq_not`、`juvenile_support_unconfirmed_relation` |
-| 56 | 未成年犯管教所通常提前通知父母或其他监护人按时接回。没有或无法查明时，提前通知原户籍所在地或居住地司法行政部门安排人员按时接回。两地均未按要求通知才确认替代通知缺项。能否转用该路径未定时，协助落实安置帮教仍有依据。 | `juvenile_pickup_switch`、`juvenile_pickup_uncertain`、`juvenile_pickup_omission` |
-| 57(1) | 接受社区矫正或刑满释放均可触发。逐一核对父母或其他监护人、学校、居民委员会、村民委员会是否采取有效措施并协助司法机关及有关部门，任一缺失即有缺项。 | `juvenile_local_support_gap` |
+| 56 | 未成年犯管教所通常提前通知父母或其他监护人按时接回。没有或无法查明时，提前通知原户籍所在地或居住地司法行政部门安排人员按时接回。两地均未按要求通知才确认替代通知缺项。能否转用该路径未定时，协助落实安置帮教仍有依据。刑满释放事实未确认时，两条通知路径和协助义务均待核。 | `juvenile_pickup_switch`、`juvenile_pickup_uncertain`、`juvenile_pickup_omission`、`release_notice_status`、`pickup_notice_status` |
+| 57(1) | 接受社区矫正或刑满释放均可触发。逐一核对父母或其他监护人、学校、居民委员会、村民委员会是否采取有效措施并协助司法机关及有关部门，任一缺失即有缺项。帮教主体未确认时不判定缺项。 | `juvenile_local_support_gap`、`local_support_status` |
 | 58 | 两类未成年人各自依法享有复学、升学、就业等同等权利，任何单位和个人不得歧视。未命中明列领域且其他领域是否涵盖未核时，权利范围待定。录取或录用结果本身不能代替歧视认定。 | `juvenile_equal_scope`、`juvenile_open_field` |
 | 63 | 仅沿第58条核对。歧视成立即有责令改正事由。处分另查所在单位或有权部门已责令、此后拒不改正及直接负责的主管人员或其他直接责任人员身份。未责令却报称拒改，或责任身份不符，个人处分待定。 | `juvenile_correction_ground`、`juvenile_discipline_conditions`、`juvenile_refusal_without_order` |
 

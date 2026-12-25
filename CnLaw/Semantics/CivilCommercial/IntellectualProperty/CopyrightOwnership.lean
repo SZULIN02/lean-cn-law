@@ -66,6 +66,23 @@ open CnLaw CnLaw.Organization CnLaw.TimePeriod
        | .unknown _ => .undetermined
      else .undetermined⟩
 
+/-- 普通职务作品期满后本项禁令不适用，期限待查时保留待核，期内另查同方式使用和单位同意。 -/
+theorem same_mode_bar_status (w : Option EmploymentWork.Work) (period : TimeOutcome DeadlineStatus)
+    (same consent : FactStatus) :
+    sameModeBar.expected w period same consent =
+      if w.map EmploymentWork.rights ≠ some .authorWithUnitPriority then .undetermined
+      else if period = .determined .expired then .negated
+      else if period = .determined .timely then (same.not.or consent).not
+      else .undetermined := by
+  cases w with
+  | none => simp [sameModeBar]
+  | some w =>
+    by_cases h : EmploymentWork.rights w = .authorWithUnitPriority
+    · cases period with
+      | unknown => simp [sameModeBar, h]
+      | determined d => cases d <;> simp [sameModeBar, h] <;> cases same <;> cases consent <;> rfl
+    · simp [sameModeBar, h]
+
 theorem unknown_work (p : TimeOutcome DeadlineStatus) (s c : FactStatus) :
     sameModeBar.expected none p s c = .undetermined := by rfl
 
@@ -196,6 +213,15 @@ theorem commission_pending (q : FactStatus) (a : Nat) (c : FactStatus) (h : Opti
      if exhibits = .established then
        (matchesKind publicationKinds.expected kinds).and (byAuthor.and unpublished)
      else .undetermined⟩
+
+/-- 受让人展览原件未获确认时待核，确认后须核对作品类别、作者转让和未发表三项。 -/
+theorem publication_defence_status (kinds : OriginalKind → FactStatus)
+    (byAuthor unpublished exhibits : FactStatus) :
+    publicationDefence.expected kinds byAuthor unpublished exhibits =
+      if exhibits ≠ .established then .undetermined
+      else FactStatus.all [FactStatus.any [kinds .fineArt, kinds .photograph], byAuthor, unpublished] := by
+  cases exhibits <;> simp [publicationDefence, matchesKind, publicationKinds, FactStatus.any,
+    FactStatus.all, FactStatus.and_established]
 
 theorem transferred_commission (k : OriginalKind → FactStatus) (a buyer : Nat)
     (h : k .fineArt = .established ∨ k .photograph = .established) :

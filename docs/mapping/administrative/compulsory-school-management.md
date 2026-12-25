@@ -11,11 +11,11 @@
 | 53.1 | 上述机关划分学校或改变公办学校性质，任一即触发上级政府或其教育行政部门责令限期改正并通报批评。个人行政处分还须情节严重且负直接责任。学校分班不代入本款。 | `personal_discipline_iff`、`ranking_alone`、`authority_unverified` |
 | 25 | 学校已收费但与国家规定是否抵触未明，违规收费待定。向学生直接或变相推销商品、服务，或采用另经核实的同类方式，还须借此谋利。 | `promotion_iff`、`fee_rule_pending` |
 | 38.2 | 国家机关工作人员、教科书审查人员任一身份即受编写限制。直接、变相参与均计入。 | `authorship_iff` |
-| 39.2 | 出版、选用分别核当时是否已经审定。出版后才完成审定，不能消除出版时的违反。选用时审定状态未明，已选用也待核。 | `intervening_review`、`selection_independent` |
+| 39.2 | 出版、选用分别核当时是否已经审定。出版后才完成审定，不能消除出版时的违反。选用时审定状态未明，已选用也待核。 | `intervening_review`、`selection_independent`、`textbookUse_status` |
 | 44.2 | 各级政府对家庭经济困难的适龄儿童、少年负免费供书义务。寄宿待核只影响本款生活费补助。不能据本款否定其他政策保障。 | `living_support_iff`、`books_independent` |
-| 56.1 | 学校违规收费，县级政府教育行政部门应责令退还。所查个人的直接责任待定，处分待定。 | `refund_iff`、`refund_without_personal_finding` |
-| 56.2 | 学校借推销等方式谋利，县级政府教育行政部门应通报批评。没收另查违法所得，处分另查直接责任。学校身份不符或否定该行为却确认其违法所得，相关处置待核。 | `promotion_consequences`、`conflicting_proceeds`、`outside_school` |
-| 56.3 | 审查人员变相参与编写，即触发县级以上政府或其教育行政部门依职权限期纠正及行政处分。没收另查违法所得。两类身份均未获确证，处置待定。 | `reviewer_indirect`、`writer_outside_scope` |
+| 56.1 | 学校违规收费，县级政府教育行政部门应责令退还。所查个人的直接责任待定，处分待定。 | `refund_iff`、`refund_without_personal_finding`、`refund_status` |
+| 56.2 | 学校借推销等方式谋利，县级政府教育行政部门应通报批评。没收另查违法所得，处分另查直接责任。学校身份不符或否定该行为却确认其违法所得，相关处置待核。 | `promotion_consequences`、`conflicting_proceeds`、`outside_school`、`promotionResponse_status` |
+| 56.3 | 审查人员变相参与编写，即触发县级以上政府或其教育行政部门依职权限期纠正及行政处分。没收另查违法所得。两类身份均未获确证，处置待定。 | `reviewer_indirect`、`writer_outside_scope`、`authorResponse_status` |
 
 每次核对适用本法的同一事项，证据不足或冲突的事实待定。直接责任人员包括直接负责的主管人员和其他直接责任人员。第56条分别核实各行为的违法所得。某项条件不成立不能推出全面免责。模型不指定个案承办机关，不计算金额或期限。
 

@@ -63,6 +63,18 @@
     "law_id": "cn_06_007",
     "article": "73",
     "module": "CnLaw.Semantics.Social.WomenRightsRemedies.DivisionAndRelief",
+    "theorem": "CnLaw.Semantics.Social.WomenRightsRemedies.DivisionAndRelief.oversight_status"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "73",
+    "module": "CnLaw.Semantics.Social.WomenRightsRemedies.DivisionAndRelief",
+    "theorem": "CnLaw.Semantics.Social.WomenRightsRemedies.DivisionAndRelief.response_status"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "73",
+    "module": "CnLaw.Semantics.Social.WomenRightsRemedies.DivisionAndRelief",
     "theorem": "CnLaw.Semantics.Social.WomenRightsRemedies.DivisionAndRelief.reply_independent"
   },
   {
@@ -130,5 +142,41 @@
     "article": "77",
     "module": "CnLaw.Semantics.Social.WomenRightsRemedies.DivisionAndRelief",
     "theorem": "CnLaw.Semantics.Social.WomenRightsRemedies.DivisionAndRelief.residual_severity"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "74",
+    "module": "CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels",
+    "theorem": "CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels.joint_status"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "75",
+    "module": "CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels",
+    "theorem": "CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels.routes_status"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "75",
+    "module": "CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels",
+    "theorem": "CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels.village_status"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "75",
+    "module": "CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels",
+    "theorem": "CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels.acceptance_status"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "75",
+    "module": "CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels",
+    "theorem": "CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels.filing_stages"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "78",
+    "module": "CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels",
+    "theorem": "CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels.support_status"
   }
 ]

@@ -31,6 +31,12 @@
   },
   {
     "law_id": "cn_04_056",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.IntangibleHeritage.Survey",
+    "theorem": "CnLaw.Semantics.IntangibleHeritage.Survey.delivery_status"
+  },
+  {
+    "law_id": "cn_04_056",
     "article": "13",
     "module": "CnLaw.Semantics.Administrative.IntangibleHeritage.Survey",
     "theorem": "CnLaw.Semantics.IntangibleHeritage.Survey.heritage_secrecy_boundary"

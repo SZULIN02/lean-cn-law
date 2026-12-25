@@ -63,6 +63,14 @@ theorem nomination_iff (f : Nomination) :
      | none => .undetermined
      | some n => if 5 ≤ n then .established else .negated⟩
 
+/-- 公开选拔年限不明时待核，已满五年含本数。 -/
+theorem fiveYears_status (years : Option Nat) :
+    fiveYears.expected years =
+      years.elim .undetermined (fun n => FactStatus.ofBool (decide (4 < n))) := by
+  cases years with
+  | none => rfl
+  | some n => by_cases h : 5 ≤ n <;> simp [fiveYears, Option.elim, FactStatus.ofBool, show (4 < n) = (5 ≤ n) from rfl, h]
+
 @[legal_model] structure Lawyer where
   participatingLawyer : FactStatus
   practiceYears : Option Nat
@@ -217,6 +225,14 @@ theorem motion_iff (e r q p : FactStatus) :
      else if discovered = .negated then (inScope appointed .negated, inScope appointed .negated)
      else (inScope appointed (discovered.or bySuperior), inScope appointed bySuperior)⟩
 
+/-- 任命范围未明或发现记录冲突时两项待核，否则分别判断撤销和上级要求提请撤销。 -/
+theorem correction_status (appointed discovered superior : FactStatus) :
+    correction.expected appointed discovered superior =
+      if appointed ≠ .established ∨ (discovered = .negated ∧ superior = .established) then (.undetermined, .undetermined)
+      else if discovered = .negated then (.negated, .negated)
+      else (superior.or discovered, superior) := by
+  cases appointed <;> cases discovered <;> cases superior <;> decide
+
 theorem correction_iff (a d s : FactStatus) :
     ((correction.expected a d s).1 = .established ↔ a = .established ∧
       (d = .established ∨ (s = .established ∧ d ≠ .negated))) ∧
@@ -366,6 +382,19 @@ theorem kin_iff (f : Pair) :
     ((f.sameDepartment.and (both departmentPosts.expected)).or
       (f.adjacent.and (both leadership.expected)))
 
+/-- 同院第二项分别按全组或交叉配对核验，并保留同部门和相邻两级的独立路径。 -/
+theorem posts_status (peers : Bool) (f : Pair) :
+    posts peers f =
+      let leaders := fun (p : Post → FactStatus) => FactStatus.any [p .chief, p .deputy]
+      let group := fun (p : Post → FactStatus) (third : Post) => FactStatus.any [p .chief, p .deputy, p third]
+      let second := if peers then FactStatus.all [group f.left .officer, group f.right .officer]
+        else FactStatus.any [FactStatus.all [leaders f.left, f.right .officer], FactStatus.all [leaders f.right, f.left .officer]]
+      FactStatus.any [FactStatus.all [f.sameOffice, FactStatus.any [FactStatus.all [group f.left .member, group f.right .member], second]],
+        FactStatus.all [f.sameDepartment, f.left .officer, f.right .officer],
+        FactStatus.all [f.adjacent, leaders f.left, leaders f.right]] := by
+  cases peers <;> simp [posts, anyOf, committeeGroup, officerGroup, departmentPosts, leadership,
+    FactStatus.all, FactStatus.any, FactStatus.and_established, FactStatus.or_negated]
+
 /-- 两个同时同院的检察长记录、同一岗位既正又副、相互排斥的地点或代数资料需复核。 -/
 @[legal_model] def inconsistent (f : Pair) : Bool :=
   let dual := fun p : Post → FactStatus => (p .chief).and (p .deputy)
@@ -397,6 +426,14 @@ theorem kin_iff (f : Pair) :
    fun includePeers f =>
      if inconsistent f then .undetermined
      else inScope f.bothProcurators (f.concurrent.and ((family f).and (posts includePeers f)))⟩
+
+/-- 两种读法都须核实检察官身份、记录一致性、同时任职、亲属与职务组合。 -/
+theorem incompatible_status (peers : Bool) (f : Pair) :
+    incompatible.expected peers f =
+      if inconsistent f ∨ f.bothProcurators ≠ .established then .undetermined
+      else FactStatus.all [f.concurrent, family f, posts peers f] := by
+  by_cases h : inconsistent f <;> by_cases b : f.bothProcurators = .established <;>
+    simp [incompatible, inScope, h, b, FactStatus.all, FactStatus.and_established]
 
 /-- 同院不同业务部门的两名只任检察员的夫妻。保持全部亲属事实不变，只切换第2项的配对解释。 -/
 theorem peer_difference (other : Kin → FactStatus) :

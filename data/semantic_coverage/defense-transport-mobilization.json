@@ -81,6 +81,12 @@
     "law_id": "cn_04_061",
     "article": "43",
     "module": "CnLaw.Semantics.Administrative.DefenseTransport.Mobilization",
+    "theorem": "CnLaw.Semantics.Administrative.DefenseTransport.Mobilization.targetPreparation_status"
+  },
+  {
+    "law_id": "cn_04_061",
+    "article": "43",
+    "module": "CnLaw.Semantics.Administrative.DefenseTransport.Mobilization",
     "theorem": "CnLaw.Semantics.Administrative.DefenseTransport.Mobilization.transport_plan_partial_evidence"
   },
   {

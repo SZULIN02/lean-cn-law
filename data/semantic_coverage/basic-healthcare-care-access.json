@@ -19,6 +19,12 @@
   },
   {
     "law_id": "cn_04_071",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.BasicHealthcare.CareAccess",
+    "theorem": "CnLaw.Semantics.BasicHealthcare.CareAccess.first_contact_status"
+  },
+  {
+    "law_id": "cn_04_071",
     "article": "35",
     "module": "CnLaw.Semantics.Administrative.BasicHealthcare.CareAccess",
     "theorem": "CnLaw.Semantics.BasicHealthcare.CareAccess.guidance_and_referral"
@@ -28,6 +34,12 @@
     "article": "35",
     "module": "CnLaw.Semantics.Administrative.BasicHealthcare.CareAccess",
     "theorem": "CnLaw.Semantics.BasicHealthcare.CareAccess.referral_scope"
+  },
+  {
+    "law_id": "cn_04_071",
+    "article": "35",
+    "module": "CnLaw.Semantics.Administrative.BasicHealthcare.CareAccess",
+    "theorem": "CnLaw.Semantics.BasicHealthcare.CareAccess.referral_status"
   },
   {
     "law_id": "cn_04_071",
@@ -70,6 +82,12 @@
     "article": "38",
     "module": "CnLaw.Semantics.Administrative.BasicHealthcare.CareAccess",
     "theorem": "CnLaw.Semantics.BasicHealthcare.CareAccess.opening_iff"
+  },
+  {
+    "law_id": "cn_04_071",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.BasicHealthcare.CareAccess",
+    "theorem": "CnLaw.Semantics.BasicHealthcare.CareAccess.opening_status"
   },
   {
     "law_id": "cn_04_071",

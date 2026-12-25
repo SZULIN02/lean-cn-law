@@ -126,6 +126,13 @@ theorem not_in_force_before_effective_day (queryDay : Nat) (h : queryDay < 20230
      (harm .nationalSecurity).not,
      (harm .publicInterest).not]
 
+/-- 条约实施须排除对主权、安全和社会公共利益的每一种损害。 -/
+theorem treatyImplementationPermitted_status (harm : TreatyProtectedInterest → FactStatus) :
+    treatyImplementationPermitted harm =
+      (harm .stateSovereignty).not.and
+        ((harm .nationalSecurity).not.and (harm .publicInterest).not) := by
+  simp [treatyImplementationPermitted, FactStatus.all, FactStatus.and_established]
+
 @[legal_model] def treatyImplementationModelBinding :
     CnLaw.LegalModel ((TreatyProtectedInterest → FactStatus) → FactStatus) :=
   ⟨{ source := art31p2
@@ -269,17 +276,35 @@ attribute [legal_auxiliary "第33条第2款未明列的国务院及其部门以�
   FactStatus.or (endangers .sovereignty)
     (FactStatus.or (endangers .security) (endangers .developmentInterest))
 
+/-- 主权、安全和发展利益中任一受危害即满足利益要件。 -/
+theorem endangersAnyCoreInterest_status (risk : CoreNationalInterest → FactStatus) :
+    endangersAnyCoreInterest risk =
+      FactStatus.any [risk .sovereignty, risk .security, risk .developmentInterest] := by
+  simp [endangersAnyCoreInterest, FactStatus.any, FactStatus.or_negated]
+
 /-- 第33条第1款严格文义读法：要求同时违反“国际法”和“国际关系基本准则”，且危害至少一项核心利益。 -/
 @[legal_model] def countermeasureTriggerStrict
     (violatesIntlLaw violatesBasicNorms : FactStatus)
     (endangers : CoreNationalInterest → FactStatus) : FactStatus :=
   FactStatus.all [violatesIntlLaw, violatesBasicNorms, endangersAnyCoreInterest endangers]
 
+/-- 严格读法要求两类违反均成立，且有国家核心利益受危害。 -/
+theorem countermeasureTriggerStrict_status (law norms : FactStatus) (risk : CoreNationalInterest → FactStatus) :
+    countermeasureTriggerStrict law norms risk =
+      law.and (norms.and (endangersAnyCoreInterest risk)) := by
+  simp [countermeasureTriggerStrict, FactStatus.all, FactStatus.and_established]
+
 /-- 第33条第1款广义目的读法：违反“国际法”或者“国际关系基本准则”之一，且危害至少一项核心利益即触发。 -/
 @[legal_model] def countermeasureTriggerBroad
     (violatesIntlLaw violatesBasicNorms : FactStatus)
     (endangers : CoreNationalInterest → FactStatus) : FactStatus :=
   FactStatus.all [FactStatus.or violatesIntlLaw violatesBasicNorms, endangersAnyCoreInterest endangers]
+
+/-- 宽读法要求至少一类违反成立，且有国家核心利益受危害。 -/
+theorem countermeasureTriggerBroad_status (law norms : FactStatus) (risk : CoreNationalInterest → FactStatus) :
+    countermeasureTriggerBroad law norms risk =
+      (law.or norms).and (endangersAnyCoreInterest risk) := by
+  simp [countermeasureTriggerBroad, FactStatus.all, FactStatus.and_established]
 
 @[legal_model] def countermeasureTriggerStrictBinding :
     CnLaw.LegalModel (FactStatus → FactStatus → (CoreNationalInterest → FactStatus) → FactStatus) :=
@@ -319,6 +344,12 @@ attribute [legal_auxiliary "第33条第2款未明列的国务院及其部门以�
     (triggerStatus : FactStatus) (body : CountermeasureBody) (madePursuantToArt33 : FactStatus) :
     FactStatus :=
   FactStatus.all [triggerStatus, countermeasureBodyAuthorized body, madePursuantToArt33]
+
+/-- 国务院或其部门的决定还须符合反制事由和作出依据才满足终局性条件。 -/
+theorem isFinalCountermeasureDecision_status (trigger basis : FactStatus) (body : CountermeasureBody) :
+    isFinalCountermeasureDecision trigger body basis =
+      if body = .otherBody then .negated else trigger.and basis := by
+  cases body <;> cases trigger <;> cases basis <;> decide
 
 @[legal_model] def finalCountermeasureDecisionBinding :
     CnLaw.LegalModel (FactStatus → CountermeasureBody → FactStatus → FactStatus) :=
@@ -384,6 +415,12 @@ theorem unauthorized_body_not_final (trigger pursuant : FactStatus) :
 @[legal_model] def unscSanctionTrigger
     (byUNSC underChapterVII bindingSanctions : FactStatus) : FactStatus :=
   FactStatus.all [byUNSC, underChapterVII, bindingSanctions]
+
+/-- 安理会作出、依据第七章和制裁有约束力三项共同决定执行前提。 -/
+theorem unscSanctionTrigger_status (council chapter binding : FactStatus) :
+    unscSanctionTrigger council chapter binding =
+      council.and (chapter.and binding) := by
+  simp [unscSanctionTrigger, FactStatus.all, FactStatus.and_established]
 
 @[legal_model] def unscSanctionTriggerBinding :
     CnLaw.LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
@@ -491,6 +528,12 @@ attribute [legal_auxiliary "第35条第2款未明列的设区的市、县级人�
     [unscSanctionTrigger byUNSC underChapterVII bindingSanctions,
      mfaAnnounced,
      inChinaTerritory]
+
+/-- 境内遵守义务同时核验制裁前提、外交部公告和境内身份。 -/
+theorem domesticComplianceRequired_status (council chapter binding announced domestic : FactStatus) :
+    domesticComplianceRequired council chapter binding announced domestic =
+      (council.and (chapter.and binding)).and (announced.and domestic) := by
+  simp [domesticComplianceRequired, unscSanctionTrigger, FactStatus.all, FactStatus.and_established]
 
 @[legal_model] def domesticComplianceBinding :
     CnLaw.LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=

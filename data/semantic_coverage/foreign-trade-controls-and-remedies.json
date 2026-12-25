@@ -67,6 +67,12 @@
   },
   {
     "law_id": "cn_05_020",
+    "article": "41",
+    "module": "CnLaw.Semantics.Economic.ForeignTrade.ControlsAndRemedies",
+    "theorem": "CnLaw.Semantics.Economic.ForeignTrade.ControlsAndRemedies.inquiry_status"
+  },
+  {
+    "law_id": "cn_05_020",
     "article": "42",
     "module": "CnLaw.Semantics.Economic.ForeignTrade.ControlsAndRemedies",
     "theorem": "CnLaw.Semantics.Economic.ForeignTrade.ControlsAndRemedies.methods_iff"

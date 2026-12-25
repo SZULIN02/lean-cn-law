@@ -51,6 +51,20 @@ attribute [legal_auxiliary "查验时点未核定的状态分流构造子"] Phas
     | _ => .established
   window.and (covered.and (emergency.not.and permission.not))
 
+/-- 禁令限于法定时段，紧急、获准或引航员上下均排除禁令，时段不明且例外未证实时待核。 -/
+theorem movement_status (phase : Phase) (act : Act) (emergency permission : FactStatus) :
+    movement phase act emergency permission =
+      let exempt := match act with
+        | .embarkOrDisembark pilot => pilot
+        | _ => FactStatus.negated
+      let barred := (FactStatus.any [exempt, emergency, permission]).not
+      match phase with
+      | .outsideWindow => .negated
+      | .unknown => if barred = .negated then .negated else .undetermined
+      | _ => barred := by
+  rcases act with _ | _ | (_ | _ | _) <;> cases phase <;>
+    cases emergency <;> cases permission <;> decide
+
 @[legal_source] def art14 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_009", "2024-06-28", .ordinary 14, "2"⟩
   quotation := "除避险等紧急情况外，进境的交通运输工具在检疫查验结束前、出境的交通运输工具在检疫查验结束后至出境前，未经海关准许，不得驶离指定的检疫查验地点，不得装卸货物、物品，不得上下引航员以外的人员。"

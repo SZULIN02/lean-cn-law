@@ -21,6 +21,18 @@
     "law_id": "cn_06_029",
     "article": "18",
     "module": "CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation",
+    "theorem": "CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation.allocation_status"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "18",
+    "module": "CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation",
+    "theorem": "CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation.plan_status"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "18",
+    "module": "CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation",
     "theorem": "CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation.default_scope"
   },
   {
@@ -46,6 +58,12 @@
     "article": "22",
     "module": "CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation",
     "theorem": "CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation.support_iff"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "22",
+    "module": "CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation",
+    "theorem": "CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation.owner_cooperation_status"
   },
   {
     "law_id": "cn_06_029",
@@ -93,6 +111,12 @@
     "law_id": "cn_06_029",
     "article": "29",
     "module": "CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation",
+    "theorem": "CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation.public_info_status"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "29",
+    "module": "CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation",
     "theorem": "CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation.readiness_unknown"
   },
   {
@@ -105,6 +129,12 @@
     "law_id": "cn_06_029",
     "article": "37",
     "module": "CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation",
+    "theorem": "CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation.medicine_status"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "37",
+    "module": "CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation",
     "theorem": "CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation.leaflet_required"
   },
   {
@@ -112,6 +142,12 @@
     "article": "62",
     "module": "CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation",
     "theorem": "CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation.response_iff"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "62",
+    "module": "CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation",
+    "theorem": "CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation.response_status"
   },
   {
     "law_id": "cn_06_029",

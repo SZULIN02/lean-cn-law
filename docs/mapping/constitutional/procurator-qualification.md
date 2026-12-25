@@ -5,6 +5,7 @@
 [《中华人民共和国检察官法》司法部全文](https://xzfy.moj.gov.cn/c/2021-01-06/487587.shtml)（`cn_02_027`，2019-04-23 修订，2019-10-01 施行）见[全国人大现行有效法律目录第27项](https://www.npc.gov.cn/c2/c30834/202603/P020260316580245162685.pdf#page=5)。与固定镜像 `lexifina/china-law@8cfb75cf/法律/检察官法` 逐字比对，第24、25条印刷项号在司法部网页用半角括号，镜像用全角括号。模型引用项内文字，省去项号，所引文字一致。
 
 模块 `CnLaw.Semantics.Constitutional.ProcuratorOffice.SelectionAndRecusal`。每次核对同一人选、同一任职程序或同一对关系人。主体不符或未核时不作结论。未知事实保留未定，其他已知事实足以决定结果时可单独成立或排除所查条件。未满足某项条件不推出免责、任命无效或应受处分。
+命名空间 `CnLaw.Semantics.ProcuratorOffice.SelectionAndRecusal`。
 
 | 条款 | 法定条件与证明边界 | 证明 |
 | --- | --- | --- |
@@ -15,6 +16,10 @@
 | 22 | 发现违反条件的任命，任命机关应撤销。上级院发现下级院该问题，还须要求下级院依法提请任命机关撤销。两项义务可并存。否认有人发现却确认上级院发现时两项待核。 | `correction_iff`、`contradictory_discovery` |
 | 24(1)各项 | 夫妻、直系血亲、3代以内旁系血亲、近姻亲任一即可。按共同祖先计代，旁系2、3代纳入，4代排除，低于2代待核。分别查同院正副检察长与委员、同院正副检察长和检察员、同部门检察员、上下相邻两级正副检察长。 | `generation_boundary`、`missing_generation`、`kin_iff`、`peer_difference`、`leadership_pairs`、`inconsistent_location` |
 | 25(1)各项 | 对同一配偶、父母或子女，分查辖区内律所合伙人或设立人身份、辖区内律师代理或辩护、为诉讼当事人提供其他有偿法律服务。任一路成立即触发检察官任职回避。 | `recusal_iff`、`paid_difference`、`outside_subject` |
+| 15 | 公开选拔年限不明时待核，已满五年含本数。 | `fiveYears_status` |
+| 22 | 任命范围未明或发现记录冲突时两项待核，否则分别判断撤销和上级要求提请撤销。 | `correction_status` |
+| 24 | 同院第二项分别按全组或交叉配对核验，并保留同部门和相邻两级的独立路径。 | `posts_status` |
+| 24 | 两种读法都须核实检察官身份、记录一致性、同时任职、亲属与职务组合。 | `incompatible_status` |
 
 ### 待法学复核的两个问题
 

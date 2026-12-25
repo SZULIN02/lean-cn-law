@@ -326,6 +326,14 @@ theorem disposal_independence (k a n : FactStatus) :
    fun fire theft ancient rare fragile measures =>
      (fire.and theft, (ancient.or (rare.or fragile)).and measures.not)⟩
 
+/-- 公共图书馆防火和防盗须同时齐备，三类文献任一适用而未采取措施时另有专门保护缺口。 -/
+theorem protection_status (f t a r v m : FactStatus) :
+    protection.expected f t a r v m =
+      (if f = .negated ∨ t = .negated then .negated
+       else if f = .established ∧ t = .established then .established else .undetermined,
+       (a.or (r.or v)).and m.not) := by
+  cases f <;> cases t <;> rfl
+
 theorem special_gap (f t a r v m : FactStatus) :
     (protection.expected f t a r v m).2 = .established ↔
       (a = .established ∨ r = .established ∨ v = .established) ∧ m = .negated := by

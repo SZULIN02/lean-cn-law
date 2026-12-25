@@ -130,5 +130,23 @@
     "article": "23",
     "module": "CnLaw.Semantics.Constitutional.NationalFlag.Display",
     "theorem": "CnLaw.Semantics.NationalFlag.Display.detention_edges"
+  },
+  {
+    "law_id": "cn_02_018",
+    "article": "15",
+    "module": "CnLaw.Semantics.Constitutional.NationalFlag.Display",
+    "theorem": "CnLaw.Semantics.NationalFlag.Display.schedule_status"
+  },
+  {
+    "law_id": "cn_02_018",
+    "article": "17",
+    "module": "CnLaw.Semantics.Constitutional.NationalFlag.Display",
+    "theorem": "CnLaw.Semantics.NationalFlag.Display.placement_status"
+  },
+  {
+    "law_id": "cn_02_018",
+    "article": "16",
+    "module": "CnLaw.Semantics.Constitutional.NationalFlag.Display",
+    "theorem": "CnLaw.Semantics.NationalFlag.Display.funeralCheck_status"
   }
 ]

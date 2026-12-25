@@ -7,7 +7,7 @@ import CnLaw.Kernel.TimePeriod
 /-!
 # 《中华人民共和国国家通用语言文字法》汉语拼音、国际中文教育、管理监督与施行日期建模（第20、22至28、32条）
 
-全国目录编号 `cn_02_036`，2025年12月27日修订，自 2026 年 1 月 1 日起施行（版别日 `2026-01-01`）。
+全国目录编号 `cn_02_036`，2025年12月27日修订（法源登记版别 `2025-12-27`），自 2026 年 1 月 1 日起施行。
 引文逐字核对自固定镜像 `lexifina/china-law@8cfb75cf/法律/国家通用语言文字法`。
 第10至14、17、21条已由 `CnLaw.Semantics.Constitutional.CommonLanguage.SectorStandards` 建模，
 第15、16、18、19、29至31条已由 `CnLaw.Semantics.Constitutional.CommonLanguage.UsageAndLiability` 建模，
@@ -56,7 +56,7 @@ private theorem and_negated_iff (a b : FactStatus) :
 
 @[legal_model] def art20DomainListModel : LegalModel (List PinyinDomain) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 20, "2"⟩, "《汉语拼音方案》是中国人名、地名和中文文献罗马字母拼写法的统一规范，并用于汉字不便或者不能使用的领域。"⟩
+    ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 20, "2"⟩, "《汉语拼音方案》是中国人名、地名和中文文献罗马字母拼写法的统一规范，并用于汉字不便或者不能使用的领域。"⟩
     "第20条第2款明列中国人名、地名、中文文献罗马字母拼写统一规范及汉字不便或者不能使用的领域四项适用场景。"
     "仅刻画法定适用领域，不替代具体人名地名拼写国家标准细则。"
     [.chinesePersonalNames, .chinesePlaceNames, .chineseLiterature, .hanziInconvenientField]
@@ -84,7 +84,7 @@ private theorem and_negated_iff (a b : FactStatus) :
 /-- 第20条规则：分别判定拼写注音工具属性、罗马字母统一规范及汉字不便领域适用、初等教育汉语拼音教学义务。 -/
 @[legal_model] def art20PinyinModel : LegalModel (Art20PinyinFacts → Art20Outcome) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 20, "1"⟩, "国家通用语言文字以《汉语拼音方案》作为拼写和注音工具。"⟩
+    ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 20, "1"⟩, "国家通用语言文字以《汉语拼音方案》作为拼写和注音工具。"⟩
     "第20条分三款规定《汉语拼音方案》的拼写注音地位、四类统一拼写/替代适用领域及初等教育强制教学要求。"
     "第3款仅对初等教育设定强制汉语拼音教学义务，中等与高等教育不直接落入第3款。"
     (fun f =>
@@ -93,7 +93,7 @@ private theorem and_negated_iff (a b : FactStatus) :
         pinyinTeachingMandatory := f.isElementaryEducation })
     (supporting := [
       .related art20DomainListModel.reading.source "第20条第2款四类适用领域。",
-      .related ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 20, "3"⟩, "初等教育应当进行汉语拼音教学。"⟩ "第20条第3款初等教育教学义务。"
+      .related ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 20, "3"⟩, "初等教育应当进行汉语拼音教学。"⟩ "第20条第3款初等教育教学义务。"
     ])
     (externalFacts := ["是否涉及拼写注音、是否落入四类适用领域以及是否属于初等教育阶段。"])
 
@@ -129,7 +129,7 @@ theorem art20_pinyin_domains_and_elementary_boundary (f : Art20PinyinFacts) :
 /-- 第22条规则：国际中文教育应当教授国家通用语言文字，并通过国际交流合作促进人类文明交流互鉴。 -/
 @[legal_model] def art22IntlChineseModel : LegalModel (Art22IntlChineseFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 22, "1"⟩, "国际中文教育应当教授国家通用语言文字，通过国际交流合作促进人类文明交流互鉴。"⟩
+    ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 22, "1"⟩, "国际中文教育应当教授国家通用语言文字，通过国际交流合作促进人类文明交流互鉴。"⟩
     "第22条要求国际中文教育教授国家通用语言文字并促进文明交流互鉴。"
     "国内学校教育教学用语用字另见第11条；第22条不要求国内义务教育统编教材规定。"
     (fun f => FactStatus.all
@@ -163,14 +163,14 @@ theorem art22_intl_chinese_iff (f : Art22IntlChineseFacts) :
 @[legal_model] def art23CentralAdminModel :
     LegalModel (Art23CentralAdminFacts → FactStatus × FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 23, "1"⟩, "国家通用语言文字工作由国务院语言文字工作部门负责规划指导、管理监督。"⟩
+    ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 23, "1"⟩, "国家通用语言文字工作由国务院语言文字工作部门负责规划指导、管理监督。"⟩
     "第23条第1款赋予国务院语言文字工作部门全国统筹规划管理监督职能；第2款将国务院其他有关部门管理权限限定于本系统、本行业。"
     "国务院其他有关部门不得依据第23条第2款跨系统跨行业执法。"
     (fun f =>
       (f.isStateCouncilLanguageDept,
        f.isStateCouncilRelevantDept.and f.withinOwnSystemAndIndustry))
     (supporting := [
-      .related ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 23, "2"⟩, "国务院有关部门管理本系统、本行业的国家通用语言文字的使用。"⟩ "第23条第2款本系统本行业边界。"
+      .related ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 23, "2"⟩, "国务院有关部门管理本系统、本行业的国家通用语言文字的使用。"⟩ "第23条第2款本系统本行业边界。"
     ])
     (externalFacts := ["部门属性以及涉案事项是否属于本系统、本行业范围。"])
 
@@ -195,7 +195,7 @@ theorem art23_system_industry_boundary (f : Art23CentralAdminFacts) :
 @[legal_model] def art24LocalSupervisionModel :
     LegalModel (Art24LocalSupervisionFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 24, "1"⟩, "地方语言文字工作部门和其他有关部门，管理和监督本行政区域内的国家通用语言文字的使用。"⟩
+    ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 24, "1"⟩, "地方语言文字工作部门和其他有关部门，管理和监督本行政区域内的国家通用语言文字的使用。"⟩
     "第24条将地方语言文字工作部门和其他有关部门的管理监督权限限定于本行政区域内。"
     "超出本行政区域范围不具备第24条项下属地管辖权限。"
     (fun f => f.isLocalLanguageOrRelevantDept.and f.withinOwnAdminRegion)
@@ -228,7 +228,7 @@ attribute [legal_auxiliary "用于与第15条第（四）项“招牌、广告�
 /-- 第25条明列的市场监管三组对象清单（企业名称、商品的名称包装说明、广告）。 -/
 @[legal_model] def art25MarketObjectsModel : LegalModel (List MarketRegObject) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 25, "1"⟩, "县级以上人民政府市场监督管理部门依法对企业名称和商品的名称、包装、说明以及广告的用语用字进行管理和监督。"⟩
+    ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 25, "1"⟩, "县级以上人民政府市场监督管理部门依法对企业名称和商品的名称、包装、说明以及广告的用语用字进行管理和监督。"⟩
     "第25条明列县级以上市场监督管理部门的监管对象为企业名称、商品的名称/包装/说明以及广告三组。"
     "相较于第15条第（四）（五）项，第25条字面未单列“事业组织名称”与“招牌”。具体分工须逐案结合对象兼具的属性（例如同时发布商品广告的招牌仍可按“广告”落入市场监管）、地域规范及第30条“依据各自职责”确定；其中事业单位名称登记审查见《事业单位登记管理暂行条例实施细则》，部分地方修法前曾由城管部门处理公共场所招牌用字，但不能据此泛化为全国一律归口住建部门或排除兼含广告情形下的市场监管权限。"
     [.enterpriseName, .goodsNamePackageDescription, .advertisement]
@@ -281,7 +281,7 @@ theorem art15_art25_market_regulation_scope_asymmetry (dept : FactStatus) (obj :
 /-- 第26条规则：普通话水平测试等级标准由国务院语言文字工作部门专属颁布。 -/
 @[legal_model] def art26TestStandardModel : LegalModel (Art26TestStandardFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 26, "1"⟩, "国务院语言文字工作部门颁布普通话水平测试等级标准。"⟩
+    ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 26, "1"⟩, "国务院语言文字工作部门颁布普通话水平测试等级标准。"⟩
     "第26条将普通话水平测试等级标准的颁布权专属配置予国务院语言文字工作部门。"
     "注意与第21条第3款对照：特定面向公众行业从业人员的等级要求由国务院有关行业主管部门会同国务院语言文字工作部门共同规定，但基础测试等级标准由国务院语言文字工作部门单方颁布。"
     (fun f => f.isStateCouncilLanguageDept.and f.promulgatesPutonghuaTestStandard)
@@ -307,7 +307,7 @@ theorem art26_exclusive_promulgation_boundary (f : Art26TestStandardFacts) :
 
 @[legal_model] def art27ObjectListModel : LegalModel (List TranslationReviewObject) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 27, "1"⟩, "外国人名、地名等专有名词和科学技术术语译成国家通用语言文字，由国务院语言文字工作部门或者其他有关部门组织审定。"⟩
+    ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 27, "1"⟩, "外国人名、地名等专有名词和科学技术术语译成国家通用语言文字，由国务院语言文字工作部门或者其他有关部门组织审定。"⟩
     "第27条涵盖外国人名、地名等专有名词与科学技术术语译成国家通用语言文字的组织审定。"
     "审定机关采用“国务院语言文字工作部门或者其他有关部门”析取职权结构。"
     [.foreignProperNoun, .scientificTechnicalTerm]
@@ -404,7 +404,7 @@ inductive Art28HandlingReading where
 /-- 第28条规则：分开刻画第1句实体情形、第2句程序收件处理义务与实体前提窄读法、第一章第4条跨章边界，以及本法未设固定处理日数上限。 -/
 @[legal_model] def art28ComplaintModel : LegalModel (Art28ComplaintFacts → Art28Outcome) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 28, "1"⟩, "对违反本法第二章有关规定，不按照国家通用语言文字的规范和标准使用语言文字的，公民、组织可以提出批评和建议，并可以向有关机关投诉、举报。接到投诉、举报的机关应当按照规定及时处理。"⟩
+    ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 28, "1"⟩, "对违反本法第二章有关规定，不按照国家通用语言文字的规范和标准使用语言文字的，公民、组织可以提出批评和建议，并可以向有关机关投诉、举报。接到投诉、举报的机关应当按照规定及时处理。"⟩
     "第28条区分第1句针对违反第二章且不合规范标准行为的批评建议/投诉举报权，与第2句接件机关“按照规定及时处理”义务；模型显性分离投诉指向、机关实际收件与实体核查结论，并列程序收件与实体前提两种读法供法学复核。"
     "两项文本边界如实保留：（1）第1句字面限于“第二章有关规定”，未涵括第一章第4条妨碍学习使用（另见第31条）；（2）本法正文未设固定处理日数上限，转致“按照规定”配套规范（如市场监管总局令第121号第15条自2026-04-15起仅对其有权处理的投诉设七个工作日决定受理与否，不能泛化为全部举报的办结期限）。"
     (fun f =>
@@ -415,7 +415,7 @@ inductive Art28HandlingReading where
         outsideChapter2Art4ObstructionGap := f.violatesChapter2.not.and f.violatesArt4ObstructionOnly
         hasFixedStatutoryDayLimitInThisLaw := .negated })
     (supporting := [
-      .related ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 4, "1"⟩, "公民有学习和使用国家通用语言文字的权利。任何组织或者个人都不得妨碍公民学习和使用国家通用语言文字。"⟩ "第4条第1款位于第一章总则，不在第28条字面所指“第二章有关规定”范围内。"
+      .related ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 4, "1"⟩, "公民有学习和使用国家通用语言文字的权利。任何组织或者个人都不得妨碍公民学习和使用国家通用语言文字。"⟩ "第4条第1款位于第一章总则，不在第28条字面所指“第二章有关规定”范围内。"
     ])
     (externalFacts := [
       "实体上是否违反第二章有关规定及是否不合国家规范标准",
@@ -529,7 +529,7 @@ theorem art28_chapter2_scope_and_deadline_gap (f : Art28ComplaintFacts) :
 合法日期不早于 2026 年 1 月 1 日（含当日）返回 `.established`，早于该日返回 `.negated`。 -/
 @[legal_model] def art32InForceModel : LegalModel (Art32EffectiveDateCase → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 32, "1"⟩, "本法自2026年1月1日起施行。"⟩
+    ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 32, "1"⟩, "本法自2026年1月1日起施行。"⟩
     "本法2025年修订文本自2026年1月1日（含当日）起施行；早于该日尚未施行，非法公历日期 fail-closed 返回 `.undetermined`。"
     "仅刻画2025年修订文本施行起算日，不推定对2026年1月1日前行为（适用2000年原法）的溯及力。"
     (fun c =>
@@ -557,5 +557,239 @@ theorem art32_effective_date_boundary (c : Art32EffectiveDateCase) :
       simp [art32InForceModel, LegalModel.literal, hv, hl, FactStatus.ofBool]
   · cases hv : c.date.valid <;> cases hl : art32EffectiveDate.le c.date <;>
       simp [art32InForceModel, LegalModel.literal, hv, hl, FactStatus.ofBool]
+
+/-! ## 逐条原文机器核验投影（第20、22至28、32条） -/
+
+@[legal_model, legal_non_action] inductive PinyinSupervisionNormClause where
+  | art20p1Tool
+  | art20p2Romanization
+  | art20p3Elementary
+  | art22p1IntlChinese
+  | art23p1StateCouncilLang
+  | art23p2RelevantDepts
+  | art24p1LocalDepts
+  | art25p1MarketReg
+  | art26p1TestStandard
+  | art27p1Translation
+  | art28p1ComplaintRight
+  | art28p1TimelyHandle
+  | art32p1Effective
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt20p1Model : LegalModel (List PinyinSupervisionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 20) "1"
+    "国家通用语言文字以《汉语拼音方案》作为拼写和注音工具。").literalModel
+    "国家通用语言文字以《汉语拼音方案》作为拼写和注音工具。"
+    "定位第20条第1款，规则见 art20PinyinModel。" [.art20p1Tool]
+
+@[legal_model] def nvArt20p1Map : LegalModel.EnumerationMapping nvArt20p1Model :=
+  nvArt20p1Model.mapSingleExplicit
+    "国家通用语言文字以《汉语拼音方案》作为拼写和注音工具。" [.art20p1Tool]
+
+@[norm_projection] def nvArt20p1Projection : LegalModel.EnumerationProjection nvArt20p1Model :=
+  nvArt20p1Map.statement .composition "国家通用语言文字"
+    (decode := nvArt20p1Map.decodeExact
+      "以《汉语拼音方案》作为拼写和注音工具"
+      "国家通用语言文字以《汉语拼音方案》作为拼写和注音工具。")
+
+@[legal_model] def nvArt20p2Model : LegalModel (List PinyinSupervisionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 20) "2"
+    "《汉语拼音方案》是中国人名、地名和中文文献罗马字母拼写法的统一规范，并用于汉字不便或者不能使用的领域。").literalModel
+    "《汉语拼音方案》为中国专名和中文文献罗马字母拼写统一规范并用于汉字不便领域。"
+    "定位第20条第2款，规则见 art20PinyinModel。" [.art20p2Romanization]
+
+@[legal_model] def nvArt20p2Map : LegalModel.EnumerationMapping nvArt20p2Model :=
+  nvArt20p2Model.mapSingleExplicit
+    "《汉语拼音方案》是中国人名、地名和中文文献罗马字母拼写法的统一规范，并用于汉字不便或者不能使用的领域。"
+    [.art20p2Romanization]
+
+@[norm_projection] def nvArt20p2Projection : LegalModel.EnumerationProjection nvArt20p2Model :=
+  nvArt20p2Map.statement .composition "《汉语拼音方案》"
+    (decode := nvArt20p2Map.decodeExact
+      "是中国人名、地名和中文文献罗马字母拼写法的统一规范，并用于汉字不便或者不能使用的领域"
+      "《汉语拼音方案》是中国人名、地名和中文文献罗马字母拼写法的统一规范，并用于汉字不便或者不能使用的领域。")
+
+@[legal_model] def nvArt20p3Model : LegalModel (List PinyinSupervisionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 20) "3"
+    "初等教育应当进行汉语拼音教学。").literalModel
+    "初等教育应当进行汉语拼音教学。"
+    "定位第20条第3款，规则见 art20PinyinModel。" [.art20p3Elementary]
+
+@[legal_model] def nvArt20p3Map : LegalModel.EnumerationMapping nvArt20p3Model :=
+  nvArt20p3Model.mapSingleExplicit "初等教育应当进行汉语拼音教学。" [.art20p3Elementary]
+
+@[norm_projection] def nvArt20p3Projection : LegalModel.EnumerationProjection nvArt20p3Model :=
+  nvArt20p3Map.statement .duty "初等教育机构"
+    (decode := nvArt20p3Map.decodeExact
+      "进行汉语拼音教学" "初等教育应当进行汉语拼音教学。")
+
+@[legal_model] def nvArt22p1Model : LegalModel (List PinyinSupervisionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 22) "1"
+    "国际中文教育应当教授国家通用语言文字，通过国际交流合作促进人类文明交流互鉴。").literalModel
+    "国际中文教育应当教授国家通用语言文字并促进文明交流互鉴。"
+    "定位第22条第1款，规则见 art22IntlChineseModel。" [.art22p1IntlChinese]
+
+@[legal_model] def nvArt22p1Map : LegalModel.EnumerationMapping nvArt22p1Model :=
+  nvArt22p1Model.mapSingleExplicit
+    "国际中文教育应当教授国家通用语言文字，通过国际交流合作促进人类文明交流互鉴。"
+    [.art22p1IntlChinese]
+
+@[norm_projection] def nvArt22p1Projection : LegalModel.EnumerationProjection nvArt22p1Model :=
+  nvArt22p1Map.statement .duty "国际中文教育机构"
+    (decode := nvArt22p1Map.decodeExact
+      "教授国家通用语言文字，通过国际交流合作促进人类文明交流互鉴"
+      "国际中文教育应当教授国家通用语言文字，通过国际交流合作促进人类文明交流互鉴。")
+
+@[legal_model] def nvArt23p1Model : LegalModel (List PinyinSupervisionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 23) "1"
+    "国家通用语言文字工作由国务院语言文字工作部门负责规划指导、管理监督。").literalModel
+    "国务院语言文字工作部门负责规划指导、管理监督国家通用语言文字工作。"
+    "定位第23条第1款，规则见 art23CentralAdminModel。" [.art23p1StateCouncilLang]
+
+@[legal_model] def nvArt23p1Map : LegalModel.EnumerationMapping nvArt23p1Model :=
+  nvArt23p1Model.mapSingleExplicit
+    "国家通用语言文字工作由国务院语言文字工作部门负责规划指导、管理监督。"
+    [.art23p1StateCouncilLang]
+
+@[norm_projection] def nvArt23p1Projection : LegalModel.EnumerationProjection nvArt23p1Model :=
+  nvArt23p1Map.statement .authority "国务院语言文字工作部门"
+    (decode := nvArt23p1Map.decodeExact
+      "负责规划指导、管理监督国家通用语言文字工作"
+      "国家通用语言文字工作由国务院语言文字工作部门负责规划指导、管理监督。")
+
+@[legal_model] def nvArt23p2Model : LegalModel (List PinyinSupervisionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 23) "2"
+    "国务院有关部门管理本系统、本行业的国家通用语言文字的使用。").literalModel
+    "国务院有关部门管理本系统、本行业的国家通用语言文字的使用。"
+    "定位第23条第2款，规则见 art23CentralAdminModel。" [.art23p2RelevantDepts]
+
+@[legal_model] def nvArt23p2Map : LegalModel.EnumerationMapping nvArt23p2Model :=
+  nvArt23p2Model.mapSingleExplicit
+    "国务院有关部门管理本系统、本行业的国家通用语言文字的使用。" [.art23p2RelevantDepts]
+
+@[norm_projection] def nvArt23p2Projection : LegalModel.EnumerationProjection nvArt23p2Model :=
+  nvArt23p2Map.statement .authority "国务院有关部门"
+    (decode := nvArt23p2Map.decodeExact
+      "管理本系统、本行业的国家通用语言文字的使用"
+      "国务院有关部门管理本系统、本行业的国家通用语言文字的使用。")
+
+@[legal_model] def nvArt24p1Model : LegalModel (List PinyinSupervisionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 24) "1"
+    "地方语言文字工作部门和其他有关部门，管理和监督本行政区域内的国家通用语言文字的使用。").literalModel
+    "地方语言文字工作部门和其他有关部门管理和监督本行政区域内国家通用语言文字的使用。"
+    "定位第24条第1款，规则见 art24LocalSupervisionModel。" [.art24p1LocalDepts]
+
+@[legal_model] def nvArt24p1Map : LegalModel.EnumerationMapping nvArt24p1Model :=
+  nvArt24p1Model.mapSingleExplicit
+    "地方语言文字工作部门和其他有关部门，管理和监督本行政区域内的国家通用语言文字的使用。"
+    [.art24p1LocalDepts]
+
+@[norm_projection] def nvArt24p1Projection : LegalModel.EnumerationProjection nvArt24p1Model :=
+  nvArt24p1Map.statement .authority "地方语言文字工作部门和其他有关部门"
+    (decode := nvArt24p1Map.decodeExact
+      "管理和监督本行政区域内的国家通用语言文字的使用"
+      "地方语言文字工作部门和其他有关部门，管理和监督本行政区域内的国家通用语言文字的使用。")
+
+@[legal_model] def nvArt25p1Model : LegalModel (List PinyinSupervisionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 25) "1"
+    "县级以上人民政府市场监督管理部门依法对企业名称和商品的名称、包装、说明以及广告的用语用字进行管理和监督。").literalModel
+    "县级以上人民政府市场监督管理部门依法对三组商业对象的用语用字进行管理和监督。"
+    "定位第25条第1款，规则见 art25MarketRegModel。" [.art25p1MarketReg]
+
+@[legal_model] def nvArt25p1Map : LegalModel.EnumerationMapping nvArt25p1Model :=
+  nvArt25p1Model.mapSingleExplicit
+    "县级以上人民政府市场监督管理部门依法对企业名称和商品的名称、包装、说明以及广告的用语用字进行管理和监督。"
+    [.art25p1MarketReg]
+
+@[norm_projection] def nvArt25p1Projection : LegalModel.EnumerationProjection nvArt25p1Model :=
+  nvArt25p1Map.statement .authority "县级以上人民政府市场监督管理部门"
+    (decode := nvArt25p1Map.decodeExact
+      "对企业名称和商品的名称、包装、说明以及广告的用语用字进行管理和监督"
+      "县级以上人民政府市场监督管理部门依法对企业名称和商品的名称、包装、说明以及广告的用语用字进行管理和监督。")
+    (territorialScope := some "依法")
+
+@[legal_model] def nvArt26p1Model : LegalModel (List PinyinSupervisionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 26) "1"
+    "国务院语言文字工作部门颁布普通话水平测试等级标准。").literalModel
+    "国务院语言文字工作部门颁布普通话水平测试等级标准。"
+    "定位第26条第1款，规则见 art26TestStandardModel。" [.art26p1TestStandard]
+
+@[legal_model] def nvArt26p1Map : LegalModel.EnumerationMapping nvArt26p1Model :=
+  nvArt26p1Model.mapSingleExplicit
+    "国务院语言文字工作部门颁布普通话水平测试等级标准。" [.art26p1TestStandard]
+
+@[norm_projection] def nvArt26p1Projection : LegalModel.EnumerationProjection nvArt26p1Model :=
+  nvArt26p1Map.statement .authority "国务院语言文字工作部门"
+    (decode := nvArt26p1Map.decodeExact
+      "颁布普通话水平测试等级标准" "国务院语言文字工作部门颁布普通话水平测试等级标准。")
+
+@[legal_model] def nvArt27p1Model : LegalModel (List PinyinSupervisionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 27) "1"
+    "外国人名、地名等专有名词和科学技术术语译成国家通用语言文字，由国务院语言文字工作部门或者其他有关部门组织审定。").literalModel
+    "外国专有名词与科技术语译成国家通用语言文字由国务院语言文字工作部门或其他有关部门组织审定。"
+    "定位第27条第1款，规则见 art27TranslationReviewModel。" [.art27p1Translation]
+
+@[legal_model] def nvArt27p1Map : LegalModel.EnumerationMapping nvArt27p1Model :=
+  nvArt27p1Model.mapSingleExplicit
+    "外国人名、地名等专有名词和科学技术术语译成国家通用语言文字，由国务院语言文字工作部门或者其他有关部门组织审定。"
+    [.art27p1Translation]
+
+@[norm_projection] def nvArt27p1Projection : LegalModel.EnumerationProjection nvArt27p1Model :=
+  nvArt27p1Map.statement .authority "国务院语言文字工作部门或者其他有关部门"
+    (decode := nvArt27p1Map.decodeExact
+      "组织审定外国人名、地名等专有名词和科学技术术语译成国家通用语言文字"
+      "外国人名、地名等专有名词和科学技术术语译成国家通用语言文字，由国务院语言文字工作部门或者其他有关部门组织审定。")
+
+@[legal_model] def nvArt28p1RightModel : LegalModel (List PinyinSupervisionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 28) "1"
+    "对违反本法第二章有关规定，不按照国家通用语言文字的规范和标准使用语言文字的，公民、组织可以提出批评和建议，并可以向有关机关投诉、举报。").literalModel
+    "公民、组织对违反第二章且不按规范标准使用的行为可以批评建议并投诉举报。"
+    "定位第28条第1款前句，规则见 art28ComplaintModel。" [.art28p1ComplaintRight]
+
+@[legal_model] def nvArt28p1RightMap : LegalModel.EnumerationMapping nvArt28p1RightModel :=
+  nvArt28p1RightModel.mapSingleExplicit
+    "对违反本法第二章有关规定，不按照国家通用语言文字的规范和标准使用语言文字的，公民、组织可以提出批评和建议，并可以向有关机关投诉、举报。"
+    [.art28p1ComplaintRight]
+
+@[norm_projection] def nvArt28p1RightProjection :
+    LegalModel.EnumerationProjection nvArt28p1RightModel :=
+  nvArt28p1RightMap.statement .right "公民、组织"
+    (decode := nvArt28p1RightMap.decodeExact
+      "提出批评和建议，并可以向有关机关投诉、举报"
+      "对违反本法第二章有关规定，不按照国家通用语言文字的规范和标准使用语言文字的，公民、组织可以提出批评和建议，并可以向有关机关投诉、举报。")
+    (prerequisites := ["对违反本法第二章有关规定，不按照国家通用语言文字的规范和标准使用语言文字的"])
+
+@[legal_model] def nvArt28p1HandleModel : LegalModel (List PinyinSupervisionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 28) "1"
+    "接到投诉、举报的机关应当按照规定及时处理。").literalModel
+    "接到投诉、举报的机关应当按照规定及时处理。"
+    "定位第28条第1款后句，双读法规则见 art28ComplaintModel。" [.art28p1TimelyHandle]
+
+@[legal_model] def nvArt28p1HandleMap : LegalModel.EnumerationMapping nvArt28p1HandleModel :=
+  nvArt28p1HandleModel.mapSingleExplicit
+    "接到投诉、举报的机关应当按照规定及时处理。" [.art28p1TimelyHandle]
+
+@[norm_projection] def nvArt28p1HandleProjection :
+    LegalModel.EnumerationProjection nvArt28p1HandleModel :=
+  nvArt28p1HandleMap.statement .duty "接到投诉、举报的机关"
+    (decode := nvArt28p1HandleMap.decodeExact
+      "按照规定及时处理" "接到投诉、举报的机关应当按照规定及时处理。")
+    (prerequisites := ["接到投诉、举报"])
+    (proceduralTiming := some "及时")
+
+@[legal_model] def nvArt32p1Model : LegalModel (List PinyinSupervisionNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 32) "1"
+    "本法自2026年1月1日起施行。").literalModel
+    "本法自2026年1月1日起施行。"
+    "定位第32条第1款，日历边界规则见 art32InForceModel。" [.art32p1Effective]
+
+@[legal_model] def nvArt32p1Map : LegalModel.EnumerationMapping nvArt32p1Model :=
+  nvArt32p1Model.mapSingleExplicit "本法自2026年1月1日起施行。" [.art32p1Effective]
+
+@[norm_projection] def nvArt32p1Projection : LegalModel.EnumerationProjection nvArt32p1Model :=
+  nvArt32p1Map.statement .effect "本法"
+    (decode := nvArt32p1Map.decodeExact
+      "本法自2026年1月1日起施行" "本法自2026年1月1日起施行。")
+    (proceduralTiming := some "2026年1月1日")
 
 end CnLaw.Semantics.Constitutional.CommonLanguage.PinyinSupervisionAndEffective

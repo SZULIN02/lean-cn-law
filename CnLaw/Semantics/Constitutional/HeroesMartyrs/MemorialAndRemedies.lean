@@ -338,6 +338,13 @@ example : publicBan.expected (fun c => if c = .internet then .established else .
    fun relative injury =>
      if relative = .established then anyFact familyRights.expected injury else .undetermined⟩
 
+/-- 确认近亲属身份后分别核姓名、肖像、名誉、荣誉侵害，任一成立即可。 -/
+theorem family_suit_status (kin : FactStatus) (injury : Interest → FactStatus) :
+    familySuit.expected kin injury =
+      if kin = .established then .any [injury .name, injury .portrait, injury .reputation, injury .honor]
+      else .undetermined := by
+  simp [familySuit, familyRights, anyFact, FactStatus.any]
+
 theorem family_iff (k : FactStatus) (i : Interest → FactStatus) :
     familySuit.expected k i = .established ↔
       k = .established ∧ ∃ r ∈ familyRights.expected, i r = .established := by
@@ -368,6 +375,14 @@ theorem family_iff (k : FactStatus) (i : Interest → FactStatus) :
      | .negated => if filed = .established then .undetermined else .established
      | .established => filed.not
      | .undetermined => .undetermined⟩
+
+/-- 无近亲属或有近亲属而不诉时满足顺位条件，身份不明或无人却报已诉时待核。 -/
+theorem priority_status (kin filed : FactStatus) :
+    priority.expected kin filed =
+      if (kin = .negated ∧ filed ≠ .established) ∨
+          (kin = .established ∧ filed = .negated) then .established
+      else if kin = .established ∧ filed = .established then .negated else .undetermined := by
+  cases kin <;> cases filed <;> decide
 
 @[legal_model] def publicSuit :
     LegalModel (FactStatus → FactStatus → (Interest → FactStatus) → FactStatus → FactStatus) :=

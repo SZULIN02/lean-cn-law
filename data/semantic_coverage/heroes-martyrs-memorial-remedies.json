@@ -106,5 +106,17 @@
     "article": "26",
     "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.MemorialAndRemedies",
     "theorem": "CnLaw.Semantics.HeroesMartyrs.MemorialAndRemedies.filing_not_immunity"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "25",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.MemorialAndRemedies",
+    "theorem": "CnLaw.Semantics.HeroesMartyrs.MemorialAndRemedies.family_suit_status"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "25",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.MemorialAndRemedies",
+    "theorem": "CnLaw.Semantics.HeroesMartyrs.MemorialAndRemedies.priority_status"
   }
 ]

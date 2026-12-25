@@ -7,7 +7,7 @@ import CnLaw.Semantics.Constitutional.PatrioticEducation.DutiesAndActors
 /-!
 # 《中华人民共和国爱国主义教育法》实施措施与支持保障建模（第24至29、31至36条）
 
-全国目录编号 `cn_02_053`，2023年10月24日通过，2024年1月1日起施行（版别日 `2024-01-01`）。
+全国目录编号 `cn_02_053`，2023年10月24日通过（权威版别日 `2023-10-24`），2024年1月1日起施行。
 引文逐字核对自固定镜像 `lexifina/china-law@8cfb75cf/法律/爱国主义教育法`。
 第30条及第37至40条已由既有模块 `CnLaw.Semantics.Constitutional.PatrioticEducation.ProhibitionsAndLiability`
 独立建模，本模块补齐第三章（第24至29、31至32条）与第四章（第33至36条）其余全部十二条，
@@ -61,7 +61,7 @@ private theorem and_negated_iff (a b : FactStatus) :
 市级、县级、乡级不直接落入第24条主语范围（地方统筹一般职责另见第12条第1款）。 -/
 @[legal_model] def art24CoordinationModel : LegalModel (Art24CoordinationFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 24, "1"⟩, "中央和省级爱国主义教育主管部门应当加强对爱国主义教育工作的统筹，指导推动有关部门和单位创新爱国主义教育方式，充分利用各类爱国主义教育资源和平台载体，推进爱国主义教育有效实施。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 24, "1"⟩, "中央和省级爱国主义教育主管部门应当加强对爱国主义教育工作的统筹，指导推动有关部门和单位创新爱国主义教育方式，充分利用各类爱国主义教育资源和平台载体，推进爱国主义教育有效实施。"⟩
     "第24条将统筹推动方式创新与平台载体利用的专项职责限定于中央和省级爱国主义教育主管部门。"
     "市级、县级主管部门不落入第24条主语，但不影响其依第12条第1款履行本地区一般统筹职责。"
     (fun f =>
@@ -101,7 +101,7 @@ theorem art24_central_provincial_only (f : Art24CoordinationFacts) :
 
 @[legal_model] def art25HeritageDeptListModel : LegalModel (List HeritageSectorDept) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 25, "2"⟩, "县级以上人民政府文化和旅游、住房城乡建设、文物等部门应当加强对文物古迹、传统村落、传统技艺等历史文化遗产的保护和利用，发掘所蕴含的爱国主义精神，推进文化和旅游深度融合发展，引导公民在游览观光中领略壮美河山，感受悠久历史和灿烂文化，激发爱国热情。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 25, "2"⟩, "县级以上人民政府文化和旅游、住房城乡建设、文物等部门应当加强对文物古迹、传统村落、传统技艺等历史文化遗产的保护和利用，发掘所蕴含的爱国主义精神，推进文化和旅游深度融合发展，引导公民在游览观光中领略壮美河山，感受悠久历史和灿烂文化，激发爱国热情。"⟩
     "第25条第2款明列文化和旅游、住房城乡建设、文物三类部门并保留“等部门”开放项。"
     "均须属于县级以上人民政府工作部门。"
     [.cultureTourism, .housingUrbanRural, .culturalRelics, .otherRelevantDept]
@@ -109,9 +109,9 @@ theorem art24_central_provincial_only (f : Art24CoordinationFacts) :
 @[legal_model] def art25HeritageDeptMapping :
     LegalModel.EnumerationMapping art25HeritageDeptListModel :=
   art25HeritageDeptListModel.mapAtoms
-    [("文化和旅游", .cultureTourism),
+    [("文化和旅游、", .cultureTourism),
      ("住房城乡建设", .housingUrbanRural),
-     ("文物", .culturalRelics),
+     ("、文物", .culturalRelics),
      ("等部门", .otherRelevantDept)]
 
 /-- 第25条两款核验输入（显式包含第1款发掘红色资源行为）。 -/
@@ -127,7 +127,7 @@ theorem art24_central_provincial_only (f : Art24CoordinationFacts) :
 @[legal_model] def art25ResourceHeritageModel :
     LegalModel (Art25ResourceHeritageFacts → FactStatus × FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 25, "1"⟩, "县级以上人民政府应当加强对红色资源的保护、管理和利用，发掘具有历史价值、纪念意义的红色资源，推动红色旅游融合发展示范区建设，发挥红色资源教育功能，传承爱国主义精神。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 25, "1"⟩, "县级以上人民政府应当加强对红色资源的保护、管理和利用，发掘具有历史价值、纪念意义的红色资源，推动红色旅游融合发展示范区建设，发挥红色资源教育功能，传承爱国主义精神。"⟩
     "第25条第1款由县级以上人民政府负责红色资源保护管理利用、发掘具有历史价值和纪念意义的红色资源及推动红色旅游融合发展示范区建设；第2款由县级以上文旅、住建、文物等部门负责历史文化遗产保护利用与文旅深度融合。"
     "两款均以县级以上为层级门槛，乡级人民政府不落入第25条法定主体。"
     (fun f =>
@@ -206,7 +206,7 @@ theorem art25_county_threshold_both_paragraphs (f : Art25ResourceHeritageFacts) 
 
 @[legal_model] def art26VenueListModel : LegalModel (List PublicCulturalVenue) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 26, "2"⟩, "各类博物馆、纪念馆、图书馆、科技馆、文化馆、美术馆、新时代文明实践中心等，应当充分利用自身资源和优势，通过宣传展示、体验实践等方式，开展爱国主义教育活动。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 26, "2"⟩, "各类博物馆、纪念馆、图书馆、科技馆、文化馆、美术馆、新时代文明实践中心等，应当充分利用自身资源和优势，通过宣传展示、体验实践等方式，开展爱国主义教育活动。"⟩
     "第26条第2款明列七类公共文化场馆并保留“等”开放项，要求充分利用自身资源开展爱国主义教育活动。"
     "第1款另针对爱国主义教育基地规定精品陈列与便利服务要求。"
     [.museum, .memorialHall, .library, .scienceTechMuseum,
@@ -221,7 +221,7 @@ theorem art25_county_threshold_both_paragraphs (f : Art25ResourceHeritageFacts) 
      ("文化馆", .culturalCenter),
      ("美术馆", .artGallery),
      ("新时代文明实践中心", .newEraCivilizationCenter),
-     ("等", .otherVenue)]
+     ("等，", .otherVenue)]
 
 /-- 第26条两款核验输入。 -/
 @[legal_model] structure Art26BaseAndVenueFacts where
@@ -234,7 +234,7 @@ theorem art25_county_threshold_both_paragraphs (f : Art25ResourceHeritageFacts) 
 @[legal_model] def art26BaseAndVenueModel :
     LegalModel (Art26BaseAndVenueFacts → FactStatus × FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 26, "1"⟩, "爱国主义教育基地应当加强内容建设，丰富展览展示方式，打造精品陈列，为国家机关、企业事业单位、社会组织、公民开展爱国主义教育活动和参观学习提供便利服务，发挥爱国主义教育功能。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 26, "1"⟩, "爱国主义教育基地应当加强内容建设，丰富展览展示方式，打造精品陈列，为国家机关、企业事业单位、社会组织、公民开展爱国主义教育活动和参观学习提供便利服务，发挥爱国主义教育功能。"⟩
     "第26条分两款分别规范爱国主义教育基地（精品陈列与便利服务）和七类公共文化场馆（依托自身资源开展展示体验活动）。"
     "基地认定与免费开放保障另见第34条。"
     (fun f =>
@@ -294,7 +294,7 @@ theorem art26_base_and_venue_iff (f : Art26BaseAndVenueFacts) :
 /-- 第27条规则：国家通过功勋荣誉表彰制度，对在强国建设、民族复兴中做出突出贡献的人士实施褒奖，并弘扬民族精神与时代精神。 -/
 @[legal_model] def art27HonorModel : LegalModel (Art27HonorFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 27, "1"⟩, "国家通过功勋荣誉表彰制度，褒奖在强国建设、民族复兴中做出突出贡献的人士，弘扬以爱国主义为核心的民族精神和以改革创新为核心的时代精神。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 27, "1"⟩, "国家通过功勋荣誉表彰制度，褒奖在强国建设、民族复兴中做出突出贡献的人士，弘扬以爱国主义为核心的民族精神和以改革创新为核心的时代精神。"⟩
     "第27条将功勋荣誉表彰制度、突出贡献要件、具体褒奖实施及弘扬民族精神和时代精神四要素合取。"
     "具体国家勋章和国家荣誉称号的授予程序另依《国家勋章和国家荣誉称号法》执行。"
     (fun f => FactStatus.all
@@ -332,7 +332,7 @@ theorem art27_honor_iff (f : Art27HonorFacts) :
 
 @[legal_model] def art28MemorialDayListModel : LegalModel (List MemorialDayKind) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 28, "1"⟩, "在中国人民抗日战争胜利纪念日、烈士纪念日、南京大屠杀死难者国家公祭日和其他重要纪念日，县级以上人民政府应当组织开展纪念活动，举行敬献花篮、瞻仰纪念设施、祭扫烈士墓、公祭等纪念仪式。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 28, "1"⟩, "在中国人民抗日战争胜利纪念日、烈士纪念日、南京大屠杀死难者国家公祭日和其他重要纪念日，县级以上人民政府应当组织开展纪念活动，举行敬献花篮、瞻仰纪念设施、祭扫烈士墓、公祭等纪念仪式。"⟩
     "第28条明列抗战胜利纪念日、烈士纪念日、南京大屠杀死难者国家公祭日三项法定纪念日并保留“其他重要纪念日”开放项。"
     "三项纪念日的公历日期分别由2014年全国人大常委会相关决定确立（9月3日、9月30日、12月13日），并非第28条自身正文数字。"
     [.victoryDayAntiJapaneseWar, .martyrsDay, .nanjingMassacreMemorialDay, .otherImportantMemorialDay]
@@ -366,7 +366,7 @@ theorem art27_honor_iff (f : Art27HonorFacts) :
     [("敬献花篮", .layingFlowerBaskets),
      ("瞻仰纪念设施", .payingRespectsAtMemorials),
      ("祭扫烈士墓", .sweepingMartyrsTombs),
-     ("公祭", .publicMemorialCeremony),
+     ("、公祭", .publicMemorialCeremony),
      ("等纪念仪式", .otherRitual)]
 
 /-- 第28条纪念活动核验输入（显式区分组织开展纪念活动与举行纪念仪式）。 -/
@@ -444,7 +444,7 @@ theorem art28_county_and_ritual_required (f : Art28MemorialFacts) :
 
 @[legal_model] def art29FestivalListModel : LegalModel (List StatutoryFestivalKind) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 29, "1"⟩, "在春节、元宵节、清明节、端午节、中秋节和元旦、国际妇女节、国际劳动节、青年节、国际儿童节、中国农民丰收节及其他重要节日，组织开展各具特色的民俗文化活动、纪念庆祝活动，增进家国情怀。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 29, "1"⟩, "在春节、元宵节、清明节、端午节、中秋节和元旦、国际妇女节、国际劳动节、青年节、国际儿童节、中国农民丰收节及其他重要节日，组织开展各具特色的民俗文化活动、纪念庆祝活动，增进家国情怀。"⟩
     "第29条明列五项传统节日与六项现代节日并保留“其他重要节日”开放项；正文未限定单一责任机关，保留多元主体组织空间。"
     "农历节日与秋分（农民丰收节）不硬编码公历近似日期，由外部日历事实核定。"
     [.springFestival, .lanternFestival, .qingmingFestival, .dragonBoatFestival,
@@ -533,7 +533,7 @@ theorem art29_festival_activity_boundary (f : Art29FestivalFacts) :
 
 @[legal_model] def art31MediaListModel : LegalModel (List MediaEntityKind) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 31, "1"⟩, "广播电台、电视台、报刊出版单位等应当创新宣传报道方式，通过制作、播放、刊登爱国主义题材的优秀作品，开设专题专栏，加强新闻报道，发布公益广告等方式，生动讲好爱国故事，弘扬爱国主义精神。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 31, "1"⟩, "广播电台、电视台、报刊出版单位等应当创新宣传报道方式，通过制作、播放、刊登爱国主义题材的优秀作品，开设专题专栏，加强新闻报道，发布公益广告等方式，生动讲好爱国故事，弘扬爱国主义精神。"⟩
     "第31条明列广播电台、电视台、报刊出版单位并保留“等”开放项，列举作品传播、专题专栏、新闻报道、公益广告等方式。"
     "网络信息服务提供者另见第32条。"
     [.radioStation, .tvStation, .pressPublisher, .otherMediaEntity]
@@ -543,7 +543,7 @@ theorem art29_festival_activity_boundary (f : Art29FestivalFacts) :
     [("广播电台", .radioStation),
      ("电视台", .tvStation),
      ("报刊出版单位", .pressPublisher),
-     ("等", .otherMediaEntity)]
+     ("等应当", .otherMediaEntity)]
 
 /-- 第31条传统媒体宣传核验输入。 -/
 @[legal_model] structure Art31MediaFacts where
@@ -595,7 +595,7 @@ theorem art31_media_duty_iff (f : Art31MediaFacts) :
 /-- 第32条规则：网络信息服务提供者应当加强网络内容建设、制作传播爱国主义网络信息和作品，开发运用新平台新技术新产品，并生动开展网上爱国主义教育活动。 -/
 @[legal_model] def art32OnlineProviderModel : LegalModel (Art32OnlineProviderFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 32, "1"⟩, "网络信息服务提供者应当加强网络爱国主义教育内容建设，制作、传播体现爱国主义精神的网络信息和作品，开发、运用新平台新技术新产品，生动开展网上爱国主义教育活动。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 32, "1"⟩, "网络信息服务提供者应当加强网络爱国主义教育内容建设，制作、传播体现爱国主义精神的网络信息和作品，开发、运用新平台新技术新产品，生动开展网上爱国主义教育活动。"⟩
     "第32条对网络信息服务提供者确立网络内容建设与作品制作传播、新平台新技术新产品开发运用、以及生动开展网上爱国主义教育活动三项履职要求。"
     "网络安全与信息内容合规监管另依网络安全法及网信部门规定执行。"
     (fun f => FactStatus.all
@@ -635,7 +635,7 @@ theorem art32_online_provider_iff (f : Art32OnlineProviderFacts) :
 
 @[legal_model] def art33ParticipantListModel : LegalModel (List SocietalParticipantKind) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 33, "1"⟩, "国家鼓励和支持企业事业单位、社会组织和公民依法开展爱国主义教育活动。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 33, "1"⟩, "国家鼓励和支持企业事业单位、社会组织和公民依法开展爱国主义教育活动。"⟩
     "第33条第1款明列企业事业单位、社会组织和公民三类主体，并以“依法”作为国家鼓励和支持的前提边界。"
     "违法开展活动不受第33条第1款鼓励支持。"
     [.enterpriseOrInstitution, .socialOrganization, .citizen]
@@ -673,7 +673,7 @@ theorem art32_online_provider_iff (f : Art32OnlineProviderFacts) :
 /-- 第33条规则：第1款鼓励社会主体“依法”开展；第2款分别核验理论研究支持与多层次专业人才教育培训及其整体合取；第3款按国家有关规定表彰奖励突出贡献者。 -/
 @[legal_model] def art33SupportModel : LegalModel (Art33SupportFacts → Art33Outcome) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 33, "1"⟩, "国家鼓励和支持企业事业单位、社会组织和公民依法开展爱国主义教育活动。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 33, "1"⟩, "国家鼓励和支持企业事业单位、社会组织和公民依法开展爱国主义教育活动。"⟩
     "第33条分三款确立依法社会参与支持、理论研究支持与多层次专业人才教育培训（独立与合取分别呈现）、按国家有关规定表彰奖励三项保障机制。"
     "第1款以“依法”为硬边界；第2款不得由仅有理论研究推知国家已加强专业人才培训；第3款以“突出贡献”与“按照国家有关规定”合取为前提。"
     (fun f =>
@@ -684,8 +684,8 @@ theorem art32_online_provider_iff (f : Art32OnlineProviderFacts) :
         para2BothPillarsMet := f.supportsTheoryResearch.and f.strengthensMultiLevelTalentTraining
         commendationAndRewardDue := f.madeOutstandingContribution.and f.compliesWithStateRewardProvisions })
     (supporting := [
-      .related ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 33, "2"⟩, "国家支持开展爱国主义教育理论研究，加强多层次专业人才的教育和培训。"⟩ "第33条第2款理论研究与人才培养。",
-      .related ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 33, "3"⟩, "对在爱国主义教育工作中做出突出贡献的单位和个人，按照国家有关规定给予表彰和奖励。"⟩ "第33条第3款突出贡献表彰奖励。"
+      .related ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 33, "2"⟩, "国家支持开展爱国主义教育理论研究，加强多层次专业人才的教育和培训。"⟩ "第33条第2款理论研究与人才培养。",
+      .related ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 33, "3"⟩, "对在爱国主义教育工作中做出突出贡献的单位和个人，按照国家有关规定给予表彰和奖励。"⟩ "第33条第3款突出贡献表彰奖励。"
     ])
     (externalFacts := [
       "参与主体类别及是否依法开展",
@@ -755,7 +755,7 @@ theorem art33_lawful_and_reward_boundary (f : Art33SupportFacts) :
 @[legal_model] def art34BaseSystemModel :
     LegalModel (Art34BaseSystemFacts → Art34Outcome) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 34, "1"⟩, "中央爱国主义教育主管部门建立健全爱国主义教育基地的认定、保护、管理制度，制定爱国主义教育基地保护利用规划，加强对爱国主义教育基地保护、管理、利用的指导和监督。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 34, "1"⟩, "中央爱国主义教育主管部门建立健全爱国主义教育基地的认定、保护、管理制度，制定爱国主义教育基地保护利用规划，加强对爱国主义教育基地保护、管理、利用的指导和监督。"⟩
     "第34条第1款将全国性基地认定、保护、管理制度与保护利用规划的顶层制定权配置予中央爱国主义教育主管部门；第2款要求各级人民政府（含基层）同时加强基地规划、建设和管理并完善免费开放制度和保障机制。"
     "模型显式区分职责适用与整款履行：未完善免费开放机制的各级人民政府仍负第2款职责（`allLevelBaseDutyApplies` 不因此变否），但仅完善免费开放而未加强基地规划建设管理不构成第2款整款履行；第1款指全国制度与规划建设，不能推出每个具体基地均只能由中央个别认定。"
     (fun f =>
@@ -770,7 +770,7 @@ theorem art33_lawful_and_reward_boundary (f : Art33SupportFacts) :
           [f.isPeoplesGovernment, f.strengthensBasePlanningConstructionManagement,
            f.improvesFreeOpeningAndGuarantee] })
     (supporting := [
-      .related ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 34, "2"⟩, "各级人民政府应当加强对爱国主义教育基地的规划、建设和管理，完善免费开放制度和保障机制。"⟩ "第34条第2款各级人民政府规划建设管理及免费开放保障。"
+      .related ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 34, "2"⟩, "各级人民政府应当加强对爱国主义教育基地的规划、建设和管理，完善免费开放制度和保障机制。"⟩ "第34条第2款各级人民政府规划建设管理及免费开放保障。"
     ])
     (externalFacts := [
       "行政层级、中央主管部门身份及全国制度/规划/指导监督落实情况",
@@ -829,7 +829,7 @@ theorem art34_central_designation_vs_all_level_free_opening (f : Art34BaseSystem
 
 @[legal_model] def art35ArtWorkListModel : LegalModel (List ArtWorkKind) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 35, "1"⟩, "国家鼓励和支持创作爱国主义题材的文学、影视、音乐、舞蹈、戏剧、美术、书法等文艺作品，在优秀文艺作品评选、表彰、展览、展演时突出爱国主义导向。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 35, "1"⟩, "国家鼓励和支持创作爱国主义题材的文学、影视、音乐、舞蹈、戏剧、美术、书法等文艺作品，在优秀文艺作品评选、表彰、展览、展演时突出爱国主义导向。"⟩
     "第35条明列文学、影视、音乐、舞蹈、戏剧、美术、书法七类文艺作品并保留“等文艺作品”开放项，并在评选、表彰、展览、展演环节突出爱国主义导向。"
     "属于鼓励支持与评展导向规范，不创设行政处罚。"
     [.literature, .filmAndTv, .music, .dance, .drama, .fineArts, .calligraphy, .otherArtWork]
@@ -905,7 +905,7 @@ theorem art35_artwork_support_boundary (f : Art35ArtWorkFacts) :
 @[legal_model] def art36YouthContentModel :
     LegalModel (Art36YouthContentFacts → FactStatus × FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 36, "1"⟩, "国家鼓励和支持出版体现爱国主义精神的优秀课外读物，鼓励和支持开发体现爱国主义精神的面向青少年和儿童的动漫、音视频产品等。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 36, "1"⟩, "国家鼓励和支持出版体现爱国主义精神的优秀课外读物，鼓励和支持开发体现爱国主义精神的面向青少年和儿童的动漫、音视频产品等。"⟩
     "第36条分别鼓励支持出版体现爱国主义精神的优秀课外读物以及开发体现爱国主义精神的面向青少年和儿童的动漫、音视频产品等。"
     "第1项须同时满足课外读物属性、经评定属优秀读物及体现爱国主义精神（普通未达优秀读物返回否定、尚未评价时返回未定）；第2项不受课外读物质量字段影响；未成年人出版物审核与网络保护另依未成年人保护法执行。"
     (fun f =>
@@ -975,5 +975,300 @@ theorem art12_art24_art25_art34_tier_asymmetry (t : AdminTier) :
       ⟨.township, .established, .established, fun _ => .established, .established,
        .established, .established, .established, .established⟩).countyPlusEducationDuty = .negated) := by
   cases t <;> decide
+
+/-! ## 逐条机器核验投影（第24至29、31至36条）
+
+本节在既有三态规则与全称定理之上，按权威版别 `2023-10-24` 补充第24至29、31至36条全部17条抽取记录的
+原文逐字词项映射与 `@[norm_projection]` 结构化对照投影。
+-/
+
+/-- 第24至29、31至36条 NormVerify 逐条结构化法源要素枚举（限定于《爱国主义教育法》第三、四章）。 -/
+@[legal_model, legal_non_action] inductive ImplementationSupportNormClause where
+  | art24p1CentralProvincialCoordination
+  | art25p1RedResourcesProtection
+  | art25p2CulturalHeritageProtection
+  | art26p1PatrioticBaseServices
+  | art26p2PublicCulturalVenues
+  | art27p1MeritHonorCommendation
+  | art28p1MemorialDayCeremonies
+  | art29p1FestivalActivities
+  | art31p1TraditionalMediaPublicity
+  | art32p1OnlineInfoServiceProviders
+  | art33p1SocialParticipationSupport
+  | art33p2TheoryAndTalentSupport
+  | art33p3OutstandingContributionReward
+  | art34p1CentralBaseSystemAndPlan
+  | art34p2AllLevelBaseFreeOpening
+  | art35p1ArtWorksCreationAndAwards
+  | art36p1YouthReadingsAndAvProducts
+  deriving DecidableEq, Repr
+
+@[legal_model] def art24p1Model : LegalModel (List ImplementationSupportNormClause) :=
+  art24CoordinationModel.reading.source.literalModel
+    "第24条规定中央和省级爱国主义教育主管部门统筹并指导推动方式创新和平台载体利用。"
+    "仅核对第24条第1款完整陈述。"
+    [.art24p1CentralProvincialCoordination]
+
+@[legal_model] def art24p1Mapping : LegalModel.EnumerationMapping art24p1Model :=
+  art24p1Model.mapSingleExplicit
+    "中央和省级爱国主义教育主管部门应当加强对爱国主义教育工作的统筹，指导推动有关部门和单位创新爱国主义教育方式，充分利用各类爱国主义教育资源和平台载体，推进爱国主义教育有效实施"
+    [.art24p1CentralProvincialCoordination]
+
+@[norm_projection] def art24p1Projection : LegalModel.EnumerationProjection art24p1Model :=
+  art24p1Mapping.statement .duty "中央和省级爱国主义教育主管部门"
+    (decode := art24p1Mapping.decodeWrapped "中央和省级爱国主义教育主管部门应当" "")
+
+@[legal_model] def art25p1Model : LegalModel (List ImplementationSupportNormClause) :=
+  art25ResourceHeritageModel.reading.source.literalModel
+    "第25条第1款规定县级以上人民政府加强红色资源保护、管理、利用、发掘及红色旅游示范区建设。"
+    "仅核对第25条第1款完整陈述。"
+    [.art25p1RedResourcesProtection]
+
+@[legal_model] def art25p1Mapping : LegalModel.EnumerationMapping art25p1Model :=
+  art25p1Model.mapSingleExplicit
+    "县级以上人民政府应当加强对红色资源的保护、管理和利用，发掘具有历史价值、纪念意义的红色资源，推动红色旅游融合发展示范区建设，发挥红色资源教育功能，传承爱国主义精神"
+    [.art25p1RedResourcesProtection]
+
+@[norm_projection] def art25p1Projection : LegalModel.EnumerationProjection art25p1Model :=
+  art25p1Mapping.statement .duty "县级以上人民政府"
+    (decode := art25p1Mapping.decodeWrapped "县级以上人民政府应当" "")
+
+@[legal_model] def art25p2Model : LegalModel (List ImplementationSupportNormClause) :=
+  art25HeritageDeptListModel.reading.source.literalModel
+    "第25条第2款规定县级以上文旅、住建、文物等部门加强历史文化遗产保护利用与文旅深度融合。"
+    "仅核对第25条第2款完整陈述。"
+    [.art25p2CulturalHeritageProtection]
+
+@[legal_model] def art25p2Mapping : LegalModel.EnumerationMapping art25p2Model :=
+  art25p2Model.mapSingleExplicit
+    "县级以上人民政府文化和旅游、住房城乡建设、文物等部门应当加强对文物古迹、传统村落、传统技艺等历史文化遗产的保护和利用，发掘所蕴含的爱国主义精神，推进文化和旅游深度融合发展，引导公民在游览观光中领略壮美河山，感受悠久历史和灿烂文化，激发爱国热情"
+    [.art25p2CulturalHeritageProtection]
+
+@[norm_projection] def art25p2Projection : LegalModel.EnumerationProjection art25p2Model :=
+  art25p2Mapping.statement .duty "县级以上人民政府文化和旅游、住房城乡建设、文物等部门"
+    (decode := art25p2Mapping.decodeWrapped
+      "县级以上人民政府文化和旅游、住房城乡建设、文物等部门应当" "")
+
+@[legal_model] def art26p1Model : LegalModel (List ImplementationSupportNormClause) :=
+  art26BaseAndVenueModel.reading.source.literalModel
+    "第26条第1款规定爱国主义教育基地加强内容建设、打造精品陈列并提供便利服务。"
+    "仅核对第26条第1款完整陈述。"
+    [.art26p1PatrioticBaseServices]
+
+@[legal_model] def art26p1Mapping : LegalModel.EnumerationMapping art26p1Model :=
+  art26p1Model.mapSingleExplicit
+    "爱国主义教育基地应当加强内容建设，丰富展览展示方式，打造精品陈列，为国家机关、企业事业单位、社会组织、公民开展爱国主义教育活动和参观学习提供便利服务，发挥爱国主义教育功能"
+    [.art26p1PatrioticBaseServices]
+
+@[norm_projection] def art26p1Projection : LegalModel.EnumerationProjection art26p1Model :=
+  art26p1Mapping.statement .duty "爱国主义教育基地"
+    (decode := art26p1Mapping.decodeWrapped "爱国主义教育基地应当" "")
+
+@[legal_model] def art26p2Model : LegalModel (List ImplementationSupportNormClause) :=
+  art26VenueListModel.reading.source.literalModel
+    "第26条第2款规定七类公共文化场馆等充分利用自身资源和优势开展爱国主义教育活动。"
+    "仅核对第26条第2款完整陈述。"
+    [.art26p2PublicCulturalVenues]
+
+@[legal_model] def art26p2Mapping : LegalModel.EnumerationMapping art26p2Model :=
+  art26p2Model.mapSingleExplicit
+    "各类博物馆、纪念馆、图书馆、科技馆、文化馆、美术馆、新时代文明实践中心等，应当充分利用自身资源和优势，通过宣传展示、体验实践等方式，开展爱国主义教育活动"
+    [.art26p2PublicCulturalVenues]
+
+@[norm_projection] def art26p2Projection : LegalModel.EnumerationProjection art26p2Model :=
+  art26p2Mapping.statement .duty
+    "各类博物馆、纪念馆、图书馆、科技馆、文化馆、美术馆、新时代文明实践中心等"
+    (decode := art26p2Mapping.decodeWrapped
+      "各类博物馆、纪念馆、图书馆、科技馆、文化馆、美术馆、新时代文明实践中心等，应当" "")
+
+@[legal_model] def art27p1Model : LegalModel (List ImplementationSupportNormClause) :=
+  art27HonorModel.reading.source.literalModel
+    "第27条规定国家通过功勋荣誉表彰制度褒奖突出贡献人士并弘扬民族精神和时代精神。"
+    "仅核对第27条第1款完整陈述。"
+    [.art27p1MeritHonorCommendation]
+
+@[legal_model] def art27p1Mapping : LegalModel.EnumerationMapping art27p1Model :=
+  art27p1Model.mapSingleExplicit
+    "国家通过功勋荣誉表彰制度，褒奖在强国建设、民族复兴中做出突出贡献的人士，弘扬以爱国主义为核心的民族精神和以改革创新为核心的时代精神"
+    [.art27p1MeritHonorCommendation]
+
+@[norm_projection] def art27p1Projection : LegalModel.EnumerationProjection art27p1Model :=
+  art27p1Mapping.statement .other "国家"
+    (decode := art27p1Mapping.decodeWrapped "国家" "")
+
+@[legal_model] def art28p1Model : LegalModel (List ImplementationSupportNormClause) :=
+  art28MemorialDayListModel.reading.source.literalModel
+    "第28条规定县级以上人民政府在重要纪念日组织开展纪念活动并举行纪念仪式。"
+    "仅核对第28条第1款完整陈述及纪念日时间前提。"
+    [.art28p1MemorialDayCeremonies]
+
+@[legal_model] def art28p1Mapping : LegalModel.EnumerationMapping art28p1Model :=
+  art28p1Model.mapSingleExplicit
+    "在中国人民抗日战争胜利纪念日、烈士纪念日、南京大屠杀死难者国家公祭日和其他重要纪念日，县级以上人民政府应当组织开展纪念活动，举行敬献花篮、瞻仰纪念设施、祭扫烈士墓、公祭等纪念仪式"
+    [.art28p1MemorialDayCeremonies]
+
+@[norm_projection] def art28p1Projection : LegalModel.EnumerationProjection art28p1Model :=
+  art28p1Mapping.statement .duty "县级以上人民政府"
+    (decode := art28p1Mapping.decodeWrapped
+      "在中国人民抗日战争胜利纪念日、烈士纪念日、南京大屠杀死难者国家公祭日和其他重要纪念日，县级以上人民政府应当" "")
+    (prerequisites := ["在中国人民抗日战争胜利纪念日、烈士纪念日、南京大屠杀死难者国家公祭日和其他重要纪念日"])
+    (proceduralTiming := some "在中国人民抗日战争胜利纪念日、烈士纪念日、南京大屠杀死难者国家公祭日和其他重要纪念日")
+
+@[legal_model] def art29p1Model : LegalModel (List ImplementationSupportNormClause) :=
+  art29FestivalListModel.reading.source.literalModel
+    "第29条规定在传统节日与现代重要节日组织开展民俗文化活动、纪念庆祝活动并增进家国情怀。"
+    "条文未指定单一主语，与上游抽取中“（未明确主体，隐含有关组织）”标注对齐。"
+    [.art29p1FestivalActivities]
+
+@[legal_model] def art29p1Mapping : LegalModel.EnumerationMapping art29p1Model :=
+  art29p1Model.mapSingleExplicit
+    "在春节、元宵节、清明节、端午节、中秋节和元旦、国际妇女节、国际劳动节、青年节、国际儿童节、中国农民丰收节及其他重要节日，组织开展各具特色的民俗文化活动、纪念庆祝活动，增进家国情怀"
+    [.art29p1FestivalActivities]
+
+@[norm_projection] def art29p1Projection : LegalModel.EnumerationProjection art29p1Model :=
+  art29p1Mapping.statement .other "（未明确主体，隐含有关组织）"
+    (decode := art29p1Mapping.decodeWrapped
+      "在春节、元宵节、清明节、端午节、中秋节和元旦、国际妇女节、国际劳动节、青年节、国际儿童节、中国农民丰收节及其他重要节日，" "")
+    (prerequisites := ["在春节、元宵节、清明节、端午节、中秋节和元旦、国际妇女节、国际劳动节、青年节、国际儿童节、中国农民丰收节及其他重要节日"])
+    (proceduralTiming := some "在春节、元宵节、清明节、端午节、中秋节和元旦、国际妇女节、国际劳动节、青年节、国际儿童节、中国农民丰收节及其他重要节日")
+
+@[legal_model] def art31p1Model : LegalModel (List ImplementationSupportNormClause) :=
+  art31MediaListModel.reading.source.literalModel
+    "第31条规定广播电台、电视台、报刊出版单位等创新宣传报道方式开展爱国主义宣传。"
+    "仅核对第31条第1款完整陈述。"
+    [.art31p1TraditionalMediaPublicity]
+
+@[legal_model] def art31p1Mapping : LegalModel.EnumerationMapping art31p1Model :=
+  art31p1Model.mapSingleExplicit
+    "广播电台、电视台、报刊出版单位等应当创新宣传报道方式，通过制作、播放、刊登爱国主义题材的优秀作品，开设专题专栏，加强新闻报道，发布公益广告等方式，生动讲好爱国故事，弘扬爱国主义精神"
+    [.art31p1TraditionalMediaPublicity]
+
+@[norm_projection] def art31p1Projection : LegalModel.EnumerationProjection art31p1Model :=
+  art31p1Mapping.statement .duty "广播电台、电视台、报刊出版单位等"
+    (decode := art31p1Mapping.decodeWrapped "广播电台、电视台、报刊出版单位等应当" "")
+
+@[legal_model] def art32p1Model : LegalModel (List ImplementationSupportNormClause) :=
+  art32OnlineProviderModel.reading.source.literalModel
+    "第32条规定网络信息服务提供者加强网络内容建设、运用新平台新技术新产品并开展网上活动。"
+    "仅核对第32条第1款完整陈述。"
+    [.art32p1OnlineInfoServiceProviders]
+
+@[legal_model] def art32p1Mapping : LegalModel.EnumerationMapping art32p1Model :=
+  art32p1Model.mapSingleExplicit
+    "网络信息服务提供者应当加强网络爱国主义教育内容建设，制作、传播体现爱国主义精神的网络信息和作品，开发、运用新平台新技术新产品，生动开展网上爱国主义教育活动"
+    [.art32p1OnlineInfoServiceProviders]
+
+@[norm_projection] def art32p1Projection : LegalModel.EnumerationProjection art32p1Model :=
+  art32p1Mapping.statement .duty "网络信息服务提供者"
+    (decode := art32p1Mapping.decodeWrapped "网络信息服务提供者应当" "")
+
+@[legal_model] def art33p1Model : LegalModel (List ImplementationSupportNormClause) :=
+  art33ParticipantListModel.reading.source.literalModel
+    "第33条第1款规定国家鼓励和支持企业事业单位、社会组织和公民依法开展爱国主义教育活动。"
+    "上游抽取以鼓励支持模态 `.permission` 对应受鼓励主体依法开展活动。"
+    [.art33p1SocialParticipationSupport]
+
+@[legal_model] def art33p1Mapping : LegalModel.EnumerationMapping art33p1Model :=
+  art33p1Model.mapSingleExplicit
+    "国家鼓励和支持企业事业单位、社会组织和公民依法开展爱国主义教育活动"
+    [.art33p1SocialParticipationSupport]
+
+@[norm_projection] def art33p1Projection : LegalModel.EnumerationProjection art33p1Model :=
+  art33p1Mapping.statement .permission "企业事业单位、社会组织和公民"
+    (decode := art33p1Mapping.decodeWrapped "国家鼓励和支持企业事业单位、社会组织和公民" "")
+
+@[legal_model] def art33p2Model : LegalModel (List ImplementationSupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_053", "2023-10-24"⟩ (.ordinary 33) "2"
+    "国家支持开展爱国主义教育理论研究，加强多层次专业人才的教育和培训。").literalModel
+    "第33条第2款规定国家支持开展爱国主义教育理论研究并加强多层次专业人才教育培训。"
+    "仅核对第33条第2款完整陈述。"
+    [.art33p2TheoryAndTalentSupport]
+
+@[legal_model] def art33p2Mapping : LegalModel.EnumerationMapping art33p2Model :=
+  art33p2Model.mapSingleExplicit
+    "国家支持开展爱国主义教育理论研究，加强多层次专业人才的教育和培训"
+    [.art33p2TheoryAndTalentSupport]
+
+@[norm_projection] def art33p2Projection : LegalModel.EnumerationProjection art33p2Model :=
+  art33p2Mapping.statement .other "国家"
+    (decode := art33p2Mapping.decodeWrapped "国家" "")
+
+@[legal_model] def art33p3Model : LegalModel (List ImplementationSupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_053", "2023-10-24"⟩ (.ordinary 33) "3"
+    "对在爱国主义教育工作中做出突出贡献的单位和个人，按照国家有关规定给予表彰和奖励。").literalModel
+    "第33条第3款规定对做出突出贡献的单位和个人按照国家有关规定给予表彰和奖励。"
+    "仅核对第33条第3款完整陈述及突出贡献前提。"
+    [.art33p3OutstandingContributionReward]
+
+@[legal_model] def art33p3Mapping : LegalModel.EnumerationMapping art33p3Model :=
+  art33p3Model.mapSingleExplicit
+    "对在爱国主义教育工作中做出突出贡献的单位和个人，按照国家有关规定给予表彰和奖励"
+    [.art33p3OutstandingContributionReward]
+
+@[norm_projection] def art33p3Projection : LegalModel.EnumerationProjection art33p3Model :=
+  art33p3Mapping.statement .other "国家"
+    (decode := art33p3Mapping.decode)
+    (prerequisites := ["在爱国主义教育工作中做出突出贡献"])
+
+@[legal_model] def art34p1Model : LegalModel (List ImplementationSupportNormClause) :=
+  art34BaseSystemModel.reading.source.literalModel
+    "第34条第1款规定中央爱国主义教育主管部门建立健全基地制度、制定保护利用规划并加强指导监督。"
+    "仅核对第34条第1款职权配置陈述。"
+    [.art34p1CentralBaseSystemAndPlan]
+
+@[legal_model] def art34p1Mapping : LegalModel.EnumerationMapping art34p1Model :=
+  art34p1Model.mapSingleExplicit
+    "中央爱国主义教育主管部门建立健全爱国主义教育基地的认定、保护、管理制度，制定爱国主义教育基地保护利用规划，加强对爱国主义教育基地保护、管理、利用的指导和监督"
+    [.art34p1CentralBaseSystemAndPlan]
+
+@[norm_projection] def art34p1Projection : LegalModel.EnumerationProjection art34p1Model :=
+  art34p1Mapping.statement .authority "中央爱国主义教育主管部门"
+    (decode := art34p1Mapping.decodeWrapped "中央爱国主义教育主管部门" "")
+
+@[legal_model] def art34p2Model : LegalModel (List ImplementationSupportNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_053", "2023-10-24"⟩ (.ordinary 34) "2"
+    "各级人民政府应当加强对爱国主义教育基地的规划、建设和管理，完善免费开放制度和保障机制。").literalModel
+    "第34条第2款规定各级人民政府加强基地规划建设管理并完善免费开放制度和保障机制。"
+    "仅核对第34条第2款完整陈述。"
+    [.art34p2AllLevelBaseFreeOpening]
+
+@[legal_model] def art34p2Mapping : LegalModel.EnumerationMapping art34p2Model :=
+  art34p2Model.mapSingleExplicit
+    "各级人民政府应当加强对爱国主义教育基地的规划、建设和管理，完善免费开放制度和保障机制"
+    [.art34p2AllLevelBaseFreeOpening]
+
+@[norm_projection] def art34p2Projection : LegalModel.EnumerationProjection art34p2Model :=
+  art34p2Mapping.statement .duty "各级人民政府"
+    (decode := art34p2Mapping.decodeWrapped "各级人民政府应当" "")
+
+@[legal_model] def art35p1Model : LegalModel (List ImplementationSupportNormClause) :=
+  art35ArtWorkListModel.reading.source.literalModel
+    "第35条规定国家鼓励和支持创作七类爱国主义题材文艺作品并在评展中突出爱国主义导向。"
+    "仅核对第35条第1款完整陈述。"
+    [.art35p1ArtWorksCreationAndAwards]
+
+@[legal_model] def art35p1Mapping : LegalModel.EnumerationMapping art35p1Model :=
+  art35p1Model.mapSingleExplicit
+    "国家鼓励和支持创作爱国主义题材的文学、影视、音乐、舞蹈、戏剧、美术、书法等文艺作品，在优秀文艺作品评选、表彰、展览、展演时突出爱国主义导向"
+    [.art35p1ArtWorksCreationAndAwards]
+
+@[norm_projection] def art35p1Projection : LegalModel.EnumerationProjection art35p1Model :=
+  art35p1Mapping.statement .other "国家"
+    (decode := art35p1Mapping.decodeWrapped "国家" "")
+
+@[legal_model] def art36p1Model : LegalModel (List ImplementationSupportNormClause) :=
+  art36YouthContentModel.reading.source.literalModel
+    "第36条规定国家鼓励和支持出版优秀课外读物以及开发面向青少年和儿童的动漫、音视频产品等。"
+    "仅核对第36条第1款完整陈述。"
+    [.art36p1YouthReadingsAndAvProducts]
+
+@[legal_model] def art36p1Mapping : LegalModel.EnumerationMapping art36p1Model :=
+  art36p1Model.mapSingleExplicit
+    "国家鼓励和支持出版体现爱国主义精神的优秀课外读物，鼓励和支持开发体现爱国主义精神的面向青少年和儿童的动漫、音视频产品等"
+    [.art36p1YouthReadingsAndAvProducts]
+
+@[norm_projection] def art36p1Projection : LegalModel.EnumerationProjection art36p1Model :=
+  art36p1Mapping.statement .other "国家"
+    (decode := art36p1Mapping.decodeWrapped "国家" "")
 
 end CnLaw.Semantics.Constitutional.PatrioticEducation.ImplementationAndSupport

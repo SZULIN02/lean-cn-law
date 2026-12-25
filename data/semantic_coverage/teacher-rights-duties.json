@@ -106,5 +106,11 @@
     "article": "37",
     "module": "CnLaw.Semantics.Administrative.Teachers.RightsDuties",
     "theorem": "CnLaw.Semantics.Teachers.RightsDuties.reading_changes_referral"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.Teachers.RightsDuties",
+    "theorem": "CnLaw.Semantics.Teachers.RightsDuties.misconduct_status"
   }
 ]

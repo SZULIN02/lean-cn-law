@@ -9,7 +9,7 @@
 | 11(1) | 县级包括在内。分开核保护、保存工作需要和已组织调查是否由文化主管部门负责。低于县级、层级未明或人民政府身份未获确认时均待核。 | `heritage_county_endpoint`, `heritage_wrong_organizer` |
 | 11(2) | 县级以上人民政府其他有关部门可在工作领域内调查。超出领域不能据本款确认许可。 | `heritage_department_field` |
 | 12(1) | 文化主管部门和其他有关部门调查时，认定、记录、建档和建立健全信息共享机制缺一不可。 | `heritage_record_requirements` |
-| 12(2) | 逐份核其他有关部门取得的实物图片、资料复制件。交给不同级的文化主管部门仍不满足汇交要求。 | `heritage_transfer_recipient` |
+| 12(2) | 逐份核其他有关部门取得的实物图片、资料复制件。交给不同级的文化主管部门仍不满足汇交要求。 | `heritage_transfer_recipient`、`delivery_status` |
 | 13(1) | 依法应当保密时免于本句公开义务，保密性未明时待核。非保密档案或相关数据即使已共享并公开，仍须方便公众查阅。 | `heritage_secrecy_boundary`, `heritage_sharing_without_access` |
 | 18(2) | 省、自治区、直辖市人民政府建立地方名录。项目须属本行政区域、体现中华民族优秀传统文化并符合本款价值要求。机关类别或省级身份未确认时待核。 | `heritage_local_criteria`, `heritage_list_authority_unknown`, `heritage_list_other_body` |
 | 26(1) | 代表性项目集中、特色鲜明、形式与内涵均完整时，当地文化主管部门可制定专项规划。实行保护还须事先报经本级人民政府批准。 | `heritage_regional_route_status`, `heritage_region_approval`, `heritage_plan_before_approval` |

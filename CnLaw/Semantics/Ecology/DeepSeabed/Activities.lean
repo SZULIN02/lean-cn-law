@@ -1,10 +1,11 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Semantics.Shared.ActionVocabulary
 
 /-!
 # 《中华人民共和国深海海底区域资源勘探开发法》申请、作业与监督
-2016-02-26 通过，2016-05-01 施行。全国人大常委会公报 2016 年第 2 号
+2016-02-26 通过（权威版别键 `2016-02-26`），2016-05-01 施行。全国人大常委会公报 2016 年第 2 号
 https://wb.flk.npc.gov.cn/flfg/PDF/05dbc586a70640e790362c06c15f6900.pdf
 
 第7、9、11、13、18、20至22条。逐次核对同一申请、合同、事故或检查。
@@ -34,20 +35,20 @@ private theorem either (a b : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def materials : LegalModel (List Material) :=
-  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-05-01"⟩ 7 "1"
+  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 7) "1"
         "中华人民共和国的公民、法人或者其他组织在向国际海底管理局申请从事深海海底区域资源勘探、开发活动前，应当向国务院海洋主管部门提出申请，并提交下列材料："
      methods := [.literal, .systematic]
      conclusion := "申请材料分五项，工作计划须含环境影响资料和应急预案。"
      scopeNote := "第五项以主管部门规定为限。"
-     supporting := [⟨.inEdition ⟨"cn_07_017", "2016-05-01"⟩ 7 "1.1"
+     supporting := [⟨.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 7) "1.1"
         "（一）申请者基本情况；", .relatedProvision, "第1项的具体范围。"⟩,
-       ⟨.inEdition ⟨"cn_07_017", "2016-05-01"⟩ 7 "1.2"
+       ⟨.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 7) "1.2"
         "（二）拟勘探、开发区域位置、面积、矿产种类等说明；", .relatedProvision, "第2项的具体范围。"⟩,
-       ⟨.inEdition ⟨"cn_07_017", "2016-05-01"⟩ 7 "1.3"
+       ⟨.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 7) "1.3"
         "（三）财务状况、投资能力证明和技术能力说明；", .relatedProvision, "第3项的具体范围。"⟩,
-       ⟨.inEdition ⟨"cn_07_017", "2016-05-01"⟩ 7 "1.4"
+       ⟨.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 7) "1.4"
         "（四）勘探、开发工作计划，包括勘探、开发活动可能对海洋环境造成影响的相关资料，海洋环境严重损害等的应急预案；", .relatedProvision, "第4项的具体范围。"⟩,
-       ⟨.inEdition ⟨"cn_07_017", "2016-05-01"⟩ 7 "1.5"
+       ⟨.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 7) "1.5"
         "（五）国务院海洋主管部门规定的其他材料。", .relatedProvision, "第5项的具体范围。"⟩] },
    [.profile, .area, .capacity, .plan, .supplementary]⟩
 
@@ -64,7 +65,7 @@ private theorem either (a b : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def applicants : LegalModel (List Applicant) :=
-  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-05-01"⟩ 7 "1"
+  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 7) "1"
         "中华人民共和国的公民、法人或者其他组织"
      methods := [.literal]
      conclusion := "三类申请者均受中华人民共和国这一限定。"
@@ -78,7 +79,7 @@ private theorem either (a b : FactStatus) :
 
 /-- 第四项按工作计划及其两类必含内容核定。同一计划的各材料均在国际申请前核查。 -/
 @[legal_model] def workPlan : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-05-01"⟩ 7 "1.4"
+  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 7) "1.4"
         "（四）勘探、开发工作计划，包括勘探、开发活动可能对海洋环境造成影响的相关资料，海洋环境严重损害等的应急预案；"
      methods := [.literal]
      conclusion := "提交计划还须包含可能影响海洋环境的资料和规定的应急预案。"
@@ -147,7 +148,7 @@ example : application.expected .citizen (fun _ => .established) .established
       else .established) = .undetermined := by decide
 
 @[legal_model] def exclusive : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-05-01"⟩ 9 "1"
+  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 9) "1"
         "承包者对勘探、开发合同区域内特定资源享有相应的专属勘探、开发权。"
      methods := [.literal]
      conclusion := "合同区域与合同中特定资源共同限定相应专属权。"
@@ -163,7 +164,7 @@ theorem exclusive_iff (c a r : FactStatus) :
   simp [exclusive, scope_iff, FactStatus.and_eq_established_iff]
 
 @[legal_model] def performance : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-05-01"⟩ 9 "2"
+  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 9) "2"
         "承包者应当履行勘探、开发合同义务，保障从事勘探、开发作业人员的人身安全，保护海洋环境。"
      methods := [.literal]
      conclusion := "合同履行、作业人员人身安全和海洋环境保护须分别落实。"
@@ -185,7 +186,7 @@ theorem performance_iff (c d s e : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def objects : LegalModel (List ProtectedObject) :=
-  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-05-01"⟩ 9 "3"
+  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 9) "3"
         "作业区域内的文物、铺设物等"
      methods := [.literal]
      conclusion := "作业区域内明列保护对象为文物和铺设物。"
@@ -197,7 +198,7 @@ theorem performance_iff (c d s e : FactStatus) :
                 ("铺设物", [.installation])] }
 
 @[legal_model] def protection : LegalModel (FactStatus → FactStatus → FactStatus → (ProtectedObject → FactStatus) → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-05-01"⟩ 9 "3"
+  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 9) "3"
         "承包者从事勘探、开发作业应当保护作业区域内的文物、铺设物等。"
      methods := [.literal, .systematic]
      conclusion := "作业中的保护范围取决于作业区域及对象，不以该对象属于合同资源为条件。"
@@ -221,22 +222,44 @@ theorem protection_iff (c w a extra : FactStatus) (f : ProtectedObject → FactS
       (f .relic = .established ∨ f .installation = .established ∨ extra = .established) := by
   simp [protection, objects, scope_iff, FactStatus.and_eq_established_iff, either]
 
+/-- 第9条第4款：承包者从事勘探、开发作业还应当遵守我国有关安全生产、劳动保护方面的法律、行政法规。 -/
+@[legal_model] def workSafetyCompliance :
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
+  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 9) "4"
+        "承包者从事勘探、开发作业还应当遵守中华人民共和国有关安全生产、劳动保护方面的法律、行政法规。"
+     methods := [.literal]
+     conclusion := "承包者从事勘探、开发作业时，安全生产与劳动保护两类法律、行政法规的遵守均须核查。"
+     scopeNote := "仅核第9条第4款转致遵守义务，不替代具体安全生产法或劳动法条文的违约/处罚构成要件。"
+     externalFacts := ["承包者身份、是否正在从事勘探开发作业、安全生产及劳动保护法律行政法规遵守情况。"] },
+   fun contractor operating workSafetyLaws laborProtectionLaws =>
+     withinScope (contractor.and operating) (workSafetyLaws.and laborProtectionLaws)⟩
+
+theorem workSafetyCompliance_iff (c w s l : FactStatus) :
+    workSafetyCompliance.expected c w s l = .established ↔
+      c = .established ∧ w = .established ∧ s = .established ∧ l = .established := by
+  simp [workSafetyCompliance, scope_iff, FactStatus.and_eq_established_iff, and_assoc]
+
+theorem workSafetyCompliance_negated_iff (c w s l : FactStatus) :
+    workSafetyCompliance.expected c w s l = .negated ↔
+      c = .established ∧ w = .established ∧ (s = .negated ∨ l = .negated) := by
+  cases c <;> cases w <;> cases s <;> cases l <;> decide
+
 /-- 分别核对承包者的警报、报告和防损措施。 -/
 @[legal_model, legal_action] inductive ResponseAction where
   | alarm | report | precautions
   deriving DecidableEq, Repr
 
 @[legal_model] def responses : LegalModel (List ResponseAction) :=
-  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-05-01"⟩ 11 "1"
+  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 11) "1"
         "发生或者可能发生严重损害海洋环境等事故，承包者应当立即启动应急预案，并采取下列措施："
      methods := [.literal, .systematic]
      conclusion := "分别核对承包者的警报、报告和防损措施。"
      scopeNote := "第二项只计承包者立即报告，主管部门通报另核。"
-     supporting := [⟨.inEdition ⟨"cn_07_017", "2016-05-01"⟩ 11 "1.1"
+     supporting := [⟨.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 11) "1.1"
         "（一）立即发出警报；", .relatedProvision, "第1项的具体范围。"⟩,
-       ⟨.inEdition ⟨"cn_07_017", "2016-05-01"⟩ 11 "1.2"
+       ⟨.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 11) "1.2"
         "（二）立即报告国务院海洋主管部门，国务院海洋主管部门应当及时通报有关机关；", .relatedProvision, "第2项的具体范围。"⟩,
-       ⟨.inEdition ⟨"cn_07_017", "2016-05-01"⟩ 11 "1.3"
+       ⟨.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 11) "1.3"
         "（三）采取一切实际可行与合理的措施，防止、减少、控制对人身、财产、海洋环境的损害。", .relatedProvision, "第3项的具体范围。"⟩] },
    [.alarm, .report, .precautions]⟩
 
@@ -265,7 +288,7 @@ theorem protection_iff (c w a extra : FactStatus) (f : ProtectedObject → FactS
      (trigger, withinScope trigger (immediateStart.and (.all (responses.expected.map evidence))))⟩
 
 @[legal_model] def notice : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-05-01"⟩ 11 "1.2"
+  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 11) "1.2"
         "（二）立即报告国务院海洋主管部门，国务院海洋主管部门应当及时通报有关机关；"
      methods := [.literal]
      conclusion := "主管部门收到该项报告后另查是否及时通报有关机关。"
@@ -320,7 +343,7 @@ theorem notice_iff (a r n : FactStatus) :
   originals : FactStatus
 
 @[legal_model] def monitoring : LegalModel (FactStatus → Monitoring → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-05-01"⟩ 13 "1"
+  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 13) "1"
         "承包者应当按照勘探、开发合同的约定和要求、国务院海洋主管部门规定，调查研究勘探、开发区域的海洋状况，确定环境基线，评估勘探、开发活动可能对海洋环境的影响；制定和执行环境监测方案，监测勘探、开发活动对勘探、开发区域海洋环境的影响，并保证监测设备正常运行，保存原始监测记录。"
      methods := [.literal]
      conclusion := "两类依据和分号两侧工作均须满足。制定方案不能代替执行。"
@@ -355,7 +378,7 @@ example : monitoring.expected .established
   deriving DecidableEq, Repr
 
 @[legal_model] def forms : LegalModel (List DepositForm) :=
-  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-05-01"⟩ 18 "1"
+  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 18) "1"
         "有关资料副本、实物样本或者目录"
      methods := [.literal]
      conclusion := "按规定应汇交的载体可能包括资料副本、实物样本或目录。"
@@ -373,7 +396,7 @@ example : monitoring.expected .established
   otherDepartments : FactStatus
 
 @[legal_model] def deposit : LegalModel (FactStatus → (DepositForm → FactStatus) → (DepositForm → Delivery) → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-05-01"⟩ 18 "1"
+  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 18) "1"
         "从事深海海底区域资源调查活动的公民、法人或者其他组织，应当按照有关规定将有关资料副本、实物样本或者目录汇交国务院海洋主管部门和其他相关部门。"
      methods := [.literal, .systematic]
      conclusion := "对已核定的汇交方案，逐种查应交载体是否按规定交齐两类部门。"
@@ -388,7 +411,7 @@ example : monitoring.expected .established
          (delivered i).oceanAuthority.and (delivered i).otherDepartments))⟩
 
 @[legal_model] def contractDeposit : LegalModel (FactStatus → FactStatus → (DepositForm → FactStatus) → (DepositForm → Delivery) → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-05-01"⟩ 18 "2"
+  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 18) "2"
         "承包者从事深海海底区域资源勘探、开发活动取得的有关资料、实物样本等的汇交，适用前款规定。"
      methods := [.literal, .systematic]
      conclusion := "承包者从勘探、开发取得有关成果时适用同一汇交规则。"
@@ -398,7 +421,7 @@ example : monitoring.expected .established
      deposit.expected (contractor.and obtained)⟩
 
 @[legal_model] def custody : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-05-01"⟩ 18 "1"
+  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 18) "1"
         "负责接受汇交的部门应当对汇交的资料和实物样本进行登记、保管，并按照有关规定向社会提供利用。"
      methods := [.literal]
      conclusion := "负责接收的部门对已交资料和实物样本须登记、保管并按规定提供利用。"
@@ -507,18 +530,18 @@ theorem custody_iff (a b r k u : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def reportItems : LegalModel (List ReportItem) :=
-  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-05-01"⟩ 20 "1"
+  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 20) "1"
         "承包者应当定期向国务院海洋主管部门报告下列履行勘探、开发合同的事项："
      methods := [.literal, .systematic]
      conclusion := "定期报告分四项，年度投资是报告内容。"
      scopeNote := "不由年度投资推导报告周期。"
-     supporting := [⟨.inEdition ⟨"cn_07_017", "2016-05-01"⟩ 20 "1.1"
+     supporting := [⟨.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 20) "1.1"
         "（一）勘探、开发活动情况；", .relatedProvision, "第1项的具体范围。"⟩,
-       ⟨.inEdition ⟨"cn_07_017", "2016-05-01"⟩ 20 "1.2"
+       ⟨.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 20) "1.2"
         "（二）环境监测情况；", .relatedProvision, "第2项的具体范围。"⟩,
-       ⟨.inEdition ⟨"cn_07_017", "2016-05-01"⟩ 20 "1.3"
+       ⟨.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 20) "1.3"
         "（三）年度投资情况；", .relatedProvision, "第3项的具体范围。"⟩,
-       ⟨.inEdition ⟨"cn_07_017", "2016-05-01"⟩ 20 "1.4"
+       ⟨.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 20) "1.4"
         "（四）国务院海洋主管部门要求的其他事项。", .relatedProvision, "第4项的具体范围。"⟩] },
    [.operations, .monitoring, .annualInvestment, .additional]⟩
 
@@ -560,7 +583,7 @@ theorem monitoring_without_report (m : Monitoring)
   deriving DecidableEq, Repr
 
 @[legal_model] def targets : LegalModel (List InspectionObject) :=
-  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-05-01"⟩ 21 "1"
+  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 21) "1"
         "船舶、设施、设备以及航海日志、记录、数据等"
      methods := [.literal]
      conclusion := "明列检查对象包括实物和航海日志、记录、数据。"
@@ -576,7 +599,7 @@ theorem monitoring_without_report (m : Monitoring)
                 ("数据", [.data])] }
 
 @[legal_model] def inspect : LegalModel (FactStatus → FactStatus → FactStatus → (InspectionObject → FactStatus) → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-05-01"⟩ 21 "1"
+  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 21) "1"
         "国务院海洋主管部门可以检查承包者用于勘探、开发活动的船舶、设施、设备以及航海日志、记录、数据等。"
      methods := [.literal, .systematic]
      conclusion := "该部门可以检查承包者用于相应活动的对象，列名本身不足。"
@@ -602,7 +625,7 @@ theorem unlisted_pending (f : InspectionObject → FactStatus) (h : ∀ i, f i =
   rfl
 
 @[legal_model] def cooperation : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-05-01"⟩ 22 "1"
+  ⟨{ source := .inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 22) "1"
         "承包者应当对国务院海洋主管部门的监督检查予以协助、配合。"
      methods := [.literal]
      conclusion := "承包者面对该部门实际监督检查时，协助与配合均须履行。"
@@ -639,5 +662,327 @@ example :
       [(7, "1.1"), (7, "1.2"), (7, "1.3"), (7, "1.4"), (7, "1.5"),
        (11, "1.1"), (11, "1.2"), (11, "1.3"),
        (20, "1.1"), (20, "1.2"), (20, "1.3"), (20, "1.4")] := by decide
+
+/-! ## 逐条机器核验投影（第7、9、11、13、18、20至22条） -/
+
+/-- 本模块覆盖的 14 条规范分句标识（第7、9、11、13、18、20至22条）。 -/
+@[legal_model, legal_non_action] inductive ActivityNormClause where
+  | art7p1PriorApplication
+  | art9p1ExclusiveRight
+  | art9p2PerformanceDuty
+  | art9p3RelicProtection
+  | art9p4WorkSafetyLaws
+  | art11p1ContractorEmergency
+  | art11p1AuthorityNotice
+  | art13p1BaselineAndMonitoring
+  | art18p1SurveyDeposit
+  | art18p1CustodyAndAccess
+  | art18p2ContractorDeposit
+  | art20p1PeriodicReport
+  | art21p1InspectionPower
+  | art22p1CooperationDuty
+  deriving DecidableEq, Repr
+
+@[legal_model] def art7p1NormModel : LegalModel (List ActivityNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 7) "1"
+    "中华人民共和国的公民、法人或者其他组织在向国际海底管理局申请从事深海海底区域资源勘探、开发活动前，应当向国务院海洋主管部门提出申请，并提交下列材料：").literalModel
+    "中国公民、法人或者其他组织向国际海底管理局申请前，应当向国务院海洋主管部门申请并提交下列材料。"
+    "仅核对第7条第1款主干记录（上游抽取未覆盖第1款5项分项正文，分项词表已由 materialsTerms 完整绑定）。"
+    [.art7p1PriorApplication]
+
+@[legal_model] def art7p1NormMap : LegalModel.EnumerationMapping art7p1NormModel :=
+  art7p1NormModel.mapSingleExplicit
+    "中华人民共和国的公民、法人或者其他组织在向国际海底管理局申请从事深海海底区域资源勘探、开发活动前，应当向国务院海洋主管部门提出申请，并提交下列材料："
+    [.art7p1PriorApplication]
+
+@[norm_projection] def art7p1NormProjection : LegalModel.EnumerationProjection art7p1NormModel :=
+  art7p1NormMap.statement .duty "中华人民共和国的公民、法人或者其他组织"
+    (decode := art7p1NormMap.decodeExact
+      "在向国际海底管理局申请从事深海海底区域资源勘探、开发活动前，应当向国务院海洋主管部门提出申请，并提交相关材料"
+      "中华人民共和国的公民、法人或者其他组织在向国际海底管理局申请从事深海海底区域资源勘探、开发活动前，应当向国务院海洋主管部门提出申请，并提交下列材料：")
+    (prerequisites := ["向国际海底管理局申请从事深海海底区域资源勘探、开发活动前"])
+    (proceduralTiming := some "向国际海底管理局申请前")
+
+@[legal_model] def art7FullItemsModel : LegalModel (List Material) :=
+  (LawSource.SourceText.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 7) "1"
+    "中华人民共和国的公民、法人或者其他组织在向国际海底管理局申请从事深海海底区域资源勘探、开发活动前，应当向国务院海洋主管部门提出申请，并提交下列材料：\n（一）申请者基本情况；\n（二）拟勘探、开发区域位置、面积、矿产种类等说明；\n（三）财务状况、投资能力证明和技术能力说明；\n（四）勘探、开发工作计划，包括勘探、开发活动可能对海洋环境造成影响的相关资料，海洋环境严重损害等的应急预案；\n（五）国务院海洋主管部门规定的其他材料。").literalModel
+    "完整覆盖第7条第1款五项申请材料原文分项（不伪造被上游截断分项的抽取投影）。"
+    "上游全国语料抽取仅截取统领句，本映射确保五项材料正文均经逐字绑定。"
+    [.profile, .area, .capacity, .plan, .supplementary]
+
+@[legal_model] def art7FullItemsMap : LegalModel.EnumerationMapping art7FullItemsModel :=
+  art7FullItemsModel.mapAtoms
+    [("申请者基本情况", .profile),
+     ("拟勘探、开发区域位置、面积、矿产种类等说明", .area),
+     ("财务状况、投资能力证明和技术能力说明", .capacity),
+     ("勘探、开发工作计划，包括勘探、开发活动可能对海洋环境造成影响的相关资料，海洋环境严重损害等的应急预案", .plan),
+     ("国务院海洋主管部门规定的其他材料", .supplementary)]
+
+@[legal_model] def art9p1NormModel : LegalModel (List ActivityNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 9) "1"
+    "承包者对勘探、开发合同区域内特定资源享有相应的专属勘探、开发权。").literalModel
+    "承包者对勘探、开发合同区域内特定资源享有相应的专属勘探、开发权。"
+    "仅核对第9条第1款。"
+    [.art9p1ExclusiveRight]
+
+@[legal_model] def art9p1NormMap : LegalModel.EnumerationMapping art9p1NormModel :=
+  art9p1NormModel.mapSingleExplicit
+    "承包者对勘探、开发合同区域内特定资源享有相应的专属勘探、开发权。"
+    [.art9p1ExclusiveRight]
+
+@[norm_projection] def art9p1NormProjection : LegalModel.EnumerationProjection art9p1NormModel :=
+  art9p1NormMap.statement .right "承包者"
+    (decode := art9p1NormMap.decodeExact
+      "对勘探、开发合同区域内特定资源享有相应的专属勘探、开发权"
+      "承包者对勘探、开发合同区域内特定资源享有相应的专属勘探、开发权。")
+    (territorialScope := some "勘探、开发合同区域内特定资源")
+
+@[legal_model] def art9p2NormModel : LegalModel (List ActivityNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 9) "2"
+    "承包者应当履行勘探、开发合同义务，保障从事勘探、开发作业人员的人身安全，保护海洋环境。").literalModel
+    "承包者应当履行勘探、开发合同义务，保障作业人员人身安全，保护海洋环境。"
+    "仅核对第9条第2款。"
+    [.art9p2PerformanceDuty]
+
+@[legal_model] def art9p2NormMap : LegalModel.EnumerationMapping art9p2NormModel :=
+  art9p2NormModel.mapSingleExplicit
+    "承包者应当履行勘探、开发合同义务，保障从事勘探、开发作业人员的人身安全，保护海洋环境。"
+    [.art9p2PerformanceDuty]
+
+@[norm_projection] def art9p2NormProjection : LegalModel.EnumerationProjection art9p2NormModel :=
+  art9p2NormMap.statement .duty "承包者"
+    (decode := art9p2NormMap.decodeExact
+      "应当履行勘探、开发合同义务，保障从事勘探、开发作业人员的人身安全，保护海洋环境"
+      "承包者应当履行勘探、开发合同义务，保障从事勘探、开发作业人员的人身安全，保护海洋环境。")
+
+@[legal_model] def art9p3NormModel : LegalModel (List ActivityNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 9) "3"
+    "承包者从事勘探、开发作业应当保护作业区域内的文物、铺设物等。").literalModel
+    "承包者从事勘探、开发作业应当保护作业区域内的文物、铺设物等。"
+    "仅核对第9条第3款。"
+    [.art9p3RelicProtection]
+
+@[legal_model] def art9p3NormMap : LegalModel.EnumerationMapping art9p3NormModel :=
+  art9p3NormModel.mapSingleExplicit
+    "承包者从事勘探、开发作业应当保护作业区域内的文物、铺设物等。"
+    [.art9p3RelicProtection]
+
+@[norm_projection] def art9p3NormProjection : LegalModel.EnumerationProjection art9p3NormModel :=
+  art9p3NormMap.statement .duty "承包者"
+    (decode := art9p3NormMap.decodeExact
+      "从事勘探、开发作业应当保护作业区域内的文物、铺设物等"
+      "承包者从事勘探、开发作业应当保护作业区域内的文物、铺设物等。")
+
+@[legal_model] def art9p4NormModel : LegalModel (List ActivityNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 9) "4"
+    "承包者从事勘探、开发作业还应当遵守中华人民共和国有关安全生产、劳动保护方面的法律、行政法规。").literalModel
+    "承包者从事勘探、开发作业还应当遵守我国安全生产、劳动保护法律、行政法规。"
+    "仅核对第9条第4款。"
+    [.art9p4WorkSafetyLaws]
+
+@[legal_model] def art9p4NormMap : LegalModel.EnumerationMapping art9p4NormModel :=
+  art9p4NormModel.mapSingleExplicit
+    "承包者从事勘探、开发作业还应当遵守中华人民共和国有关安全生产、劳动保护方面的法律、行政法规。"
+    [.art9p4WorkSafetyLaws]
+
+@[norm_projection] def art9p4NormProjection : LegalModel.EnumerationProjection art9p4NormModel :=
+  art9p4NormMap.statement .duty "承包者"
+    (decode := art9p4NormMap.decodeExact
+      "从事勘探、开发作业还应当遵守中华人民共和国有关安全生产、劳动保护方面的法律、行政法规"
+      "承包者从事勘探、开发作业还应当遵守中华人民共和国有关安全生产、劳动保护方面的法律、行政法规。")
+
+@[legal_model] def art11p1ContractorNormModel : LegalModel (List ActivityNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 11) "1"
+    "发生或者可能发生严重损害海洋环境等事故，承包者应当立即启动应急预案，并采取下列措施：").literalModel
+    "发生或者可能发生严重损害海洋环境等事故，承包者应当立即启动应急预案并采取三项措施。"
+    "仅核对第11条第1款承包者应急义务记录（上游抽取未覆盖第（一）（三）项正文，三项动作已由 responsesTerms 完整绑定）。"
+    [.art11p1ContractorEmergency]
+
+@[legal_model] def art11p1ContractorNormMap : LegalModel.EnumerationMapping art11p1ContractorNormModel :=
+  art11p1ContractorNormModel.mapSingleExplicit
+    "发生或者可能发生严重损害海洋环境等事故，承包者应当立即启动应急预案，并采取下列措施："
+    [.art11p1ContractorEmergency]
+
+@[norm_projection] def art11p1ContractorNormProjection :
+    LegalModel.EnumerationProjection art11p1ContractorNormModel :=
+  art11p1ContractorNormMap.statement .duty "承包者"
+    (decode := art11p1ContractorNormMap.decodeExact
+      "发生或者可能发生严重损害海洋环境等事故，应当立即启动应急预案，并采取下列措施：立即发出警报；立即报告国务院海洋主管部门；采取一切实际可行与合理的措施，防止、减少、控制对人身、财产、海洋环境的损害"
+      "发生或者可能发生严重损害海洋环境等事故，承包者应当立即启动应急预案，并采取下列措施：")
+    (prerequisites := ["发生或者可能发生严重损害海洋环境等事故"])
+    (proceduralTiming := some "立即")
+
+@[legal_model] def art11p1NoticeNormModel : LegalModel (List ActivityNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 11) "1"
+    "立即报告国务院海洋主管部门，国务院海洋主管部门应当及时通报有关机关；").literalModel
+    "国务院海洋主管部门接到事故报告后应当及时通报有关机关。"
+    "仅核对第11条第1款第二项中主管部门通报分句。"
+    [.art11p1AuthorityNotice]
+
+@[legal_model] def art11p1NoticeNormMap : LegalModel.EnumerationMapping art11p1NoticeNormModel :=
+  art11p1NoticeNormModel.mapSingleExplicit
+    "立即报告国务院海洋主管部门，国务院海洋主管部门应当及时通报有关机关；"
+    [.art11p1AuthorityNotice]
+
+@[norm_projection] def art11p1NoticeNormProjection :
+    LegalModel.EnumerationProjection art11p1NoticeNormModel :=
+  art11p1NoticeNormMap.statement .duty "国务院海洋主管部门"
+    (decode := art11p1NoticeNormMap.decodeExact
+      "应当及时通报有关机关"
+      "立即报告国务院海洋主管部门，国务院海洋主管部门应当及时通报有关机关；")
+    (prerequisites := ["承包者报告事故后"])
+    (proceduralTiming := some "及时")
+
+/-- 第11条第1款三项应急措施完整原文分项标识（非动作文本锚点）。 -/
+@[legal_model, legal_non_action] inductive Art11ItemClause where
+  | alarmItem
+  | reportAndNoticeItem
+  | damageControlItem
+  deriving DecidableEq, Repr
+
+@[legal_model] def art11FullItemsModel : LegalModel (List Art11ItemClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 11) "1"
+    "发生或者可能发生严重损害海洋环境等事故，承包者应当立即启动应急预案，并采取下列措施：\n（一）立即发出警报；\n（二）立即报告国务院海洋主管部门，国务院海洋主管部门应当及时通报有关机关；\n（三）采取一切实际可行与合理的措施，防止、减少、控制对人身、财产、海洋环境的损害。").literalModel
+    "完整覆盖第11条第1款三项应急措施原文分项（不伪造被上游截断分项的抽取投影）。"
+    "上游全国语料抽取仅截取统领句与第（二）项，本映射确保三项措施正文均经逐字绑定。"
+    [.alarmItem, .reportAndNoticeItem, .damageControlItem]
+
+@[legal_model] def art11FullItemsMap : LegalModel.EnumerationMapping art11FullItemsModel :=
+  art11FullItemsModel.mapAtoms
+    [("立即发出警报", .alarmItem),
+     ("立即报告国务院海洋主管部门，国务院海洋主管部门应当及时通报有关机关", .reportAndNoticeItem),
+     ("采取一切实际可行与合理的措施，防止、减少、控制对人身、财产、海洋环境的损害", .damageControlItem)]
+
+@[legal_model] def art13p1NormModel : LegalModel (List ActivityNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 13) "1"
+    "承包者应当按照勘探、开发合同的约定和要求、国务院海洋主管部门规定，调查研究勘探、开发区域的海洋状况，确定环境基线，评估勘探、开发活动可能对海洋环境的影响；制定和执行环境监测方案，监测勘探、开发活动对勘探、开发区域海洋环境的影响，并保证监测设备正常运行，保存原始监测记录。").literalModel
+    "承包者应当按照合同约定和主管部门规定开展海况调查、基线确定、影响评估及环境监测并保存原始记录。"
+    "仅核对第13条第1款。"
+    [.art13p1BaselineAndMonitoring]
+
+@[legal_model] def art13p1NormMap : LegalModel.EnumerationMapping art13p1NormModel :=
+  art13p1NormModel.mapSingleExplicit
+    "承包者应当按照勘探、开发合同的约定和要求、国务院海洋主管部门规定，调查研究勘探、开发区域的海洋状况，确定环境基线，评估勘探、开发活动可能对海洋环境的影响；制定和执行环境监测方案，监测勘探、开发活动对勘探、开发区域海洋环境的影响，并保证监测设备正常运行，保存原始监测记录。"
+    [.art13p1BaselineAndMonitoring]
+
+@[norm_projection] def art13p1NormProjection : LegalModel.EnumerationProjection art13p1NormModel :=
+  art13p1NormMap.statement .duty "承包者"
+    (decode := art13p1NormMap.decodeExact
+      "调查研究勘探、开发区域的海洋状况，确定环境基线，评估勘探、开发活动可能对海洋环境的影响；制定和执行环境监测方案，监测勘探、开发活动对勘探、开发区域海洋环境的影响，并保证监测设备正常运行，保存原始监测记录"
+      "承包者应当按照勘探、开发合同的约定和要求、国务院海洋主管部门规定，调查研究勘探、开发区域的海洋状况，确定环境基线，评估勘探、开发活动可能对海洋环境的影响；制定和执行环境监测方案，监测勘探、开发活动对勘探、开发区域海洋环境的影响，并保证监测设备正常运行，保存原始监测记录。")
+    (prerequisites := ["按照勘探、开发合同的约定和要求、国务院海洋主管部门规定"])
+
+@[legal_model] def art18p1DepositNormModel : LegalModel (List ActivityNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 18) "1"
+    "从事深海海底区域资源调查活动的公民、法人或者其他组织，应当按照有关规定将有关资料副本、实物样本或者目录汇交国务院海洋主管部门和其他相关部门。").literalModel
+    "从事资源调查活动的公民、法人或者其他组织应当按规定汇交资料副本、实物样本或者目录。"
+    "仅核对第18条第1款第一句汇交义务。"
+    [.art18p1SurveyDeposit]
+
+@[legal_model] def art18p1DepositNormMap : LegalModel.EnumerationMapping art18p1DepositNormModel :=
+  art18p1DepositNormModel.mapSingleExplicit
+    "从事深海海底区域资源调查活动的公民、法人或者其他组织，应当按照有关规定将有关资料副本、实物样本或者目录汇交国务院海洋主管部门和其他相关部门。"
+    [.art18p1SurveyDeposit]
+
+@[norm_projection] def art18p1DepositNormProjection :
+    LegalModel.EnumerationProjection art18p1DepositNormModel :=
+  art18p1DepositNormMap.statement .duty "从事深海海底区域资源调查活动的公民、法人或者其他组织"
+    (decode := art18p1DepositNormMap.decodeExact
+      "将有关资料副本、实物样本或者目录汇交国务院海洋主管部门和其他相关部门"
+      "从事深海海底区域资源调查活动的公民、法人或者其他组织，应当按照有关规定将有关资料副本、实物样本或者目录汇交国务院海洋主管部门和其他相关部门。")
+    (prerequisites := ["按照有关规定"])
+
+@[legal_model] def art18p1CustodyNormModel : LegalModel (List ActivityNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 18) "1"
+    "负责接受汇交的部门应当对汇交的资料和实物样本进行登记、保管，并按照有关规定向社会提供利用。").literalModel
+    "负责接受汇交的部门应当对汇交资料和实物样本进行登记、保管并按规定向社会提供利用。"
+    "仅核对第18条第1款第二句接收保管与提供利用义务。"
+    [.art18p1CustodyAndAccess]
+
+@[legal_model] def art18p1CustodyNormMap : LegalModel.EnumerationMapping art18p1CustodyNormModel :=
+  art18p1CustodyNormModel.mapSingleExplicit
+    "负责接受汇交的部门应当对汇交的资料和实物样本进行登记、保管，并按照有关规定向社会提供利用。"
+    [.art18p1CustodyAndAccess]
+
+@[norm_projection] def art18p1CustodyNormProjection :
+    LegalModel.EnumerationProjection art18p1CustodyNormModel :=
+  art18p1CustodyNormMap.statement .duty "负责接受汇交的部门"
+    (decode := art18p1CustodyNormMap.decodeExact
+      "对汇交的资料和实物样本进行登记、保管，并按照有关规定向社会提供利用"
+      "负责接受汇交的部门应当对汇交的资料和实物样本进行登记、保管，并按照有关规定向社会提供利用。")
+
+@[legal_model] def art18p2NormModel : LegalModel (List ActivityNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 18) "2"
+    "承包者从事深海海底区域资源勘探、开发活动取得的有关资料、实物样本等的汇交，适用前款规定。").literalModel
+    "承包者从事勘探、开发活动取得的有关资料、实物样本等的汇交适用前款规定。"
+    "仅核对第18条第2款。"
+    [.art18p2ContractorDeposit]
+
+@[legal_model] def art18p2NormMap : LegalModel.EnumerationMapping art18p2NormModel :=
+  art18p2NormModel.mapSingleExplicit
+    "承包者从事深海海底区域资源勘探、开发活动取得的有关资料、实物样本等的汇交，适用前款规定。"
+    [.art18p2ContractorDeposit]
+
+@[norm_projection] def art18p2NormProjection : LegalModel.EnumerationProjection art18p2NormModel :=
+  art18p2NormMap.statement .procedure "承包者"
+    (decode := art18p2NormMap.decodeExact
+      "从事深海海底区域资源勘探、开发活动取得的有关资料、实物样本等的汇交，适用前款规定"
+      "承包者从事深海海底区域资源勘探、开发活动取得的有关资料、实物样本等的汇交，适用前款规定。")
+
+@[legal_model] def art20p1NormModel : LegalModel (List ActivityNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 20) "1"
+    "承包者应当定期向国务院海洋主管部门报告下列履行勘探、开发合同的事项：\n（一）勘探、开发活动情况；\n（二）环境监测情况；\n（三）年度投资情况；\n（四）国务院海洋主管部门要求的其他事项。").literalModel
+    "承包者应当定期向国务院海洋主管部门报告四项履行合同事项。"
+    "仅核对第20条第1款完整原文与分项列举。"
+    [.art20p1PeriodicReport]
+
+@[legal_model] def art20p1NormMap : LegalModel.EnumerationMapping art20p1NormModel :=
+  art20p1NormModel.mapSingleExplicit
+    "承包者应当定期向国务院海洋主管部门报告下列履行勘探、开发合同的事项：\n（一）勘探、开发活动情况；\n（二）环境监测情况；\n（三）年度投资情况；\n（四）国务院海洋主管部门要求的其他事项。"
+    [.art20p1PeriodicReport]
+
+@[norm_projection] def art20p1NormProjection : LegalModel.EnumerationProjection art20p1NormModel :=
+  art20p1NormMap.statement .duty "承包者"
+    (decode := art20p1NormMap.decodeExact
+      "定期向国务院海洋主管部门报告下列履行勘探、开发合同的事项：（一）勘探、开发活动情况；（二）环境监测情况；（三）年度投资情况；（四）国务院海洋主管部门要求的其他事项"
+      "承包者应当定期向国务院海洋主管部门报告下列履行勘探、开发合同的事项：\n（一）勘探、开发活动情况；\n（二）环境监测情况；\n（三）年度投资情况；\n（四）国务院海洋主管部门要求的其他事项。")
+    (proceduralTiming := some "定期")
+    (joinPrintedLines := true)
+
+@[legal_model] def art21p1NormModel : LegalModel (List ActivityNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 21) "1"
+    "国务院海洋主管部门可以检查承包者用于勘探、开发活动的船舶、设施、设备以及航海日志、记录、数据等。").literalModel
+    "国务院海洋主管部门可以检查承包者用于勘探、开发活动的船舶、设施、设备以及航海日志、记录、数据等。"
+    "仅核对第21条第1款。"
+    [.art21p1InspectionPower]
+
+@[legal_model] def art21p1NormMap : LegalModel.EnumerationMapping art21p1NormModel :=
+  art21p1NormModel.mapSingleExplicit
+    "国务院海洋主管部门可以检查承包者用于勘探、开发活动的船舶、设施、设备以及航海日志、记录、数据等。"
+    [.art21p1InspectionPower]
+
+@[norm_projection] def art21p1NormProjection : LegalModel.EnumerationProjection art21p1NormModel :=
+  art21p1NormMap.statement .authority "国务院海洋主管部门"
+    (decode := art21p1NormMap.decodeExact
+      "检查承包者用于勘探、开发活动的船舶、设施、设备以及航海日志、记录、数据等"
+      "国务院海洋主管部门可以检查承包者用于勘探、开发活动的船舶、设施、设备以及航海日志、记录、数据等。")
+
+@[legal_model] def art22p1NormModel : LegalModel (List ActivityNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_07_017", "2016-02-26"⟩ (.ordinary 22) "1"
+    "承包者应当对国务院海洋主管部门的监督检查予以协助、配合。").literalModel
+    "承包者应当对国务院海洋主管部门的监督检查予以协助、配合。"
+    "仅核对第22条第1款。"
+    [.art22p1CooperationDuty]
+
+@[legal_model] def art22p1NormMap : LegalModel.EnumerationMapping art22p1NormModel :=
+  art22p1NormModel.mapSingleExplicit
+    "承包者应当对国务院海洋主管部门的监督检查予以协助、配合。"
+    [.art22p1CooperationDuty]
+
+@[norm_projection] def art22p1NormProjection : LegalModel.EnumerationProjection art22p1NormModel :=
+  art22p1NormMap.statement .duty "承包者"
+    (decode := art22p1NormMap.decodeExact
+      "对国务院海洋主管部门的监督检查予以协助、配合"
+      "承包者应当对国务院海洋主管部门的监督检查予以协助、配合。")
 
 end CnLaw.Semantics.DeepSeabed.Activities

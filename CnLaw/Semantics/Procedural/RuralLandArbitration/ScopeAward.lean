@@ -281,6 +281,29 @@ example (x y z : Nat) (h : y ≠ z) :
        if e = 0 then ⟨time, .established, .established⟩
        else ⟨time, need.and approved, notified⟩⟩
 
+/-- 延期日数不明时三项待核，已知时分别核对六十日加合法延长量、延期依据与书面通知。 -/
+theorem completion_status (days extra : Option Nat) (need approved notified : FactStatus) :
+    completion.expected days extra need approved notified =
+      match extra with
+      | none => ⟨.undetermined, .undetermined, .undetermined⟩
+      | some e =>
+        ⟨if e ≤ 30 then
+           match days with
+           | none => .undetermined
+           | some d => if d ≤ 60 + e then .established else .negated
+         else .negated,
+         if e = 0 then .established else need.and approved,
+         if e = 0 then .established else notified⟩ := by
+  cases extra with
+  | none => rfl
+  | some e =>
+    by_cases h : e = 0
+    · subst e
+      rfl
+    · by_cases le : e ≤ 30
+      · simp [completion, h, le, Nat.not_lt.mpr le]
+      · simp [completion, h, le, Nat.lt_of_not_ge le]
+
 theorem duration_iff (d e : Nat) (n p w : FactStatus) :
     (completion.expected (some d) (some e) n p w).withinLimit = .established ↔
       e ≤ 30 ∧ d ≤ 60 + e := by

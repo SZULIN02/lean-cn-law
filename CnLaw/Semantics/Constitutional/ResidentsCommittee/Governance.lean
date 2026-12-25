@@ -78,6 +78,19 @@ theorem scale_missing_established_iff (need suitable : FactStatus) :
        else proposed.and approvedAfter
      else .undetermined⟩
 
+/-- 街道提出后须由不设区的市或市辖区政府批准，权限未核或未提却报已批时待核。 -/
+theorem adjustment_status (p a : OrgType) (area : CnLaw.Semantics.Constitution.LocalOrgans.Unit)
+    (undivided proposed approved : FactStatus) :
+    adjustment.expected p a area undivided proposed approved =
+      if p = streetOfficeType ∧ a = localGovernmentType ∧
+          (area = .municipalDistrict ∨ (area = .city ∧ undivided = .established)) then
+        match proposed with
+        | .established => approved
+        | .negated => if approved = .established then .undetermined else .negated
+        | .undetermined => if approved = .negated then .negated else .undetermined
+      else .undetermined := by
+  cases proposed <;> cases approved <;> simp [adjustment, FactStatus.and]
+
 theorem approval_route (p g area u a b) :
     adjustment.expected p g area u a b = .established ↔
       (p = streetOfficeType ∧ g = localGovernmentType ∧
@@ -210,6 +223,21 @@ theorem request_iff (mode n k reasons) :
      let result := ballot (turnout.expected actual n k) strictHalf k y
      if n = 0 ∨ k > n ∨ y > k then .undetermined
      else if original = actual then result else .negated⟩
+
+/-- 罢免票数矛盾时待核，否则须沿用原方式并同时达到参与和赞成门槛。 -/
+theorem recall_status (original actual : Electorate) (n k y : Nat) :
+    recallVote.expected original actual n k y =
+      if n = 0 ∨ n < k ∨ k < y then .undetermined
+      else if original = actual ∧
+          (if actual = .delegates then 2*n < 3*k else n < 2*k) ∧ k < 2*y
+        then .established else .negated := by
+  simp only [recallVote, gt_iff_lt]
+  split
+  · rfl
+  · by_cases h : original = actual
+    · cases actual <;> simp [h, ballot, turnout, checkRatio, strictHalf,
+        RatioThreshold.meets, FactStatus.ofBool, FactStatus.and] <;> grind
+    · simp [h]
 
 theorem recall_iff (original actual n k y) :
     recallVote.expected original actual n k y = .established ↔
@@ -419,6 +447,11 @@ theorem distinct_bases (m : Nat) (hm : 0 < m) :
      | none => .undetermined
      | some f => vacancy.and (.ofBool (decide (f ∈ forums.expected)))⟩
 
+/-- 两种法定会议均可补选，会议已知时取出缺状态，会议未知时待核。 -/
+theorem replacement_status (vacancy : FactStatus) (forum : Option Forum) :
+    replacement.expected vacancy forum = if forum.isSome then vacancy else .undetermined := by
+  rcases forum with _ | (_ | _) <;> cases vacancy <;> decide
+
 theorem vacancy_route (v f) :
     (replacement.expected v f = .established ↔ v = .established ∧ f ≠ none) ∧
     replacement.expected v none = .undetermined := by
@@ -481,6 +514,16 @@ theorem no_remainder (elapsed) :
      if actor = residentCommitteeType then
        project.and (willing.and (if who = .localUnit then benefits else .established))
      else .undetermined⟩
+
+/-- 居委会筹资均须项目适格且自愿，向驻社区单位筹资还须该单位受益。 -/
+theorem collection_status (actor : OrgType) (project : FactStatus) (who : Contributor)
+    (willing benefits : FactStatus) :
+    collection.expected actor project who willing benefits =
+      if actor ≠ residentCommitteeType then .undetermined
+      else match who with
+        | .resident => project.and willing
+        | .localUnit => .all [project, willing, benefits] := by
+  cases who <;> simp [collection, FactStatus.all, FactStatus.and_established]
 
 theorem collection_iff (a p c w b) :
     collection.expected a p c w b = .established ↔

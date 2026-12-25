@@ -70,5 +70,35 @@
   "article": "50",
   "module": "CnLaw.Semantics.Economic.PostalServices.LossAndInquiryEvidence",
   "theorem": "CnLaw.Semantics.Economic.PostalServices.LossAndInquiryEvidence.inquiry_without_refund_iff"
+ },
+ {
+  "law_id": "cn_05_006",
+  "article": "49",
+  "module": "CnLaw.Semantics.Economic.PostalServices.LossAndInquiryEvidence",
+  "theorem": "CnLaw.Semantics.Economic.PostalServices.LossAndInquiryEvidence.mail_window_pending"
+ },
+ {
+  "law_id": "cn_05_006",
+  "article": "49",
+  "module": "CnLaw.Semantics.Economic.PostalServices.LossAndInquiryEvidence",
+  "theorem": "CnLaw.Semantics.Economic.PostalServices.LossAndInquiryEvidence.mail_deadline_and_pending_referral"
+ },
+ {
+  "law_id": "cn_05_006",
+  "article": "49",
+  "module": "CnLaw.Semantics.Economic.PostalServices.LossAndInquiryEvidence",
+  "theorem": "CnLaw.Semantics.Economic.PostalServices.LossAndInquiryEvidence.mail_lapse_pending"
+ },
+ {
+  "law_id": "cn_05_006",
+  "article": "50",
+  "module": "CnLaw.Semantics.Economic.PostalServices.LossAndInquiryEvidence",
+  "theorem": "CnLaw.Semantics.Economic.PostalServices.LossAndInquiryEvidence.remit_pending"
+ },
+ {
+  "law_id": "cn_05_006",
+  "article": "50",
+  "module": "CnLaw.Semantics.Economic.PostalServices.LossAndInquiryEvidence",
+  "theorem": "CnLaw.Semantics.Economic.PostalServices.LossAndInquiryEvidence.remit_deadline_and_components"
  }
 ]

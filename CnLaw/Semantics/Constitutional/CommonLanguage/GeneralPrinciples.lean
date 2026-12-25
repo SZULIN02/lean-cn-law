@@ -8,7 +8,7 @@ import CnLaw.Kernel.TimePeriod
 # 《中华人民共和国国家通用语言文字法》总则建模（第1至9条）
 
 全国目录编号 `cn_02_036`，2000年10月31日通过，2025年12月27日第十四届全国人民代表大会常务委员会
-第十九次会议修订，自 2026 年 1 月 1 日起施行（版别日 `2026-01-01`）。官方发布文本见中国人大网
+第十九次会议修订（法源登记版别 `2025-12-27`），自 2026 年 1 月 1 日起施行。官方发布文本见中国人大网
 `http://www.npc.gov.cn/npc/c2/c30834/202512/t20251227_450731.html`，引文逐字核对自固定镜像
 `lexifina/china-law@8cfb75cf/法律/国家通用语言文字法`。
 
@@ -71,7 +71,7 @@ def mondayOffset : DayOfWeek → Nat
 铸牢中华民族共同体意识、坚定文化自信与“根据宪法”五要素合取。 -/
 @[legal_model] def art1PurposeModel : LegalModel (Art1PurposeFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 1, "1"⟩, "为了推动国家通用语言文字的规范化、标准化及其健康发展，更好发挥国家通用语言文字在社会生活和促进各民族、各地区经济文化交流中的作用，铸牢中华民族共同体意识，坚定文化自信，根据宪法，制定本法。"⟩
+    ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 1, "1"⟩, "为了推动国家通用语言文字的规范化、标准化及其健康发展，更好发挥国家通用语言文字在社会生活和促进各民族、各地区经济文化交流中的作用，铸牢中华民族共同体意识，坚定文化自信，根据宪法，制定本法。"⟩
     "第1条确立本法四项立法目的及“根据宪法”之宪制依据，五项要素呈合取关系。"
     "仅刻画立法目的与宪法依据结构，不替代具体行为规范。"
     (fun f => FactStatus.all
@@ -112,7 +112,7 @@ attribute [legal_auxiliary "用于区分非普通话方言、繁体字、异体�
 /-- 第2条明列的国家通用语言文字法定组成清单。 -/
 @[legal_model] def art2ComponentsModel : LegalModel (List LanguageOrScriptForm) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 2, "1"⟩, "本法所称的国家通用语言文字是普通话和规范汉字，是国家法定全国通用的语言文字。"⟩
+    ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 2, "1"⟩, "本法所称的国家通用语言文字是普通话和规范汉字，是国家法定全国通用的语言文字。"⟩
     "第2条将国家通用语言文字精确界定为普通话和规范汉字两项，确立其国家法定全国通用地位。"
     "不落入普通话或规范汉字的方言、繁体字、异体字、少数民族语言文字的许可使用分别受第9、18、19条调整。"
     [.putonghua, .standardChineseChars]
@@ -148,7 +148,7 @@ theorem art2_definition_iff (form : LanguageOrScriptForm) :
 /-- 第3条规则：国家负有推广普及国家通用语言文字的法定职责。 -/
 @[legal_model] def art3PromotionModel : LegalModel (Art3PromotionFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 3, "1"⟩, "国家推广普及国家通用语言文字。"⟩
+    ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 3, "1"⟩, "国家推广普及国家通用语言文字。"⟩
     "第3条确立国家推广普及国家通用语言文字的基本国策与总括职责。"
     "推广普及国家通用语言文字与第9条保障各民族使用发展本民族语言文字自由并行不悖。"
     (fun f => f.isStateOrganOrAction.and f.promotesAndPopularizesCommonLanguage)
@@ -183,7 +183,7 @@ theorem art3_promotion_iff (f : Art3PromotionFacts) :
 /-- 第4条规则：公民享有学习和使用权利；任何组织或个人妨碍公民学习使用即违反第4条第1款禁令；国家负有提供条件义务。 -/
 @[legal_model] def art4RightsModel : LegalModel (Art4RightsFacts → Art4Outcome) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 4, "1"⟩, "公民有学习和使用国家通用语言文字的权利。任何组织或者个人都不得妨碍公民学习和使用国家通用语言文字。"⟩
+    ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 4, "1"⟩, "公民有学习和使用国家通用语言文字的权利。任何组织或者个人都不得妨碍公民学习和使用国家通用语言文字。"⟩
     "第4条第1款确立公民学习使用权与对一切组织和个人的普遍禁止妨碍义务，第2款确立国家提供条件的积极给付义务。"
     "妨碍或干涉他人学习使用国家通用语言文字的法律责任衔接第31条。"
     (fun f =>
@@ -191,7 +191,7 @@ theorem art3_promotion_iff (f : Art3PromotionFacts) :
         obstructionProhibitedViolation := f.isCitizen.and f.obstructedByAnyOrgOrIndividual
         stateFacilitationMet := f.stateProvidesConditions })
     (supporting := [
-      .related ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 4, "2"⟩, "国家为公民学习和使用国家通用语言文字提供条件。"⟩ "第4条第2款国家提供条件义务。"
+      .related ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 4, "2"⟩, "国家为公民学习和使用国家通用语言文字提供条件。"⟩ "第4条第2款国家提供条件义务。"
     ])
     (externalFacts := ["公民身份、是否存在组织或个人妨碍事实以及国家提供条件落实情况。"])
 
@@ -218,14 +218,14 @@ theorem art4_obstruction_violation_iff (f : Art4RightsFacts) :
 
 @[legal_model] def art5AxesListModel : LegalModel (List FiveFavorableAxis) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 5, "2"⟩, "国家通用语言文字的使用应当有利于维护国家主权和民族尊严，有利于国家统一和民族团结，有利于培育和弘扬社会主义核心价值观，有利于传承发展中华优秀文化和构筑中华民族共有精神家园，有利于社会主义物质文明建设和精神文明建设。"⟩
+    ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 5, "2"⟩, "国家通用语言文字的使用应当有利于维护国家主权和民族尊严，有利于国家统一和民族团结，有利于培育和弘扬社会主义核心价值观，有利于传承发展中华优秀文化和构筑中华民族共有精神家园，有利于社会主义物质文明建设和精神文明建设。"⟩
     "第5条第2款明列五项“有利于”价值导向准则，第1款确立国家语言文字事业坚持中国共产党的领导。"
     "五项导向与党的领导原则合取构成第5条总体准则。"
     [.sovereigntyAndNationalDignity, .nationalUnityAndEthnicSolidarity,
      .coreSocialistValues, .traditionalCultureAndSpiritualHome,
      .materialAndSpiritualCivilization]
     (supporting := [
-      .related ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 5, "1"⟩, "国家语言文字事业坚持中国共产党的领导。"⟩ "第5条第1款坚持党的领导。"
+      .related ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 5, "1"⟩, "国家语言文字事业坚持中国共产党的领导。"⟩ "第5条第1款坚持党的领导。"
     ])
 
 @[legal_model] def art5AxesMapping : LegalModel.EnumerationMapping art5AxesListModel :=
@@ -285,7 +285,7 @@ theorem art5_five_favorable_iff (f : Art5PrinciplesFacts) :
 /-- 第6条规则：国家颁布规范标准、管理社会应用、支持教学科研、推进信息化数字化智能化建设、促进规范丰富和发展。 -/
 @[legal_model] def art6StateMandateModel : LegalModel (Art6StateMandateFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 6, "1"⟩, "国家颁布国家通用语言文字的规范和标准，管理国家通用语言文字的社会应用，支持国家通用语言文字的教学和科学研究，推进国家通用语言文字的信息化、数字化、智能化建设，促进国家通用语言文字的规范、丰富和发展。"⟩
+    ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 6, "1"⟩, "国家颁布国家通用语言文字的规范和标准，管理国家通用语言文字的社会应用，支持国家通用语言文字的教学和科学研究，推进国家通用语言文字的信息化、数字化、智能化建设，促进国家通用语言文字的规范、丰富和发展。"⟩
     "第6条确立国家在标准颁布、社会应用管理、教学科研、信息化数字化智能化建设与规范丰富发展五个维度的法定职能。"
     "信息处理与互联网信息平台规范义务另见第17条。"
     (fun f => FactStatus.all
@@ -322,12 +322,12 @@ theorem art6_state_mandate_iff (f : Art6StateMandateFacts) :
 
 @[legal_model] def art7TierListModel : LegalModel (List GovtBudgetTier) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 7, "1"⟩, "县级以上人民政府应当将语言文字事业纳入国民经济和社会发展相关规划，将语言文字工作所需经费列入本级预算。"⟩
+    ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 7, "1"⟩, "县级以上人民政府应当将语言文字事业纳入国民经济和社会发展相关规划，将语言文字工作所需经费列入本级预算。"⟩
     "第7条第1款规划与本级预算义务限定于县级以上人民政府；第2款推广普及义务覆盖各级人民政府（含县级以下乡级政府）。"
     "乡级人民政府不落入第7条第1款国民经济规划与本级预算条款，但仍负有第2款推广普及职责。"
     [.countyOrAbove, .belowCounty]
     (supporting := [
-      .related ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 7, "2"⟩, "各级人民政府及其有关部门应当采取措施，推广普及国家通用语言文字。"⟩ "第7条第2款覆盖全部各级人民政府。"
+      .related ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 7, "2"⟩, "各级人民政府及其有关部门应当采取措施，推广普及国家通用语言文字。"⟩ "第7条第2款覆盖全部各级人民政府。"
     ])
 
 @[legal_model] def art7TierMapping : LegalModel.EnumerationMapping art7TierListModel :=
@@ -344,7 +344,7 @@ theorem art6_state_mandate_iff (f : Art6StateMandateFacts) :
 
 @[legal_model] def art7RegionListModel : LegalModel (List PriorityRegionKind) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 7, "3"⟩, "国家加强民族地区、农村地区和边远地区推广普及国家通用语言文字的条件保障。"⟩
+    ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 7, "3"⟩, "国家加强民族地区、农村地区和边远地区推广普及国家通用语言文字的条件保障。"⟩
     "第7条第3款明列民族地区、农村地区、边远地区三类国家加强条件保障的重点区域。"
     "三类区域可重叠；任一成立即触发加强条件保障机制。"
     [.ethnicRegion, .ruralRegion, .remoteRegion]
@@ -374,7 +374,7 @@ theorem art6_state_mandate_iff (f : Art6StateMandateFacts) :
 /-- 第7条规则：第1款规划与本级预算仅适用于县级以上人民政府；第2款推广措施适用于各级政府；第3款针对三类重点地区加强条件保障。 -/
 @[legal_model] def art7FiscalAndPromotionModel : LegalModel (Art7FiscalAndPromotionFacts → Art7Outcome) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 7, "1"⟩, "县级以上人民政府应当将语言文字事业纳入国民经济和社会发展相关规划，将语言文字工作所需经费列入本级预算。"⟩
+    ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 7, "1"⟩, "县级以上人民政府应当将语言文字事业纳入国民经济和社会发展相关规划，将语言文字工作所需经费列入本级预算。"⟩
     "第7条呈现分级预算与普适推广的分离：县级以上政府负规划与预算硬义务，各级政府均负推广职责，三类重点地区获加强条件保障。"
     "乡级政府不触发第1款规划与本级预算义务，但仍受第2款约束。"
     (fun f =>
@@ -386,7 +386,7 @@ theorem art6_state_mandate_iff (f : Art6StateMandateFacts) :
         allLevelPromotionMet := f.takesPromotionMeasures
         priorityRegionGuaranteeMet := regHit.and f.strengthensConditionGuarantee })
     (supporting := [
-      .related ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 7, "2"⟩, "各级人民政府及其有关部门应当采取措施，推广普及国家通用语言文字。"⟩ "第7条第2款各级政府推广义务。",
+      .related ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 7, "2"⟩, "各级人民政府及其有关部门应当采取措施，推广普及国家通用语言文字。"⟩ "第7条第2款各级政府推广义务。",
       .related art7RegionListModel.reading.source "第7条第3款三类重点地区条件保障。"
     ])
     (externalFacts := ["政府行政层级、规划与本级预算编列情况、推广措施及重点地区条件保障情况。"])
@@ -433,7 +433,7 @@ theorem art7_county_budget_vs_all_level_promotion (f : Art7FiscalAndPromotionFac
 /-- 第8条第1款规则：对做出突出贡献的组织和个人，按照国家有关规定给予表彰、奖励。 -/
 @[legal_model] def art8RewardModel : LegalModel (Art8RewardFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 8, "1"⟩, "对为国家通用语言文字事业做出突出贡献的组织和个人，按照国家有关规定给予表彰、奖励。"⟩
+    ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 8, "1"⟩, "对为国家通用语言文字事业做出突出贡献的组织和个人，按照国家有关规定给予表彰、奖励。"⟩
     "第8条第1款要求突出贡献事实与符合国家有关规定合取成立。"
     "具体表彰程序、频次和奖项设置依国家有关表彰奖励规定。"
     (fun f => f.madeOutstandingContribution.and f.compliesWithStateProvisions)
@@ -483,7 +483,7 @@ inductive PublicityWeekReading where
 /-- 第8条第2款双口径并列模型（单条非柯里化 `(自然周含首残周口径, 月内每7日分块口径)` 输出，避免同法源重复绑定）。 -/
 @[legal_model] def art8PublicityWeekModel : LegalModel (Art8WeekCase → FactStatus × FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 8, "2"⟩, "每年9月的第三周为国家通用语言文字推广普及宣传周。"⟩
+    ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 8, "2"⟩, "每年9月的第三周为国家通用语言文字推广普及宣传周。"⟩
     "第一分量为周一至周日自然周（含9月1日所在首残周）口径：`1 + (day - 1 + offset(9月1日)) / 7 = 3`；第二分量为月内每7日分块口径：9月15日至21日（含两端）为第3周。"
     "两项均为仅据本法条文文本构造的未核验候选算法对照，不代表有权解释结论；实务中教育部等九部门2026年通知已明确当年为9月14日至20日（与自然周口径一致），不据此认定当年实务日期未定或已有立法瑕疵；非法公历日期两分量均 fail-closed 返回 `.undetermined`。"
     (fun c => (isPublicityWeek .mondayCalendarWeek c, isPublicityWeek .ordinalSevenDayBlock c))
@@ -511,7 +511,7 @@ inductive PublicityWeekReading where
 @[legal_model] def art8WeekCandidateModel :
     LegalModel (PublicityWeekReading → Interpretation.Candidate Art8WeekCase) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 8, "2"⟩, "每年9月的第三周为国家通用语言文字推广普及宣传周。"⟩
+    ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 8, "2"⟩, "每年9月的第三周为国家通用语言文字推广普及宣传周。"⟩
     "并列登记“每年9月的第三周”的两种公历周次候选解释，均标为 `unverified` 待法学复核。"
     "不替教育部、国家语委年度通知或立法解释择定唯一口径。"
     art8WeekCandidate
@@ -606,12 +606,12 @@ example : art8PublicityWeekModel.expected ⟨⟨2026, 9, 31⟩⟩ = (.undetermin
 
 @[legal_model] def art9BasisListModel : LegalModel (List MinorityLanguageBasis) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 9, "2"⟩, "少数民族语言文字的使用依据宪法、民族区域自治法及其他法律的有关规定。"⟩
+    ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 9, "2"⟩, "少数民族语言文字的使用依据宪法、民族区域自治法及其他法律的有关规定。"⟩
     "第9条第2款明列宪法、民族区域自治法及其他法律有关规定作为少数民族语言文字使用的规范依据。"
     "第1款同时确立各民族使用和发展自己语言文字的自由，不受第3条推广普及国家通用语言文字的否定。"
     [.constitution, .regionalEthnicAutonomyLaw, .otherRelevantLaws]
     (supporting := [
-      .related ⟨⟨.registered "cn_02_036", "2026-01-01", .ordinary 9, "1"⟩, "各民族都有使用和发展自己的语言文字的自由。"⟩ "第9条第1款各民族语言文字自由。"
+      .related ⟨⟨.registered "cn_02_036", "2025-12-27", .ordinary 9, "1"⟩, "各民族都有使用和发展自己的语言文字的自由。"⟩ "第9条第1款各民族语言文字自由。"
     ])
 
 @[legal_model] def art9BasisMapping : LegalModel.EnumerationMapping art9BasisListModel :=
@@ -686,5 +686,282 @@ theorem art9_minority_language_iff (f : Art9MinorityLanguageFacts) :
   · intro hg hm
     simp [art9MinorityLanguageModel, LegalModel.withExpected, art9BasisListModel, LegalModel.literal,
       hg, hm, FactStatus.all, FactStatus.and]
+
+/-! ## 逐条原文机器核验投影（第1至9条） -/
+
+@[legal_model, legal_non_action] inductive GeneralNormClause where
+  | art1p1PurposeVerbatim
+  | art2p1Definition
+  | art3p1Promotion
+  | art4p1Right
+  | art4p1Prohibition
+  | art4p2Conditions
+  | art5p1Leadership
+  | art5p2FiveFavorable
+  | art6p1Mandate
+  | art7p1PlanBudget
+  | art7p2AllLevelPromote
+  | art7p3PriorityRegions
+  | art8p1Reward
+  | art8p2PublicityWeek
+  | art9p1EthnicFreedom
+  | art9p2MinorityBasis
+  deriving DecidableEq, Repr
+
+-- 上游 N-fidelity 省略留痕（第1条 i_0[0]）：
+-- 上游 `CnLawNational.N.Constitutional.S036.i_0[0].what` 省略了原文中的「根据宪法」及
+-- 「更好发挥国家通用语言文字在社会生活和促进各民族、各地区经济文化交流中的」实质限定短语。
+-- 为避免遮蔽上游抽取省略，第1条仅保留完整逐字原文 `EnumerationMapping` 而不声明 `@[norm_projection]`（如实呈现 `partial`）。
+@[legal_model] def nvArt1p1Model : LegalModel (List GeneralNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 1) "1"
+    "为了推动国家通用语言文字的规范化、标准化及其健康发展，更好发挥国家通用语言文字在社会生活和促进各民族、各地区经济文化交流中的作用，铸牢中华民族共同体意识，坚定文化自信，根据宪法，制定本法。").literalModel
+    "定位第1条第1款完整原文；上游抽取省略「根据宪法」及作用领域限定，暂不声明 norm_projection。"
+    "完整五要素规则见 art1PurposeModel。" [.art1p1PurposeVerbatim]
+
+@[legal_model] def nvArt1p1Map : LegalModel.EnumerationMapping nvArt1p1Model :=
+  nvArt1p1Model.mapSingleExplicit
+    "为了推动国家通用语言文字的规范化、标准化及其健康发展，更好发挥国家通用语言文字在社会生活和促进各民族、各地区经济文化交流中的作用，铸牢中华民族共同体意识，坚定文化自信，根据宪法，制定本法。"
+    [.art1p1PurposeVerbatim]
+
+@[legal_model] def nvArt2p1Model : LegalModel (List GeneralNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 2) "1"
+    "本法所称的国家通用语言文字是普通话和规范汉字，是国家法定全国通用的语言文字。").literalModel
+    "界定国家通用语言文字为普通话和规范汉字。"
+    "定位第2条第1款，规则见 art2StatutoryDefinitionModel。" [.art2p1Definition]
+
+@[legal_model] def nvArt2p1Map : LegalModel.EnumerationMapping nvArt2p1Model :=
+  nvArt2p1Model.mapSingleExplicit
+    "本法所称的国家通用语言文字是普通话和规范汉字，是国家法定全国通用的语言文字。"
+    [.art2p1Definition]
+
+@[norm_projection] def nvArt2p1Projection : LegalModel.EnumerationProjection nvArt2p1Model :=
+  nvArt2p1Map.statement .composition "国家"
+    (decode := nvArt2p1Map.decodeExact
+      "国家通用语言文字是普通话和规范汉字，是国家法定全国通用的语言文字"
+      "本法所称的国家通用语言文字是普通话和规范汉字，是国家法定全国通用的语言文字。")
+
+@[legal_model] def nvArt3p1Model : LegalModel (List GeneralNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 3) "1"
+    "国家推广普及国家通用语言文字。").literalModel
+    "国家推广普及国家通用语言文字。"
+    "定位第3条第1款，规则见 art3PromotionModel。" [.art3p1Promotion]
+
+@[legal_model] def nvArt3p1Map : LegalModel.EnumerationMapping nvArt3p1Model :=
+  nvArt3p1Model.mapSingleExplicit "国家推广普及国家通用语言文字。" [.art3p1Promotion]
+
+@[norm_projection] def nvArt3p1Projection : LegalModel.EnumerationProjection nvArt3p1Model :=
+  nvArt3p1Map.statement .duty "国家"
+    (decode := nvArt3p1Map.decodeExact "推广普及国家通用语言文字" "国家推广普及国家通用语言文字。")
+
+@[legal_model] def nvArt4p1RightModel : LegalModel (List GeneralNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 4) "1"
+    "公民有学习和使用国家通用语言文字的权利。").literalModel
+    "公民享有学习和使用国家通用语言文字的权利。"
+    "定位第4条第1款前句，规则见 art4RightsModel。" [.art4p1Right]
+
+@[legal_model] def nvArt4p1RightMap : LegalModel.EnumerationMapping nvArt4p1RightModel :=
+  nvArt4p1RightModel.mapSingleExplicit "公民有学习和使用国家通用语言文字的权利。" [.art4p1Right]
+
+@[norm_projection] def nvArt4p1RightProjection : LegalModel.EnumerationProjection nvArt4p1RightModel :=
+  nvArt4p1RightMap.statement .right "公民"
+    (decode := nvArt4p1RightMap.decodeExact
+      "学习和使用国家通用语言文字的权利" "公民有学习和使用国家通用语言文字的权利。")
+
+@[legal_model] def nvArt4p1BanModel : LegalModel (List GeneralNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 4) "1"
+    "任何组织或者个人都不得妨碍公民学习和使用国家通用语言文字。").literalModel
+    "任何组织或者个人不得妨碍公民学习和使用国家通用语言文字。"
+    "定位第4条第1款后句，规则见 art4RightsModel。" [.art4p1Prohibition]
+
+@[legal_model] def nvArt4p1BanMap : LegalModel.EnumerationMapping nvArt4p1BanModel :=
+  nvArt4p1BanModel.mapSingleExplicit
+    "任何组织或者个人都不得妨碍公民学习和使用国家通用语言文字。" [.art4p1Prohibition]
+
+@[norm_projection] def nvArt4p1BanProjection : LegalModel.EnumerationProjection nvArt4p1BanModel :=
+  nvArt4p1BanMap.statement .prohibition "任何组织或者个人"
+    (decode := nvArt4p1BanMap.decodeExact
+      "不得妨碍公民学习和使用国家通用语言文字"
+      "任何组织或者个人都不得妨碍公民学习和使用国家通用语言文字。")
+
+@[legal_model] def nvArt4p2Model : LegalModel (List GeneralNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 4) "2"
+    "国家为公民学习和使用国家通用语言文字提供条件。").literalModel
+    "国家为公民学习和使用国家通用语言文字提供条件。"
+    "定位第4条第2款，规则见 art4RightsModel。" [.art4p2Conditions]
+
+@[legal_model] def nvArt4p2Map : LegalModel.EnumerationMapping nvArt4p2Model :=
+  nvArt4p2Model.mapSingleExplicit
+    "国家为公民学习和使用国家通用语言文字提供条件。" [.art4p2Conditions]
+
+@[norm_projection] def nvArt4p2Projection : LegalModel.EnumerationProjection nvArt4p2Model :=
+  nvArt4p2Map.statement .duty "国家"
+    (decode := nvArt4p2Map.decodeExact
+      "为公民学习和使用国家通用语言文字提供条件"
+      "国家为公民学习和使用国家通用语言文字提供条件。")
+
+@[legal_model] def nvArt5p1Model : LegalModel (List GeneralNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 5) "1"
+    "国家语言文字事业坚持中国共产党的领导。").literalModel
+    "国家语言文字事业坚持中国共产党的领导。"
+    "定位第5条第1款，规则见 art5PrinciplesModel。" [.art5p1Leadership]
+
+@[legal_model] def nvArt5p1Map : LegalModel.EnumerationMapping nvArt5p1Model :=
+  nvArt5p1Model.mapSingleExplicit "国家语言文字事业坚持中国共产党的领导。" [.art5p1Leadership]
+
+@[norm_projection] def nvArt5p1Projection : LegalModel.EnumerationProjection nvArt5p1Model :=
+  nvArt5p1Map.statement .other "国家语言文字事业"
+    (decode := nvArt5p1Map.decodeExact
+      "坚持中国共产党的领导" "国家语言文字事业坚持中国共产党的领导。")
+
+@[legal_model] def nvArt5p2Model : LegalModel (List GeneralNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 5) "2"
+    "国家通用语言文字的使用应当有利于维护国家主权和民族尊严，有利于国家统一和民族团结，有利于培育和弘扬社会主义核心价值观，有利于传承发展中华优秀文化和构筑中华民族共有精神家园，有利于社会主义物质文明建设和精神文明建设。").literalModel
+    "国家通用语言文字使用须符合五个有利于价值准则。"
+    "定位第5条第2款，规则见 art5PrinciplesModel。" [.art5p2FiveFavorable]
+
+@[legal_model] def nvArt5p2Map : LegalModel.EnumerationMapping nvArt5p2Model :=
+  nvArt5p2Model.mapSingleExplicit
+    "国家通用语言文字的使用应当有利于维护国家主权和民族尊严，有利于国家统一和民族团结，有利于培育和弘扬社会主义核心价值观，有利于传承发展中华优秀文化和构筑中华民族共有精神家园，有利于社会主义物质文明建设和精神文明建设。"
+    [.art5p2FiveFavorable]
+
+@[norm_projection] def nvArt5p2Projection : LegalModel.EnumerationProjection nvArt5p2Model :=
+  nvArt5p2Map.statement .duty "国家通用语言文字的使用"
+    (decode := nvArt5p2Map.decodeExact
+      "应当有利于维护国家主权和民族尊严，有利于国家统一和民族团结，有利于培育和弘扬社会主义核心价值观，有利于传承发展中华优秀文化和构筑中华民族共有精神家园，有利于社会主义物质文明建设和精神文明建设"
+      "国家通用语言文字的使用应当有利于维护国家主权和民族尊严，有利于国家统一和民族团结，有利于培育和弘扬社会主义核心价值观，有利于传承发展中华优秀文化和构筑中华民族共有精神家园，有利于社会主义物质文明建设和精神文明建设。")
+
+@[legal_model] def nvArt6p1Model : LegalModel (List GeneralNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 6) "1"
+    "国家颁布国家通用语言文字的规范和标准，管理国家通用语言文字的社会应用，支持国家通用语言文字的教学和科学研究，推进国家通用语言文字的信息化、数字化、智能化建设，促进国家通用语言文字的规范、丰富和发展。").literalModel
+    "国家承担颁布规范标准、管理社会应用、支持教学科研、推进数智化建设与促进规范丰富发展五项职能。"
+    "定位第6条第1款，规则见 art6StateMandateModel。" [.art6p1Mandate]
+
+@[legal_model] def nvArt6p1Map : LegalModel.EnumerationMapping nvArt6p1Model :=
+  nvArt6p1Model.mapSingleExplicit
+    "国家颁布国家通用语言文字的规范和标准，管理国家通用语言文字的社会应用，支持国家通用语言文字的教学和科学研究，推进国家通用语言文字的信息化、数字化、智能化建设，促进国家通用语言文字的规范、丰富和发展。"
+    [.art6p1Mandate]
+
+@[norm_projection] def nvArt6p1Projection : LegalModel.EnumerationProjection nvArt6p1Model :=
+  nvArt6p1Map.statement .duty "国家"
+    (decode := nvArt6p1Map.decodeExact
+      "颁布国家通用语言文字的规范和标准，管理国家通用语言文字的社会应用，支持国家通用语言文字的教学和科学研究，推进国家通用语言文字的信息化、数字化、智能化建设，促进国家通用语言文字的规范、丰富和发展"
+      "国家颁布国家通用语言文字的规范和标准，管理国家通用语言文字的社会应用，支持国家通用语言文字的教学和科学研究，推进国家通用语言文字的信息化、数字化、智能化建设，促进国家通用语言文字的规范、丰富和发展。")
+
+@[legal_model] def nvArt7p1Model : LegalModel (List GeneralNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 7) "1"
+    "县级以上人民政府应当将语言文字事业纳入国民经济和社会发展相关规划，将语言文字工作所需经费列入本级预算。").literalModel
+    "县级以上人民政府将语言文字事业纳入相关规划并将经费列入本级预算。"
+    "定位第7条第1款，规则见 art7FiscalAndPromotionModel。" [.art7p1PlanBudget]
+
+@[legal_model] def nvArt7p1Map : LegalModel.EnumerationMapping nvArt7p1Model :=
+  nvArt7p1Model.mapSingleExplicit
+    "县级以上人民政府应当将语言文字事业纳入国民经济和社会发展相关规划，将语言文字工作所需经费列入本级预算。"
+    [.art7p1PlanBudget]
+
+@[norm_projection] def nvArt7p1Projection : LegalModel.EnumerationProjection nvArt7p1Model :=
+  nvArt7p1Map.statement .duty "县级以上人民政府"
+    (decode := nvArt7p1Map.decodeExact
+      "将语言文字事业纳入国民经济和社会发展相关规划，将语言文字工作所需经费列入本级预算"
+      "县级以上人民政府应当将语言文字事业纳入国民经济和社会发展相关规划，将语言文字工作所需经费列入本级预算。")
+
+@[legal_model] def nvArt7p2Model : LegalModel (List GeneralNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 7) "2"
+    "各级人民政府及其有关部门应当采取措施，推广普及国家通用语言文字。").literalModel
+    "各级人民政府及其有关部门采取措施推广普及国家通用语言文字。"
+    "定位第7条第2款，规则见 art7FiscalAndPromotionModel。" [.art7p2AllLevelPromote]
+
+@[legal_model] def nvArt7p2Map : LegalModel.EnumerationMapping nvArt7p2Model :=
+  nvArt7p2Model.mapSingleExplicit
+    "各级人民政府及其有关部门应当采取措施，推广普及国家通用语言文字。"
+    [.art7p2AllLevelPromote]
+
+@[norm_projection] def nvArt7p2Projection : LegalModel.EnumerationProjection nvArt7p2Model :=
+  nvArt7p2Map.statement .duty "各级人民政府及其有关部门"
+    (decode := nvArt7p2Map.decodeExact
+      "采取措施，推广普及国家通用语言文字"
+      "各级人民政府及其有关部门应当采取措施，推广普及国家通用语言文字。")
+
+@[legal_model] def nvArt7p3Model : LegalModel (List GeneralNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 7) "3"
+    "国家加强民族地区、农村地区和边远地区推广普及国家通用语言文字的条件保障。").literalModel
+    "国家加强民族地区、农村地区和边远地区推广普及条件保障。"
+    "定位第7条第3款，规则见 art7FiscalAndPromotionModel。" [.art7p3PriorityRegions]
+
+@[legal_model] def nvArt7p3Map : LegalModel.EnumerationMapping nvArt7p3Model :=
+  nvArt7p3Model.mapSingleExplicit
+    "国家加强民族地区、农村地区和边远地区推广普及国家通用语言文字的条件保障。"
+    [.art7p3PriorityRegions]
+
+@[norm_projection] def nvArt7p3Projection : LegalModel.EnumerationProjection nvArt7p3Model :=
+  nvArt7p3Map.statement .duty "国家"
+    (decode := nvArt7p3Map.decodeExact
+      "加强民族地区、农村地区和边远地区推广普及国家通用语言文字的条件保障"
+      "国家加强民族地区、农村地区和边远地区推广普及国家通用语言文字的条件保障。")
+
+@[legal_model] def nvArt8p1Model : LegalModel (List GeneralNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 8) "1"
+    "对为国家通用语言文字事业做出突出贡献的组织和个人，按照国家有关规定给予表彰、奖励。").literalModel
+    "国家对做出突出贡献的组织和个人按国家有关规定给予表彰奖励。"
+    "定位第8条第1款，规则见 art8RewardModel。" [.art8p1Reward]
+
+@[legal_model] def nvArt8p1Map : LegalModel.EnumerationMapping nvArt8p1Model :=
+  nvArt8p1Model.mapSingleExplicit
+    "对为国家通用语言文字事业做出突出贡献的组织和个人，按照国家有关规定给予表彰、奖励。"
+    [.art8p1Reward]
+
+@[norm_projection] def nvArt8p1Projection : LegalModel.EnumerationProjection nvArt8p1Model :=
+  nvArt8p1Map.statement .other "国家"
+    (decode := nvArt8p1Map.decodeExact
+      "对为国家通用语言文字事业做出突出贡献的组织和个人，按照国家有关规定给予表彰、奖励"
+      "对为国家通用语言文字事业做出突出贡献的组织和个人，按照国家有关规定给予表彰、奖励。")
+    (prerequisites := ["为国家通用语言文字事业做出突出贡献"])
+
+@[legal_model] def nvArt8p2Model : LegalModel (List GeneralNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 8) "2"
+    "每年9月的第三周为国家通用语言文字推广普及宣传周。").literalModel
+    "确定每年9月的第三周为国家通用语言文字推广普及宣传周。"
+    "定位第8条第2款，双口径日历对照见 art8PublicityWeekModel。" [.art8p2PublicityWeek]
+
+@[legal_model] def nvArt8p2Map : LegalModel.EnumerationMapping nvArt8p2Model :=
+  nvArt8p2Model.mapSingleExplicit
+    "每年9月的第三周为国家通用语言文字推广普及宣传周。" [.art8p2PublicityWeek]
+
+@[norm_projection] def nvArt8p2Projection : LegalModel.EnumerationProjection nvArt8p2Model :=
+  nvArt8p2Map.statement .procedure "国家"
+    (decode := nvArt8p2Map.decodeExact
+      "每年9月的第三周为国家通用语言文字推广普及宣传周"
+      "每年9月的第三周为国家通用语言文字推广普及宣传周。")
+    (proceduralTiming := some "每年9月的第三周")
+
+@[legal_model] def nvArt9p1Model : LegalModel (List GeneralNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 9) "1"
+    "各民族都有使用和发展自己的语言文字的自由。").literalModel
+    "各民族享有使用和发展自己语言文字的自由。"
+    "定位第9条第1款，规则见 art9MinorityLanguageModel。" [.art9p1EthnicFreedom]
+
+@[legal_model] def nvArt9p1Map : LegalModel.EnumerationMapping nvArt9p1Model :=
+  nvArt9p1Model.mapSingleExplicit "各民族都有使用和发展自己的语言文字的自由。" [.art9p1EthnicFreedom]
+
+@[norm_projection] def nvArt9p1Projection : LegalModel.EnumerationProjection nvArt9p1Model :=
+  nvArt9p1Map.statement .right "各民族"
+    (decode := nvArt9p1Map.decodeExact
+      "使用和发展自己的语言文字的自由" "各民族都有使用和发展自己的语言文字的自由。")
+
+@[legal_model] def nvArt9p2Model : LegalModel (List GeneralNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_036", "2025-12-27"⟩ (.ordinary 9) "2"
+    "少数民族语言文字的使用依据宪法、民族区域自治法及其他法律的有关规定。").literalModel
+    "少数民族语言文字的使用依据宪法、民族区域自治法及其他法律有关规定。"
+    "定位第9条第2款，规则见 art9MinorityLanguageModel。" [.art9p2MinorityBasis]
+
+@[legal_model] def nvArt9p2Map : LegalModel.EnumerationMapping nvArt9p2Model :=
+  nvArt9p2Model.mapSingleExplicit
+    "少数民族语言文字的使用依据宪法、民族区域自治法及其他法律的有关规定。"
+    [.art9p2MinorityBasis]
+
+@[norm_projection] def nvArt9p2Projection : LegalModel.EnumerationProjection nvArt9p2Model :=
+  nvArt9p2Map.statement .other "少数民族"
+    (decode := nvArt9p2Map.decodeExact
+      "少数民族语言文字的使用依据宪法、民族区域自治法及其他法律的有关规定"
+      "少数民族语言文字的使用依据宪法、民族区域自治法及其他法律的有关规定。")
 
 end CnLaw.Semantics.Constitutional.CommonLanguage.GeneralPrinciples

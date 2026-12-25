@@ -33,7 +33,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from functools import partial
 from pathlib import Path
 from typing import Any
@@ -55,7 +55,8 @@ EXTENDED_OPERATOR_ORDER: tuple[str, ...] = (
     "tuple_component_corrupt",
 )
 
-ALL_OPERATOR_ORDER: tuple[str, ...] = OPERATOR_ORDER + EXTENDED_OPERATOR_ORDER
+REFERENT_OPERATOR = "organization_rebind"
+ALL_OPERATOR_ORDER: tuple[str, ...] = OPERATOR_ORDER + EXTENDED_OPERATOR_ORDER + (REFERENT_OPERATOR,)
 
 OPERATOR_LABELS: dict[str, tuple[str, str]] = {
     "comparison_flip": ("边界比较符翻转 (`<`↔`≤` / `>`↔`≥`)", "Boundary comparison flip (`<`↔`≤` / `>`↔`≥`)"),
@@ -70,6 +71,7 @@ OPERATOR_LABELS: dict[str, tuple[str, str]] = {
         "多分量元组错接与分量塌陷 (分量互换 / 复制首项 / 置否定)",
         "Multi-component tuple corruption (component swap / duplicate-first / collapse-to-negated)",
     ),
+    REFERENT_OPERATOR: ("机关身份错接", "Organization reference rebinding"),
 }
 
 VALID_STATUSES = frozenset({"KILLED", "SURVIVED", "INVALID"})
@@ -273,12 +275,17 @@ class MutantSpec:
     replacement: str
 
 
-def mask_lean_source(source: str) -> str:
-    """Mask comments and string/char literals with spaces while preserving length & newlines."""
+def mask_lean_source(source: str, *, referent_docs: dict[int, int] | None = None) -> str:
+    """Preserve offsets while masking literals and comments.
+
+    A referent scan also hides quoted identifiers and collects proof docstrings.
+    Neither extension changes the historical benchmark's lexical boundaries.
+    """
     chars = list(source)
     n = len(chars)
     i = 0
     block_depth = 0
+    doc = None
     in_line_comment = False
     in_string = False
 
@@ -305,6 +312,13 @@ def mask_lean_source(source: str) -> str:
                 chars[i + 1] = " "
                 block_depth -= 1
                 i += 2
+                if not block_depth and doc is not None and referent_docs is not None:
+                    # Lean can emit the first error for a failed `:= rfl` at its
+                    # doc comment. Only link directly adjacent, outer docstrings.
+                    pos = i
+                    while pos < n and source[pos].isspace():
+                        pos += 1
+                    referent_docs[pos] = doc
             else:
                 if ch != "\n":
                     chars[i] = " "
@@ -335,10 +349,23 @@ def mask_lean_source(source: str) -> str:
             continue
 
         if ch == "/" and nxt == "-":
+            doc = (i if referent_docs is not None and source.startswith("/--", i)
+                   and not source.startswith("/---", i) else None)
             chars[i] = " "
             chars[i + 1] = " "
             block_depth = 1
             i += 2
+            continue
+
+        if referent_docs is not None and ch == "«":
+            # A multiline quoted identifier may itself contain a whole fake table.
+            # Keep the delimiter so a quoted target cannot disappear into whitespace.
+            i += 1
+            while i < n and source[i] != "»":
+                if chars[i] != "\n":
+                    chars[i] = " "
+                i += 1
+            i += 1
             continue
 
         # Lean raw strings close at a quote followed by the opening hash count.
@@ -429,10 +456,12 @@ def _find_def_body_start(masked: str, start: int, end: int) -> int | None:
     return None
 
 
-def parse_declarations(source: str, masked: str | None = None) -> list[Declaration]:
+def parse_declarations(
+    source: str, masked: str | None = None, *, doc_starts: dict[int, int] | None = None,
+) -> list[Declaration]:
     """Parse column-0 declarations and indented proof boundaries with exact spans."""
     if masked is None:
-        masked = mask_lean_source(source)
+        masked = mask_lean_source(source, referent_docs=doc_starts)
     starts = _line_starts(source)
     lines = masked.splitlines(keepends=True)
 
@@ -453,7 +482,22 @@ def parse_declarations(source: str, masked: str | None = None) -> list[Declarati
         ):
             kind = m.group(1)
             name = m.group(2) or f"<{kind}@L{line_idx}>"
-            raw_boundaries.append((offset, line_idx, kind, name))
+            start, line_no = offset, line_idx
+            if doc_starts is not None and kind in PROOF_DECL_KINDS:
+                anchor = offset + len(line) - len(header)
+                # Lean anchors a failed rfl at a preceding standalone attribute
+                # (or its docstring). Only absorb that exact barrier, never an
+                # intervening command or comment hidden by the lexical mask.
+                if raw_boundaries and raw_boundaries[-1][2] is None:
+                    previous = raw_boundaries[-1][0]
+                    attr = source[previous:offset].lstrip()
+                    if _STANDALONE_ATTR_RE.fullmatch(attr):
+                        start, line_no, _, _ = raw_boundaries.pop()
+                        anchor = offset - len(attr)
+                doc = doc_starts.get(anchor)
+                if doc is not None and not source[source.rfind("\n", 0, doc) + 1:doc].strip():
+                    start, line_no = doc, _offset_to_line(starts, doc)
+            raw_boundaries.append((start, line_no, kind, name))
         elif (
             (m and re.match(r"[\s:({\[⦃«]|$", header[m.end(1):]))
             or (header.startswith("#") and not header.startswith(("#[", "#v[")))
@@ -1214,6 +1258,58 @@ def _find_tuple_component_mutants(
     return results
 
 
+_REF_NAME = r"[a-zA-Z_][a-zA-Z0-9_']*(?:\.[a-zA-Z_][a-zA-Z0-9_']*)*"
+_REF_SIGNATURE = re.compile(
+    rf":\s*(?:(?:CnLaw\.)?Organization\.)?OrganizationReferences\s+{_REF_NAME}\s*:=\Z"
+)
+_REF_BODY = re.compile(
+    rf"\s*(?:(?P<tuple>⟨)|(?P<record>\{{\s*referent\s*:=)|{_REF_NAME}\.orgRefs\b)\s*fun\b"
+    rf"(?:\s+(?:{_REF_NAME}|\(\s*_\s*,\s*{_REF_NAME}\s*\))\s*=>\s*match\s+"
+    rf"{_REF_NAME}(?:\.[12])?\s+with\b)?"
+)
+_REF_ARM = re.compile(
+    rf"(?:\s*\|\s*(?:\.{_REF_NAME}|_|\(\s*\.{_REF_NAME}\s*,\s*_\s*\)))+\s*=>\s*"
+    rf"(?:none\b|some\s*\(\s*(?P<kind>\.organization(?:Type)?)\s+(?P<name>{_REF_NAME})\s*\))"
+)
+
+
+def _referent_edits(
+    source: str, masked: str, decl: Declaration,
+) -> Iterator[tuple[int, int, str]]:
+    """Redirect one explicit, nonempty reference to a sibling's named target.
+
+    Require the whole table to consist of flat arms. A nested match or a pattern
+    binding a variable could otherwise supply a donor from a different scope.
+    """
+    start, end = decl.body_start_offset, decl.end_offset
+    if start is None or not _REF_SIGNATURE.search(masked, decl.start_offset, start):
+        return
+    head = _REF_BODY.match(masked, start, end)
+    if not head:
+        return
+    closing = "⟩" if head["tuple"] else "}" if head["record"] else ""
+    pos = head.end()
+    arms = []
+    while arm := _REF_ARM.match(masked, pos, end):
+        if arm["name"]:
+            arms.append(arm)
+        pos = arm.end()
+    if masked[pos:end].strip() != closing:
+        return
+
+    # Offer one alternative per arm before trying a second. Repeated names
+    # represent distinct recipients of edits, but only one possible donor.
+    targets = list(dict.fromkeys((a["kind"], a["name"]) for a in arms))
+    positions = {target: i for i, target in enumerate(targets)}
+    for step in range(1, len(targets)):
+        for arm in arms:
+            origin = positions[arm["kind"], arm["name"]]
+            kind, name = targets[(origin + step) % len(targets)]
+            # Retain the receiving arm's whitespace, comments and line breaks.
+            gap = source[arm.end("kind"):arm.start("name")]
+            yield arm.start("kind"), arm.end("name"), kind + gap + name
+
+
 def _make_fingerprint(
     module_rel: str,
     decl_name: str,
@@ -1236,6 +1332,7 @@ def generate_mutants_for_source(
     *,
     id_prefix: str = "M",
     include_extended: bool = False,
+    referents_only: bool = False,
 ) -> tuple[list[Declaration], list[MutantSpec]]:
     """Generate all deterministic legal-domain mutants strictly inside `def`/`abbrev` bodies.
 
@@ -1243,10 +1340,12 @@ def generate_mutants_for_source(
     `FactStatus` collapse & operand drop) and `tuple_component_corrupt` (multi-component
     tuple swap/duplication/collapse) mutants. Historical 8-department `--benchmark` runs
     keep `include_extended=False` to preserve baseline comparability.
+    `referents_only` selects a separate single-file experiment.
     """
-    masked = mask_lean_source(source)
+    doc_starts = {} if referents_only else None
+    masked = mask_lean_source(source, referent_docs=doc_starts)
     starts = _line_starts(source)
-    declarations = parse_declarations(source, masked)
+    declarations = parse_declarations(source, masked, doc_starts=doc_starts)
 
     candidates: list[MutantSpec] = []
     seen_edits: set[tuple[int, int, str]] = set()
@@ -1315,6 +1414,11 @@ def generate_mutants_for_source(
             continue
         b_start = decl.body_start_offset
         b_end = decl.end_offset
+
+        if referents_only:
+            for start, end, replacement in _referent_edits(source, masked, decl):
+                add_mutant(decl, REFERENT_OPERATOR, "copy_sibling", start, end, source[start:end], replacement)
+            continue
 
         # 1. comparison_flip
         for m in _COMPARISON_RE.finditer(masked, b_start, b_end):
@@ -1987,7 +2091,8 @@ def _evaluate_one_mutant(
     elapsed_ms = int(round((time.perf_counter() - t0) * 1000))
     ds_path = root / ds_killed_rel if ds_killed_rel is not None else None
     ds_declarations = (
-        parse_declarations(ds_path.read_text(encoding="utf-8"))
+        parse_declarations(ds_path.read_text(encoding="utf-8"),
+                           doc_starts={} if mutant.operator == REFERENT_OPERATOR else None)
         if ds_path is not None and ds_path.is_file() else None
     )
     status, kill_stage, reason_cat, killed_by, excerpt = classify_compile_result(
@@ -2064,6 +2169,7 @@ def run_module_mutation(
     check_downstream: bool = False,
     dry_run: bool = False,
     include_extended: bool = False,
+    referents_only: bool = False,
 ) -> dict[str, Any]:
     path = root / module_rel
     raw_bytes = path.read_bytes()
@@ -2071,7 +2177,8 @@ def run_module_mutation(
     mod_sha = hashlib.sha256(raw_bytes).hexdigest()
 
     declarations, all_candidates = generate_mutants_for_source(
-        source, module_rel, id_prefix=id_prefix, include_extended=include_extended
+        source, module_rel, id_prefix=id_prefix, include_extended=include_extended,
+        referents_only=referents_only,
     )
     selected = select_stratified_mutants(all_candidates, max_mutants, id_prefix=id_prefix)
     mutable_defs = sum(1 for d in declarations if d.kind in MUTABLE_DECL_KINDS and d.body_start_offset is not None)
@@ -2814,6 +2921,11 @@ def main(argv: list[str] | None = None) -> int:
         help="With --file: list deterministic generated mutants without invoking Lean.",
     )
     parser.add_argument(
+        "--referents-only",
+        action="store_true",
+        help="With --file: test only sibling target substitutions in OrganizationReferences tables.",
+    )
+    parser.add_argument(
         "--core-only",
         action="store_true",
         help="With --file: restrict to the 4 original benchmark operators (exclude fact_status_collapse and tuple_component_corrupt).",
@@ -2836,6 +2948,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    if args.referents_only and (not args.file or args.core_only or args.author_priority):
+        parser.error("--referents-only requires --file without --core-only or --author-priority")
     if args.author_priority and (not args.file or args.core_only):
         parser.error("--author-priority requires --file with extended operators")
 
@@ -2867,7 +2981,8 @@ def main(argv: list[str] | None = None) -> int:
             timeout_sec=args.timeout,
             check_downstream=args.check_downstream,
             dry_run=args.dry_run,
-            include_extended=not args.core_only,
+            include_extended=not (args.core_only or args.referents_only),
+            referents_only=args.referents_only,
         )
         if args.json_out:
             out_p = Path(args.json_out)

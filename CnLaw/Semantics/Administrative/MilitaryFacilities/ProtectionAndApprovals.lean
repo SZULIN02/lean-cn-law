@@ -398,6 +398,30 @@ def approvalRankMeets (required actual : MilitaryApprovalRank) : Bool :=
   | .dualUsePortLocalWater, .buildNonMilitaryFacility => priorUnitConsent
   | _, _ => .undetermined
 
+/-- 按活动和区域核审批、禁令、舰船影响或事先同意，条款未涵盖的组合保留待核。 -/
+theorem zone_activity_permitted_status (z : ProtectedAreaKind) (a : ZoneActivityKind)
+    (s : FactStatus) (r : Option MilitaryApprovalRank) (impact consent : FactStatus) :
+    zoneActivityPermitted z a s r impact consent =
+      let approved := fun required =>
+        if s ≠ .established then s else
+          match r with
+          | none => .undetermined
+          | some actual => FactStatus.ofBool (approvalRankMeets required actual)
+      match a, z with
+      | .fishing, .waterAdminZone => impact.not
+      | .aquaculture, .waterAdminZone
+      | .aquaculture, .waterRestrictedZone
+      | .fishing, .waterRestrictedZone
+      | .buildNonMilitaryFacility, .waterRestrictedZone => .negated
+      | .buildNonMilitaryFacility, .dualUsePortLocalWater => consent
+      | .buildNonMilitaryFacility, .landRestrictedZone
+      | .developUndergroundSpace, .landRestrictedZone => approved .theaterCommandOrAbove
+      | .buildNonMilitaryFacility, .landAdminZone
+      | .developUndergroundSpace, .landAdminZone
+      | .buildNonMilitaryFacility, .waterAdminZone => approved .armyOrAbove
+      | _, _ => .undetermined := by
+  cases a <;> cases z <;> cases s <;> cases r <;> rfl
+
 @[legal_source] def sourceArt18p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_016", "2021-08-01", 18, "1"⟩
   quotation := "在陆地军事禁区内，禁止建造、设置非军事设施，禁止开发利用地下空间。但是，经战区级以上军事机关批准的除外。"

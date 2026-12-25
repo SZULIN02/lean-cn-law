@@ -171,6 +171,20 @@ theorem incomplete_age (f : Option AgeFacts) (y : Nat) :
      let eligible := act.and (belowAge.expected years facts)
      if reason = .established ∧ eligible = .negated then .undetermined else eligible.and reason⟩
 
+/-- 已排除因年龄不罚时，该事由不成立，已确认的原因与行为或年龄冲突时仍待核。 -/
+theorem age_ground_status (act reason : FactStatus) (years : Option Nat) (facts : Option AgeFacts) :
+    ageGround.expected act reason years facts =
+      match reason with
+      | .negated => .negated
+      | .established =>
+        if act = .established ∧ belowAge.expected years facts = .established then .established
+        else .undetermined
+      | .undetermined =>
+        if act = .negated ∨ belowAge.expected years facts = .negated then .negated
+        else .undetermined := by
+  simp only [ageGround]
+  cases act <;> cases reason <;> cases belowAge.expected years facts <;> decide
+
 theorem age_conflict (y : Nat) (f : AgeFacts) (h : ageCondition y f = true) :
     ageGround.expected .established .established (some y) (some f) = .undetermined := by
   simp [ageGround, belowAge, h, FactStatus.ofBool, FactStatus.and]
@@ -266,6 +280,15 @@ theorem wrong_actor (p s : FactStatus) (m : Measure) (e : Measure → FactStatus
      let qualifies := fun a => ((files a).unable.or (files a).ineffective).and (files a).filedWithEducation
      status.and (((qualifies .family).or (qualifies .school)).and (consent.and education))⟩
 
+/-- 监护方或学校任一方须同时有管教困难并提出申请，再核严重不良行为、评估同意和教育部门决定。 -/
+theorem by_application_status (status : FactStatus) (files : Applicant → Application)
+    (consent education : FactStatus) :
+    byApplication.expected status files consent education =
+      let filed := fun a => FactStatus.all [
+        .any [(files a).unable, (files a).ineffective], (files a).filedWithEducation]
+      .all [status, .any [filed .family, filed .school], consent, education] := by
+  simp [byApplication, FactStatus.all, FactStatus.and_established, FactStatus.any, FactStatus.or_negated]
+
 theorem no_cross_application (c e : FactStatus) :
     byApplication.expected .established
       (fun | .family => ⟨.established, .negated, .negated⟩
@@ -324,6 +347,19 @@ theorem school_alone (c e : FactStatus) :
     | .refusal => basis.and (g.actualMeasure.and (g.refusedAcceptance.or g.refusedCooperation))
     | .other => g.otherByLawOrRegulation⟩
 
+/-- 四项事由分别核验，加重情形须有严重危害，拒绝须针对有依据且已采取的措施。 -/
+theorem ground_status_cases (g : Circumstances) (basis : FactStatus) (kind : Ground) :
+    groundStatus.expected g basis kind =
+      match kind with
+      | .aggravated =>
+        .any [.all [g.seriousHarm, g.egregious], .all [g.seriousHarm, g.severeResult]]
+      | .repeated => g.repeatedSeriousHarm
+      | .refusal => .all [basis, g.actualMeasure, .any [g.refusedAcceptance, g.refusedCooperation]]
+      | .other => g.otherByLawOrRegulation := by
+  have distribute (x y z : FactStatus) : x.and (y.or z) = (x.and y).or (x.and z) := by
+    cases x <;> cases y <;> cases z <;> decide
+  cases kind <;> simp [groundStatus, FactStatus.all, FactStatus.and_established, FactStatus.any, FactStatus.or_negated, distribute]
+
 @[legal_model] def jointSchool :
     LegalModel (FactStatus → Circumstances → FactStatus → FactStatus →
       (Decider → FactStatus) → FactStatus) :=
@@ -364,6 +400,16 @@ theorem refusal_depends_on_measure (proofs : Measure → FactStatus) :
    fun age consent bodies necessary =>
      let localRule := age.and (consent.and (.all (jointBodies.expected.map bodies)))
      (localRule, localRule.and necessary)⟩
+
+/-- 专门矫治须核年龄事由、评估同意及教育和公安两方决定，联读刑法时再核必要性。 -/
+theorem correction_status (age consent : FactStatus) (bodies : Decider → FactStatus)
+    (necessary : FactStatus) :
+    correction.expected age consent bodies necessary =
+      (.all [age, consent, bodies .education, bodies .police],
+       .all [age, consent, bodies .education, bodies .police, necessary]) := by
+  have assoc (x y z : FactStatus) : (x.and y).and z = x.and (y.and z) := by
+    cases x <;> cases y <;> cases z <;> decide
+  simp [correction, jointBodies, FactStatus.all, FactStatus.and_established, assoc]
 
 example : correction.expected .established .undetermined (fun _ => .established) .established =
     (.undetermined, .undetermined) := by rfl
@@ -459,6 +505,14 @@ theorem original_differs (same : Decider → FactStatus) (he : same .education =
      let duty := scope.and suitable
      (duty, duty.and (written.and decided))⟩
 
+/-- 评估适合转回触发建议义务，程序完成还须书面建议和原机关决定。 -/
+theorem procedure_status (scope suitable written decided : FactStatus) :
+    procedure.expected scope suitable written decided =
+      (.all [scope, suitable], .all [scope, suitable, written, decided]) := by
+  have assoc (x y z : FactStatus) : (x.and y).and z = x.and (y.and z) := by
+    cases x <;> cases y <;> cases z <;> decide
+  simp [procedure, FactStatus.all, FactStatus.and_established, assoc]
+
 /-- 第二款独立以原机关转回决定为触发事实。 -/
 @[legal_model] def reception :
     LegalModel (Route → FactStatus → FactStatus → (Decider → FactStatus) →
@@ -474,6 +528,19 @@ theorem original_differs (same : Decider → FactStatus) (he : same .education =
      let validSubject := student.and (original.expected route same)
      let trigger := (termReview.expected route inclusive student).and decided
      (withinScope validSubject (trigger.and special.not), withinScope validSubject (trigger.and special))⟩
+
+/-- 学生和原决定机关均须核实，决定转回后按特殊情况分列原校接收与另行转学。 -/
+theorem reception_status (route : Route) (inclusive student : FactStatus)
+    (same : Decider → FactStatus) (decided special : FactStatus) :
+    reception.expected route inclusive student same decided special =
+      if student = .established ∧ original.expected route same = .established then
+        let review := termReview.expected route inclusive student
+        (.all [review, decided, special.not], .all [review, decided, special])
+      else (.undetermined, .undetermined) := by
+  have assoc (x y z : FactStatus) : (x.and y).and z = x.and (y.and z) := by
+    cases x <;> cases y <;> cases z <;> decide
+  simp only [reception, withinScope, FactStatus.all, FactStatus.and_established, assoc]
+  cases student <;> cases original.expected route same <;> rfl
 
 theorem wrong_return_body (inclusive decided special : FactStatus) :
     let educationOnly : Decider → FactStatus := fun | .education => .established | .police => .negated

@@ -1,6 +1,6 @@
 ## 印花税纳税人两类、应纳税额、两税目与两方分别计算、营业账簿增加部分
 
-《中华人民共和国印花税法》 · cn_05_063 · 2021-06-10 通过，2022-07-01 施行 · 核对 2026-12-17
+《中华人民共和国印花税法》 · cn_05_063 · 2021-06-10 通过（权威版别键 `2021-06-10`），2022-07-01 施行 · 核对 2026-12-26
 
 模块 `CnLaw.Semantics.Economic.StampDuty.TaxpayerAndCalculation` · 命名空间 `CnLaw.Semantics.Economic.StampDuty.TaxpayerAndCalculation`
 
@@ -12,4 +12,4 @@
 | 10 | 同一应税凭证由两方当事人书立的，按照各自涉及的金额分别计算应纳税额，合计为两方金额之和乘以适用税率；负金额或者负税率不产生金额。 | `twoPartyAmounts_of_nonneg`, `twoPartyAmounts_invalid_none`, `twoPartyAmounts_sum` |
 | 11 | 已缴纳印花税的营业账簿，以后年度记载的实收资本（股本）、资本公积合计金额增加的，按照增加部分乘以适用税率计算应纳税额，增加越多税额不减；合计金额未增加时本条不给出结论，不编码为零税额，负金额或者负税率不产生金额。 | `ledgerIncreaseAmount_of_increase`, `ledgerIncreaseAmount_no_increase_none`, `ledgerIncreaseAmount_invalid_none`, `ledgerIncreaseAmount_monotone_current` |
 
-所引原文逐字核对仓库固定镜像逐条规范层（CnLawNational.N.Economic.S063）。第3条证券交易出让方已有既有登记，第6、7、12、13、14条已有既有模块，本专题不重证；附表各税目具体税率数值不在本专题内，适用税率由外部核定。待法学复核：三个以上税目事项与三方以上当事人的从高、分别计算口径是否需另建模；营业账簿合计金额减少时是否退税或者抵减以后年度，本条未明示。
+所引原文逐字核对仓库固定语料（`corpus/national/cn_05_063/articles/`，权威版别键 `2021-06-10`）与逐条规范层（`CnLawNational.N.Economic.S063`），全部 5 条（6 项记录）均已完成输入相关类型化投影与 [NormVerify.lean](../../../CnLaw/Generated/Economic/S063/NormVerify.lean) 完整核验。其余条款分别由同目录 `PriceAndVenue`（第 6、7、12–14 条）与 `ScopeAndAdministration`（第 2–5、15–20 条）覆盖，附表各税目具体税率数值不在本专题内，适用税率由外部核定。待法学复核：三个以上税目事项与三方以上当事人的从高、分别计算口径是否需另建模；营业账簿合计金额减少时是否退税或者抵减以后年度，本条未明示。

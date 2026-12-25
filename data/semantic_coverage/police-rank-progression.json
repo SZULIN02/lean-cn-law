@@ -37,9 +37,21 @@
   },
   {
     "law_id": "cn_04_017",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.PoliceRank.Progression",
+    "theorem": "CnLaw.Semantics.Administrative.PoliceRank.Progression.regular_status"
+  },
+  {
+    "law_id": "cn_04_017",
     "article": "15",
     "module": "CnLaw.Semantics.Administrative.PoliceRank.Progression",
     "theorem": "CnLaw.Semantics.Administrative.PoliceRank.Progression.selection_iff"
+  },
+  {
+    "law_id": "cn_04_017",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.PoliceRank.Progression",
+    "theorem": "CnLaw.Semantics.Administrative.PoliceRank.Progression.selection_status"
   },
   {
     "law_id": "cn_04_017",

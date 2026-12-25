@@ -141,6 +141,14 @@ theorem quake_environment_independent (f : FacilityAct → FactStatus) (u h : Fa
    fun actor nextLevel timely =>
      if actor = .established then nextLevel.and timely else .undetermined⟩
 
+/-- 确认地方报送主体后，须及时报到上一级对应部门，任一明确不符即否定履行。 -/
+theorem local_relay_status (actor nextLevel timely : FactStatus) :
+    localRelay.expected actor nextLevel timely =
+      if actor ≠ .established then .undetermined
+      else if nextLevel = .negated ∨ timely = .negated then .negated
+      else if nextLevel = .established then timely else .undetermined := by
+  cases actor <;> cases nextLevel <;> cases timely <;> decide
+
 @[legal_model, legal_non_action] inductive Installation where
   | dedicatedNetwork | strongMotionFacility
   deriving DecidableEq
@@ -218,6 +226,12 @@ theorem quake_prediction_written_iff (d : Destination) (w : FactStatus) :
      supporting := [⟨prediction.reading.source, .relatedProvision, "确定书面报告及接收机关。"⟩]
      externalFacts := ["收到该书面报告、登记、出具接收凭证。"] },
    fun received registered issued => received.and (registered.and issued).not⟩
+
+/-- 收到书面报告后未登记或未出具凭证均属遗漏，两项都办妥即可排除遗漏。 -/
+theorem receipt_status (received registered issued : FactStatus) :
+    receipt.expected received registered issued =
+      received.and (registered.not.or issued.not) := by
+  cases received <;> cases registered <;> cases issued <;> decide
 
 theorem quake_receipt_omission_iff (r g i : FactStatus) :
     receipt.expected r g i = .established ↔

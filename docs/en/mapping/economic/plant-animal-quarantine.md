@@ -9,7 +9,7 @@ Articles 20–22 match both `lexifina/china-law@8cfb75cf` and the [Shanghai DRC 
 | Provision | Test for the same export consignment | Public theorems |
 | --- | --- | --- |
 | Art. 20 paras. 1–2 | The owner or agent must apply to the port quarantine authority before exit. Animals requiring isolation must undergo quarantine at a designated site. | `filing_iff`, `agent_timing`, `site_iff` |
-| Art. 21 | Passing quarantine or passing after treatment supports exit. Customs also checks for a quarantine certificate or a stamp on the declaration. The express prohibition requires failed quarantine and no effective treatment method. | `permission_iff`, `release_iff`, `prohibition_iff` |
+| Art. 21 | Passing quarantine or passing after treatment supports exit. Customs also checks for a quarantine certificate or a stamp on the declaration. The express prohibition requires failed quarantine and no effective treatment method. | `permission_iff`, `release_iff`, `prohibition_iff`, `anyListed_status`, `prohibition_status` |
 | Art. 22(i)–(ii) | After qualification, a new destination triggers a fresh application by the owner or agent only if requirements differ. Repacking and newly consolidating previously unconsolidated goods each suffice independently. | `refile_iff`, `destination_difference`, `consolidation_boundary`, `repacking_suffices` |
 | Art. 22(iii) | Pass `expired` to `refile`. Elapsed time must strictly exceed the verified period on the same clock and scale. Supply undetermined if the period is unknown. | `expired_iff`, `expiry_boundary` |
 

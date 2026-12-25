@@ -147,6 +147,24 @@ theorem surface_missing (f l : FactStatus) :
        | _, _ => main.or (designated.and enough)
      (basin, basin.not, basin)⟩
 
+/-- 干流与指定支流同时确认时不分派，否则按河段和限额分别确定流域审批、地方审批和研究意见义务。 -/
+theorem routing_status (m d : FactStatus) (q : Option (Nat × Nat)) :
+    routing.expected m d q =
+      let threshold := match q with
+        | none => FactStatus.undetermined
+        | some (u, k) => FactStatus.ofBool (decide (k ≤ u))
+      let basin := if m = .established then
+          if d = .established then FactStatus.undetermined else .established
+        else if d = .established then threshold
+        else if d = .negated ∨ threshold = .negated then m else .undetermined
+      (basin, basin.not, basin) := by
+  cases q with
+  | none => cases m <;> cases d <;> rfl
+  | some pair =>
+    obtain ⟨u, k⟩ := pair
+    by_cases h : k ≤ u <;> cases m <;> cases d <;>
+      simp [routing, h, FactStatus.ofBool, FactStatus.or, FactStatus.and, FactStatus.not]
+
 theorem main_and_conflict (q : Option (Nat × Nat)) :
     routing.expected .established .negated q = (.established, .negated, .established) ∧
     routing.expected .established .established q = (.undetermined, .undetermined, .undetermined) ∧
@@ -206,6 +224,18 @@ theorem missing_limit (m d : FactStatus) :
      | some .ordinary => (.negated, .negated)
      | none => (FactStatus.undetermined.and ordinaryUse, FactStatus.undetermined.and strict)⟩
 
+/-- 超载区禁止新增但排除民生用水，临界区按两种例外范围核严格限制，分区不明仍可排除不适用项。 -/
+theorem restrictions_status (extend : Bool) (z : Option Zone) (a l : FactStatus) :
+    restrictions.expected extend z a l =
+      let inZone := fun k => match z with
+        | some actual => FactStatus.ofBool (decide (actual = k))
+        | none => .undetermined
+      (FactStatus.all [inZone .overloaded, a, l.not],
+       FactStatus.all [inZone .critical, a, if extend then l.not else .established]) := by
+  cases z with
+  | none => cases extend <;> cases a <;> cases l <;> decide
+  | some z => cases z <;> cases extend <;> cases a <;> cases l <;> decide
+
 theorem overload_bar (r : Bool) (z : Option Zone) (a l : FactStatus) :
     (restrictions.expected r z a l).1 = .established ↔
       z = some .overloaded ∧ a = .established ∧ l = .negated := by
@@ -241,6 +271,17 @@ true 按并列列举任一命中，false 按同时列入。 -/
      scopeNote := "限黄河流域建设项目取水申请，未命中不等于应批准。"
      externalFacts := ["同一项目分别列入两份适用名单的事实。"] },
    fun eitherList negative phaseOut => if eitherList then negative.or phaseOut else negative.and phaseOut⟩
+
+/-- 并列读法任一列名即可拒批，累积读法须同时列名，证据不足且不能排除时待核。 -/
+theorem refusal_status (either : Bool) (n p : FactStatus) :
+    refusal.expected either n p =
+      if either then
+        if n = .established ∨ p = .established then .established
+        else if n = .negated ∧ p = .negated then .negated else .undetermined
+      else
+        if n = .negated ∨ p = .negated then .negated
+        else if n = .established ∧ p = .established then .established else .undetermined := by
+  cases either <;> cases n <;> cases p <;> decide
 
 theorem list_split (n p : FactStatus) :
     (refusal.expected true n p = .established ∧ refusal.expected false n p = .negated) ↔
@@ -284,6 +325,15 @@ theorem livelihood_not_clearance (r t : Bool) :
      status := .unverified
      applies := fun x => refusal.expected eitherList x.1 x.2 ≠ .undetermined
      holds := fun x => refusal.expected eitherList x.1 x.2 = .established }⟩
+
+/-- 两种名单读法均只对已有肯定或否定答案的输入适用，只有肯定答案支持拒批。 -/
+theorem listCandidate_status (r : Bool) (n p : FactStatus) :
+    let c := listCandidate.expected r
+    let result := refusal.expected r n p
+    (c.applies (n, p) ↔ result = .established ∨ result = .negated) ∧
+    (c.holds (n, p) ↔ result = .established) := by
+  cases r <;> cases n <;> cases p <;>
+    simp [listCandidate, refusal, FactStatus.or, FactStatus.and]
 
 example (r : Bool) :
     (listCandidate.expected r).isCurrent = false ∧
@@ -331,6 +381,19 @@ theorem critical_livelihood (extend : Bool) :
      | _, _ =>
        let covered := build.or (rebuild.and purpose.not)
        ((chemical.and inside).and build, ((tailings.and inside).and major).and covered)⟩
+
+/-- 岸线化工禁令只查新扩建，尾矿库另查河段和改建目的，工程性质冲突时两项待核。 -/
+theorem shoreline_status (k : Facility → FactStatus) (i m b r p : FactStatus) :
+    shoreline.expected k i m b r p =
+      if b = .established ∧ r = .established then (.undetermined, .undetermined)
+      else
+        let works := if b = .established ∨ (r = .established ∧ p = .negated)
+          then FactStatus.established
+          else if b = .negated ∧ (r = .negated ∨ p = .established) then .negated
+          else .undetermined
+        ((((k .chemicalPark).or (k .chemicalProject)).and i).and b,
+         (((k .tailings).and i).and m).and works) := by
+  cases b <;> cases r <;> cases p <;> rfl
 
 theorem bank_scope (kind : Facility → FactStatus) (i m p : FactStatus) :
     shoreline.expected kind i m .established .negated p =

@@ -7,8 +7,8 @@
 | 条款项 | 前提、结果与边界 | 定理 |
 | --- | --- | --- |
 | 26 | 工会可调查侵犯职工合法权益的问题。工会已就此开展调查时，有关单位应协助。无须先认定侵权。 | `cooperation_iff` |
-| 27 | 调查处理因工伤亡事故或其他严重危害职工健康的问题，均须工会参加。普通权益问题可调查，单凭这一点不能推出必须参加。 | `participation_iff`, `inquiry_without_mandatory_participation` |
-| 28 | 停工或怠工均触发工会代表职工协商的义务。具体要求是否合理尚未查明时，单位解决该要求的义务待定。 | `resolution_iff`, `pending_demand` |
+| 27 | 调查处理因工伤亡事故或其他严重危害职工健康的问题，均须工会参加。普通权益问题可调查，单凭这一点不能推出必须参加。 | `participation_iff`, `inquiry_without_mandatory_participation`, `participation_status` |
+| 28 | 停工或怠工均触发工会代表职工协商的义务。具体要求是否合理尚未查明时，单位解决该要求的义务待定。 | `resolution_iff`, `pending_demand`, `stoppage_status` |
 | 39.1 | 研究经营管理和发展的重大问题须听取意见。开会讨论涉及职工切身利益的问题须有工会代表参加。明列7类以外的议题另核切身利益，两项义务可并存。 | `listed_meeting`, `other_meeting`, `hearing_without_attendance`, `unknown_unit` |
 | 54.1.3 | 妨碍工会参加其他侵权问题的调查处理，也可符合该项，无须同时满足第27条的健康危害条件。 | `obstruction_iff`, `other_infringement` |
 | 54.1.4 | 须查明拒绝平等协商且没有正当理由。理由待核时，已知拒绝仍不足以认定该项。 | `refusal_iff` |

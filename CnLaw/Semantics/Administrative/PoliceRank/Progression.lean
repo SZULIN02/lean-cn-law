@@ -104,6 +104,20 @@ theorem anniversaries (r : Rank) (n : Nat) (h : years r = some n) :
     (due.and qualified, due.and qualified.not, due.not.and merit)
   else (.negated, .negated, .negated)
 
+/-- 二级警督以下警察在编制幅度内逐级晋升，按期限、三项考核及突出功绩分别核对应晋、延期和提前晋升。 -/
+theorem regular_status (p : Post) (r t : Rank) (y : Option Nat)
+    (a : Criterion → FactStatus) (merit : FactStatus) :
+    regular p r t y a merit =
+      if inBand p r = true ∧ level r < level .«一级警督» then
+        if inBand p t = true ∧ level t = level r + 1 then
+          let ok := FactStatus.all [a .compliance, a .competence, a .conduct]
+          let due := mature r y
+          (due.and ok, due.and ok.not, due.not.and merit)
+        else (.negated, .negated, .negated)
+      else (.undetermined, .undetermined, .undetermined) := by
+  simp [regular, criteria]
+  (repeat' split) <;> grind
+
 @[legal_model] def regularRule : LegalModel (Post → Rank → Rank → Option Nat →
     (Criterion → FactStatus) → FactStatus → FactStatus × FactStatus × FactStatus) :=
   ⟨{ source := periods.reading.source.atPosition 14 "4"
@@ -198,6 +212,16 @@ theorem selection_iff (p : Post) (r t : Rank) (a : Basis → FactStatus) :
       level r < level t ∧ a .characterAndAbility = .established ∧ a .performance = .established := by
   simp [selection, bases, FactStatus.all, FactStatus.and_established]
   (repeat' split) <;> simp_all [FactStatus.and_eq_established_iff] <;> grind
+
+theorem selection_status (p : Post) (r t : Rank) (a : Basis → FactStatus) :
+    selection.expected p r t a =
+      if inBand p r = true ∧ level .«一级警督» ≤ level r then
+        if inBand p t = true ∧ level r < level t then
+          (a .characterAndAbility).and (a .performance)
+        else .negated
+      else .undetermined := by
+  simp [selection, bases, FactStatus.all, FactStatus.and_established]
+  (repeat' split) <;> grind
 
 /-- 两个跨等方向，各以起等和目标等的最低、最高衔表示。 -/
 @[legal_model] def crossings : LegalModel (List ((Rank × Rank) × (Rank × Rank))) :=

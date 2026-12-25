@@ -25,6 +25,24 @@
   },
   {
     "law_id": "cn_06_020",
+    "article": "36",
+    "module": "CnLaw.Semantics.Social.WorkInjury.BenefitProcedure",
+    "theorem": "CnLaw.Semantics.Social.WorkInjury.BenefitProcedure.disability_requires_basic"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "36",
+    "module": "CnLaw.Semantics.Social.WorkInjury.BenefitProcedure",
+    "theorem": "CnLaw.Semantics.Social.WorkInjury.BenefitProcedure.procedure_exact"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "36",
+    "module": "CnLaw.Semantics.Social.WorkInjury.BenefitProcedure",
+    "theorem": "CnLaw.Semantics.Social.WorkInjury.BenefitProcedure.procedure_and_benefits"
+  },
+  {
+    "law_id": "cn_06_020",
     "article": "43",
     "module": "CnLaw.Semantics.Social.WorkInjury.BenefitStages",
     "theorem": "CnLaw.Semantics.Social.WorkInjury.BenefitStages.cessation_exact"

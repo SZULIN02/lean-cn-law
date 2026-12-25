@@ -98,6 +98,18 @@ example : selection.expected .established 2 5 = .established ∧
      else within verified ((tenure.and experience).and
        (within (step.or (top.and two)) .established))⟩
 
+/-- 遴选路径记录矛盾或资格未核时待核，路径未证实时仍可由年限或经历不符排除。 -/
+theorem higher_selection_status (verified step top two tenure experience : FactStatus) :
+    higherSelection.expected verified step top two tenure experience =
+      if verified ≠ .established ∨ (step = .established ∧ two = .negated) then .undetermined
+      else if tenure = .negated ∨ experience = .negated then .negated
+      else if tenure = .established ∧ experience = .established ∧
+          (step = .established ∨ (top = .established ∧ two = .established)) then .established
+      else .undetermined := by
+  cases step <;> cases top <;> cases two <;>
+    simp [higherSelection, within, FactStatus.or, FactStatus.and] <;>
+    cases tenure <;> cases experience <;> simp <;> grind
+
 /-- 初任人选的专业能力审核与一般任职去向分别输出。 -/
 @[legal_model] def firstReview : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
   ⟨{ source := LawSource.SourceText.inEdition ⟨"cn_02_026", "2019-10-01"⟩ 16 "1"
@@ -300,6 +312,15 @@ example (d : Departure) :
      else if n < 2 then .undetermined
      else within related (if n ≤ 3 then .established else .negated)⟩
 
+/-- 旁系关系排除时直接否定，关系确证后只认二至三代，低于二代待核。 -/
+theorem collateral_status (related : FactStatus) (n : Nat) :
+    collateral.expected related n =
+      match related with
+      | .negated => .negated
+      | .undetermined => .undetermined
+      | .established => if n < 2 then .undetermined else if 3 < n then .negated else .established := by
+  cases related <;> simp [collateral, within] <;> grind
+
 theorem kin_edges (n : Nat) :
     collateral.expected .established 2 = .established ∧
     collateral.expected .established 3 = .established ∧
@@ -342,6 +363,17 @@ theorem kin_edges (n : Nat) :
     ((p.sameDivision.and (both divisionBench.expected p)).or
      (p.adjacent.and (both adjacentHeads.expected p)))
 
+/-- 逐项核对同院、同庭和相邻法院的职务组合，两名审判员的同院限制取决于解释口径。 -/
+theorem posts_conflict_status (peers : FactStatus) (p : Pair) :
+    postsConflict peers p =
+      let managers := both [.president, .vice, .member, .chief, .deputy] p
+      let bench := if p.left = .judge ∧ p.right = .judge then peers else FactStatus.established
+      let court := managers.or ((both [.president, .vice, .judge] p).and bench)
+      .any [p.sameCourt.and court, p.sameDivision.and (both [.chief, .deputy, .judge] p),
+        p.adjacent.and (both [.president, .vice] p)] := by
+  simp [postsConflict, courtManagers, courtBench, divisionBench, adjacentHeads,
+    FactStatus.any, FactStatus.or_negated]
+
 @[legal_model] def incompatible : LegalModel (FactStatus → Pair → FactStatus) :=
   ⟨{ source := LawSource.SourceText.inEdition ⟨"cn_02_026", "2019-10-01"⟩ 23 "1"
         "法官之间有夫妻关系、直系血亲关系、三代以内旁系血亲以及近姻亲关系的，不得同时担任下列职务："
@@ -364,6 +396,19 @@ theorem kin_edges (n : Nat) :
      else within p.verified <| p.simultaneous.and <|
        (ties.expected.foldr (fun k acc => (kinFact p k).or acc) .negated).and
        (postsConflict peers p)⟩
+
+/-- 排除矛盾记录并核实身份后，同时任职、四类亲属关系之一和职务冲突缺一不可。 -/
+theorem incompatible_status (peers : FactStatus) (p : Pair) :
+    incompatible.expected peers p =
+      if p.verified ≠ .established ∨ (p.collateralBlood = .established ∧ p.generations < 2) ∨
+          (p.sameCourt = .negated ∧ p.sameDivision = .established) ∨
+          (p.adjacent = .established ∧ (p.sameCourt = .established ∨ p.sameDivision = .established))
+      then .undetermined
+      else .all [p.simultaneous, .any [p.spouses, p.directBlood,
+        collateral.expected p.collateralBlood p.generations, p.closeAffinity], postsConflict peers p] := by
+  simp [incompatible, within, ties, kinFact, FactStatus.all, FactStatus.any,
+    FactStatus.and_established]
+  grind
 
 /-- 同院不同庭的夫妻均仅任审判员。未确定如何理解第二项时结果也未决。 -/
 theorem peer_readings :
@@ -446,6 +491,20 @@ example (peers : FactStatus) (p : Pair) :
        (p.firmLocal.and (p.partner.or p.founder)).or
        (p.serviceLocal.and ((p.asLawyer.and (p.litigationAgent.or p.defender)).or
          (p.otherPaidForParty.and (requireLawyer.not.or p.asLawyer))))⟩
+
+/-- 核实配偶、父母或子女身份后，分别判断辖区内律所任职与法律服务，保留其他有偿服务的两种口径。 -/
+theorem practice_recusal_status (requireLawyer : FactStatus) (p : Practice) :
+    recusal.expected requireLawyer p =
+      if p.verified = .established ∧ (p.relationship .spouse = .established ∨
+          p.relationship .parent = .established ∨ p.relationship .child = .established) then
+        let firm := p.firmLocal.and (.any [p.partner, p.founder])
+        let counsel := p.asLawyer.and (.any [p.litigationAgent, p.defender])
+        let paid := p.otherPaidForParty.and (.any [requireLawyer.not, p.asLawyer])
+        firm.or (p.serviceLocal.and (counsel.or paid))
+      else .undetermined := by
+  simp [recusal, within, relatives, FactStatus.any, FactStatus.or_negated,
+    FactStatus.or_eq_established_iff]
+  grind
 
 theorem outside_family (p : Practice) (reading : FactStatus) :
     recusal.expected reading { p with relationship := fun _ => .negated } = .undetermined := by

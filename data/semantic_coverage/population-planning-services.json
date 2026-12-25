@@ -51,6 +51,12 @@
     "law_id": "cn_04_039",
     "article": "28",
     "module": "CnLaw.Semantics.Administrative.PopulationPlanningServices.FamilySupport",
+    "theorem": "CnLaw.Semantics.Administrative.PopulationPlanningServices.FamilySupport.nursery_status"
+  },
+  {
+    "law_id": "cn_04_039",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.PopulationPlanningServices.FamilySupport",
     "theorem": "CnLaw.Semantics.Administrative.PopulationPlanningServices.FamilySupport.filing_independent"
   },
   {
@@ -76,6 +82,12 @@
     "article": "32",
     "module": "CnLaw.Semantics.Administrative.PopulationPlanningServices.FamilySupport",
     "theorem": "CnLaw.Semantics.Administrative.PopulationPlanningServices.FamilySupport.death_difference"
+  },
+  {
+    "law_id": "cn_04_039",
+    "article": "32",
+    "module": "CnLaw.Semantics.Administrative.PopulationPlanningServices.FamilySupport",
+    "theorem": "CnLaw.Semantics.Administrative.PopulationPlanningServices.FamilySupport.aid_status"
   },
   {
     "law_id": "cn_04_039",

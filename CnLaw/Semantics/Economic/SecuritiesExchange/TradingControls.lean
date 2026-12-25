@@ -245,4 +245,35 @@ example :
      ((113, "2"), []),
      ((117, "1"), [(111, "2")])] := by rfl
 
+/-- 交易所须实时公布即时行情，并按交易日制作并公布行情表。 -/
+@[legal_model] def marketDisclosure :
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
+  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 109 "1"
+        "证券交易所应当为组织公平的集中交易提供保障，实时公布证券交易即时行情，并按交易日制作证券市场行情表，予以公布。"
+     methods := [.literal]
+     conclusion := "交易所须实时公布即时行情，并按交易日制作并公布行情表。"
+     scopeNote := "分别核实即时公布、按交易日制作、行情表公布。已公布的表也可能未按交易日制作。" },
+   fun live dailyMade published => (live.and dailyMade).and published⟩
+
+theorem exchange_marketDisclosure_criteria (l d p : FactStatus) :
+    (marketDisclosure.expected l d p = .established ↔
+      l = .established ∧ d = .established ∧ p = .established) ∧
+    (marketDisclosure.expected l d p = .negated ↔
+      l = .negated ∨ d = .negated ∨ p = .negated) := by
+  cases l <;> cases d <;> cases p <;> decide
+
+/-- 交易所履行行情公布义务，不足以确定第三人能否发布。 -/
+theorem exchange_redistribution_permission (permission : FactStatus) :
+    marketDisclosure.expected .established .established .established = .established ∧
+    quoteBreach.expected .established .established permission = permission.not := by
+  cases permission <;> decide
+
+
+example : marketDisclosure.expected .established .negated .undetermined = .negated := rfl
+example : marketDisclosure.expected .established .established .undetermined = .undetermined := rfl
+
+example : [marketDisclosure.reading].map
+    (fun r => (r.source.provision.article, r.source.provision.paragraph)) =
+    [(109, "1")] := rfl
+
 end CnLaw.Semantics.SecuritiesExchange.TradingControls

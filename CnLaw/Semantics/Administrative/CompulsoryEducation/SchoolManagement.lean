@@ -180,6 +180,15 @@ theorem authorship_iff (o r d v : FactStatus) :
    fun published atPublication selected atSelection =>
      (published.and atPublication.not, selected.and atSelection.not)⟩
 
+/-- 教科书出版和选用分别按行为发生时的审定情况判断，未实施的行为不构成该项违规。 -/
+theorem textbookUse_status (p a s b : FactStatus) :
+    textbookUse.expected p a s b =
+      (if p = .negated ∨ a = .established then .negated
+       else if p = .established ∧ a = .negated then .established else .undetermined,
+       if s = .negated ∨ b = .established then .negated
+       else if s = .established ∧ b = .negated then .established else .undetermined) := by
+  cases p <;> cases a <;> cases s <;> cases b <;> rfl
+
 theorem intervening_review (s : FactStatus) :
     textbookUse.expected .established .negated s .established =
       (.established, .negated) := by cases s <;> rfl
@@ -224,6 +233,15 @@ theorem books_independent (b : FactStatus) :
      let fee := (schoolBreaches.expected f).1
      (fee, scopedResult f.school (fee.and responsible))⟩
 
+/-- 学校违规收费即须退费，处分还须查明直接责任。 -/
+theorem refund_status (f : SchoolConduct) (r : FactStatus) :
+    refund.expected f r =
+      if f.school = .established then
+        let fee := f.charged.and f.contraryToNationalRules
+        (fee, fee.and r)
+      else (.undetermined, .undetermined) := by
+  by_cases h : f.school = .established <;> simp [refund, schoolBreaches, scopedResult, h]
+
 theorem refund_iff (f : SchoolConduct) (r : FactStatus) :
     (refund.expected f r).1 = .established ↔
       f.school = .established ∧ f.charged = .established ∧
@@ -255,6 +273,16 @@ private def consistentResult (scope breach proceeds result : FactStatus) : FactS
      let breach := (schoolBreaches.expected f).2
      let check := consistentResult f.school breach proceeds
      (check breach, check (breach.and proceeds), check (breach.and responsible))⟩
+
+/-- 学校推销谋利触发通报，没收和处分另看所得和直接责任，违法事实与所得冲突时三项待核。 -/
+theorem promotionResponse_status (f : SchoolConduct) (g r : FactStatus) :
+    promotionResponse.expected f g r =
+      let breach := (schoolBreaches.expected f).2
+      if f.school ≠ .established ∨ (breach = .negated ∧ g = .established)
+      then (.undetermined, .undetermined, .undetermined)
+      else (breach, breach.and g, breach.and r) := by
+  simp only [promotionResponse, consistentResult, scopedResult]
+  (repeat' split) <;> grind
 
 theorem promotion_consequences (f : SchoolConduct) (g r : FactStatus)
     (h : (schoolBreaches.expected f).2 = .established) :
@@ -290,6 +318,18 @@ theorem outside_school (f : SchoolConduct) (g r : FactStatus) (h : f.school ≠ 
      let breach := (authorship.expected o r d v).2
      let check := consistentResult (o.or r) breach proceeds
      (check breach, check (breach.and proceeds))⟩
+
+/-- 两类禁编人员直接或变相参与均须改正并受处分，没收另需所得，主体未确认或所得矛盾时两项待核。 -/
+theorem authorResponse_status (o r d v g : FactStatus) :
+    authorResponse.expected o r d v g =
+      let act := d.or v
+      if o = .established ∨ r = .established then
+        if act = .negated ∧ g = .established then (.undetermined, .undetermined)
+        else (act, act.and g)
+      else (.undetermined, .undetermined) := by
+  simp only [authorResponse, authorship, consistentResult, scopedResult,
+    FactStatus.or_eq_established_iff]
+  (repeat' split) <;> grind
 
 theorem reviewer_indirect (o d g : FactStatus) :
     authorResponse.expected o .established d .established g = (.established, g) := by

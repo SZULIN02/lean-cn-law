@@ -276,6 +276,14 @@ theorem barred_iff (f : Bar → FactStatus) :
      externalFacts := ["第6、7条各项事实分别核定。"] },
    fun a f g => (qualified.expected a f).and (barred.expected g).not⟩
 
+/-- 驻外外交人员须具备任用资格且无禁任事由，资格不符或禁任成立即不通过。 -/
+theorem screening_status (age : Option Nat) (f : Qualification → FactStatus) (g : Bar → FactStatus) :
+    screening.expected age f g =
+      if qualified.expected age f = .negated ∨ barred.expected g = .established then .negated
+      else if qualified.expected age f = .established ∧ barred.expected g = .negated then .established else .undetermined := by
+  simp only [screening]
+  cases qualified.expected age f <;> cases barred.expected g <;> decide
+
 /-- 本人持外国永久居留许可即不能通过，即使年龄或其他条件未核。 -/
 theorem independent_bar (a : Option Nat) (f : Qualification → FactStatus)
     (g : Bar → FactStatus) (p : g .permanent = .established) :

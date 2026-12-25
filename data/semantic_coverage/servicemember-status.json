@@ -33,6 +33,12 @@
     "law_id": "cn_04_075",
     "article": "38",
     "module": "CnLaw.Semantics.Administrative.ServicememberStatus.ServicememberStatus",
+    "theorem": "CnLaw.Semantics.ServicememberStatus.unusedLeaveCompensationEligible_status"
+  },
+  {
+    "law_id": "cn_04_075",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.ServicememberStatus.ServicememberStatus",
     "theorem": "CnLaw.Semantics.ServicememberStatus.art38p2_spouse_visit_dismissal_prohibited_iff"
   },
   {
@@ -40,6 +46,12 @@
     "article": "38",
     "module": "CnLaw.Semantics.Administrative.ServicememberStatus.ServicememberStatus",
     "theorem": "CnLaw.Semantics.ServicememberStatus.art38p2_parent_excluded_from_visit_travel_expense"
+  },
+  {
+    "law_id": "cn_04_075",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.ServicememberStatus.ServicememberStatus",
+    "theorem": "CnLaw.Semantics.ServicememberStatus.visitTravelExpenseCovered_status"
   },
   {
     "law_id": "cn_04_075",
@@ -52,6 +64,12 @@
     "article": "42",
     "module": "CnLaw.Semantics.Administrative.ServicememberStatus.ServicememberStatus",
     "theorem": "CnLaw.Semantics.ServicememberStatus.art42p1_parent_follow_child_hukou_iff"
+  },
+  {
+    "law_id": "cn_04_075",
+    "article": "42",
+    "module": "CnLaw.Semantics.Administrative.ServicememberStatus.ServicememberStatus",
+    "theorem": "CnLaw.Semantics.ServicememberStatus.parentFollowChildHukouEligible_status"
   },
   {
     "law_id": "cn_04_075",
@@ -70,6 +88,12 @@
     "article": "50",
     "module": "CnLaw.Semantics.Administrative.ServicememberStatus.ServicememberStatus",
     "theorem": "CnLaw.Semantics.ServicememberStatus.art50_family_vs_bereaved_housing_split"
+  },
+  {
+    "law_id": "cn_04_075",
+    "article": "50",
+    "module": "CnLaw.Semantics.Administrative.ServicememberStatus.ServicememberStatus",
+    "theorem": "CnLaw.Semantics.ServicememberStatus.art50HousingPreferential_status"
   },
   {
     "law_id": "cn_04_075",
@@ -100,6 +124,12 @@
     "article": "60",
     "module": "CnLaw.Semantics.Administrative.ServicememberStatus.ServicememberStatus",
     "theorem": "CnLaw.Semantics.ServicememberStatus.art60_court_priority_and_procuratorate_iff"
+  },
+  {
+    "law_id": "cn_04_075",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.ServicememberStatus.ServicememberStatus",
+    "theorem": "CnLaw.Semantics.ServicememberStatus.art60Art61RightsRemedy_status"
   },
   {
     "law_id": "cn_04_075",

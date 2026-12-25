@@ -7,10 +7,10 @@
 | 条文 | 核验事项与边界 | 定理 |
 | --- | --- | --- |
 | 16、48 | 对任意已核实且总人数为正、代表人数不超过总人数的名单，省级遴选委员会达标当且仅当法官代表人数的 3 倍不少于总人数（至少 1/3），惩戒委员会达标当且仅当其 2 倍不少于总人数（至少 1/2）。各自低于门槛时判为不达标。5 人中有 3 名代表时两项均达标，2 名时仅遴选达标。核对恰达门槛及增减 1 人。名单未核实、总人数为零或代表人数超过总人数时，两项均待核。 | `invalid_roster`、`judge_selection_quota_iff`、`judge_discipline_quota_iff`、`quota_edges`、`quota_difference` |
-| 16、17 | 省级委员会审核初任人选专业能力，与一般到基层任职分别核对。上级法院一般逐级遴选，最高、高级法院可以从下两级遴选。两条路径均核下级任职年限和相关经历。 | `general_placement`、`ordinary_route`、`two_levels` |
+| 16、17 | 省级委员会审核初任人选专业能力，与一般到基层任职分别核对。上级法院一般逐级遴选，最高、高级法院可以从下两级遴选。两条路径均核下级任职年限和相关经历。遴选路径未核且年限和经历均符合时，结论待核。 | `general_placement`、`ordinary_route`、`two_levels`、`higher_selection_status` |
 | 20 | 逐项检查 8 项提请事由。本人申请尚待批准且其他事由均排除时，提请义务未决。批准与未申请并存时也未决。 | `proposal_iff`、`no_ground_iff`、`approval_matters` |
-| 23 | 夫妻、直系血亲、三代以内旁系血亲或近姻亲同时任职，逐对核同院、同庭及上下相邻两级的职务。旁系第 2、3 代在内，第 4 代在外。相邻两级限双方各任院长或副院长。 | `kin_edges`、`peer_readings`、`same_division`、`adjacent_only` |
-| 24 | 逐人核配偶、父母、子女。辖区内律所合伙人或设立人独立触发任职回避。另核辖区内以律师身份代理诉讼、辩护和为诉讼案件当事人提供其他有偿法律服务。 | `outside_family`、`local_firm`、`counsel`、`paid_service_readings` |
+| 23 | 夫妻、直系血亲、三代以内旁系血亲或近姻亲同时任职，逐对核同院、同庭及上下相邻两级的职务。旁系第 2、3 代在内，第 4 代在外。相邻两级限双方各任院长或副院长。 | `kin_edges`、`peer_readings`、`same_division`、`adjacent_only`、`collateral_status`、`posts_conflict_status`、`incompatible_status` |
+| 24 | 逐人核配偶、父母、子女。辖区内律所合伙人或设立人独立触发任职回避。另核辖区内以律师身份代理诉讼、辩护和为诉讼案件当事人提供其他有偿法律服务。 | `outside_family`、`local_firm`、`counsel`、`paid_service_readings`、`practice_recusal_status` |
 | 42、20 | 优秀、称职、基本称职、不称职均可作为调整等级、工资及奖惩、免职、降职、辞退的依据。引用等次与记录不符时未决。另核经考核不能胜任这一提请事由。 | `all_uses`、`assessment_and_proposal` |
 | 49 | 惩戒委员会审议惩戒事项时，当事法官有权申请有关人员回避、陈述、举证、辩解。申请结果另核。 | `participation` |
 

@@ -110,6 +110,14 @@ theorem lead_without_authorship (f : ResultFacts) (h : serviceResult.expected f 
    fun f employee unauthorized disguised =>
      ((serviceResult.expected f).and employee).and (unauthorized.or disguised)⟩
 
+/-- 职工转让职务科技成果时擅自或变相任一成立即命中，两者均排除才否定该行为要件。 -/
+theorem prohibited_transfer_status (f : ResultFacts) (employee unauthorized disguised : FactStatus) :
+    prohibitedTransfer.expected f employee unauthorized disguised =
+      let act := if unauthorized = .established ∨ disguised = .established then FactStatus.established
+        else if unauthorized = .negated ∧ disguised = .negated then .negated else .undetermined
+      ((serviceResult.expected f).and employee).and act := by
+  cases unauthorized <;> cases disguised <;> rfl
+
 theorem transfer_iff (f : ResultFacts) (e u d : FactStatus) :
     prohibitedTransfer.expected f e u d = .established ↔
       (serviceResult.expected f = .established ∧ e = .established) ∧

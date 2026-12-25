@@ -8,6 +8,7 @@ Does power to restrict trading also permit cancellation? Art. 117 refers specifi
 
 | Provision | Facts that change the result | Theorem |
 | --- | --- | --- |
+| 109.1 | `marketDisclosure` For an identified exchange, require real-time quotes, daily preparation of a market table for each trading day and its publication. Third-party publication still requires a separate permission check. | `exchange_marketDisclosure_criteria`, `exchange_redistribution_permission` |
 | 109(2) | After publication of real-time quotes, uncertain exchange permission leaves the breach unresolved. Confirmed absence of permission establishes it. | `exchange_quote_breach_status` |
 | 110(1) | The listed company must abuse suspension and thereby harm investors’ lawful rights or interests. Applying alone does not establish abuse. | `issuer_suspension_abuse_status` |
 | 110(2) | The exchange may decide on suspension for a listed stock under its business rules. A company request does not decide the matter. | `exchange_suspension_power_status` |

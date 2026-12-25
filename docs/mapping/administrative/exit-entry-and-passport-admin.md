@@ -3,9 +3,11 @@
 本专题补齐两部行政法律中尚未建模的全部 **97 个条文**（与既有模块 `EntryExit.StayAndResidence`、`EntryExit.DetentionAndRepatriation`、`Passport.Issuance` 及 `PublicServices.Identity` 零重叠衔接），实现两法全部现行有效条文 100% 深度形式化：
 
 - [《中华人民共和国出境入境管理法》](https://www.nia.gov.cn/n741440/n741547/c1013311/content.html)（`cn_04_058`），2012-06-30 通过，2013-07-01 施行，本次新增第 1–14、15–28、31、35–38、40–49、50–57、65–88、89–93 条共 80 条（连同既有 13 条合计 93/93 条）。
-- [《中华人民共和国护照法》](https://www.nia.gov.cn/n741440/n741547/c1014017/content.html)（`cn_04_048`），2006-04-29 通过，2007-01-01 施行，本次新增第 1、2、5、8、9、12、15、17–26 条共 17 条（连同既有 9 条合计 26/26 条）。
+- [《中华人民共和国护照法》](https://www.nia.gov.cn/n741440/n741547/c1014017/content.html)（`cn_04_048`），2006-04-29 通过（权威版别键 `2006-04-29`），2007-01-01 施行，覆盖第 1、2、5、8、9、12、15、17–26 条共 17 条（连同 `Passport.Issuance` 第 3、4、6、7、10、11、13、14、16 条合计 26/26 条），全部 17 条均已接入逐条原文—规则机器核验（NormVerify；其中第 20 条分项与第 26 条施行句因上游结构化引文未录全而按实记为部分核验上限，其余 15 条全量通过）。
 
 全部 **157 处** `.registered` 法定原文引句（《出境入境管理法》131 处、《护照法》26 处）均已程序化对照仓内生成层法定文本（`CnLawNational/N/Administrative/S048.lean:15-59`、`S058/Part001.lean:8-135`、`S058/Part002.lean:8-38`）及固定官方镜像 `lexifina/china-law@8cfb75cfc5`（`corpus/catalog/mirror_8cfb75c.json`：`法律/出境入境管理法` `sha256: 49aeedb670e38e31...`、`法律/护照法` `sha256: 6f38f498cdd39d48...`）：**131 处**与仓内 `quote` 字段逐字完全一致（含多规范拼接与第 16 条第 2 款逆序拼接）、**3 处**多规范拼接仅标点归一（零字差，第 13、37、46 条）、**18 处**骨架导语逐字一致且分项载于 `cond` 列表/固定镜像、**5 处**包含骨架逐字核定句且完整段落核自固定镜像（第 14、19、20、87 条及《护照法》第 26 条），零字面错漏，详见下文第四节 97 条 / 157 处引句逐条对照表；配套跨规范核对涵盖《中华人民共和国外国人入境出境管理条例》（第 21、29 条）与公安部《中华人民共和国普通护照和出入境通行证签发管理办法》（第 17、27 条）。全部模块置于 `CnLaw.Semantics.Administrative.ExitEntryAndPassport.*`。
+
+模块 `CnLaw.Semantics.Administrative.ExitEntryAndPassport.GeneralAndCitizens`、`CnLaw.Semantics.Administrative.ExitEntryAndPassport.ForeignerVisaAndEntry`、`CnLaw.Semantics.Administrative.ExitEntryAndPassport.StayWorkAndPermanentResidence`、`CnLaw.Semantics.Administrative.ExitEntryAndPassport.TransportAndInvestigation`、`CnLaw.Semantics.Administrative.ExitEntryAndPassport.LegalLiabilityAndDefects`、`CnLaw.Semantics.Administrative.ExitEntryAndPassport.PassportAdministration`，命名空间 `CnLaw.Semantics.Administrative.ExitEntryAndPassport`。
 
 ### 一、模块与条文映射总览
 

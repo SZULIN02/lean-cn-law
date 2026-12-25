@@ -64,6 +64,14 @@ private theorem yes (b : Bool) : FactStatus.ofBool b = .established ↔ b = true
      externalFacts := ["相关医学专业学历和合格指导实践年数。"] },
    fun junior bachelor years => (junior.or bachelor).and (reaches 1 years)⟩
 
+/-- 助理医师报考须符合相关医学学历要求并完成至少一年规定实践。 -/
+theorem assistantExam_status (junior bachelor : FactStatus) (years : Option Nat) :
+    assistantExam.expected junior bachelor years =
+      (FactStatus.any [junior, bachelor]).and (match years with
+        | none => .undetermined
+        | some n => .ofBool (decide (1 ≤ n))) := by
+  cases years <;> simp [assistantExam, reaches, FactStatus.any, FactStatus.or_negated]
+
 theorem distinct_clocks (n : Nat) (s : Option Nat) :
     (physicianExam.expected ⟨.negated, .established, s, some n⟩ = .established ↔ 1 < n) ∧
     physicianExam.expected ⟨.negated, .established, s, none⟩ = .undetermined := by
@@ -118,6 +126,14 @@ theorem supervised_year (n : Nat) (a : Option Nat) :
      externalFacts := ["师承学习中医、多年实践、专长、不同中医医师推荐人数、其后省级中医药主管部门组织的实践技能和效果考核合格。"] },
    fun taught practiced skill count passed =>
      ((taught.or practiced).and skill).and ((reaches 2 count).and passed)⟩
+
+/-- 中医专长资格须有师承或多年实践、确有专长、至少两名中医医师推荐且考核合格。 -/
+theorem specialty_status (taught practiced skill : FactStatus) (count : Option Nat) (passed : FactStatus) :
+    specialty.expected taught practiced skill count passed =
+      FactStatus.all [taught.or practiced, skill, reaches 2 count, passed] := by
+  have assoc (x y z : FactStatus) : (x.and y).and z = x.and (y.and z) := by
+    cases x <;> cases y <;> cases z <;> decide
+  simp [specialty, FactStatus.all, FactStatus.and_established, assoc]
 
 theorem apprenticeship (n : Nat) (m p r : FactStatus) :
     (tcmExam.expected (some n) .negated (some .institution) m p r = .established ↔
@@ -346,6 +362,14 @@ theorem punishment_alone (years : Option Nat) :
      externalFacts := ["地点、类别、范围等注册事项是否变更，以及是否属于各类活动。"] },
    fun changed facts => changed.and (exceptionApplies.expected facts).not⟩
 
+/-- 医师注册事项变更且无免办情形时须办理变更，任一免办情形成立即排除该义务。 -/
+theorem changeRequired_status (changed : FactStatus) (facts : Context → FactStatus) :
+    changeRequired.expected changed facts =
+      if changed = .negated ∨ exceptionApplies.expected facts = .established then .negated
+      else if changed = .established ∧ exceptionApplies.expected facts = .negated then .established else .undetermined := by
+  simp only [changeRequired]
+  cases changed <;> cases exceptionApplies.expected facts <;> decide
+
 theorem each_exception (c : Context) (other : FactStatus) :
     changeRequired.expected .established (fun k => if k = c then .established else other) =
       .negated := by
@@ -399,6 +423,14 @@ theorem separate_formalities (m : Option Nat) (done : FactStatus) :
        | .tcmOrganization => .undetermined
      let passed := returnExaminers.expected.foldr (fun e acc => (check e).or acc) .negated
      (applies.and ((reaches 2 years).or cleared), passed.and s.registeredAgain)⟩
+
+/-- 医师申请重执业时按中止满两年或障碍消失核触发，另核三条考核路径及重新注册。 -/
+theorem reentry_status (years : Option Nat) (cleared applies : FactStatus) (s : ReturnSteps) :
+    reentry.expected years cleared applies s =
+      let passed := FactStatus.any [s.authorityPass, s.institutionMandate.and s.institutionPass,
+        s.associationMandate.and s.associationPass]
+      (FactStatus.all [applies, (reaches 2 years).or cleared], passed.and s.registeredAgain) := by
+  simp [reentry, returnExaminers, FactStatus.any, FactStatus.all, FactStatus.and_established]
 
 theorem shared_anniversary (n : Nat) (s : ReturnSteps) :
     (cancellation.expected .negated (some n) = .established ↔ 1 < n) ∧

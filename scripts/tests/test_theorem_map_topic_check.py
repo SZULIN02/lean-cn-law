@@ -179,5 +179,70 @@ class TopicMappingBindingTests(unittest.TestCase):
             self.assertTrue(any("interpretiveGap" in e for e in errors), errors)
 
 
+class TopicMappingFenceHygieneTests(unittest.TestCase):
+    """Raw-English-enum hygiene must follow CommonMark 4.5 fenced code block boundaries."""
+
+    _PREAMBLE = (
+        "# 示例法映射\n\n"
+        "模块 `CnLaw.Semantics.Ecology.DemoLaw.Rules`，命名空间 `CnLaw.Semantics.DemoLaw`。\n\n"
+        "| 条款 | 定理 | 说明 |\n"
+        "|---|---|---|\n"
+        "| 第7条 | `rule_iff` | 核验第七条核心要件 |\n"
+        "| 第8条 | `boundary_negated_iff` | 核验第八条否定情形 |\n\n"
+    )
+
+    def _raw_enum_errors(self, body: str) -> list[str]:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _setup_sandbox(root)
+            (root / "docs" / "mapping" / "ecology" / "demo-law.md").write_text(
+                self._PREAMBLE + body, encoding="utf-8", newline="\n",
+            )
+            errors, _ = tmb.check_topic_mapping_bindings(
+                root,
+                "HEAD",
+                changed_paths=[
+                    "CnLaw/Semantics/Ecology/DemoLaw/Rules.lean",
+                    "docs/mapping/ecology/demo-law.md",
+                    "data/semantic_coverage/demo-law.json",
+                ],
+            )
+            return [e for e in errors if "raw English defect enum" in e]
+
+    def test_nested_backtick_and_tilde_fences_do_not_flag_enums(self) -> None:
+        body = (
+            "````markdown\n"
+            "```\n"
+            "围栏示例提及 legislativeDefect\n"
+            "```\n"
+            "````\n\n"
+            "~~~~text\n"
+            "```\n"
+            "围栏示例提及 interpretiveGap\n"
+            "```\n"
+            "~~~~\n"
+        )
+        self.assertEqual(self._raw_enum_errors(body), [])
+
+    def test_short_closing_fence_does_not_end_a_longer_fence(self) -> None:
+        body = (
+            "````\n"
+            "四反引号围栏内 constructiveLeave\n"
+            "```\n"
+            "短闭合符之后仍属围栏 interpretiveGap\n"
+            "````\n"
+            "围栏外的 legislativeDefect 仍须报告\n"
+        )
+        errors = self._raw_enum_errors(body)
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("legislativeDefect", errors[0])
+
+    def test_four_space_indented_marker_does_not_open_a_fence(self) -> None:
+        body = "    ```\n围栏外的 legislativeDefect 仍须报告\n"
+        errors = self._raw_enum_errors(body)
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("legislativeDefect", errors[0])
+
+
 if __name__ == "__main__":
     unittest.main()

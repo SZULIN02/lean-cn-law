@@ -31,9 +31,21 @@
   },
   {
     "law_id": "cn_09_001",
+    "article": "227",
+    "module": "CnLaw.Semantics.Procedural.CriminalProcedure.AppealProcedure",
+    "theorem": "CnLaw.Semantics.CriminalProcedure.AppealProcedure.civilPart_status"
+  },
+  {
+    "law_id": "cn_09_001",
     "article": "228",
     "module": "CnLaw.Semantics.Procedural.CriminalProcedure.AppealProcedure",
     "theorem": "CnLaw.Semantics.CriminalProcedure.AppealProcedure.appeal_protest_trigger"
+  },
+  {
+    "law_id": "cn_09_001",
+    "article": "228",
+    "module": "CnLaw.Semantics.Procedural.CriminalProcedure.AppealProcedure",
+    "theorem": "CnLaw.Semantics.CriminalProcedure.AppealProcedure.protest_status"
   },
   {
     "law_id": "cn_09_001",
@@ -94,6 +106,12 @@
     "article": "237",
     "module": "CnLaw.Semantics.Procedural.CriminalProcedure.AppealProcedure",
     "theorem": "CnLaw.Semantics.CriminalProcedure.AppealProcedure.appeal_exception_scope"
+  },
+  {
+    "law_id": "cn_09_001",
+    "article": "237",
+    "module": "CnLaw.Semantics.Procedural.CriminalProcedure.AppealProcedure",
+    "theorem": "CnLaw.Semantics.CriminalProcedure.AppealProcedure.noIncrease_status"
   },
   {
     "law_id": "cn_09_001",

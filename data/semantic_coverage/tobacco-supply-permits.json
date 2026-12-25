@@ -13,15 +13,39 @@
   },
   {
     "law_id": "cn_05_010",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.TobaccoMonopoly.SupplyPermits",
+    "theorem": "CnLaw.Semantics.TobaccoMonopoly.SupplyPermits.leafPlanControl_iff"
+  },
+  {
+    "law_id": "cn_05_010",
     "article": "10",
     "module": "CnLaw.Semantics.Economic.TobaccoMonopoly.SupplyPermits",
     "theorem": "CnLaw.Semantics.TobaccoMonopoly.SupplyPermits.area_controls"
   },
   {
     "law_id": "cn_05_010",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.TobaccoMonopoly.SupplyPermits",
+    "theorem": "CnLaw.Semantics.TobaccoMonopoly.SupplyPermits.purchase_status"
+  },
+  {
+    "law_id": "cn_05_010",
     "article": "12",
     "module": "CnLaw.Semantics.Economic.TobaccoMonopoly.SupplyPermits",
     "theorem": "CnLaw.Semantics.TobaccoMonopoly.SupplyPermits.opening_iff"
+  },
+  {
+    "law_id": "cn_05_010",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.TobaccoMonopoly.SupplyPermits",
+    "theorem": "CnLaw.Semantics.TobaccoMonopoly.SupplyPermits.production_status"
+  },
+  {
+    "law_id": "cn_05_010",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.TobaccoMonopoly.SupplyPermits",
+    "theorem": "CnLaw.Semantics.TobaccoMonopoly.SupplyPermits.enterpriseRestructuring_iff"
   },
   {
     "law_id": "cn_05_010",
@@ -43,9 +67,21 @@
   },
   {
     "law_id": "cn_05_010",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.TobaccoMonopoly.SupplyPermits",
+    "theorem": "CnLaw.Semantics.TobaccoMonopoly.SupplyPermits.planAllocationAndAdjustment_iff"
+  },
+  {
+    "law_id": "cn_05_010",
     "article": "15",
     "module": "CnLaw.Semantics.Economic.TobaccoMonopoly.SupplyPermits",
     "theorem": "CnLaw.Semantics.TobaccoMonopoly.SupplyPermits.wholesale_iff"
+  },
+  {
+    "law_id": "cn_05_010",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.TobaccoMonopoly.SupplyPermits",
+    "theorem": "CnLaw.Semantics.TobaccoMonopoly.SupplyPermits.wholesale_status"
   },
   {
     "law_id": "cn_05_010",
@@ -64,5 +100,11 @@
     "article": "21",
     "module": "CnLaw.Semantics.Economic.TobaccoMonopoly.SupplyPermits",
     "theorem": "CnLaw.Semantics.TobaccoMonopoly.SupplyPermits.self_transport_unknown_issuer"
+  },
+  {
+    "law_id": "cn_05_010",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.TobaccoMonopoly.SupplyPermits",
+    "theorem": "CnLaw.Semantics.TobaccoMonopoly.SupplyPermits.transport_status"
   }
 ]

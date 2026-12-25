@@ -154,5 +154,29 @@
     "article": "42",
     "module": "CnLaw.Semantics.Constitutional.ResidentsCommittee.Governance",
     "theorem": "CnLaw.Semantics.ResidentsCommittee.Governance.collection_iff"
+  },
+  {
+    "law_id": "cn_02_016",
+    "article": "3",
+    "module": "CnLaw.Semantics.Constitutional.ResidentsCommittee.Governance",
+    "theorem": "CnLaw.Semantics.ResidentsCommittee.Governance.adjustment_status"
+  },
+  {
+    "law_id": "cn_02_016",
+    "article": "20",
+    "module": "CnLaw.Semantics.Constitutional.ResidentsCommittee.Governance",
+    "theorem": "CnLaw.Semantics.ResidentsCommittee.Governance.recall_status"
+  },
+  {
+    "law_id": "cn_02_016",
+    "article": "24",
+    "module": "CnLaw.Semantics.Constitutional.ResidentsCommittee.Governance",
+    "theorem": "CnLaw.Semantics.ResidentsCommittee.Governance.replacement_status"
+  },
+  {
+    "law_id": "cn_02_016",
+    "article": "42",
+    "module": "CnLaw.Semantics.Constitutional.ResidentsCommittee.Governance",
+    "theorem": "CnLaw.Semantics.ResidentsCommittee.Governance.collection_status"
   }
 ]

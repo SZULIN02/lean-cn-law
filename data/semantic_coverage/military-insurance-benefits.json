@@ -31,6 +31,12 @@
   },
   {
     "law_id": "cn_06_021",
+    "article": "9",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.Benefits",
+    "theorem": "CnLaw.Semantics.MilitaryInsurance.Benefits.basis_status"
+  },
+  {
+    "law_id": "cn_06_021",
     "article": "10",
     "module": "CnLaw.Semantics.Social.MilitaryInsurance.Benefits",
     "theorem": "CnLaw.Semantics.MilitaryInsurance.Benefits.exclusion_clear_iff"

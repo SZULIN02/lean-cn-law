@@ -7,15 +7,33 @@
   },
   {
     "law_id": "cn_04_065",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence",
+    "theorem": "CnLaw.Semantics.NationalIntelligence.art5p2_cooperation_iff"
+  },
+  {
+    "law_id": "cn_04_065",
     "article": "15",
     "module": "CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence",
     "theorem": "CnLaw.Semantics.NationalIntelligence.art15_authorized_iff"
   },
   {
     "law_id": "cn_04_065",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence",
+    "theorem": "CnLaw.Semantics.NationalIntelligence.art15_authorized_status"
+  },
+  {
+    "law_id": "cn_04_065",
     "article": "16",
     "module": "CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence",
     "theorem": "CnLaw.Semantics.NationalIntelligence.art16_authorized_iff"
+  },
+  {
+    "law_id": "cn_04_065",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence",
+    "theorem": "CnLaw.Semantics.NationalIntelligence.art16_authorized_status"
   },
   {
     "law_id": "cn_04_065",
@@ -37,9 +55,27 @@
   },
   {
     "law_id": "cn_04_065",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence",
+    "theorem": "CnLaw.Semantics.NationalIntelligence.art17p1_passage_status"
+  },
+  {
+    "law_id": "cn_04_065",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence",
+    "theorem": "CnLaw.Semantics.NationalIntelligence.art17p2_requisition_status"
+  },
+  {
+    "law_id": "cn_04_065",
     "article": "18",
     "module": "CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence",
     "theorem": "CnLaw.Semantics.NationalIntelligence.art18_request_iff"
+  },
+  {
+    "law_id": "cn_04_065",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence",
+    "theorem": "CnLaw.Semantics.NationalIntelligence.art18_request_status"
   },
   {
     "law_id": "cn_04_065",
@@ -55,6 +91,18 @@
   },
   {
     "law_id": "cn_04_065",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence",
+    "theorem": "CnLaw.Semantics.NationalIntelligence.art23_protection_status"
+  },
+  {
+    "law_id": "cn_04_065",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence",
+    "theorem": "CnLaw.Semantics.NationalIntelligence.art24p1_resettlement_iff"
+  },
+  {
+    "law_id": "cn_04_065",
     "article": "24",
     "module": "CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence",
     "theorem": "CnLaw.Semantics.NationalIntelligence.art24p2_2018_departments_count"
@@ -67,9 +115,27 @@
   },
   {
     "law_id": "cn_04_065",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence",
+    "theorem": "CnLaw.Semantics.NationalIntelligence.art25p1_pension_status"
+  },
+  {
+    "law_id": "cn_04_065",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence",
+    "theorem": "CnLaw.Semantics.NationalIntelligence.art25p2_property_status"
+  },
+  {
+    "law_id": "cn_04_065",
     "article": "28",
     "module": "CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence",
     "theorem": "CnLaw.Semantics.NationalIntelligence.art28_29_detention_authorized_iff"
+  },
+  {
+    "law_id": "cn_04_065",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence",
+    "theorem": "CnLaw.Semantics.NationalIntelligence.art28_29_detention_status"
   },
   {
     "law_id": "cn_04_065",

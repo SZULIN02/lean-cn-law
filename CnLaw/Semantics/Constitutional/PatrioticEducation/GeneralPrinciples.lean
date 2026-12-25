@@ -7,8 +7,8 @@ import CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans
 /-!
 # 《中华人民共和国爱国主义教育法》总则建模（第1至10条）
 
-全国目录编号 `cn_02_053`，2023年10月24日第十四届全国人民代表大会常务委员会第六次会议通过，
-自 2024 年 1 月 1 日起施行（版别日 `2024-01-01`）。官方发布文本见中国人大网
+全国目录编号 `cn_02_053`，2023年10月24日第十四届全国人民代表大会常务委员会第六次会议通过（权威版别日 `2023-10-24`），
+自 2024 年 1 月 1 日起施行。官方发布文本见中国人大网
 `http://www.npc.gov.cn/npc/c2/c30834/202310/t20231024_432535.html`，引文逐字核对自固定镜像
 `lexifina/china-law@8cfb75cf/法律/爱国主义教育法`。
 
@@ -62,7 +62,7 @@ private theorem and_negated_iff (a b : FactStatus) :
 凝聚强国建设与民族复兴力量，并具备“根据宪法”之宪制依据。 -/
 @[legal_model] def art1PurposeModel : LegalModel (Art1PurposeFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 1, "1"⟩, "为了加强新时代爱国主义教育，传承和弘扬爱国主义精神，凝聚全面建设社会主义现代化国家、全面推进中华民族伟大复兴的磅礴力量，根据宪法，制定本法。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 1, "1"⟩, "为了加强新时代爱国主义教育，传承和弘扬爱国主义精神，凝聚全面建设社会主义现代化国家、全面推进中华民族伟大复兴的磅礴力量，根据宪法，制定本法。"⟩
     "第1条确立本法的三项立法目的及“根据宪法”的宪制依据前提，四项要素呈合取关系。"
     "仅刻画第1条立法目的与宪法依据的结构对齐，不替代合宪性审查程序。"
     (fun f => FactStatus.all
@@ -102,7 +102,7 @@ theorem art1_purpose_requires_constitutional_basis (f : Art1PurposeFacts) :
 国家观念增强、团结爱国力量及转化为坚定信念、精神力量和自觉行动五项目标。 -/
 @[legal_model] def art2ScopeModel : LegalModel (Art2ScopeFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 2, "1"⟩, "中国是世界上历史最悠久的国家之一，中国各族人民共同创造了光辉灿烂的文化、共同缔造了统一的多民族国家。国家在全体人民中开展爱国主义教育，培育和增进对中华民族和伟大祖国的情感，传承民族精神、增强国家观念，壮大和团结一切爱国力量，使爱国主义成为全体人民的坚定信念、精神力量和自觉行动。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 2, "1"⟩, "中国是世界上历史最悠久的国家之一，中国各族人民共同创造了光辉灿烂的文化、共同缔造了统一的多民族国家。国家在全体人民中开展爱国主义教育，培育和增进对中华民族和伟大祖国的情感，传承民族精神、增强国家观念，壮大和团结一切爱国力量，使爱国主义成为全体人民的坚定信念、精神力量和自觉行动。"⟩
     "第2条明确爱国主义教育对象为全体人民，并与五项培育转化目标合取构成完整指向。"
     "排除任一群体即不符合“在全体人民中开展”的普遍覆盖边界；不替代具体群体职责条款（第15至23条）。"
     (fun f => FactStatus.all
@@ -145,7 +145,7 @@ theorem art2_universal_scope_required (f : Art2ScopeFacts) :
 以维护国家统一和民族团结为着力点，并以强国建设和民族复兴为鲜明主题。 -/
 @[legal_model] def art3GuidanceModel : LegalModel (Art3GuidanceFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 3, "1"⟩, "爱国主义教育应当高举中国特色社会主义伟大旗帜，坚持以马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观、习近平新时代中国特色社会主义思想为指导，坚持爱国和爱党、爱社会主义相统一，以维护国家统一和民族团结为着力点，把全面建成社会主义现代化强国、实现中华民族伟大复兴作为鲜明主题。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 3, "1"⟩, "爱国主义教育应当高举中国特色社会主义伟大旗帜，坚持以马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观、习近平新时代中国特色社会主义思想为指导，坚持爱国和爱党、爱社会主义相统一，以维护国家统一和民族团结为着力点，把全面建成社会主义现代化强国、实现中华民族伟大复兴作为鲜明主题。"⟩
     "第3条规定爱国主义教育的旗帜引领、指导思想、三者统一原则、着力点与鲜明主题五项必备要求。"
     "五项要求呈合取关系，任一明确违背即不符合第3条；未核定要素保持未决。"
     (fun f => FactStatus.all
@@ -185,7 +185,7 @@ theorem art3_guidance_conjunction (f : Art3GuidanceFacts) :
 /-- 第4条明列四项工作格局清单。 -/
 @[legal_model] def art4WorkPatternListModel : LegalModel (List WorkPatternElement) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 4, "1"⟩, "爱国主义教育坚持中国共产党的领导，健全统一领导、齐抓共管、各方参与、共同推进的工作格局。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 4, "1"⟩, "爱国主义教育坚持中国共产党的领导，健全统一领导、齐抓共管、各方参与、共同推进的工作格局。"⟩
     "第4条明列统一领导、齐抓共管、各方参与、共同推进四项工作格局要素。"
     "仅表达第4条明列工作格局构成要素，具体职责分工由第二章各条规定。"
     [.unifiedLeadership, .jointManagement, .multiPartyParticipation, .coordinatedAdvancement]
@@ -245,7 +245,7 @@ theorem art4_governance_pattern_iff (f : Art4GovernanceFacts) :
 /-- 第5条规则：爱国主义教育应当坚持四组并列原则，强调融入日常、因地制宜与注重实效。 -/
 @[legal_model] def art5PrincipleModel : LegalModel (Art5PrincipleFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 5, "1"⟩, "爱国主义教育应当坚持思想引领、文化涵育，教育引导、实践养成，主题鲜明、融入日常，因地制宜、注重实效。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 5, "1"⟩, "爱国主义教育应当坚持思想引领、文化涵育，教育引导、实践养成，主题鲜明、融入日常，因地制宜、注重实效。"⟩
     "第5条确立思想引领与文化涵育、教育引导与实践养成、主题鲜明与融入日常、因地制宜与注重实效四组原则。"
     "四组原则共同约束实施活动；流于形式、脱离日常或无视因地制宜均不符合本条要求。"
     (fun f => FactStatus.all
@@ -289,22 +289,22 @@ theorem art5_principles_iff (f : Art5PrincipleFacts) :
 /-- 第6条主要内容完整明列清单（九项）。 -/
 @[legal_model] def art6ContentListModel : LegalModel (List EducationContentItem) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 6, "1"⟩, "爱国主义教育的主要内容是："⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 6, "1"⟩, "爱国主义教育的主要内容是："⟩
     "第6条明列八项法定具体内容，并以第（九）项“其他富有爱国主义精神的内容”保持开放。"
     "仅表达法定内容类别；第（九）项须具备实质爱国主义精神依据，不能由开放词项任意扩张。"
     [.guidingIdeologies, .fiveHistories, .socialistSystemAndAchievements, .threeCultures,
      .nationalSymbolsAndEmblems, .landscapeAndCulturalHeritage,
      .constitutionLawUnitySecurityDefense, .heroesMartyrsAndModels, .otherPatrioticSpiritContent]
     (supporting := [
-      .related ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 6, "1.1"⟩, "（一）马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观、习近平新时代中国特色社会主义思想；"⟩ "第（一）项指导思想。",
-      .related ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 6, "1.2"⟩, "（二）中国共产党史、新中国史、改革开放史、社会主义发展史、中华民族发展史；"⟩ "第（二）项“五史”。",
-      .related ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 6, "1.3"⟩, "（三）中国特色社会主义制度，中国共产党带领人民团结奋斗的重大成就、历史经验和生动实践；"⟩ "第（三）项制度与成就。",
-      .related ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 6, "1.4"⟩, "（四）中华优秀传统文化、革命文化、社会主义先进文化；"⟩ "第（四）项三类文化。",
-      .related ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 6, "1.5"⟩, "（五）国旗、国歌、国徽等国家象征和标志；"⟩ "第（五）项国家象征和标志。",
-      .related ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 6, "1.6"⟩, "（六）祖国的壮美河山和历史文化遗产；"⟩ "第（六）项河山与历史文化遗产。",
-      .related ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 6, "1.7"⟩, "（七）宪法和法律，国家统一和民族团结、国家安全和国防等方面的意识和观念；"⟩ "第（七）项法治与安全国防观念。",
-      .related ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 6, "1.8"⟩, "（八）英雄烈士和先进模范人物的事迹及体现的民族精神、时代精神；"⟩ "第（八）项英烈模范与民族时代精神。",
-      .related ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 6, "1.9"⟩, "（九）其他富有爱国主义精神的内容。"⟩ "第（九）项兜底条款。"
+      .related ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 6, "1.1"⟩, "（一）马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观、习近平新时代中国特色社会主义思想；"⟩ "第（一）项指导思想。",
+      .related ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 6, "1.2"⟩, "（二）中国共产党史、新中国史、改革开放史、社会主义发展史、中华民族发展史；"⟩ "第（二）项“五史”。",
+      .related ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 6, "1.3"⟩, "（三）中国特色社会主义制度，中国共产党带领人民团结奋斗的重大成就、历史经验和生动实践；"⟩ "第（三）项制度与成就。",
+      .related ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 6, "1.4"⟩, "（四）中华优秀传统文化、革命文化、社会主义先进文化；"⟩ "第（四）项三类文化。",
+      .related ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 6, "1.5"⟩, "（五）国旗、国歌、国徽等国家象征和标志；"⟩ "第（五）项国家象征和标志。",
+      .related ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 6, "1.6"⟩, "（六）祖国的壮美河山和历史文化遗产；"⟩ "第（六）项河山与历史文化遗产。",
+      .related ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 6, "1.7"⟩, "（七）宪法和法律，国家统一和民族团结、国家安全和国防等方面的意识和观念；"⟩ "第（七）项法治与安全国防观念。",
+      .related ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 6, "1.8"⟩, "（八）英雄烈士和先进模范人物的事迹及体现的民族精神、时代精神；"⟩ "第（八）项英烈模范与民族时代精神。",
+      .related ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 6, "1.9"⟩, "（九）其他富有爱国主义精神的内容。"⟩ "第（九）项兜底条款。"
     ])
 
 @[legal_model] def art6ContentMapping :
@@ -400,7 +400,7 @@ theorem art6_enumerated_item_sufficient (c : Art6ContentCase) :
 /-- 第7条“五个认同”清单。 -/
 @[legal_model] def art7IdentificationsModel : LegalModel (List FiveIdentification) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 7, "1"⟩, "国家开展铸牢中华民族共同体意识教育，促进各民族交往交流交融，增进对伟大祖国、中华民族、中华文化、中国共产党、中国特色社会主义的认同，构筑中华民族共有精神家园。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 7, "1"⟩, "国家开展铸牢中华民族共同体意识教育，促进各民族交往交流交融，增进对伟大祖国、中华民族、中华文化、中国共产党、中国特色社会主义的认同，构筑中华民族共有精神家园。"⟩
     "第7条明列对伟大祖国、中华民族、中华文化、中国共产党、中国特色社会主义五项认同。"
     "五项认同共同构成铸牢中华民族共同体意识教育的核心认同维度。"
     [.greatMotherland, .chineseNation, .chineseCulture,
@@ -410,7 +410,7 @@ theorem art6_enumerated_item_sufficient (c : Art6ContentCase) :
     LegalModel.EnumerationMapping art7IdentificationsModel :=
   art7IdentificationsModel.mapAtoms
     [("伟大祖国", .greatMotherland),
-     ("中华民族", .chineseNation),
+     ("、中华民族、", .chineseNation),
      ("中华文化", .chineseCulture),
      ("中国共产党", .communistPartyOfChina),
      ("中国特色社会主义", .socialismWithChineseCharacteristics)]
@@ -481,7 +481,7 @@ theorem art7_five_identifications_iff (f : Art7CommunityFacts) :
 推进中国特色社会主义文化建设、坚定文化自信、建设中华民族现代文明。 -/
 @[legal_model] def art8CultureModel : LegalModel (Art8CultureFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 8, "1"⟩, "爱国主义教育应当坚持传承和发展中华优秀传统文化，弘扬社会主义核心价值观，推进中国特色社会主义文化建设，坚定文化自信，建设中华民族现代文明。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 8, "1"⟩, "爱国主义教育应当坚持传承和发展中华优秀传统文化，弘扬社会主义核心价值观，推进中国特色社会主义文化建设，坚定文化自信，建设中华民族现代文明。"⟩
     "第8条规定文化传承、核心价值观、文化建设、文化自信与现代文明五项并行要求。"
     "仅刻画第8条文化导向要求；具体文物与遗产保护职责另见第25条。"
     (fun f => FactStatus.all
@@ -522,7 +522,7 @@ theorem art8_culture_conjunction (f : Art8CultureFacts) :
 尊重各国历史特点和文化传统，借鉴吸收人类一切优秀文明成果。 -/
 @[legal_model] def art9OpennessModel : LegalModel (Art9OpennessFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 9, "1"⟩, "爱国主义教育应当把弘扬爱国主义精神与扩大对外开放结合起来，坚持理性、包容、开放，尊重各国历史特点和文化传统，借鉴吸收人类一切优秀文明成果。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 9, "1"⟩, "爱国主义教育应当把弘扬爱国主义精神与扩大对外开放结合起来，坚持理性、包容、开放，尊重各国历史特点和文化传统，借鉴吸收人类一切优秀文明成果。"⟩
     "第9条确立爱国主义教育的对外开放与文明互鉴法定边界，排斥封闭排外或贬损他国文化传统的做法。"
     "四项要件呈合取关系；明确否定“理性、包容、开放”或“尊重各国历史特点和文化传统”即违反第9条。"
     (fun f => FactStatus.all
@@ -560,7 +560,7 @@ theorem art9_exclusionary_conduct_fails (f : Art9OpennessFacts) :
 @[legal_model] def art10NationalDayModel :
     LegalModel (Art10NationalDayCase → FactStatus × FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 10, "1"⟩, "在每年10月1日中华人民共和国国庆日，国家和社会各方面举行多种形式的庆祝活动，集中开展爱国主义教育。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 10, "1"⟩, "在每年10月1日中华人民共和国国庆日，国家和社会各方面举行多种形式的庆祝活动，集中开展爱国主义教育。"⟩
     "第一分量判断公历日期是否为合法 10 月 1 日国庆日（非法日期 fail-closed 返回未定）；第二分量判断国庆日当天的庆祝活动与集中教育是否落实。"
     "非 10 月 1 日不触发第10条专项国庆日集中义务，但不排除其他重要纪念日（第28条）或日常教育要求。"
     (fun c =>
@@ -615,5 +615,346 @@ theorem art10_national_day_calendar_boundary (c : Art10NationalDayCase) :
 example : (art10NationalDayModel.expected ⟨⟨2024, 10, 1⟩, .established, .established⟩) = (.established, .established) := by decide
 example : (art10NationalDayModel.expected ⟨⟨2024, 9, 30⟩, .established, .established⟩) = (.negated, .negated) := by decide
 example : (art10NationalDayModel.expected ⟨⟨2024, 2, 30⟩, .established, .established⟩) = (.undetermined, .undetermined) := by decide
+
+/-! ## 逐条机器核验投影（第1至10条）
+
+本节在既有三态规则与全称定理之上，按权威版别 `2023-10-24` 补充第1至10条的原文逐字词项映射与
+`@[norm_projection]` 结构化对照投影。
+- 第1条：上游抽取遗漏“根据宪法”结构字段，将其单独作原文忠实映射而不伪造投影；其余四项已抽取立法目的作输入依赖解码核验。
+- 第2条：上游抽取引文省略首句历史序言，首句仅作原文忠实映射，第二句国家义务作完整结构化投影核验。
+- 第6条：上游抽取引文仅保留统领句“爱国主义教育的主要内容是：”而未收录第（一）至（九）项原文，本节对既有 `art6ContentListModel` 补充九项全量切分投影核验，同时对统领句及各分项作原文忠实映射。
+-/
+
+/-- 第1至10条 NormVerify 逐条结构化法源要素枚举（限定于《爱国主义教育法》第一章总则）。 -/
+@[legal_model, legal_non_action] inductive GeneralPrinciplesNormClause where
+  | art1p1EnactLaw
+  | art1p1StrengthenEducation
+  | art1p1InheritSpirit
+  | art1p1UnitePower
+  | art1p1ConstitutionalBasis
+  | art2p1HistoricalPreamble
+  | art2p1UniversalMandate
+  | art3p1GuidanceAndTheme
+  | art4p1PartyLeadershipAndPattern
+  | art5p1WorkPrinciples
+  | art6p1LeadText
+  | art6p1Item1
+  | art6p1Item2
+  | art6p1Item3
+  | art6p1Item4
+  | art6p1Item5
+  | art6p1Item6
+  | art6p1Item7
+  | art6p1Item8
+  | art6p1Item9
+  | art7p1CommunityConsciousness
+  | art8p1CulturalConstruction
+  | art9p1OpennessAndExchange
+  | art10p1NationalDayCelebration
+  deriving DecidableEq, Repr
+
+/-! ### 第1条投影（区分已抽取立法目的与上游漏抽“根据宪法”） -/
+
+@[legal_model] def art1p1ExtractedModel : LegalModel (List GeneralPrinciplesNormClause) :=
+  art1PurposeModel.reading.source.literalModel
+    "第1条结构化抽取覆盖的制定本法与三项立法目的要素。"
+    "不含上游结构字段遗漏的“根据宪法”，该短语由 `art1p1ConstitutionalBasisMapping` 单独忠实映射。"
+    [.art1p1EnactLaw, .art1p1StrengthenEducation, .art1p1InheritSpirit, .art1p1UnitePower]
+
+@[legal_model] def art1p1ExtractedMapping :
+    LegalModel.EnumerationMapping art1p1ExtractedModel :=
+  art1p1ExtractedModel.mapAtoms
+    [("制定本法", .art1p1EnactLaw),
+     ("为了加强新时代爱国主义教育", .art1p1StrengthenEducation),
+     ("传承和弘扬爱国主义精神", .art1p1InheritSpirit),
+     ("凝聚全面建设社会主义现代化国家、全面推进中华民族伟大复兴的磅礴力量", .art1p1UnitePower)]
+
+@[norm_projection] def art1p1ExtractedProjection :
+    LegalModel.EnumerationProjection art1p1ExtractedModel :=
+  art1p1ExtractedMapping.statement .purpose "国家" (decode := fun text => do
+    let rest ← text.dropPrefix? "制定本法以"
+    let head ← art1p1ExtractedMapping.decode "制定本法"
+    let [c1, c2, c3] := rest.toString.splitOn "，" | none
+    let v1 ← art1p1ExtractedMapping.decode ("为了" ++ c1)
+    let v2 ← art1p1ExtractedMapping.decode c2
+    let v3 ← art1p1ExtractedMapping.decode c3
+    return head ++ v1 ++ v2 ++ v3)
+
+@[legal_model] def art1p1ConstitutionalBasisModel : LegalModel (List GeneralPrinciplesNormClause) :=
+  art1PurposeModel.reading.source.literalModel
+    "第1条明示“根据宪法”之宪制依据前提。"
+    "上游抽取结构字段未收录该前提，仅保留原文忠实映射而不伪造投影。"
+    [.art1p1ConstitutionalBasis]
+
+@[legal_model] def art1p1ConstitutionalBasisMapping :
+    LegalModel.EnumerationMapping art1p1ConstitutionalBasisModel :=
+  art1p1ConstitutionalBasisModel.mapSingleExplicit "根据宪法" [.art1p1ConstitutionalBasis]
+
+/-! ### 第2条投影（首句原文映射 + 第二句结构化核验） -/
+
+@[legal_model] def art2p1PreambleModel : LegalModel (List GeneralPrinciplesNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_053", "2023-10-24"⟩ (.ordinary 2) "1"
+    "中国是世界上历史最悠久的国家之一，中国各族人民共同创造了光辉灿烂的文化、共同缔造了统一的多民族国家。").literalModel
+    "第2条第1句确立历史文化与统一多民族国家背景陈述。"
+    "上游抽取引文省略本句，仅作原文忠实映射。"
+    [.art2p1HistoricalPreamble]
+
+@[legal_model] def art2p1PreambleMapping :
+    LegalModel.EnumerationMapping art2p1PreambleModel :=
+  art2p1PreambleModel.mapSingleExplicit
+    "中国是世界上历史最悠久的国家之一，中国各族人民共同创造了光辉灿烂的文化、共同缔造了统一的多民族国家"
+    [.art2p1HistoricalPreamble]
+
+@[legal_model] def art2p1MandateModel : LegalModel (List GeneralPrinciplesNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_053", "2023-10-24"⟩ (.ordinary 2) "1"
+    "国家在全体人民中开展爱国主义教育，培育和增进对中华民族和伟大祖国的情感，传承民族精神、增强国家观念，壮大和团结一切爱国力量，使爱国主义成为全体人民的坚定信念、精神力量和自觉行动。").literalModel
+    "第2条第2句规定国家在全体人民中开展爱国主义教育及其五项培育转化目标。"
+    "对应上游抽取记录的逐字引文与行为陈述。"
+    [.art2p1UniversalMandate]
+
+@[legal_model] def art2p1MandateMapping :
+    LegalModel.EnumerationMapping art2p1MandateModel :=
+  art2p1MandateModel.mapSingleExplicit
+    "国家在全体人民中开展爱国主义教育，培育和增进对中华民族和伟大祖国的情感，传承民族精神、增强国家观念，壮大和团结一切爱国力量，使爱国主义成为全体人民的坚定信念、精神力量和自觉行动"
+    [.art2p1UniversalMandate]
+
+@[norm_projection] def art2p1MandateProjection :
+    LegalModel.EnumerationProjection art2p1MandateModel :=
+  art2p1MandateMapping.statement .purpose "国家"
+    (decode := art2p1MandateMapping.decodeWrapped "国家" "")
+
+/-! ### 第3至5条投影 -/
+
+@[legal_model] def art3p1Model : LegalModel (List GeneralPrinciplesNormClause) :=
+  art3GuidanceModel.reading.source.literalModel
+    "第3条规定爱国主义教育的指导思想、三者统一原则、着力点与鲜明主题。"
+    "仅核对第3条第1款完整陈述。"
+    [.art3p1GuidanceAndTheme]
+
+@[legal_model] def art3p1Mapping : LegalModel.EnumerationMapping art3p1Model :=
+  art3p1Model.mapSingleExplicit
+    "爱国主义教育应当高举中国特色社会主义伟大旗帜，坚持以马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观、习近平新时代中国特色社会主义思想为指导，坚持爱国和爱党、爱社会主义相统一，以维护国家统一和民族团结为着力点，把全面建成社会主义现代化强国、实现中华民族伟大复兴作为鲜明主题"
+    [.art3p1GuidanceAndTheme]
+
+@[norm_projection] def art3p1Projection : LegalModel.EnumerationProjection art3p1Model :=
+  art3p1Mapping.statement .purpose "爱国主义教育"
+    (decode := art3p1Mapping.decodeWrapped "爱国主义教育" "")
+
+@[legal_model] def art4p1Model : LegalModel (List GeneralPrinciplesNormClause) :=
+  art4WorkPatternListModel.reading.source.literalModel
+    "第4条规定坚持中国共产党的领导与四维工作格局。"
+    "仅核对第4条第1款完整陈述。"
+    [.art4p1PartyLeadershipAndPattern]
+
+@[legal_model] def art4p1Mapping : LegalModel.EnumerationMapping art4p1Model :=
+  art4p1Model.mapSingleExplicit
+    "爱国主义教育坚持中国共产党的领导，健全统一领导、齐抓共管、各方参与、共同推进的工作格局"
+    [.art4p1PartyLeadershipAndPattern]
+
+@[norm_projection] def art4p1Projection : LegalModel.EnumerationProjection art4p1Model :=
+  art4p1Mapping.statement .purpose "爱国主义教育"
+    (decode := art4p1Mapping.decodeWrapped "爱国主义教育" "")
+
+@[legal_model] def art5p1Model : LegalModel (List GeneralPrinciplesNormClause) :=
+  art5PrincipleModel.reading.source.literalModel
+    "第5条规定爱国主义教育四组基本工作原则。"
+    "仅核对第5条第1款完整陈述。"
+    [.art5p1WorkPrinciples]
+
+@[legal_model] def art5p1Mapping : LegalModel.EnumerationMapping art5p1Model :=
+  art5p1Model.mapSingleExplicit
+    "爱国主义教育应当坚持思想引领、文化涵育，教育引导、实践养成，主题鲜明、融入日常，因地制宜、注重实效"
+    [.art5p1WorkPrinciples]
+
+@[norm_projection] def art5p1Projection : LegalModel.EnumerationProjection art5p1Model :=
+  art5p1Mapping.statement .purpose "爱国主义教育"
+    (decode := art5p1Mapping.decodeWrapped "爱国主义教育" "")
+
+/-! ### 第6条投影与九项分项原文映射 -/
+
+@[norm_projection] def art6ContentProjection :
+    LegalModel.EnumerationProjection art6ContentListModel :=
+  art6ContentMapping.statement .composition "爱国主义教育"
+    (decode := art6ContentMapping.decodeStrippedSplit "；" (dropPre := "主要内容包括："))
+
+@[legal_model] def art6p1LeadModel : LegalModel (List GeneralPrinciplesNormClause) :=
+  art6ContentListModel.reading.source.literalModel
+    "第6条第1款统领句原文映射。"
+    "补齐统领句本身实质字符覆盖；九项内容分别在 `art6p1Item1Model` 至 `art6p1Item9Model` 逐项映射。"
+    [.art6p1LeadText]
+
+@[legal_model] def art6p1LeadMapping : LegalModel.EnumerationMapping art6p1LeadModel :=
+  art6p1LeadModel.mapSingleExplicit "爱国主义教育的主要内容是" [.art6p1LeadText]
+
+@[legal_model] def art6p1Item1Model : LegalModel (List GeneralPrinciplesNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_053", "2023-10-24"⟩ (.ordinary 6) "1.1"
+    "（一）马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观、习近平新时代中国特色社会主义思想；").literalModel
+    "第6条第（一）项指导思想内容原文映射。"
+    "上游抽取引文截断了分项原文，仅作原文忠实映射。"
+    [.art6p1Item1]
+
+@[legal_model] def art6p1Item1Mapping : LegalModel.EnumerationMapping art6p1Item1Model :=
+  art6p1Item1Model.mapSingleExplicit
+    "（一）马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观、习近平新时代中国特色社会主义思想"
+    [.art6p1Item1]
+
+@[legal_model] def art6p1Item2Model : LegalModel (List GeneralPrinciplesNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_053", "2023-10-24"⟩ (.ordinary 6) "1.2"
+    "（二）中国共产党史、新中国史、改革开放史、社会主义发展史、中华民族发展史；").literalModel
+    "第6条第（二）项“五史”内容原文映射。"
+    "上游抽取引文截断了分项原文，仅作原文忠实映射。"
+    [.art6p1Item2]
+
+@[legal_model] def art6p1Item2Mapping : LegalModel.EnumerationMapping art6p1Item2Model :=
+  art6p1Item2Model.mapSingleExplicit
+    "（二）中国共产党史、新中国史、改革开放史、社会主义发展史、中华民族发展史"
+    [.art6p1Item2]
+
+@[legal_model] def art6p1Item3Model : LegalModel (List GeneralPrinciplesNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_053", "2023-10-24"⟩ (.ordinary 6) "1.3"
+    "（三）中国特色社会主义制度，中国共产党带领人民团结奋斗的重大成就、历史经验和生动实践；").literalModel
+    "第6条第（三）项制度与成就内容原文映射。"
+    "上游抽取引文截断了分项原文，仅作原文忠实映射。"
+    [.art6p1Item3]
+
+@[legal_model] def art6p1Item3Mapping : LegalModel.EnumerationMapping art6p1Item3Model :=
+  art6p1Item3Model.mapSingleExplicit
+    "（三）中国特色社会主义制度，中国共产党带领人民团结奋斗的重大成就、历史经验和生动实践"
+    [.art6p1Item3]
+
+@[legal_model] def art6p1Item4Model : LegalModel (List GeneralPrinciplesNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_053", "2023-10-24"⟩ (.ordinary 6) "1.4"
+    "（四）中华优秀传统文化、革命文化、社会主义先进文化；").literalModel
+    "第6条第（四）项三类文化内容原文映射。"
+    "上游抽取引文截断了分项原文，仅作原文忠实映射。"
+    [.art6p1Item4]
+
+@[legal_model] def art6p1Item4Mapping : LegalModel.EnumerationMapping art6p1Item4Model :=
+  art6p1Item4Model.mapSingleExplicit
+    "（四）中华优秀传统文化、革命文化、社会主义先进文化"
+    [.art6p1Item4]
+
+@[legal_model] def art6p1Item5Model : LegalModel (List GeneralPrinciplesNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_053", "2023-10-24"⟩ (.ordinary 6) "1.5"
+    "（五）国旗、国歌、国徽等国家象征和标志；").literalModel
+    "第6条第（五）项国家象征和标志内容原文映射。"
+    "上游抽取引文截断了分项原文，仅作原文忠实映射。"
+    [.art6p1Item5]
+
+@[legal_model] def art6p1Item5Mapping : LegalModel.EnumerationMapping art6p1Item5Model :=
+  art6p1Item5Model.mapSingleExplicit
+    "（五）国旗、国歌、国徽等国家象征和标志"
+    [.art6p1Item5]
+
+@[legal_model] def art6p1Item6Model : LegalModel (List GeneralPrinciplesNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_053", "2023-10-24"⟩ (.ordinary 6) "1.6"
+    "（六）祖国的壮美河山和历史文化遗产；").literalModel
+    "第6条第（六）项河山与历史文化遗产内容原文映射。"
+    "上游抽取引文截断了分项原文，仅作原文忠实映射。"
+    [.art6p1Item6]
+
+@[legal_model] def art6p1Item6Mapping : LegalModel.EnumerationMapping art6p1Item6Model :=
+  art6p1Item6Model.mapSingleExplicit
+    "（六）祖国的壮美河山和历史文化遗产"
+    [.art6p1Item6]
+
+@[legal_model] def art6p1Item7Model : LegalModel (List GeneralPrinciplesNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_053", "2023-10-24"⟩ (.ordinary 6) "1.7"
+    "（七）宪法和法律，国家统一和民族团结、国家安全和国防等方面的意识和观念；").literalModel
+    "第6条第（七）项法治与安全国防观念内容原文映射。"
+    "上游抽取引文截断了分项原文，仅作原文忠实映射。"
+    [.art6p1Item7]
+
+@[legal_model] def art6p1Item7Mapping : LegalModel.EnumerationMapping art6p1Item7Model :=
+  art6p1Item7Model.mapSingleExplicit
+    "（七）宪法和法律，国家统一和民族团结、国家安全和国防等方面的意识和观念"
+    [.art6p1Item7]
+
+@[legal_model] def art6p1Item8Model : LegalModel (List GeneralPrinciplesNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_053", "2023-10-24"⟩ (.ordinary 6) "1.8"
+    "（八）英雄烈士和先进模范人物的事迹及体现的民族精神、时代精神；").literalModel
+    "第6条第（八）项英烈模范与民族时代精神内容原文映射。"
+    "上游抽取引文截断了分项原文，仅作原文忠实映射。"
+    [.art6p1Item8]
+
+@[legal_model] def art6p1Item8Mapping : LegalModel.EnumerationMapping art6p1Item8Model :=
+  art6p1Item8Model.mapSingleExplicit
+    "（八）英雄烈士和先进模范人物的事迹及体现的民族精神、时代精神"
+    [.art6p1Item8]
+
+@[legal_model] def art6p1Item9Model : LegalModel (List GeneralPrinciplesNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_053", "2023-10-24"⟩ (.ordinary 6) "1.9"
+    "（九）其他富有爱国主义精神的内容。").literalModel
+    "第6条第（九）项兜底内容原文映射。"
+    "上游抽取引文截断了分项原文，仅作原文忠实映射。"
+    [.art6p1Item9]
+
+@[legal_model] def art6p1Item9Mapping : LegalModel.EnumerationMapping art6p1Item9Model :=
+  art6p1Item9Model.mapSingleExplicit
+    "（九）其他富有爱国主义精神的内容"
+    [.art6p1Item9]
+
+/-! ### 第7至10条投影 -/
+
+@[legal_model] def art7p1Model : LegalModel (List GeneralPrinciplesNormClause) :=
+  art7IdentificationsModel.reading.source.literalModel
+    "第7条规定国家开展铸牢中华民族共同体意识教育及“五个认同”目标。"
+    "仅核对第7条第1款完整陈述。"
+    [.art7p1CommunityConsciousness]
+
+@[legal_model] def art7p1Mapping : LegalModel.EnumerationMapping art7p1Model :=
+  art7p1Model.mapSingleExplicit
+    "国家开展铸牢中华民族共同体意识教育，促进各民族交往交流交融，增进对伟大祖国、中华民族、中华文化、中国共产党、中国特色社会主义的认同，构筑中华民族共有精神家园"
+    [.art7p1CommunityConsciousness]
+
+@[norm_projection] def art7p1Projection : LegalModel.EnumerationProjection art7p1Model :=
+  art7p1Mapping.statement .purpose "国家"
+    (decode := art7p1Mapping.decodeWrapped "国家" "")
+
+@[legal_model] def art8p1Model : LegalModel (List GeneralPrinciplesNormClause) :=
+  art8CultureModel.reading.source.literalModel
+    "第8条规定文化传承、社会主义核心价值观与中华民族现代文明建设要求。"
+    "仅核对第8条第1款完整陈述。"
+    [.art8p1CulturalConstruction]
+
+@[legal_model] def art8p1Mapping : LegalModel.EnumerationMapping art8p1Model :=
+  art8p1Model.mapSingleExplicit
+    "爱国主义教育应当坚持传承和发展中华优秀传统文化，弘扬社会主义核心价值观，推进中国特色社会主义文化建设，坚定文化自信，建设中华民族现代文明"
+    [.art8p1CulturalConstruction]
+
+@[norm_projection] def art8p1Projection : LegalModel.EnumerationProjection art8p1Model :=
+  art8p1Mapping.statement .purpose "爱国主义教育"
+    (decode := art8p1Mapping.decodeWrapped "爱国主义教育" "")
+
+@[legal_model] def art9p1Model : LegalModel (List GeneralPrinciplesNormClause) :=
+  art9OpennessModel.reading.source.literalModel
+    "第9条规定爱国主义教育与对外开放结合及理性包容开放边界。"
+    "仅核对第9条第1款完整陈述。"
+    [.art9p1OpennessAndExchange]
+
+@[legal_model] def art9p1Mapping : LegalModel.EnumerationMapping art9p1Model :=
+  art9p1Model.mapSingleExplicit
+    "爱国主义教育应当把弘扬爱国主义精神与扩大对外开放结合起来，坚持理性、包容、开放，尊重各国历史特点和文化传统，借鉴吸收人类一切优秀文明成果"
+    [.art9p1OpennessAndExchange]
+
+@[norm_projection] def art9p1Projection : LegalModel.EnumerationProjection art9p1Model :=
+  art9p1Mapping.statement .purpose "爱国主义教育"
+    (decode := art9p1Mapping.decodeWrapped "爱国主义教育" "")
+
+@[legal_model] def art10p1Model : LegalModel (List GeneralPrinciplesNormClause) :=
+  art10NationalDayModel.reading.source.literalModel
+    "第10条规定每年10月1日国庆日举行多种形式庆祝活动并集中开展爱国主义教育。"
+    "仅核对第10条第1款完整陈述及国庆日时间限定。"
+    [.art10p1NationalDayCelebration]
+
+@[legal_model] def art10p1Mapping : LegalModel.EnumerationMapping art10p1Model :=
+  art10p1Model.mapSingleExplicit
+    "在每年10月1日中华人民共和国国庆日，国家和社会各方面举行多种形式的庆祝活动，集中开展爱国主义教育"
+    [.art10p1NationalDayCelebration]
+
+@[norm_projection] def art10p1Projection : LegalModel.EnumerationProjection art10p1Model :=
+  art10p1Mapping.statement .procedure "国家和社会各方面"
+    (decode := art10p1Mapping.decodeWrapped "在每年10月1日中华人民共和国国庆日，国家和社会各方面" "")
+    (proceduralTiming := some "每年10月1日中华人民共和国国庆日")
 
 end CnLaw.Semantics.Constitutional.PatrioticEducation.GeneralPrinciples

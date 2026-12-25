@@ -8,12 +8,12 @@
 | --- | --- | --- |
 | 20(2) | 高校开设科技通识课，仍须开展科研诚信和科技伦理教育、把科普纳入社会服务职能并提供必要保障。 | `university_iff` |
 | 22(1) | 研发机构、高校须支持并组织科技人员、教师开展活动。具备条件时可以设置专职岗位和专门场所。不能用设置条件替代组织义务。 | `organization_iff`, `capacity_only_for_setting` |
-| 40(1,3) | 科技人员或教师均须积极参与并支持活动。对老年科技人员的鼓励和支持与该义务并存。 | `participation_iff`, `senior_still_obliged` |
+| 40(1,3) | 科技人员或教师均须积极参与并支持活动。对老年科技人员的鼓励和支持与该义务并存。 | `participation_iff`, `senior_still_obliged`, `encouragement_status` |
 | 35(1) | 组织或个人提供的科普产品、服务及发布的科普信息，逐件核对合法性、科学性和无虚假错误内容。 | `quality_iff` |
 | 36(1,2) | 虚假错误信息传播广且危害大时，职责范围内的部门须及时澄清和纠正。即使传播不广，网络服务提供者发现用户传播此类信息也须立即处置以防扩散。 | `clarification_iff`, `discovery_without_wide_spread`, `distinct_evidence` |
-| 44(1,2) | 各级政府将科普经费列入本级预算。另查有关部门有需要却未安排经费的情形。同一政府同时报为中央和地方时，预算判断未定。 | `funding_separate`, `conflicting_levels` |
-| 46(1,2) | 建设支持看是否符合规划，运营绩效评估看场馆是否受财政性资金资助。受资助但政府投资建设未核实，开放及改用判断仍未定。 | `funding_is_not_construction` |
-| 46(2) | 政府投资建设的科普场馆须配备必要专职人员、常年向公众开放，青少年免费或优惠均可。不得擅自改用。经费困难时政府可按需补贴，不能据此免除开放义务。 | `access_iff`, `authorization_pending`, `subsidy_iff`, `aid_does_not_waive` |
+| 44(1,2) | 各级政府将科普经费列入本级预算。另查有关部门有需要却未安排经费的情形。同一政府同时报为中央和地方时，预算判断未定。 | `funding_separate`, `department_status`, `conflicting_levels`, `budget_status` |
+| 46(1,2) | 建设支持看是否符合规划，运营绩效评估看场馆是否受财政性资金资助。受资助但政府投资建设未核实，开放及改用判断仍未定。 | `funding_is_not_construction`、`assessment_status` |
+| 46(2) | 政府投资建设的科普场馆须配备必要专职人员、常年向公众开放，青少年免费或优惠均可。不得擅自改用。经费困难时政府可按需补贴，不能据此免除开放义务。 | `access_iff`, `venue_status`, `authorization_pending`, `subsidy_iff`, `aid_does_not_waive` |
 | 47(2) | 研发机构、高校、职业学校利用财政性资金设立且具备条件时，须向公众开放科技基础设施和科技资源。单有职业学校身份不能代入第22条。 | `resources_iff`, `vocational_only` |
 | 51(1) | 财政性资金设立的科技计划项目须结合任务需求合理设置科普任务，涉密项目除外。涉密性未知时未定，例外不推出禁止。 | `project_iff`, `secrecy_boundary` |
 

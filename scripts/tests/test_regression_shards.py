@@ -91,8 +91,12 @@ class RegressionShardTests(unittest.TestCase):
         self.assertCountEqual([case.id() for group in groups for case in group],
                               [case.id() for case in tests])
         for name in runner.SHARED_FIXTURES:
-            self.assertEqual(sum(any(case.id().startswith(name + ".") for case in group)
-                                 for group in groups), 1)
+            owners = [idx for idx, group in enumerate(groups)
+                      if any(case.id().startswith(name + ".") for case in group)]
+            self.assertEqual(len(owners), 1)
+            if name in ("test_review_evidence.EvidenceTests",
+                        "test_defect_ledger.UnifiedDefectLedgerTests"):
+                self.assertIn(owners[0], (1, 3))
         self.assertTrue(all(any(case.id().startswith("test_other.") for case in group)
                             for group in groups))
 
@@ -333,6 +337,50 @@ exit "$STATUS"
                 self.assertEqual(subprocess.run(cmd, timeout=15).returncode, 71)
                 self.assertEqual(trace.read_text(), before)
 
+    def test_seed_lake_keeps_cache_paths_inside_each_workspace(self):
+        from scripts.verification import run_ci_workers as ci
+
+        for case in ("regular", "source_parent", "artifact_parent", "destination_parent",
+                     "destination_leaf", "destination_directory", "broken_parent"):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as tmp:
+                base = Path(tmp)
+                root, seed, other = base / "root", base / "seed", base / "other"
+                other.mkdir()
+                src = seed / "CnLawNormVerify/Example.lean"
+                src.parent.mkdir(parents=True)
+                src.write_text("-- source\n")
+                rel = Path(".lake/build/lib/lean/CnLawNormVerify/Example.olean")
+                artifact, dest = root / rel, seed / rel
+                artifact.parent.mkdir(parents=True)
+                artifact.write_bytes(b"compiled")
+                if case in ("source_parent", "artifact_parent"):
+                    folder = src.parent if case == "source_parent" else artifact.parent
+                    moved = folder.rename(other / "inputs")
+                    folder.symlink_to(moved, target_is_directory=True)
+                    self.assertTrue(folder.is_dir())
+                elif case in ("destination_parent", "broken_parent"):
+                    target = other if case == "destination_parent" else other / "absent"
+                    (seed / ".lake").symlink_to(target, target_is_directory=True)
+                elif case == "destination_leaf":
+                    dest.parent.mkdir(parents=True)
+                    (other / "existing").write_bytes(b"preserve")
+                    dest.symlink_to(other / "existing")
+                elif case == "destination_directory":
+                    dest.mkdir(parents=True)
+
+                ci.seed_lake(root, seed)
+                if case == "regular":
+                    self.assertEqual(dest.read_bytes(), b"compiled")
+                elif case == "destination_leaf":
+                    self.assertTrue(dest.is_symlink())
+                    self.assertEqual((other / "existing").read_bytes(), b"preserve")
+                elif case == "destination_directory":
+                    self.assertFalse(list(dest.iterdir()))
+                else:
+                    self.assertFalse(os.path.lexists(dest))
+                if case in ("destination_parent", "broken_parent"):
+                    self.assertFalse(list(other.iterdir()))
+
     def test_regression_workers_copy_only_their_inputs(self):
         from scripts.verification import run_ci_workers as ci
 
@@ -365,6 +413,95 @@ exit "$STATUS"
             self.assertFalse(any((seed / f).exists() for f in omitted))
             with patch.object(ci.subprocess, "check_output", side_effect=OSError("query unavailable")):
                 self.assertFalse(ci.lake_inputs(root, ci.FAST_TARGETS))
+
+    def test_core_seed_lake_seeds_semantics_test_imports_without_root_oleans(self):
+        from scripts.verification import run_ci_workers as ci
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            seed = root / "seed"
+            tests_dir = seed / "tests/semantics"
+            tests_dir.mkdir(parents=True)
+            (tests_dir / "ReviewOutputs.lean").write_text(
+                "import CnLaw.Semantics.CivilCommercial.Contracts.GiftDefect\n"
+                "import CnLaw\n"
+                "import CnLawNational\n"
+                "import CnLaw.Bad..Escape\n",
+                encoding="utf-8",
+            )
+            (tests_dir / "InvalidUtf8.lean").write_bytes(b"\xff\xfeimport CnLaw.Semantics.Administrative.Unrelated\n")
+            outside = root / "Outside.lean"
+            outside.write_text("import CnLaw.Semantics.Administrative.Unrelated\n", encoding="utf-8")
+            (tests_dir / "Symlinked.lean").symlink_to(outside)
+            direct = "CnLaw/Semantics/CivilCommercial/Contracts/GiftDefect"
+            transitive = "CnLaw/Semantics/CivilCommercial/Contracts/GiftHelper"
+            unrelated = "CnLaw/Semantics/Administrative/Unrelated"
+            for mod in (direct, transitive, unrelated):
+                src = seed / (mod + ".lean")
+                src.parent.mkdir(parents=True, exist_ok=True)
+                src.touch()
+            cache = Path(".lake/build/lib/lean")
+            for artifact in (
+                cache / (direct + ".olean"),
+                Path(".lake/build/ir") / (direct + ".c.hash"),
+                cache / (transitive + ".olean"),
+                cache / (unrelated + ".olean"),
+                cache / "CnLaw.olean",
+                cache / "CnLawNational.olean",
+            ):
+                (root / artifact).parent.mkdir(parents=True, exist_ok=True)
+                (root / artifact).write_bytes(b"cached")
+            self.assertEqual(
+                ci.semantics_test_imports(seed),
+                ("CnLaw.Semantics.CivilCommercial.Contracts.GiftDefect",),
+            )
+            response = transitive.replace("/", ".") + "\nCnLaw\nCnLawNational\n"
+            with patch.object(ci.subprocess, "check_output", return_value=response) as query:
+                ci.seed_lake(root, seed, "core")
+                self.assertIn("--no-build", query.call_args.args[0])
+                self.assertIn("+CnLaw.Semantics.CivilCommercial.Contracts.GiftDefect:transImports",
+                              query.call_args.args[0])
+            self.assertEqual((seed / cache / (direct + ".olean")).read_bytes(), b"cached")
+            self.assertEqual((seed / Path(".lake/build/ir") / (direct + ".c.hash")).read_bytes(), b"cached")
+            self.assertEqual((seed / cache / (transitive + ".olean")).read_bytes(), b"cached")
+            self.assertFalse((seed / cache / (unrelated + ".olean")).exists())
+            self.assertFalse((seed / cache / "CnLaw.olean").exists())
+            self.assertFalse((seed / cache / "CnLawNational.olean").exists())
+
+            # Symlinked tests/semantics parent directory must also be skipped cleanly.
+            moved_dir = tests_dir.rename(root / "moved_tests_semantics")
+            tests_dir.symlink_to(moved_dir, target_is_directory=True)
+            self.assertEqual(ci.semantics_test_imports(seed), ())
+
+    def test_regression_workers_skip_symlinked_sources_and_artifacts(self):
+        from scripts.verification import run_ci_workers as ci
+
+        # Exercise the same default seed pattern each time, changing just one input.
+        for case in ("regular", "source", "artifact"):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                seed = root / "seed"
+                source = seed / "CnLawNormVerify/Example.lean"
+                source.parent.mkdir(parents=True)
+                source.write_text("-- source\n")
+                olean = Path(".lake/build/lib/lean/CnLawNormVerify/Example.olean")
+                artifact = root / olean
+                artifact.parent.mkdir(parents=True)
+                artifact.write_bytes(b"compiled")
+
+                if case != "regular":
+                    link = source if case == "source" else artifact
+                    target = link.rename(root / link.name)
+                    link.symlink_to(target)
+                    self.assertTrue(link.is_file())  # A valid link, not a missing input.
+
+                ci.seed_lake(root, seed)
+                copied = seed / olean
+                if case == "regular":
+                    self.assertEqual(copied.read_bytes(), b"compiled")
+                    self.assertFalse(copied.is_symlink())
+                else:
+                    self.assertFalse(os.path.lexists(copied))
 
     def test_full_core_runs_topic_checks_and_department_builds(self):
         steps = (ROOT / ".github/workflows/ci.yml").read_text().split("      - name:")

@@ -27,7 +27,19 @@
     "law_id": "cn_05_011",
     "article": "21",
     "module": "CnLaw.Semantics.Economic.PlantAnimalQuarantine.Export",
+    "theorem": "CnLaw.Semantics.Economic.PlantAnimalQuarantine.Export.anyListed_status"
+  },
+  {
+    "law_id": "cn_05_011",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.PlantAnimalQuarantine.Export",
     "theorem": "CnLaw.Semantics.Economic.PlantAnimalQuarantine.Export.prohibition_iff"
+  },
+  {
+    "law_id": "cn_05_011",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.PlantAnimalQuarantine.Export",
+    "theorem": "CnLaw.Semantics.Economic.PlantAnimalQuarantine.Export.prohibition_status"
   },
   {
     "law_id": "cn_05_011",

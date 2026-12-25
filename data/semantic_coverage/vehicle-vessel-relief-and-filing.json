@@ -19,6 +19,12 @@
   },
   {
     "law_id": "cn_05_044",
+    "article": "4",
+    "module": "CnLaw.Semantics.Economic.VehicleVesselTax.ReliefAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.VehicleVesselTax.ReliefAndFiling.art4_rulemaking_and_filing_iff"
+  },
+  {
+    "law_id": "cn_05_044",
     "article": "5",
     "module": "CnLaw.Semantics.Economic.VehicleVesselTax.ReliefAndFiling",
     "theorem": "CnLaw.Semantics.Economic.VehicleVesselTax.ReliefAndFiling.provincial_class_iff"

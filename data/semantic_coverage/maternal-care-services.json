@@ -7,6 +7,12 @@
   },
   {
     "law_id": "cn_06_011",
+    "article": "7",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.CareServices",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.CareServices.premarital_coverage_status"
+  },
+  {
+    "law_id": "cn_06_011",
     "article": "11",
     "module": "CnLaw.Semantics.Social.MaternalInfantHealth.CareServices",
     "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.CareServices.premarital_applicant_iff"
@@ -22,6 +28,12 @@
     "article": "14",
     "module": "CnLaw.Semantics.Social.MaternalInfantHealth.CareServices",
     "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.CareServices.maternity_service_scope_iff"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "14",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.CareServices",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.CareServices.maternity_coverage_status"
   },
   {
     "law_id": "cn_06_011",

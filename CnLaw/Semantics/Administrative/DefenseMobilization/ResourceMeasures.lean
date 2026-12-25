@@ -229,6 +229,13 @@ theorem restoration_pending (q f m r) :
      externalFacts := ["被征用资源毁损、灭失、因征收或征用造成的直接经济损失。"] },
    fun damage loss direct => (damage.or loss).or direct⟩
 
+/-- 毁损、灭失或直接经济损失任一成立即可触发补偿。 -/
+theorem compensation_status (damage loss direct : FactStatus) :
+    compensation.expected damage loss direct =
+      FactStatus.any [damage, loss, direct] := by
+  simp only [compensation, FactStatus.any, FactStatus.or_negated]
+  cases damage <;> cases loss <;> cases direct <;> rfl
+
 theorem compensation_iff (d l e) :
     compensation.expected d l e = .established ↔
       (d = .established ∨ l = .established) ∨ e = .established := by

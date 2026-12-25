@@ -2,7 +2,7 @@
 
 [Arbitration Law of the People’s Republic of China](https://www.jingyuan.gov.cn/zfxxgk/bmhxzxxgk/bmdw/rlzyhshbzj/fdzdgknr/lzyj/zcfg/art/2025/art_a4a3102929594a33a0352cbcbc1eb04a.html), revised 2025-09-12 and effective 2026-03-01 under Article 96. The cited passages in the Jingyuan county government text match the pinned mirror `lexifina/china-law@8cfb75cf/法律/仲裁法`.
 
-`CnLaw.Semantics.Procedural.Arbitration.ForeignReview` (`cn_09_004`)
+Module `CnLaw.Semantics.Procedural.Arbitration.ForeignReview`, namespace `CnLaw.Semantics.Arbitration.ForeignReview` (`cn_09_004`)
 
 | Article | Test and limits | Proof |
 | --- | --- | --- |
@@ -10,7 +10,7 @@
 | 72 | Count 3 calendar months from receipt. Missing or invalid receipt gives no end date. A missing, invalid or non-later filing date leaves the comparison open. The day before and the last day are within the unadjusted period. The next day exceeds it. | `missing_end`, `period_unknown`, `period_order`, `period_edges` |
 | 81(2) | Absent a clear seat agreement, consult the agreed rules. Only if they contain no provision does the tribunal choose in light of the circumstances and convenience of dispute resolution. Unknown rules leave that authority unresolved. | `tribunal_last`, `seat_priority` |
 | 82(1) | For a two-party dispute check the foreign element and written agreement. Maritime disputes need no registration test. Otherwise check each enterprise against the statutory areas. The ad hoc route also requires a Chinese seat, qualified members and adherence to agreed rules. Deemed existence alone supplies no proof of writing. | `enterprise_iff`, `special_iff`, `deemed_without_writing` |
-| 82(1) | For a tribunal constituted under this route, count from the following day through the 3rd working day. File party names, seat, composition and rules with the arbitration association. Insufficient calendar data leaves timing unresolved. | `filing_iff`, `filing_unknown`, `filing_edges` |
+| 82(1) | For a tribunal constituted under this route, count from the following day through the 3rd working day. File party names, seat, composition and rules with the arbitration association. Insufficient calendar data leaves timing unresolved. The model also leaves same-day filing unresolved. | `filing_iff`, `filing_unknown`, `filing_edges`, `filing_status` |
 | 83(1,2) | A party must prove a ground verified by a collegiate court panel. Lack of agreement, notice or hearing defects, composition or procedure contrary to rules, or excess of scope or authority can suffice. Other causes preventing presentation must be beyond the respondent’s responsibility. A court finding against the award on public interest grounds independently requires annulment. | `grounds_iff`, `annul_iff` |
 | 84(1,2) | Refusal of enforcement imports Article 83(1) with the respondent bearing proof. A different or unverified role leaves this route unresolved. The independent public interest test concerns enforcement of the award. | `refusal_iff`, `different_roles` |
 

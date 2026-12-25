@@ -35,6 +35,14 @@ open CnLaw CnLaw.Organization
      let processed := x.repaired.or (x.refurbished.or x.remanufactured)
      x.direct.or ((processed.and x.continued).or (x.wholeAsPart.or x.portionAsPart))⟩
 
+/-- 直接用作产品、处理后继续用作产品、全部或部分用作部件均属再利用。 -/
+theorem reuse_status (x : ProductUse) :
+    reuse.expected x =
+      FactStatus.any [x.direct,
+        (FactStatus.any [x.repaired, x.refurbished, x.remanufactured]).and x.continued,
+        x.wholeAsPart, x.portionAsPart] := by
+  simp [reuse, FactStatus.any, FactStatus.or_negated]
+
 theorem processing_requires_use (a b c u : FactStatus) :
     reuse.expected ⟨.negated, a, b, c, u, .negated, .negated⟩ = .established ↔
       (a = .established ∨ b = .established ∨ c = .established) ∧ u = .established := by
@@ -60,6 +68,13 @@ theorem part_suffices (x : ProductUse) :
      scopeNote := "不把资源化和综合利用视作同一概念。"
      externalFacts := ["废物直接作原料、再生利用的事实。"] },
    fun raw recycled => raw.or recycled⟩
+
+/-- 原料利用或再生利用任一成立即属资源化，两者都排除才为否。 -/
+theorem recovery_status (a b : FactStatus) :
+    recovery.expected a b =
+      if a = .established ∨ b = .established then .established
+      else if a = .negated ∧ b = .negated then .negated else .undetermined := by
+  cases a <;> cases b <;> decide
 
 theorem recovery_iff (r c : FactStatus) :
     recovery.expected r c = .established ↔ r = .established ∨ c = .established := by
@@ -112,6 +127,16 @@ theorem missing_safeguard (x : ProductUse) (a b s q p : FactStatus)
      let duty := x.madeByEnterprise.and (x.listed.and x.discarded)
      (duty, duty.and usable, duty.and unsuitableForLack)⟩
 
+/-- 生产企业回收名录内废弃物，利用和无害化处置义务分别还要核可利用性和条件欠缺。 -/
+theorem producer_status (x : Batch) (u h : FactStatus) :
+    producer.expected x u h =
+      (FactStatus.all [x.madeByEnterprise, x.listed, x.discarded],
+       FactStatus.all [x.madeByEnterprise, x.listed, x.discarded, u],
+       FactStatus.all [x.madeByEnterprise, x.listed, x.discarded, h]) := by
+  have assoc (a b c : FactStatus) : (a.and b).and c = a.and (b.and c) := by
+    cases a <;> cases b <;> cases c <;> decide
+  simp [producer, FactStatus.all, FactStatus.and_established, assoc]
+
 theorem collect_iff (x : Batch) (u t : FactStatus) :
     (producer.expected x u t).1 = .established ↔
       x.madeByEnterprise = .established ∧ x.listed = .established ∧ x.discarded = .established := by
@@ -149,6 +174,17 @@ example : producer.expected ⟨.established, .established, .established⟩ .nega
      (covered.and ((m.seller.or m.otherOrganization).and m.collect),
       handler.and m.utilize, handler.and m.dispose)⟩
 
+/-- 名录内企业产品或包装物废弃后，按受托人身份与委托事项分别判断回收、利用和处置义务。 -/
+theorem entrusted_status (x : Batch) (m : Mandate) :
+    entrusted.expected x m =
+      let batch := FactStatus.all [x.madeByEnterprise, x.listed, x.discarded]
+      (FactStatus.all [batch, m.seller.or m.otherOrganization, m.collect],
+       FactStatus.all [batch, m.wasteEnterprise, m.utilize],
+       FactStatus.all [batch, m.wasteEnterprise, m.dispose]) := by
+  have assoc (a b c : FactStatus) : (a.and b).and c = a.and (b.and c) := by
+    cases a <;> cases b <;> cases c <;> decide
+  simp [entrusted, FactStatus.all, FactStatus.and_established, assoc]
+
 theorem collection_mandate (x : Batch) (m : Mandate) :
     (entrusted.expected x m).1 = .established ↔
       (x.madeByEnterprise = .established ∧ x.listed = .established ∧ x.discarded = .established) ∧
@@ -180,6 +216,15 @@ theorem handler_scope (m : Mandate) :
      let due := listed.and discarded
      (due, due.and (maker.or ((seller.or org).and authorized)))⟩
 
+/-- 消费者须交回名录内废弃物，交给生产者或获委托的销售者、其他组织才符合去向要求。 -/
+theorem handover_status (l d p s o a : FactStatus) :
+    handover.expected l d p s o a =
+      (FactStatus.all [l, d],
+       FactStatus.all [l, d, p.or ((s.or o).and a)]) := by
+  have assoc (a b c : FactStatus) : (a.and b).and c = a.and (b.and c) := by
+    cases a <;> cases b <;> cases c <;> decide
+  simp [handover, FactStatus.all, FactStatus.and_established, assoc]
+
 theorem intermediary (s o a : FactStatus) :
     (handover.expected .established .established .negated s o a).2 = .established ↔
       (s = .established ∨ o = .established) ∧ a = .established := by
@@ -210,6 +255,15 @@ theorem direct_return (s o a : FactStatus) :
      let duty := scope.and capable.not
      (scope.and capable, duty, duty.and (t.qualified.and
        (t.commissioned.and (t.comprehensive.or t.harmless))))⟩
+
+/-- 建设单位无综合利用条件时须委托合资格者，综合利用或无害化处置均可满足委托用途。 -/
+theorem construction_status (s c : FactStatus) (t : Transfer) :
+    construction.expected s c t =
+      (s.and c, s.and c.not,
+       FactStatus.all [s, c.not, t.qualified, t.commissioned, t.comprehensive.or t.harmless]) := by
+  have assoc (a b c : FactStatus) : (a.and b).and c = a.and (b.and c) := by
+    cases a <;> cases b <;> cases c <;> decide
+  simp [construction, FactStatus.all, FactStatus.and_established, assoc]
 
 theorem construction_switch (t : Transfer) :
     (construction.expected .established .established t).1 = .established ∧

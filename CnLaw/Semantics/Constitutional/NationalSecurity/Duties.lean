@@ -91,6 +91,19 @@ private theorem either (a b : FactStatus) :
        else if actor = stateCouncilOrgId then .ofBool (councilAreas.expected.contains a)
        else .undetermined⟩
 
+/-- 全国人大常委会决定全国或个别省级区域进入紧急状态，国务院对应省级区域内部分地区，其他机关或地域缺失时待核。 -/
+theorem emergencyRole_status (id : OrgId) (a : Option Area) :
+    emergencyRole.expected id a =
+      match a with
+      | none => .undetermined
+      | some x =>
+        if id = npcscOrgId then FactStatus.ofBool (decide (x ≠ .subprovincial))
+        else if id = stateCouncilOrgId then FactStatus.ofBool (decide (x = .subprovincial))
+        else .undetermined := by
+  rcases a with _ | x
+  · rfl
+  cases x <;> simp [emergencyRole, committeeAreas, councilAreas]
+
 theorem territorial_split (a : Area) :
     (emergencyRole.expected npcscOrgId (some a) = .established ↔ a ≠ .subprovincial) ∧
     (emergencyRole.expected stateCouncilOrgId (some a) = .established ↔ a = .subprovincial) := by
@@ -115,6 +128,19 @@ theorem unknown_area (id : OrgId) : emergencyRole.expected id none = .undetermin
      else if id = npcscOrgId then
        CommitteeDecisions.warDecisionBinding.expected id .declarationOfWarState recess attack treaty
      else .undetermined⟩
+
+/-- 全国人大查战争与和平议题，常委会查闭会且遭武装侵犯或须履行防侵略条约，其他机关待核。 -/
+theorem warRole_status (id : OrgId) (q r a t : FactStatus) :
+    warRole.expected id q r a t =
+      if id = npcOrgId then q
+      else if id = npcscOrgId then r.and (a.or t) else .undetermined := by
+  simp only [warRole]
+  split
+  · rfl
+  split
+  · subst id
+    rfl
+  · rfl
 
 theorem war_roles (q r a t : FactStatus) :
     warRole.expected npcOrgId q r a t = q ∧
@@ -222,6 +248,16 @@ theorem outside_deciders (id : OrgId) (m : CrisisMatter) (c : Crisis)
      if id = presidencyOrgId then (prior npcOrgId m).or (prior npcscOrgId m)
      else .undetermined⟩
 
+/-- 国家主席就同一事项查全国人大或常委会的决定依据，其他主体待核。 -/
+theorem presidentialBasis_status (id : OrgId) (m : CrisisMatter) (p : OrgId → CrisisMatter → FactStatus) :
+    presidentialBasis.expected id m p =
+      if id ≠ presidencyOrgId then .undetermined
+      else if p npcOrgId m = .established ∨ p npcscOrgId m = .established then .established
+      else if p npcOrgId m = .negated ∧ p npcscOrgId m = .negated then .negated else .undetermined := by
+  simp only [presidentialBasis]
+  by_cases h : id = presidencyOrgId <;> simp [h]
+  cases p npcOrgId m <;> cases p npcscOrgId m <;> rfl
+
 theorem matching_basis (m : CrisisMatter) (p : OrgId → CrisisMatter → FactStatus) :
     presidentialBasis.expected presidencyOrgId m p = .established ↔
       p npcOrgId m = .established ∨ p npcscOrgId m = .established :=
@@ -240,6 +276,14 @@ theorem council_alone (m : CrisisMatter) :
      externalFacts := ["机关、军事行动性质和目的。"] },
    fun id military security =>
      if id = centralMilitaryCommissionOrgId then military.and security else .undetermined⟩
+
+/-- 中央军委统一指挥须同时属于军事行动和维护国家安全，其他主体待核。 -/
+theorem unifiedCommand_status (id : OrgId) (m s : FactStatus) :
+    unifiedCommand.expected id m s =
+      if id ≠ centralMilitaryCommissionOrgId then .undetermined
+      else if m = .negated ∨ s = .negated then .negated else if m = .established ∧ s = .established then .established else .undetermined := by
+  by_cases h : id = centralMilitaryCommissionOrgId <;> simp [unifiedCommand, h]
+  cases m <;> cases s <;> rfl
 
 theorem command_not_decision (a s : FactStatus) (m : CrisisMatter) (c : Crisis) :
     (unifiedCommand.expected centralMilitaryCommissionOrgId a s = .established ↔

@@ -89,6 +89,16 @@ theorem distribution_iff (n i o d v : FactStatus) :
    fun government joint independent forProfit =>
      (government.and (joint.and independent.not), government.and forProfit)⟩
 
+/-- 政府办机构合资设非独立法人机构与合作办营利机构分别判断，任一禁令均以主体身份为前提。 -/
+theorem cooperation_ban_status (g j i p : FactStatus) :
+    cooperationBan.expected g j i p =
+      match g with
+      | .negated => (.negated, .negated)
+      | .established => (j.and i.not, p)
+      | .undetermined => (if j = .negated ∨ i = .established then .negated else .undetermined,
+       if p = .negated then .negated else .undetermined) := by
+  cases g <;> cases j <;> cases i <;> cases p <;> rfl
+
 theorem cooperation_iff (g j i p : FactStatus) :
     ((cooperationBan.expected g j i p).1 = .established ↔
       g = .established ∧ j = .established ∧ i = .negated) ∧

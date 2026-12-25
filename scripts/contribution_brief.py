@@ -13,6 +13,7 @@ import sys
 import article_dedup_index
 import build_review
 from repo_rsi_digest import API_BASE, DEFAULT_REPO, _gh_request, _resolve_github_token
+import rsi_self_evolution as rse
 
 ROOT = build_review.ROOT
 BOARD = "https://github.com/orgs/lean-cn-law/projects/1"
@@ -363,6 +364,12 @@ def concise(brief, focus):
                 f"({frag['directory_count']} dir(s), {frag['module_count']} module(s), "
                 f"{frag['article_count']} article(s))"
             )
+    pending_followups = brief.get("pending_followups") or []
+    if pending_followups:
+        yield f"Pending durable follow-ups ({len(pending_followups)}):"
+        for fup in pending_followups[:8]:
+            prs_fmt = ", ".join(f"#{n}" for n in (fup.get("source_prs") or [])[:3])
+            yield f"  - [{fup['id']}] {fup['target']}: {fup['goal']} (acceptance: {fup['acceptance']}; from {prs_fmt})"
     for item in brief["roadmap"]:
         yield f"L{item['line']} {item['milestone']} {item['task']}"
     for batch in brief["batches"]:
@@ -404,6 +411,7 @@ def main(argv=None):
     parser.add_argument("--focus", default="", help="Filter examples by department/title/ID and GitHub rows by title")
     parser.add_argument("--law-id", default=None, help="Inspect all existing coverage modules/shards for a law_id (e.g. cn_03_013)")
     parser.add_argument("--article", default=None, help="Optional article key paired with --law-id (e.g. 137 or 17_1)")
+    parser.add_argument("--followups-file", type=Path, default=None, help="Optional local followups.json to surface durable non-blocking follow-ups offline")
     parser.add_argument("--seed", help="Replay a selection on the same inputs")
     args = parser.parse_args(argv)
     seed = args.seed or secrets.token_hex(4)
@@ -426,6 +434,20 @@ def main(argv=None):
     )
     if existing is not None:
         brief["existing_coverage"] = existing
+    followup_items: list[dict] = []
+    if args.followups_file is not None:
+        followup_items = rse.load_followups_file(args.followups_file)
+    elif args.live:
+        followup_items = rse.fetch_cached_followups(DEFAULT_REPO)
+    if followup_items:
+        if existing is not None:
+            matched_fups = rse.lookup_open_law_followups(
+                followup_items, existing["law_id"], existing.get("article")
+            )
+        else:
+            matched_fups = [it for it in followup_items if it.get("status") == "open"][:8]
+        if matched_fups:
+            brief["pending_followups"] = matched_fups
     text = json.dumps(brief, ensure_ascii=False) if args.json else "\n".join(concise(brief, args.focus))
     sys.stdout.buffer.write((text + "\n").encode("utf-8"))
 

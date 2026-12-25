@@ -19,6 +19,12 @@
   },
   {
     "law_id": "cn_04_009",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.FrontierHealthQuarantine.PortResponse",
+    "theorem": "CnLaw.Semantics.FrontierHealthQuarantine.PortResponse.inspection_status"
+  },
+  {
+    "law_id": "cn_04_009",
     "article": "12",
     "module": "CnLaw.Semantics.Administrative.FrontierHealthQuarantine.PortResponse",
     "theorem": "CnLaw.Semantics.FrontierHealthQuarantine.PortResponse.transfer_iff"
@@ -28,6 +34,12 @@
     "article": "12",
     "module": "CnLaw.Semantics.Administrative.FrontierHealthQuarantine.PortResponse",
     "theorem": "CnLaw.Semantics.FrontierHealthQuarantine.PortResponse.suspected_and_card"
+  },
+  {
+    "law_id": "cn_04_009",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.FrontierHealthQuarantine.PortResponse",
+    "theorem": "CnLaw.Semantics.FrontierHealthQuarantine.PortResponse.priority_status"
   },
   {
     "law_id": "cn_04_009",
@@ -61,6 +73,12 @@
   },
   {
     "law_id": "cn_04_009",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.FrontierHealthQuarantine.PortResponse",
+    "theorem": "CnLaw.Semantics.FrontierHealthQuarantine.PortResponse.goods_scope_status"
+  },
+  {
+    "law_id": "cn_04_009",
     "article": "34",
     "module": "CnLaw.Semantics.Administrative.FrontierHealthQuarantine.PortResponse",
     "theorem": "CnLaw.Semantics.FrontierHealthQuarantine.PortResponse.chapter_iff"
@@ -76,6 +94,12 @@
     "article": "35",
     "module": "CnLaw.Semantics.Administrative.FrontierHealthQuarantine.PortResponse",
     "theorem": "CnLaw.Semantics.FrontierHealthQuarantine.PortResponse.local_support"
+  },
+  {
+    "law_id": "cn_04_009",
+    "article": "35",
+    "module": "CnLaw.Semantics.Administrative.FrontierHealthQuarantine.PortResponse",
+    "theorem": "CnLaw.Semantics.FrontierHealthQuarantine.PortResponse.request_status"
   },
   {
     "law_id": "cn_04_009",

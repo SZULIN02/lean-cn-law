@@ -6,14 +6,14 @@
 
 | 条款 | 事实与法律效果 | 证明 |
 | --- | --- | --- |
-| 18(1) | 煤矿建设用地须依法办理。征收时还须依法支付土地补偿费、安置补偿费并做好迁移居民安置。手续已办、土地补偿费未付，征收未核则结论未定。 | `taking_iff`、`taking_uncertain` |
-| 20 | 分别查投产前依法取证和所查时点无证生产禁令。事后持证不改变投产前取证事实。 | `later_permit` |
-| 21 | 国家保护性开采的范围如何取决于重要价值？有重要价值时两种读法一致。若稀缺但无重要价值，两者分歧。 | `scarce_scope_diverges`、`important_convergence` |
-| 32 | 矿务局长、矿长及其他主要负责人须守法遵规、加强管理、执行责任制度并采取有效预防措施。同一身份兼报列名职位与其他类别时待核。 | `manager_duties`、`conflicting_role` |
-| 33(1) | 企业持证仍须核职工上岗条件。教育、培训缺一即触发禁令，教育已完成但培训未核则未定。 | `permit_no_substitute`、`training_pending` |
-| 43(1)–(2) | 煤矿企业或煤炭经营企业供给用户的煤须符合适用的国家或行业标准，质级、质价均相符。另查掺杂、掺假、以次充好，任一即触及禁令。 | `trader_quality`、`abuse_clear_iff` |
-| 44 | 即使前三项均满足，不符合同且因此造成用户损失仍触发赔偿。主体不符或无法确认，或全部符合却称因不符致损，均待核。 | `contract_alone`、`supplier_unconfirmed` |
-| 52(1)–(2) | 采区内可能危及安全的作业，事前须取得煤矿企业同意、报煤炭管理部门批准并采取安全措施。矿区内有关单位建公用或其他工程，施工前须与煤矿企业协商并达成协议。两款同时适用时分别核实。 | `agreement_independent`、`agreement_no_approval`、`consent_pending`、`risk_pending` |
+| 18(1) | 煤矿建设用地须依法办理。征收时还须依法支付土地补偿费、安置补偿费并做好迁移居民安置。手续已办、土地补偿费未付，征收未核则结论未定。 | `taking_iff`、`taking_uncertain`、`land_status` |
+| 20 | 分别查投产前依法取证和所查时点无证生产禁令。事后持证不改变投产前取证事实。煤矿身份未核时，两项均待核。 | `later_permit`、`production_status` |
+| 21 | 国家保护性开采的范围如何取决于重要价值？有重要价值时两种读法一致。若稀缺但无重要价值，两者分歧。 | `scarce_scope_diverges`、`important_convergence`、`protection_status` |
+| 32 | 矿务局长、矿长及其他主要负责人须守法遵规、加强管理、执行责任制度并采取有效预防措施。同一身份兼报列名职位与其他类别时待核。 | `manager_duties`、`conflicting_role`、`management_status` |
+| 33(1) | 企业持证仍须核职工上岗条件。教育、培训缺一即触发禁令，教育已完成但培训未核则未定。 | `permit_no_substitute`、`training_pending`、`posting_status` |
+| 43(1)–(2) | 煤矿企业或煤炭经营企业供给用户的煤须符合适用的国家或行业标准，质级、质价均相符。另查掺杂、掺假、以次充好，任一即触及禁令。 | `trader_quality`、`abuse_clear_iff`、`quality_status`、`abuse_status` |
+| 44 | 即使前三项均满足，不符合同且因此造成用户损失仍触发赔偿。主体不符或无法确认，或全部符合却称因不符致损，均待核。 | `contract_alone`、`supplier_unconfirmed`、`compensation_status` |
+| 52(1)–(2) | 采区内可能危及安全的作业，事前须取得煤矿企业同意、报煤炭管理部门批准并采取安全措施。矿区内有关单位建公用或其他工程，施工前须与煤矿企业协商并达成协议。两款同时适用时分别核实。 | `agreement_independent`、`agreement_no_approval`、`consent_pending`、`risk_pending`、`construction_status` |
 
 ### 待法学复核与适用边界
 

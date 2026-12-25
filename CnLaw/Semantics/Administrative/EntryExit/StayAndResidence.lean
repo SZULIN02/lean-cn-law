@@ -281,6 +281,12 @@ theorem shared_endpoint (s last : Ymd) (h : s.addYearsClamped? 5 = some last) (d
    fun guest hotel registered reported =>
      whenConfirmed (guest.and hotel) (registered.and reported)⟩
 
+/-- 确认外国人在境内旅馆住宿后，旅馆须同时登记并报送所在地公安机关。 -/
+theorem hotelDuties_status (guest hotel registered reported : FactStatus) :
+    hotelDuties.expected guest hotel registered reported =
+      if guest = .established ∧ hotel = .established then registered.and reported else .undetermined := by
+  simp [hotelDuties, whenConfirmed, FactStatus.and_eq_established_iff]
+
 theorem hotel_pair (r p : FactStatus) :
     hotelDuties.expected .established .established r p = .established ↔
       r = .established ∧ p = .established := by
@@ -297,6 +303,18 @@ theorem hotel_pair (r p : FactStatus) :
    fun guest hotel self host localPolice elapsed =>
      whenConfirmed (guest.and hotel.not)
        (((self.or host).and localPolice).and (test? elapsed (fun t => decide (t ≤ 24 * 60 * 60))))⟩
+
+/-- 确认外国人在旅馆外入住后，本人或留宿人须在二十四小时内向居住地公安机关登记。 -/
+theorem privateRegistration_status (guest hotel self host localPolice : FactStatus)
+    (elapsed : Option Nat) :
+    privateRegistration.expected guest hotel self host localPolice elapsed =
+      if guest = .established ∧ hotel = .negated then
+        ((self.or host).and localPolice).and (match elapsed with
+          | none => .undetermined
+          | some seconds => .ofBool (decide (seconds ≤ 86400)))
+      else .undetermined := by
+  cases elapsed <;> simp [privateRegistration, whenConfirmed, test?,
+    FactStatus.and_eq_established_iff, FactStatus.not_eq_established_iff]
 
 theorem registration_requirements (a b p : FactStatus) (t : Nat) :
     privateRegistration.expected .established .negated a b p (some t) = .established ↔

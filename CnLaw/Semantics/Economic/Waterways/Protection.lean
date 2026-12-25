@@ -151,6 +151,12 @@ theorem acceptance_unknown (a : FactStatus) :
      let duty := during.and difficult
      (duty, duty.and remedied.not)⟩
 
+/-- 闸坝施工期间难以维持通航能力时须补救并负担费用，未补救另记为欠缺。 -/
+theorem relief_status (during difficult remedied : FactStatus) :
+    relief.expected during difficult remedied =
+      (FactStatus.all [during, difficult], FactStatus.all [during, difficult, remedied.not]) := by
+  cases during <;> cases difficult <;> cases remedied <;> rfl
+
 theorem relief_pending (d h r : FactStatus) :
     (relief.expected d h r).2 = .established ↔
       (d = .established ∧ h = .established) ∧ r = .negated := by
@@ -166,6 +172,14 @@ theorem relief_pending (d h r : FactStatus) :
    fun navigable enabled built reserved overrideCost =>
      let applies := navigable.not.and enabled
      (applies, applies.and (built.or reserved), applies.and overrideCost.not)⟩
+
+/-- 原不通航而建坝后可通航时分别核适用、同步建设或预留位置及无特别规定时的费用归属。 -/
+theorem newPassage_status (navigable enabled built reserved overrideCost : FactStatus) :
+    newPassage.expected navigable enabled built reserved overrideCost =
+      let applies := FactStatus.all [navigable.not, enabled]
+      (applies, FactStatus.all [applies, FactStatus.any [built, reserved]],
+        FactStatus.all [applies, overrideCost.not]) := by
+  simp [newPassage, FactStatus.all, FactStatus.any, FactStatus.and_established, FactStatus.or_negated]
 
 theorem passage_options (n e b r c : FactStatus) :
     ((newPassage.expected n e b r c).2.1 = .established ↔
@@ -240,6 +254,18 @@ example : lowering.expected .established .established .undetermined .established
      if conflict = .established then (affected.and needed, .undetermined, .undetermined)
      else (affected.and needed, actual.and ended, actual.and emergency.not)⟩
 
+/-- 按需调整与恢复、费用分别判断，影响或调整记录矛盾时后两项待核，抢险例外只影响费用。 -/
+theorem adjustment_status (project impact needed adjusted ended emergency : FactStatus) :
+    adjustment.expected project impact needed adjusted ended emergency =
+      let duty := FactStatus.all [project.and impact, needed]
+      let actual := FactStatus.all [project.and impact, adjusted]
+      if (impact = .negated ∧ (adjusted = .established ∨ ended = .established)) ∨
+          (adjusted = .negated ∧ emergency = .established) then
+        (duty, .undetermined, .undetermined)
+      else (duty, actual.and ended, actual.and emergency.not) := by
+  simp [adjustment, FactStatus.all, FactStatus.and_established, FactStatus.or_eq_established_iff,
+    FactStatus.and_eq_established_iff, FactStatus.not_eq_established_iff]
+
 theorem adjustment_iff (p i n a e f : FactStatus) :
     ((adjustment.expected p i n a e f).1 = .established ↔
       (p = .established ∧ i = .established) ∧ n = .established) ∧
@@ -297,6 +323,13 @@ theorem not_before_acceptance (t : FactStatus) :
      externalFacts := ["工程范围及建设活动是否危及航道安全。"] },
    fun project risk => project.and risk⟩
 
+/-- 相关工程危及航道安全即触犯禁令，任一要件明确不成立即排除。 -/
+theorem danger_status (project risk : FactStatus) :
+    danger.expected project risk =
+      if project = .negated ∨ risk = .negated then .negated
+      else if project = .established then risk else .undetermined := by
+  cases project <;> cases risk <;> rfl
+
 @[legal_model] def redress : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_05_046", "2016-07-02"⟩ 33 "2"
         "与航道有关的工程建设活动损坏航道的，建设单位应当予以修复或者依法赔偿。"
@@ -308,6 +341,14 @@ theorem not_before_acceptance (t : FactStatus) :
    fun project damage repaired paid =>
      let duty := project.and damage
      (duty, duty.and (repaired.or paid).not)⟩
+
+/-- 相关工程造成航道损坏时须修复或赔偿，两者均未履行才认定欠缺。 -/
+theorem redress_status (project damage repaired paid : FactStatus) :
+    redress.expected project damage repaired paid =
+      let duty := FactStatus.all [project, damage]
+      (duty, FactStatus.all [duty, repaired.not, paid.not]) := by
+  simp only [redress, FactStatus.all, FactStatus.and_established]
+  cases repaired <;> cases paid <;> rfl
 
 theorem redress_pending (p d r c : FactStatus) :
     (redress.expected p d r c).2 = .established ↔

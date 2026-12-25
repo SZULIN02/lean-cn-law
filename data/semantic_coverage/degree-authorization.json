@@ -127,6 +127,18 @@
   },
   {
     "law_id": "cn_04_079",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.Degree.Authorization",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.Authorization.loss_of_autonomy_status"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.Degree.Authorization",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.Authorization.competent_withdrawal_status"
+  },
+  {
+    "law_id": "cn_04_079",
     "article": "35",
     "module": "CnLaw.Semantics.Administrative.Degree.Authorization",
     "theorem": "CnLaw.Semantics.Administrative.Degree.Authorization.degree_point_petition_iff"
@@ -136,5 +148,11 @@
     "article": "35",
     "module": "CnLaw.Semantics.Administrative.Degree.Authorization",
     "theorem": "CnLaw.Semantics.Administrative.Degree.Authorization.degree_scope_unconfirmed"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "35",
+    "module": "CnLaw.Semantics.Administrative.Degree.Authorization",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.Authorization.point_withdrawal_status"
   }
 ]

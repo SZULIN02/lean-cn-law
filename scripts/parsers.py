@@ -756,6 +756,7 @@ SELF_SCOPE_MAP = {
     "public_institution_personnel_interp": "本规定",
     "beneficial_ownership_measures": "本办法",
     "enterprise_annuity_measures": "本办法",
+    "investor_suitability_measures": "本办法",
 }
 
 SELF_SCOPE_MAP.update(civil_self_scopes())
@@ -822,7 +823,8 @@ CITATION_JOINER = r"(?:、|和|或者|以及|及)"
 # Consume item qualifiers so that a following article in the same statutory citation
 # remains in scope. The generated reference records its article or explicit paragraph.
 ITEM_LABEL = rf"第(?:{NUMERAL}|（{NUMERAL}）|\({NUMERAL}\))项"
-ITEM_CHAIN = rf"(?:{ITEM_LABEL}(?:{CITATION_JOINER}{ITEM_LABEL})*)?"
+ITEM_RANGE = rf"{ITEM_LABEL}(?:至{ITEM_LABEL})?"
+ITEM_CHAIN = rf"(?:{ITEM_RANGE}(?:{CITATION_JOINER}{ITEM_RANGE})*)?"
 ARTICLE_CLAUSE = rf"{ARTICLE_LABEL}(?:至{ARTICLE_LABEL})?(?:{PARAGRAPH_LABEL})?{ITEM_CHAIN}"
 CLAUSE_GROUP_RE = re.compile(
     rf"《?(?:中华人民共和国)?(?P<statute>{STATUTE_NAMES}|本规则(?=第{DOTTED}条))》?(?:（(?P<document_number>法释〔[0-9]{{4}}〕[0-9]+号)）)?"
@@ -921,7 +923,7 @@ class ArticleMap(dict):
 
 # Existing complete, checksum-pinned single-file editions with relative citations.
 # The inventory is an independent import check, not a rule for inferring adjacency.
-PINNED_SPANS = {**CIVIL_CODE_BOOK_RANGES, "company_law": (1, 266)}
+PINNED_SPANS = {**CIVIL_CODE_BOOK_RANGES, "company_law": (1, 266), "investor_suitability_measures": (1, 43)}
 
 
 def pinned_article_map(corpus: str, articles: list[Article]) -> dict:

@@ -129,6 +129,15 @@ theorem practice_boundary (j : FactStatus) :
      externalFacts := ["专业人员身份、本人签署、本人承办。"] },
    fun p signed handled => if p = .established then signed.and handled.not else .undetermined⟩
 
+/-- 专业人员身份确认后，签署未承办报告触禁，未签或本人承办均排除本项。 -/
+theorem unhandled_status (p signed handled : FactStatus) :
+    unhandled.expected p signed handled =
+      if p = .established then
+        if signed = .negated ∨ handled = .established then .negated
+        else if signed = .established ∧ handled = .negated then .established else .undetermined
+      else .undetermined := by
+  cases p <;> cases signed <;> cases handled <;> decide
+
 theorem unhandled_iff (p s h : FactStatus) :
     unhandled.expected p s h = .established ↔
       p = .established ∧ s = .established ∧ h = .negated := by
@@ -149,6 +158,18 @@ theorem unhandled_iff (p s h : FactStatus) :
    fun p signed r =>
      if p = .established then signed.and (r.falseReport.or r.materialOmission) else .undetermined⟩
 
+/-- 专业人员身份确认后，签署虚假或重大遗漏报告均触禁，未签署或两项瑕疵均无则排除。 -/
+theorem improper_signature_status (actor signed : FactStatus) (r : Report) :
+    (improperSignature.expected actor signed r = .established ↔
+      actor = .established ∧ signed = .established ∧
+        (r.falseReport = .established ∨ r.materialOmission = .established)) ∧
+    (improperSignature.expected actor signed r = .negated ↔
+      actor = .established ∧ (signed = .negated ∨
+        (r.falseReport = .negated ∧ r.materialOmission = .negated))) := by
+  by_cases h : actor = .established <;>
+    simp [improperSignature, h, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+      FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff]
+
 @[legal_model] def improperIssue : LegalModel (FactStatus → FactStatus → Report → FactStatus) :=
   ⟨{ source := ⟨⟨.registered "cn_05_047", "2016-12-01", 20, "1.6"⟩,
         "出具虚假评估报告或者有重大遗漏的评估报告；"⟩
@@ -158,6 +179,18 @@ theorem unhandled_iff (p s h : FactStatus) :
      externalFacts := ["评估机构身份、该机构出具、报告虚假或有重大遗漏的各自事实。"] },
    fun agency issued r =>
      if agency = .established then issued.and (r.falseReport.or r.materialOmission) else .undetermined⟩
+
+/-- 机构身份确认后，出具虚假或重大遗漏报告均触禁，未出具或两项瑕疵均无则排除。 -/
+theorem improper_issue_status (actor issued : FactStatus) (r : Report) :
+    (improperIssue.expected actor issued r = .established ↔
+      actor = .established ∧ issued = .established ∧
+        (r.falseReport = .established ∨ r.materialOmission = .established)) ∧
+    (improperIssue.expected actor issued r = .negated ↔
+      actor = .established ∧ (issued = .negated ∨
+        (r.falseReport = .negated ∧ r.materialOmission = .negated))) := by
+  by_cases h : actor = .established <;>
+    simp [improperIssue, h, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+      FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff]
 
 theorem issue_iff (a i : FactStatus) (r : Report) :
     improperIssue.expected a i r = .established ↔
@@ -190,6 +223,16 @@ theorem signed_before_issue (f : FactStatus) :
      externalFacts := ["评估机构与委托人的合同关系、所查资料的必要性、委托人拒绝提供、不如实提供。"] },
    fun parties necessary withheld untruthful =>
      if parties = .established then necessary.and (withheld.or untruthful) else .undetermined⟩
+
+/-- 评估合同关系确认后，所需资料遭拒交或不实提供任一成立即可拒绝履行要求。 -/
+theorem refusal_status (parties necessary withheld untruthful : FactStatus) :
+    refusal.expected parties necessary withheld untruthful =
+      if parties = .established then
+        if withheld = .established ∨ untruthful = .established then necessary
+        else if necessary = .negated ∨ (withheld = .negated ∧ untruthful = .negated)
+          then .negated else .undetermined
+      else .undetermined := by
+  cases parties <;> cases necessary <;> cases withheld <;> cases untruthful <;> decide
 
 theorem refusal_iff (n w u : FactStatus) :
     refusal.expected .established n w u = .established ↔

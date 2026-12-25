@@ -178,6 +178,17 @@ theorem restricted_technology (c d a j : FactStatus) :
    fun lawful needed alone joint =>
      if alone.or joint = .established then lawful.and needed else .undetermined⟩
 
+/-- 自行或会同调查的主体方式确认后才判断合法性与调查需要。 -/
+theorem inquiry_status (lawful needed alone joint : FactStatus) :
+    inquiry.expected lawful needed alone joint =
+      if alone = .established ∨ joint = .established then
+        if lawful = .negated ∨ needed = .negated then .negated
+        else if lawful = .established ∧ needed = .established then .established
+        else .undetermined
+      else .undetermined := by
+  simp only [inquiry, FactStatus.or_eq_established_iff]
+  cases lawful <;> cases needed <;> rfl
+
 theorem inquiry_iff (l n a j : FactStatus) :
     inquiry.expected l n a j = .established ↔
       (a = .established ∨ j = .established) ∧ l = .established ∧ n = .established := by

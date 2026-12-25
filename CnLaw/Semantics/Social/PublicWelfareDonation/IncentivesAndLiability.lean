@@ -45,7 +45,7 @@ private theorem or_eq_established_iff (a b : FactStatus) :
 
 @[legal_model] def art24EnterpriseDonors : LegalModel (List Art24Art25TaxDonorKind) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_06_014", "1999-09-01", .ordinary 24, "1"⟩,
+    ⟨⟨.registered "cn_06_014", "1999-06-28", .ordinary 24, "1"⟩,
       "公司和其他企业依照本法的规定捐赠财产用于公益事业，依照法律、行政法规的规定享受企业所得税方面的优惠。"⟩
     "第24条企业所得税优惠字面主体为公司和其他企业。"
     "自然人、个体工商户及非企业法人/其他组织不在第24条字面范围内。"
@@ -74,7 +74,7 @@ private theorem or_eq_established_iff (a b : FactStatus) :
     "此分类用于精确呈现第2条与第24—25条的主体边界，不代表该类主体在单行税法下必然无优惠。"
 
 @[legal_model] def art24Art25ResidualDonorTerms : EnumerationMapping art24Art25ResidualDonor :=
-  art24Art25ResidualDonor.mapSingle "其他组织"
+  art24Art25ResidualDonor.mapSingleExplicit "其他组织" [.nonEnterpriseOrgOrLegalPerson]
 
 /-- 第24、25条税优核验输入。 -/
 @[legal_model] structure Art24Art25TaxCase where
@@ -366,7 +366,7 @@ theorem art29_full_outcome_spec (c : Art29LiabilityCase) :
 @[legal_model] def art30ViolationKinds : LegalModel (List Art30ViolationKind) :=
   art24EnterpriseDonors.atSource
     (art24EnterpriseDonors.reading.source.atPosition (.ordinary 30) "1"
-      "在捐赠活动中，有下列行为之一的，依照法律、法规的有关规定予以处罚；构成犯罪的，依法追究刑事责任：\n\n（一）逃汇、骗购外汇的；\n\n（二）偷税、逃税的；\n\n（三）进行走私活动的；\n\n（四）未经海关许可并且未补缴应缴税额，擅自将减税、免税进口的捐赠物资在境内销售、转让或者移作他用的。")
+      "在捐赠活动中，有下列行为之一的，依照法律、法规的有关规定予以处罚；构成犯罪的，依法追究刑事责任：\n（一）逃汇、骗购外汇的；\n（二）偷税、逃税的；\n（三）进行走私活动的；\n（四）未经海关许可并且未补缴应缴税额，擅自将减税、免税进口的捐赠物资在境内销售、转让或者移作他用的。")
     [.foreignExchangeEvasionOrFraud, .taxEvasion, .smuggling,
      .unauthorizedDisposalOfTaxFreeImportedGoods]
     "四项行为均以“在捐赠活动中”为场域前提；构罪时依法追究刑事责任。"
@@ -374,10 +374,10 @@ theorem art29_full_outcome_spec (c : Art29LiabilityCase) :
 
 @[legal_model] def art30ViolationKindTerms : EnumerationMapping art30ViolationKinds :=
   art30ViolationKinds.mapAtoms
-    [("逃汇、骗购外汇", .foreignExchangeEvasionOrFraud),
-     ("偷税、逃税", .taxEvasion),
-     ("进行走私活动", .smuggling),
-     ("未经海关许可并且未补缴应缴税额，擅自将减税、免税进口的捐赠物资在境内销售、转让或者移作他用",
+    [("逃汇、骗购外汇的", .foreignExchangeEvasionOrFraud),
+     ("偷税、逃税的", .taxEvasion),
+     ("进行走私活动的", .smuggling),
+     ("未经海关许可并且未补缴应缴税额，擅自将减税、免税进口的捐赠物资在境内销售、转让或者移作他用的",
       .unauthorizedDisposalOfTaxFreeImportedGoods)]
 
 @[legal_model] def art30ViolationKindActions :
@@ -626,5 +626,182 @@ example :
       (fun s => (s.provision.article, s.provision.paragraph)) =
     [(.ordinary 24, "1"), (.ordinary 25, "1"), (.ordinary 26, "1"), (.ordinary 27, "1"),
      (.ordinary 29, "1"), (.ordinary 30, "1"), (.ordinary 31, "1"), (.ordinary 32, "1")] := rfl
+
+/-! ## 逐条机器核验投影（第24、25、26、27、29、30、31、32条） -/
+
+@[legal_model, legal_non_action] inductive IncentivesNormClause where
+  | art24p1EnterpriseTaxRelief
+  | art25p1IndividualTaxRelief
+  | art26p1ImportTaxRelief
+  | art27p1LocalGovProjectSupport
+  | art29p1MisconductLiability
+  | art29p2RecoveredOriginalPurpose
+  | art30p1DonationViolations
+  | art31p1StaffDerelictionLiability
+  | art32p1CommencementEffect
+  deriving DecidableEq, Repr
+
+@[legal_model] def art24p1Model : LegalModel (List IncentivesNormClause) :=
+  art24EnterpriseDonors.reading.source.literalModel
+    "公司和其他企业依法捐赠用于公益事业的，依法享受企业所得税优惠。"
+    "仅核对第24条第1款。"
+    [.art24p1EnterpriseTaxRelief]
+
+@[legal_model] def art24p1Mapping : EnumerationMapping art24p1Model :=
+  art24p1Model.mapSingleExplicit
+    "公司和其他企业依照本法的规定捐赠财产用于公益事业，依照法律、行政法规的规定享受企业所得税方面的优惠"
+    [.art24p1EnterpriseTaxRelief]
+
+@[norm_projection] def art24p1Projection : EnumerationProjection art24p1Model :=
+  art24p1Mapping.statement .right "公司和其他企业"
+    (decode := art24p1Mapping.decodeExact
+      "依照法律、行政法规的规定享受企业所得税方面的优惠"
+      "公司和其他企业依照本法的规定捐赠财产用于公益事业，依照法律、行政法规的规定享受企业所得税方面的优惠")
+    (prerequisites := ["依照本法的规定捐赠财产用于公益事业"])
+
+@[legal_model] def art25p1Model : LegalModel (List IncentivesNormClause) :=
+  art25IndividualDonors.reading.source.literalModel
+    "自然人和个体工商户依法捐赠用于公益事业的，依法享受个人所得税优惠。"
+    "仅核对第25条第1款。"
+    [.art25p1IndividualTaxRelief]
+
+@[legal_model] def art25p1Mapping : EnumerationMapping art25p1Model :=
+  art25p1Model.mapSingleExplicit
+    "自然人和个体工商户依照本法的规定捐赠财产用于公益事业，依照法律、行政法规的规定享受个人所得税方面的优惠"
+    [.art25p1IndividualTaxRelief]
+
+@[norm_projection] def art25p1Projection : EnumerationProjection art25p1Model :=
+  art25p1Mapping.statement .right "自然人和个体工商户"
+    (decode := art25p1Mapping.decodeExact
+      "依照法律、行政法规的规定享受个人所得税方面的优惠"
+      "自然人和个体工商户依照本法的规定捐赠财产用于公益事业，依照法律、行政法规的规定享受个人所得税方面的优惠")
+    (prerequisites := ["依照本法的规定捐赠财产用于公益事业"])
+
+@[legal_model] def art26p1Model : LegalModel (List IncentivesNormClause) :=
+  art26RecipientTracks.reading.source.literalModel
+    "境外向公益性社会团体和公益性非营利事业单位捐赠用于公益事业的物资，依法减征或免征进口关税和进口环节增值税。"
+    "仅核对第26条第1款。"
+    [.art26p1ImportTaxRelief]
+
+@[legal_model] def art26p1Mapping : EnumerationMapping art26p1Model :=
+  art26p1Model.mapSingleExplicit
+    "境外向公益性社会团体和公益性非营利的事业单位捐赠的用于公益事业的物资，依照法律、行政法规的规定减征或者免征进口关税和进口环节的增值税"
+    [.art26p1ImportTaxRelief]
+
+@[norm_projection] def art26p1Projection : EnumerationProjection art26p1Model :=
+  art26p1Mapping.statement .right "境外捐赠人"
+    (decode := art26p1Mapping.decodeExact
+      "依照法律、行政法规的规定减征或者免征进口关税和进口环节的增值税"
+      "境外向公益性社会团体和公益性非营利的事业单位捐赠的用于公益事业的物资，依照法律、行政法规的规定减征或者免征进口关税和进口环节的增值税")
+    (prerequisites := ["向公益性社会团体和公益性非营利的事业单位捐赠用于公益事业的物资"])
+
+@[legal_model] def art27p1Model : LegalModel (List IncentivesNormClause) :=
+  art27ProjectSupport.reading.source.literalModel
+    "对于捐赠的工程项目，当地人民政府应当给予支持和优惠。"
+    "仅核对第27条第1款。"
+    [.art27p1LocalGovProjectSupport]
+
+@[legal_model] def art27p1Mapping : EnumerationMapping art27p1Model :=
+  art27p1Model.mapSingleExplicit
+    "对于捐赠的工程项目，当地人民政府应当给予支持和优惠"
+    [.art27p1LocalGovProjectSupport]
+
+@[norm_projection] def art27p1Projection : EnumerationProjection art27p1Model :=
+  art27p1Mapping.statement .duty "当地人民政府"
+    (decode := art27p1Mapping.decodeExact
+      "给予支持和优惠"
+      "对于捐赠的工程项目，当地人民政府应当给予支持和优惠")
+    (prerequisites := ["对于捐赠的工程项目"])
+
+@[legal_model] def art29p1Model : LegalModel (List IncentivesNormClause) :=
+  art29Misconducts.reading.source.literalModel
+    "挪用、侵占或者贪污捐赠款物的，责令退还并罚款、单位处理，构罪追刑。"
+    "仅核对第29条第1款。"
+    [.art29p1MisconductLiability]
+
+@[legal_model] def art29p1Mapping : EnumerationMapping art29p1Model :=
+  art29p1Model.mapSingleExplicit
+    "挪用、侵占或者贪污捐赠款物的，由县级以上人民政府有关部门责令退还所用、所得款物，并处以罚款；对直接责任人员，由所在单位依照有关规定予以处理；构成犯罪的，依法追究刑事责任"
+    [.art29p1MisconductLiability]
+
+@[norm_projection] def art29p1Projection : EnumerationProjection art29p1Model :=
+  art29p1Mapping.statement .penalty "挪用、侵占或者贪污捐赠款物者"
+    (decode := art29p1Mapping.decodeExact
+      "由县级以上人民政府有关部门责令退还所用、所得款物，并处以罚款；对直接责任人员，由所在单位依照有关规定予以处理；构成犯罪的，依法追究刑事责任"
+      "挪用、侵占或者贪污捐赠款物的，由县级以上人民政府有关部门责令退还所用、所得款物，并处以罚款；对直接责任人员，由所在单位依照有关规定予以处理；构成犯罪的，依法追究刑事责任")
+    (prerequisites := ["挪用、侵占或者贪污捐赠款物"])
+
+@[legal_model] def art29p2Model : LegalModel (List IncentivesNormClause) :=
+  (art24EnterpriseDonors.reading.source.atPosition (.ordinary 29) "2"
+    "依照前款追回、追缴的捐赠款物，应当用于原捐赠目的和用途。").literalModel
+    "依第29条第1款追回、追缴的捐赠款物应当用于原捐赠目的和用途。"
+    "仅核对第29条第2款。"
+    [.art29p2RecoveredOriginalPurpose]
+
+@[legal_model] def art29p2Mapping : EnumerationMapping art29p2Model :=
+  art29p2Model.mapSingleExplicit
+    "依照前款追回、追缴的捐赠款物，应当用于原捐赠目的和用途"
+    [.art29p2RecoveredOriginalPurpose]
+
+@[norm_projection] def art29p2Projection : EnumerationProjection art29p2Model :=
+  art29p2Mapping.statement .duty "有关部门"
+    (decode := art29p2Mapping.decodeExact
+      "用于原捐赠目的和用途"
+      "依照前款追回、追缴的捐赠款物，应当用于原捐赠目的和用途")
+    (prerequisites := ["依照前款追回、追缴的捐赠款物"])
+
+@[legal_model] def art30p1IntroModel : LegalModel (List IncentivesNormClause) :=
+  (art24EnterpriseDonors.reading.source.atPosition (.ordinary 30) "1"
+    "在捐赠活动中，有下列行为之一的，依照法律、法规的有关规定予以处罚；构成犯罪的，依法追究刑事责任：").literalModel
+    "在捐赠活动中有第30条列举四类违法行为之一的依规处罚、构罪追刑（上游引文止于统领句，四项明细由 `art30ViolationKindTerms` 逐字映射）。"
+    "仅核对第30条第1款统领句罚则记录。"
+    [.art30p1DonationViolations]
+
+@[legal_model] def art30p1IntroMapping : EnumerationMapping art30p1IntroModel :=
+  art30p1IntroModel.mapSingleExplicit
+    "在捐赠活动中，有下列行为之一的，依照法律、法规的有关规定予以处罚；构成犯罪的，依法追究刑事责任"
+    [.art30p1DonationViolations]
+
+@[norm_projection] def art30p1IntroProjection : EnumerationProjection art30p1IntroModel :=
+  art30p1IntroMapping.statement .penalty "在捐赠活动中有违法行为的单位或个人"
+    (decode := art30p1IntroMapping.decodeExact
+      "依照法律、法规的有关规定予以处罚；构成犯罪的，依法追究刑事责任"
+      "在捐赠活动中，有下列行为之一的，依照法律、法规的有关规定予以处罚；构成犯罪的，依法追究刑事责任")
+    (prerequisites :=
+      ["在捐赠活动中，有下列行为之一：逃汇、骗购外汇；偷税、逃税；进行走私活动；未经海关许可并且未补缴应缴税额，擅自将减税、免税进口的捐赠物资在境内销售、转让或者移作他用"])
+
+@[legal_model] def art31p1Model : LegalModel (List IncentivesNormClause) :=
+  art31Derelictions.reading.source.literalModel
+    "受赠单位工作人员滥用职权、玩忽职守、徇私舞弊致捐赠财产重大损失的，单位处理、构罪追刑。"
+    "仅核对第31条第1款。"
+    [.art31p1StaffDerelictionLiability]
+
+@[legal_model] def art31p1Mapping : EnumerationMapping art31p1Model :=
+  art31p1Model.mapSingleExplicit
+    "受赠单位的工作人员，滥用职权，玩忽职守，徇私舞弊，致使捐赠财产造成重大损失的，由所在单位依照有关规定予以处理；构成犯罪的，依法追究刑事责任"
+    [.art31p1StaffDerelictionLiability]
+
+@[norm_projection] def art31p1Projection : EnumerationProjection art31p1Model :=
+  art31p1Mapping.statement .penalty "受赠单位的工作人员"
+    (decode := art31p1Mapping.decodeExact
+      "由所在单位依照有关规定予以处理；构成犯罪的，依法追究刑事责任"
+      "受赠单位的工作人员，滥用职权，玩忽职守，徇私舞弊，致使捐赠财产造成重大损失的，由所在单位依照有关规定予以处理；构成犯罪的，依法追究刑事责任")
+    (prerequisites := ["滥用职权，玩忽职守，徇私舞弊，致使捐赠财产造成重大损失"])
+
+@[legal_model] def art32p1Model : LegalModel (List IncentivesNormClause) :=
+  art32CommencementDate.reading.source.literalModel
+    "本法自1999年9月1日起施行。"
+    "仅核对第32条第1款。"
+    [.art32p1CommencementEffect]
+
+@[legal_model] def art32p1Mapping : EnumerationMapping art32p1Model :=
+  art32p1Model.mapSingleExplicit "本法自1999年9月1日起施行" [.art32p1CommencementEffect]
+
+@[norm_projection] def art32p1Projection : EnumerationProjection art32p1Model :=
+  art32p1Mapping.statement .effect "本法"
+    (decode := art32p1Mapping.decodeExact
+      "自1999年9月1日起施行"
+      "本法自1999年9月1日起施行")
+    (proceduralTiming := some "1999年9月1日")
 
 end CnLaw.Semantics.Social.PublicWelfareDonation.IncentivesAndLiability

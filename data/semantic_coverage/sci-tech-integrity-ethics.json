@@ -79,6 +79,12 @@
   },
   {
     "law_id": "cn_04_019",
+    "article": "107",
+    "module": "CnLaw.Semantics.Administrative.SciTechProgress.IntegrityEthics",
+    "theorem": "CnLaw.Semantics.SciTechProgress.IntegrityEthics.prohibition_status"
+  },
+  {
+    "law_id": "cn_04_019",
     "article": "112",
     "module": "CnLaw.Semantics.Administrative.SciTechProgress.IntegrityEthics",
     "theorem": "CnLaw.Semantics.SciTechProgress.IntegrityEthics.ethics_order_funds"

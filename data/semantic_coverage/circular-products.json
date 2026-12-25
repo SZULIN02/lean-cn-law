@@ -13,6 +13,12 @@
   },
   {
     "law_id": "cn_07_015",
+    "article": "19",
+    "module": "CnLaw.Semantics.Ecology.CircularProducts.Marketing",
+    "theorem": "CnLaw.Semantics.Ecology.CircularProducts.Marketing.packaging_status"
+  },
+  {
+    "law_id": "cn_07_015",
     "article": "37",
     "module": "CnLaw.Semantics.Ecology.CircularProducts.Marketing",
     "theorem": "CnLaw.Semantics.Ecology.CircularProducts.Marketing.market_iff"
@@ -112,5 +118,17 @@
     "article": "56",
     "module": "CnLaw.Semantics.Ecology.CircularProducts.Marketing",
     "theorem": "CnLaw.Semantics.Ecology.CircularProducts.Marketing.loss_without_delay"
+  },
+  {
+    "law_id": "cn_07_015",
+    "article": "56",
+    "module": "CnLaw.Semantics.Ecology.CircularProducts.Marketing",
+    "theorem": "CnLaw.Semantics.Ecology.CircularProducts.Marketing.missing_reuse_status"
+  },
+  {
+    "law_id": "cn_07_015",
+    "article": "56",
+    "module": "CnLaw.Semantics.Ecology.CircularProducts.Marketing",
+    "theorem": "CnLaw.Semantics.Ecology.CircularProducts.Marketing.marketing_liability_status"
   }
 ]

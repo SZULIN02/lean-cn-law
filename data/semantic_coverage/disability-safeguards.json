@@ -15,6 +15,12 @@
     "law_id": "cn_06_004",
     "article": "2",
     "module": "CnLaw.Semantics.Social.DisabilitySafeguards.Participation",
+    "theorem": "CnLaw.Semantics.Social.DisabilitySafeguards.Participation.definition_test_status"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "2",
+    "module": "CnLaw.Semantics.Social.DisabilitySafeguards.Participation",
     "theorem": "CnLaw.Semantics.Social.DisabilitySafeguards.Participation.capacity_alternatives"
   },
   {
@@ -22,6 +28,12 @@
     "article": "32",
     "module": "CnLaw.Semantics.Social.DisabilitySafeguards.Participation",
     "theorem": "CnLaw.Semantics.Social.DisabilitySafeguards.Participation.massage_not_automatic"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "32",
+    "module": "CnLaw.Semantics.Social.DisabilitySafeguards.Participation",
+    "theorem": "CnLaw.Semantics.Social.DisabilitySafeguards.Participation.placement_status"
   },
   {
     "law_id": "cn_06_004",

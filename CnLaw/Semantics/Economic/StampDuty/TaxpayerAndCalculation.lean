@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 
 /-!
@@ -24,7 +25,7 @@ import CnLaw.Kernel.Organization
 -/
 
 namespace CnLaw.Semantics.Economic.StampDuty.TaxpayerAndCalculation
-open CnLaw CnLaw.Organization
+open CnLaw CnLaw.Organization CnLaw.LawSource CnLaw.LegalModel
 
 /-- 纳税人两类（第1条）：在境内书立应税凭证、进行证券交易的单位
 和个人为纳税人；在境外书立在境内使用的应税凭证的单位和个人
@@ -33,11 +34,11 @@ open CnLaw CnLaw.Organization
 其余组合保留未定。 -/
 @[legal_model] def taxpayerStatus :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_05_063", "2022-07-01", 1, "1"⟩,
-        "在中华人民共和国境内书立应税凭证、进行证券交易的单位和个人，为印花税的纳税人，应当依照本法规定缴纳印花税。"⟩
+  ⟨{ source := SourceText.inEdition ⟨"cn_05_063", "2021-06-10"⟩ (.ordinary 1) "1"
+        "在中华人民共和国境内书立应税凭证、进行证券交易的单位和个人，为印花税的纳税人，应当依照本法规定缴纳印花税。"
      supporting :=
-       [⟨⟨⟨.registered "cn_05_063", "2022-07-01", 1, "2"⟩,
-          "在中华人民共和国境外书立在境内使用的应税凭证的单位和个人，应当依照本法规定缴纳印花税。"⟩,
+       [⟨SourceText.inEdition ⟨"cn_05_063", "2021-06-10"⟩ (.ordinary 1) "2"
+          "在中华人民共和国境外书立在境内使用的应税凭证的单位和个人，应当依照本法规定缴纳印花税。",
          .relatedProvision, "境外书立在境内使用的应税凭证者亦应缴纳。"⟩]
      methods := [.literal]
      conclusion := "境内书立应税凭证、进行证券交易者与境外书立在境内使用应税凭证者均为印花税纳税人。"
@@ -72,11 +73,11 @@ theorem taxpayerStatus_undetermined_cases :
 产生金额，不编码为零。 -/
 @[legal_model] def taxAmount :
     LegalModel (Rat → Rat → Option Rat) :=
-  ⟨{ source := ⟨⟨.registered "cn_05_063", "2022-07-01", 8, "1"⟩,
-        "印花税的应纳税额按照计税依据乘以适用税率计算。"⟩
+  ⟨{ source := SourceText.inEdition ⟨"cn_05_063", "2021-06-10"⟩ (.ordinary 8) "1"
+        "印花税的应纳税额按照计税依据乘以适用税率计算。"
      supporting :=
-       [⟨⟨⟨.registered "cn_05_063", "2022-07-01", 4, "1"⟩,
-          "印花税的税目、税率，依照本法所附《印花税税目税率表》执行。"⟩,
+       [⟨SourceText.inEdition ⟨"cn_05_063", "2021-06-10"⟩ (.ordinary 4) "1"
+          "印花税的税目、税率，依照本法所附《印花税税目税率表》执行。",
          .relatedProvision, "适用税率依照所附税目税率表核定。"⟩]
      methods := [.literal, .systematic]
      conclusion := "应纳税额为计税依据乘以依照所附税目税率表核定的适用税率。"
@@ -121,8 +122,8 @@ theorem taxAmount_zero_basis (rate : Rat) (hr : 0 ≤ rate) :
 列明未定、金额越界或者税率为负时不产生金额。 -/
 @[legal_model] def twoItemAmount :
     LegalModel (FactStatus → Rat → Rat → Rat → Rat → Option Rat) :=
-  ⟨{ source := ⟨⟨.registered "cn_05_063", "2022-07-01", 9, "1"⟩,
-        "同一应税凭证载有两个以上税目事项并分别列明金额的，按照各自适用的税目税率分别计算应纳税额；未分别列明金额的，从高适用税率。"⟩
+  ⟨{ source := SourceText.inEdition ⟨"cn_05_063", "2021-06-10"⟩ (.ordinary 9) "1"
+        "同一应税凭证载有两个以上税目事项并分别列明金额的，按照各自适用的税目税率分别计算应纳税额；未分别列明金额的，从高适用税率。"
      methods := [.literal]
      conclusion := "两税目分别列明金额的分别计算应纳税额，未分别列明的按总金额从高适用税率。"
      scopeNote := "本模型只核两个税目事项；三个以上税目事项的从高口径与本条同一规则，待法学复核是否需另建模。"
@@ -217,8 +218,8 @@ theorem twoItemAmount_equal_rates (total first rate : Rat)
 输入不产生金额。 -/
 @[legal_model] def twoPartyAmounts :
     LegalModel (Rat → Rat → Rat → Option (Rat × Rat)) :=
-  ⟨{ source := ⟨⟨.registered "cn_05_063", "2022-07-01", 10, "1"⟩,
-        "同一应税凭证由两方以上当事人书立的，按照各自涉及的金额分别计算应纳税额。"⟩
+  ⟨{ source := SourceText.inEdition ⟨"cn_05_063", "2021-06-10"⟩ (.ordinary 10) "1"
+        "同一应税凭证由两方以上当事人书立的，按照各自涉及的金额分别计算应纳税额。"
      methods := [.literal]
      conclusion := "两方当事人按照各自涉及的金额分别计算应纳税额。"
      scopeNote := "本模型只核两方且同一适用税率；三方以上与各方税目不同时的口径待法学复核。"
@@ -257,8 +258,8 @@ theorem twoPartyAmounts_sum (first second rate : Rat)
 结论，不编码为零税额；负金额或者负税率不产生金额。 -/
 @[legal_model] def ledgerIncreaseAmount :
     LegalModel (Rat → Rat → Rat → Option Rat) :=
-  ⟨{ source := ⟨⟨.registered "cn_05_063", "2022-07-01", 11, "1"⟩,
-        "已缴纳印花税的营业账簿，以后年度记载的实收资本（股本）、资本公积合计金额比已缴纳印花税的实收资本（股本）、资本公积合计金额增加的，按照增加部分计算应纳税额。"⟩
+  ⟨{ source := SourceText.inEdition ⟨"cn_05_063", "2021-06-10"⟩ (.ordinary 11) "1"
+        "已缴纳印花税的营业账簿，以后年度记载的实收资本（股本）、资本公积合计金额比已缴纳印花税的实收资本（股本）、资本公积合计金额增加的，按照增加部分计算应纳税额。"
      methods := [.literal]
      conclusion := "营业账簿以后年度合计金额增加的，按照增加部分乘以适用税率计算应纳税额。"
      scopeNote := "合计金额未增加时本条无结论，不推定退税或者零税额；适用税率依照税目税率表核定。"
@@ -322,8 +323,110 @@ example :
       taxpayerStatus.reading.supporting.map (·.source) ++
       taxAmount.reading.supporting.map (·.source)).map
         (fun x => (x.provision.article, x.provision.paragraph)) =
-      [(1, "1"), (8, "1"), (9, "1"), (10, "1"), (11, "1"),
-       (1, "2"), (4, "1")] := by
+      [(.ordinary 1, "1"), (.ordinary 8, "1"), (.ordinary 9, "1"), (.ordinary 10, "1"), (.ordinary 11, "1"),
+       (.ordinary 1, "2"), (.ordinary 4, "1")] := by
   decide
+
+
+/-! ## 第 1、8–11 条逐条原文—规则机器核验映射与投影 -/
+
+/-- 本模块覆盖条款的逐字规范分句枚举（用于逐条原文—规则机器核验）。 -/
+@[legal_model, legal_non_action] inductive TaxpayerCalcNormClause where
+  | art1p1
+  | art1p2
+  | art8p1
+  | art9p1
+  | art10p1
+  | art11p1
+  deriving DecidableEq, Repr
+
+@[legal_model] def art1p1Model : LegalModel (List TaxpayerCalcNormClause) :=
+  (SourceText.inEdition ⟨"cn_05_063", "2021-06-10"⟩ (.ordinary 1) "1"
+    "在中华人民共和国境内书立应税凭证、进行证券交易的单位和个人，为印花税的纳税人，应当依照本法规定缴纳印花税。").literalModel
+    "第 1 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《印花税法》第 1 条第 1 款单条规范。"
+    [.art1p1]
+
+@[legal_model] def art1p1Mapping : EnumerationMapping art1p1Model :=
+  art1p1Model.mapSingleExplicit "在中华人民共和国境内书立应税凭证、进行证券交易的单位和个人，为印花税的纳税人，应当依照本法规定缴纳印花税" [.art1p1]
+
+@[norm_projection] def art1p1Projection : EnumerationProjection art1p1Model :=
+  art1p1Mapping.statement .duty "在中华人民共和国境内书立应税凭证、进行证券交易的单位和个人"
+    (decode := art1p1Mapping.decodeWrapped "在中华人民共和国境内书立应税凭证、进行证券交易的单位和个人，为印花税的纳税人，应当依照本法规定" "")
+    (prerequisites := ["在中华人民共和国境内书立应税凭证、进行证券交易"])
+
+@[legal_model] def art1p2Model : LegalModel (List TaxpayerCalcNormClause) :=
+  (SourceText.inEdition ⟨"cn_05_063", "2021-06-10"⟩ (.ordinary 1) "2"
+    "在中华人民共和国境外书立在境内使用的应税凭证的单位和个人，应当依照本法规定缴纳印花税。").literalModel
+    "第 1 条第 2 款规范文本的逐字法源绑定与语义对照。"
+    "对应《印花税法》第 1 条第 2 款单条规范。"
+    [.art1p2]
+
+@[legal_model] def art1p2Mapping : EnumerationMapping art1p2Model :=
+  art1p2Model.mapSingleExplicit "在中华人民共和国境外书立在境内使用的应税凭证的单位和个人，应当依照本法规定缴纳印花税" [.art1p2]
+
+@[norm_projection] def art1p2Projection : EnumerationProjection art1p2Model :=
+  art1p2Mapping.statement .duty "在中华人民共和国境外书立在境内使用的应税凭证的单位和个人"
+    (decode := art1p2Mapping.decodeWrapped "在中华人民共和国境外书立在境内使用的应税凭证的单位和个人，应当依照本法规定" "")
+    (prerequisites := ["在中华人民共和国境外书立应税凭证", "应税凭证在境内使用"])
+
+@[legal_model] def art8p1Model : LegalModel (List TaxpayerCalcNormClause) :=
+  (SourceText.inEdition ⟨"cn_05_063", "2021-06-10"⟩ (.ordinary 8) "1"
+    "印花税的应纳税额按照计税依据乘以适用税率计算。").literalModel
+    "第 8 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《印花税法》第 8 条第 1 款单条规范。"
+    [.art8p1]
+
+@[legal_model] def art8p1Mapping : EnumerationMapping art8p1Model :=
+  art8p1Model.mapSingleExplicit "印花税的应纳税额按照计税依据乘以适用税率计算" [.art8p1]
+
+@[norm_projection] def art8p1Projection : EnumerationProjection art8p1Model :=
+  art8p1Mapping.statement .procedure "纳税人"
+
+@[legal_model] def art9p1Model : LegalModel (List TaxpayerCalcNormClause) :=
+  (SourceText.inEdition ⟨"cn_05_063", "2021-06-10"⟩ (.ordinary 9) "1"
+    "同一应税凭证载有两个以上税目事项并分别列明金额的，按照各自适用的税目税率分别计算应纳税额；未分别列明金额的，从高适用税率。").literalModel
+    "第 9 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《印花税法》第 9 条第 1 款单条规范。"
+    [.art9p1]
+
+@[legal_model] def art9p1Mapping : EnumerationMapping art9p1Model :=
+  art9p1Model.mapSingleExplicit "同一应税凭证载有两个以上税目事项并分别列明金额的，按照各自适用的税目税率分别计算应纳税额；未分别列明金额的，从高适用税率" [.art9p1]
+
+@[norm_projection] def art9p1Projection : EnumerationProjection art9p1Model :=
+  art9p1Mapping.statement .procedure "纳税人"
+    (decode := art9p1Mapping.decodeWrapped "同一应税凭证载有两个以上税目事项并分别列明金额的，" "")
+    (prerequisites := ["同一应税凭证载有两个以上税目事项并分别列明金额"])
+
+@[legal_model] def art10p1Model : LegalModel (List TaxpayerCalcNormClause) :=
+  (SourceText.inEdition ⟨"cn_05_063", "2021-06-10"⟩ (.ordinary 10) "1"
+    "同一应税凭证由两方以上当事人书立的，按照各自涉及的金额分别计算应纳税额。").literalModel
+    "第 10 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《印花税法》第 10 条第 1 款单条规范。"
+    [.art10p1]
+
+@[legal_model] def art10p1Mapping : EnumerationMapping art10p1Model :=
+  art10p1Model.mapSingleExplicit "同一应税凭证由两方以上当事人书立的，按照各自涉及的金额分别计算应纳税额" [.art10p1]
+
+@[norm_projection] def art10p1Projection : EnumerationProjection art10p1Model :=
+  art10p1Mapping.statement .duty "书立应税凭证的两方以上当事人"
+    (decode := art10p1Mapping.decodeWrapped "同一应税凭证由两方以上当事人书立的，" "")
+    (prerequisites := ["同一应税凭证由两方以上当事人书立"])
+
+@[legal_model] def art11p1Model : LegalModel (List TaxpayerCalcNormClause) :=
+  (SourceText.inEdition ⟨"cn_05_063", "2021-06-10"⟩ (.ordinary 11) "1"
+    "已缴纳印花税的营业账簿，以后年度记载的实收资本（股本）、资本公积合计金额比已缴纳印花税的实收资本（股本）、资本公积合计金额增加的，按照增加部分计算应纳税额。").literalModel
+    "第 11 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《印花税法》第 11 条第 1 款单条规范。"
+    [.art11p1]
+
+@[legal_model] def art11p1Mapping : EnumerationMapping art11p1Model :=
+  art11p1Model.mapSingleExplicit "已缴纳印花税的营业账簿，以后年度记载的实收资本（股本）、资本公积合计金额比已缴纳印花税的实收资本（股本）、资本公积合计金额增加的，按照增加部分计算应纳税额" [.art11p1]
+
+@[norm_projection] def art11p1Projection : EnumerationProjection art11p1Model :=
+  art11p1Mapping.statement .duty "营业账簿纳税人"
+    (decode := art11p1Mapping.decodeWrapped "已缴纳印花税的营业账簿，以后年度记载的实收资本（股本）、资本公积合计金额比已缴纳印花税的实收资本（股本）、资本公积合计金额增加的，" "")
+    (prerequisites := ["已缴纳印花税的营业账簿", "以后年度记载的实收资本（股本）、资本公积合计金额比已缴纳印花税的实收资本（股本）、资本公积合计金额增加"])
+    (proceduralTiming := some "以后年度")
 
 end CnLaw.Semantics.Economic.StampDuty.TaxpayerAndCalculation

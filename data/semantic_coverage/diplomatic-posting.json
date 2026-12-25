@@ -31,6 +31,12 @@
   },
   {
     "law_id": "cn_04_054",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.OverseasDiplomaticPersonnel.Posting",
+    "theorem": "CnLaw.Semantics.DiplomaticPersonnel.Posting.screening_status"
+  },
+  {
+    "law_id": "cn_04_054",
     "article": "16",
     "module": "CnLaw.Semantics.Administrative.OverseasDiplomaticPersonnel.Posting",
     "theorem": "CnLaw.Semantics.DiplomaticPersonnel.Posting.mission_iff"

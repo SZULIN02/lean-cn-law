@@ -110,6 +110,19 @@ theorem public_routes (p s : FactStatus) (f : Recipient → FactStatus) :
        FactStatus.all (withinTwoHours checked ::
          destinations.expected.map (fun d => withinTwoHours (sent d))) else .undetermined)⟩
 
+/-- 疾控机构遇四类事由之一须在两小时内核实并报三处，义务未确认时履行情况待核。 -/
+theorem verification_status (i a e u o : FactStatus) (t : Option Nat)
+    (sent : Destination → Option Nat) :
+    verification.expected i a e u o t sent =
+      let trigger := a.or (e.or (u.or o))
+      if i = .established then
+        (trigger, if trigger = .established then
+          FactStatus.all [withinTwoHours t, withinTwoHours (sent .health),
+            withinTwoHours (sent .department), withinTwoHours (sent .superior)]
+          else .undetermined)
+      else (.undetermined, .undetermined) := by
+  cases i <;> rfl
+
 theorem verification_trigger (i a e u b : FactStatus) (t : Option Nat) (f : Destination → Option Nat) :
     (verification.expected i a e u b t f).1 = .established ↔
       i = .established ∧ (a = .established ∨ e = .established ∨
@@ -369,6 +382,13 @@ theorem advance_iff (a n : FactStatus) (f : Event → FactStatus) :
      if actors = .established ∧ ¬ (taken = .negated ∧ received = .established) then
        (taken, taken.and (received.and improper))
      else (.undetermined, .undetermined)⟩
+
+/-- 采取措施须同时报告，上级接报且认定不当才须纠正，主体未明或记录矛盾时两项待核。 -/
+theorem oversight_status (a t r i : FactStatus) :
+    oversight.expected a t r i =
+      if a ≠ .established ∨ (r = .established ∧ t = .negated) then (.undetermined, .undetermined)
+      else (t, (r.and i).and t) := by
+  cases a <;> cases t <;> cases r <;> cases i <;> rfl
 
 theorem concurrent_report (r i : FactStatus) :
     (oversight.expected .established .established r i).1 = .established ∧

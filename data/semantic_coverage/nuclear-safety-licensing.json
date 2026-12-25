@@ -13,6 +13,12 @@
   },
   {
     "law_id": "cn_04_066",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.NuclearSafety.Licensing",
+    "theorem": "CnLaw.Semantics.NuclearSafety.Licensing.change_status"
+  },
+  {
+    "law_id": "cn_04_066",
     "article": "23",
     "module": "CnLaw.Semantics.Administrative.NuclearSafety.Licensing",
     "theorem": "CnLaw.Semantics.NuclearSafety.Licensing.siting_sequence"

@@ -91,6 +91,18 @@ theorem community_no_offer (c b : FactStatus) :
      (forSubject guardian lawful,
       forSubject guardian (lawful.and (FactStatus.all (aspects.expected.map regular)).not))⟩
 
+/-- 监护人依法委托照护时，学习、生活、心理任一方面未定期了解即有遗漏。 -/
+theorem inquiry_status (guardian lawful : FactStatus) (r : Aspect → FactStatus) :
+    inquiry.expected guardian lawful r =
+      if guardian = .established then
+        (lawful, lawful.and (FactStatus.any [(r .studies).not, (r .dailyLife).not, (r .mentalState).not]))
+      else (.undetermined, .undetermined) := by
+  simp only [inquiry, forSubject, aspects, List.map, FactStatus.all, FactStatus.and_established,
+    FactStatus.any, FactStatus.or_negated]
+  split
+  · cases r .studies <;> cases r .dailyLife <;> cases r .mentalState <;> rfl
+  · rfl
+
 theorem inquiry_complete_iff (r : Aspect → FactStatus) :
     (inquiry.expected .established .established r).2 = .negated ↔
       ∀ a, r a = .established := by
@@ -136,6 +148,14 @@ example : inquiry.expected .established .established
    fun agency difficulty coordination tailored =>
      (forSubject agency difficulty,
       forSubject agency (difficulty.and (coordination.and tailored).not))⟩
+
+/-- 指导机构对履责有困难的家庭负有服务义务，缺少协作或针对性服务均构成遗漏。 -/
+theorem targeted_status (agency difficulty coordination tailored : FactStatus) :
+    targeted.expected agency difficulty coordination tailored =
+      if agency = .established then
+        (difficulty, difficulty.and (coordination.not.or tailored.not))
+      else (.undetermined, .undetermined) := by
+  cases agency <;> cases coordination <;> cases tailored <;> rfl
 
 theorem timely_without_targeted (t c s : FactStatus) :
     timely.expected .established .established t = (.established, t.not) ∧
@@ -194,6 +214,14 @@ theorem agency_unverified (a g p x y : FactStatus) (ha : a ≠ .established) :
    fun court hearing minor first second =>
      let duty := hearing.and minor
      (forSubject court duty, forSubject court (duty.and (first.and second).not))⟩
+
+/-- 法院审理有未成年子女的离婚案件时应指导双方，遗漏任何一方均未尽责。 -/
+theorem divorce_status (court hearing minor first second : FactStatus) :
+    divorce.expected court hearing minor first second =
+      if court = .established then
+        (hearing.and minor, (hearing.and minor).and (first.not.or second.not))
+      else (.undetermined, .undetermined) := by
+  cases court <;> cases first <;> cases second <;> rfl
 
 theorem divorce_duty_iff (a h m x y : FactStatus) :
     (divorce.expected a h m x y).1 = .established ↔
@@ -273,6 +301,19 @@ example (f : Founder) (g p x y : FactStatus) :
          (duty, duty.and (guided.and supplied).not)
        else (.undetermined, .undetermined)
      | none => (.undetermined, .undetermined)⟩
+
+/-- 具备条件的学校或幼儿园支持站点公益活动时，分别核对行政指导和实际支持。 -/
+theorem support_status (partner : Option Partner) (capable station publicBenefit guided supplied : FactStatus) :
+    support.expected partner capable station publicBenefit guided supplied =
+      if partner = some .school ∨ partner = some .kindergarten then
+        let required := FactStatus.all [capable, station, publicBenefit]
+        (required, required.and (guided.not.or supplied.not))
+      else (.undetermined, .undetermined) := by
+  have h : (guided.and supplied).not = guided.not.or supplied.not := by
+    cases guided <;> cases supplied <;> rfl
+  cases partner with
+  | none => rfl
+  | some p => cases p <;> simp [support, schools, FactStatus.all, FactStatus.and_established, h]
 
 theorem support_iff (p : Partner) (c s b g x : FactStatus) :
     (support.expected (some p) c s b g x).1 = .established ↔

@@ -6,14 +6,16 @@
 
 [通关监管模型](../../../CnLaw/Semantics/Administrative/Customs/Clearance.lean)位于 `CnLaw.Semantics.Customs.Clearance`。每次只核同一人、同一批货物或同一次扣留。结论只表示所列条件是否成立，未核实且能改变结果的事实保留未决。
 
+模块 `CnLaw.Semantics.Administrative.Customs.Clearance`，命名空间 `CnLaw.Semantics.Customs.Clearance`。
+
 | 条款 | 事实、结果与边界 | 证明 |
 | --- | --- | --- |
-| 6 第 1 款第 4 项 | 在海关监管区或海关附近沿海沿边规定地区，走私嫌疑可支持检查身体。扣留人须有走私犯罪嫌疑，并经直属海关关长或其授权的隶属海关关长批准。既否认走私嫌疑又肯定走私犯罪嫌疑时两项未决。 | `approval_routes`, `inspection_without_detention`, `detention_requires_approval` |
+| 6 第 1 款第 4 项 | 在海关监管区或海关附近沿海沿边规定地区，走私嫌疑可支持检查身体。扣留人须有走私犯罪嫌疑，并经直属海关关长或其授权的隶属海关关长批准。既否认走私嫌疑又肯定走私犯罪嫌疑时两项未决。 | `approval_routes`, `inspection_without_detention`, `detention_requires_approval`、`personal_powers_status` |
 | 6 同项 | 总时长不超过 24 小时满足普通上限。超过 24 至 48 小时须有特殊情况，超过 48 小时即越界。按秒比较，含两个上限，不推定已办延长手续。 | `duration_bands` |
 | 24 第 2、3 款 | 普通进口收货人实际申报的日序从运输工具申报进境起核定。0 无效，1 至 14 在期内，第 15 日起满足滞报金时间条件。出口发货人须在运抵监管区后申报，特准或特准不明时个案未决。 | `late_days`, `export_difference`, `export_sequence` |
-| 27、28 第 1 款 | 进口收货人申报前查看和取样均须海关同意，依法须检疫时取样还须先合格。查验时相应收发货人应到场，身份未确认不判其义务。海关径行开验、复验和取样分别核必要性。 | `sample_only`, `attendance_independent` |
+| 27、28 第 1 款 | 进口收货人申报前查看和取样均须海关同意，依法须检疫时取样还须先合格。查验时相应收发货人应到场，身份未确认不判其义务。海关径行开验、复验和取样分别核必要性。 | `sample_only`, `attendance_independent`、`inspection_status` |
 | 30 第 1 款 | 自运输工具申报进境起超过 3 个月且仍未申报，触发普通提取变卖规则。恰好届满不触发。误卸、溢卸、不宜长期保存和放弃另查。 | `sale_after_expiry` |
-| 30 第 1 款 | 扣费税后有余款，自依法变卖起 1 年内，收货人尚未申请或申请记录未明，不能认定应上缴。期内申请且已排除证件障碍的，具备发还依据。进口受限、应提交许可证件，且已核定申请人在本次申请的法定提交环节不能提供的，不予发还，余款上缴国库。逾期无人申请，余款也上缴国库。 | `timely_refund`, `treasury_within_year`, `no_treasury_without_application`, `treasury_after_year`, `unknown_application` |
+| 30 第 1 款 | 扣费税后有余款，自依法变卖起 1 年内，收货人尚未申请或申请记录未明，不能认定应上缴。期内申请且已排除证件障碍的，具备发还依据。进口受限、应提交许可证件，且已核定申请人在本次申请的法定提交环节不能提供的，不予发还，余款上缴国库。逾期无人申请，余款也上缴国库。 | `timely_refund`, `treasury_within_year`, `no_treasury_without_application`, `treasury_after_year`, `unknown_application`、`proceeds_status` |
 | 31 | 暂进复出、暂出复进，原期限为进出境起 6 个月。需要延期即须办理手续，是否获准另核。 | `return_window` |
 | 37 第 1 款 | 对海关监管货物，未经许可的 12 类列明处置受禁。未列行为须另核是否构成其他处置。许可不决定合同效力。 | `disposal_scope` |
 

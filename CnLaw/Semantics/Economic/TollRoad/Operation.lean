@@ -313,6 +313,22 @@ theorem extension_edges (d : Nat) :
          | .undetermined => .undetermined
        else .negated⟩
 
+/-- 超过三十个工作日即逾期，限内按国道与否查对应机关收件，路线或计时未明时待核。 -/
+theorem filing_status (national : FactStatus) (days : Option Nat) (ministry provincial : FactStatus) :
+    filing.expected national days ministry provincial =
+      match days with
+      | none => .undetermined
+      | some n =>
+        if 30 < n then .negated
+        else if national = .established then ministry
+        else if national = .negated then provincial else .undetermined := by
+  cases days with
+  | none => rfl
+  | some n =>
+    by_cases h : n ≤ 30
+    · cases national <;> simp [filing, h, Nat.not_lt.mpr h]
+    · simp [filing, h, Nat.lt_of_not_ge h]
+
 theorem filing_iff (r n m p) :
     filing.expected r (some n) m p = .established ↔ n ≤ 30 ∧
       ((r = .established ∧ m = .established) ∨ (r = .negated ∧ p = .established)) := by
@@ -337,6 +353,20 @@ theorem filing_edges (r m p : FactStatus) :
      | .negated => reviewed.and approved
      | .undetermined => .undetermined⟩
 
+/-- 现行备案按限期和收件机关判断，旧审批另查部批或省级审核批准，路线待核时不选机关。 -/
+theorem filing_and_oldApproval_status (national ministry reviewed approved : FactStatus)
+    (days : Option Nat) (centralReceipt provincialReceipt : FactStatus) :
+    filing.expected national days centralReceipt provincialReceipt =
+      (match days with
+       | none => .undetermined
+       | some n => if 30 < n then .negated
+         else if national = .established then centralReceipt
+         else if national = .negated then provincialReceipt else .undetermined) ∧
+    oldApproval.expected national ministry reviewed approved =
+      (if national = .negated then FactStatus.all [reviewed, approved]
+       else if national = .established then ministry else .undetermined) := by
+  exact ⟨filing_status .., by cases national <;> cases reviewed <;> cases approved <;> rfl⟩
+
 /-- 签约后及时向相应机关备案，即使未取得旧文要求的批准。 -/
 theorem filing_without_approval (n : Nat) (h : n ≤ 30) (x : FactStatus) :
     (filing.expected .established (some n) .established x = .established ∧
@@ -359,6 +389,14 @@ theorem filing_without_approval (n : Nat) (h : n ≤ 30) (x : FactStatus) :
        | .negated => ministry
        | .undetermined => .undetermined
      | .undetermined => .undetermined⟩
+
+/-- 跨区设站先核协商，确认不成才查部级决定，是否跨区未明时待核。 -/
+theorem station_status (cross provincial agreed ministry : FactStatus) :
+    station.expected cross provincial agreed ministry =
+      if cross = .negated then provincial
+      else if cross ≠ .established then .undetermined
+      else if agreed = .negated then ministry else agreed := by
+  cases cross <;> cases provincial <;> cases agreed <;> cases ministry <;> rfl
 
 theorem station_paths (c p a m : FactStatus) :
     station.expected c p a m = .established ↔
@@ -399,6 +437,19 @@ theorem stop_iff (o : Origin) (e l r : FactStatus) :
      scopeNote := "判断两种收回事由，不能用收费期限代替合同期限。" },
    fun assigned transferEnd invested operationEnd =>
      (assigned.and transferEnd, invested.and operationEnd)⟩
+
+/-- 收费期满或政府还贷公路提前清偿两项债务须停收，收回收费权或公路分别看合同期限。 -/
+theorem stop_and_recovery_status (o : Origin) (expired loan raised : FactStatus)
+    (assigned transferEnd invested operationEnd : FactStatus) :
+    stop.expected o expired loan raised =
+      (match o with
+       | .assigned | .invested => expired
+       | .financed => FactStatus.any [FactStatus.all [loan, raised], expired]) ∧
+    recovery.expected assigned transferEnd invested operationEnd =
+      (FactStatus.all [assigned, transferEnd], FactStatus.all [invested, operationEnd]) := by
+  constructor
+  · cases o <;> cases expired <;> cases loan <;> cases raised <;> rfl
+  · simp [recovery, FactStatus.all, FactStatus.and_established]
 
 theorem recovery_triggers (a t i e : FactStatus) :
     ((recovery.expected a t i e).1 = .established ↔ a = .established ∧ t = .established) ∧

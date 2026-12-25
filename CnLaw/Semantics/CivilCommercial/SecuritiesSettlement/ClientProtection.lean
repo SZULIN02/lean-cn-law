@@ -322,4 +322,100 @@ example :
      [(160,"2")], [(160,"2")], [(161,"1.2")], [(161,"2"), (161,"1"), (161,"1.2")],
      [(163,"1")], [(163,"1")], [(163,"1")]] := by rfl
 
+/-- 外部核定的适用域。只有确定在域内才输出判断。 -/
+@[legal_auxiliary "对三值数据按已核实的输入范围屏蔽结果"]
+private def scopedFact (scope result : FactStatus) : FactStatus :=
+  if scope = .established then result else .undetermined
+
+@[legal_auxiliary "三值否定的肯定条件"]
+private theorem notYes (a : FactStatus) :
+    a.not = .established ↔ a = .negated := by cases a <;> decide
+
+/-- 证件证明的身份，限本款所列。 -/
+@[legal_model, legal_non_action] inductive Identity where
+  | citizen | legalPerson | partnership
+  deriving DecidableEq
+
+@[legal_model] def identities : LegalModel (List Identity) :=
+  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 157 "2"
+       "中华人民共和国公民、法人、合伙企业"
+     methods := [.literal]
+     conclusion := "对申请人本人的身份证明逐类核实。"
+     scopeNote := "只列通常证件要求中的身份类别。" },
+   [.citizen, .legalPerson, .partnership]⟩
+
+@[legal_model] def identityTerms : LegalModel.EnumerationMapping identities where
+  entries := [("中华人民共和国公民", [.citizen]), ("法人", [.legalPerson]), ("合伙企业", [.partnership])]
+
+@[legal_model] def documents :
+    LegalModel (FactStatus → FactStatus → (Identity → FactStatus) → FactStatus × FactStatus) :=
+  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 157 "2"
+       "投资者申请开立账户，应当持有证明中华人民共和国公民、法人、合伙企业身份的合法证件。国家另有规定的除外。"
+     methods := [.literal]
+     conclusion := "申请开户且无国家另规例外时适用通常证件要求。各类合法证明均无才确认缺证。"
+     scopeNote := "首项为通常要求适用，次项为该要求适用且缺证。例外下另规内容另核。"
+     externalFacts := ["申请人系申请开户的投资者、国家另规例外适用、持有证明本人相应身份的合法证件。"] },
+   fun applicant exception proof =>
+     let hasProof := identities.expected.foldr (fun i r => (proof i).or r) FactStatus.negated
+     (scopedFact applicant exception.not, scopedFact applicant (exception.not.and hasProof.not))⟩
+
+theorem securities_document_status (applicant exception : FactStatus) (p : Identity → FactStatus) :
+    documents.expected applicant exception p =
+      if applicant = .established then
+        let valid := (p .citizen).or ((p .legalPerson).or (p .partnership))
+        (exception.not, exception.not.and valid.not)
+      else (.undetermined, .undetermined) := by
+  have h (x : FactStatus) : x.or .negated = x := by cases x <;> rfl
+  cases applicant <;> simp only [documents, identities, List.foldr, h] <;> rfl
+
+-- 合法证件满足通常要求，要求本身仍适用。
+example : documents.expected .established .negated
+    (fun | .citizen => .established | _ => .negated) = (.established, .negated) := rfl
+
+theorem securities_document_gap (x : FactStatus) (p : Identity → FactStatus) :
+    (documents.expected .established x p).2 = .established ↔
+      x = .negated ∧ p .citizen = .negated ∧ p .legalPerson = .negated ∧
+        p .partnership = .negated := by
+  simp [documents, identities, scopedFact, FactStatus.and_eq_established_iff,
+    notYes, FactStatus.or_eq_negated_iff]
+
+-- 已委托交易却自行申请，证件例外不改变申请路径。
+theorem securities_exception_scope (p : Identity → FactStatus) :
+    documents.expected .established .established p = (.negated, .negated) ∧
+    accountRoute.expected .established .established .negated = (.established, .established) := by
+  exact ⟨rfl, rfl⟩
+
+theorem securities_pending_exception (x : FactStatus) :
+    documents.expected .established x (fun _ => .negated) = (x.not, x.not) := by
+  cases x <;> decide
+
+example : documents.expected .established .negated
+    (fun | .partnership => .undetermined | _ => .negated) =
+      (.established, .undetermined) := rfl
+
+
+/-- 对已区分种类的单笔资产，核查应入专户却未存入的情形。 -/
+@[legal_model] def accountGap :
+    LegalModel (FactStatus → Asset → (Asset → FactStatus) → FactStatus → FactStatus) :=
+  ⟨{ source := safeguards.reading.source
+     methods := [.literal]
+     conclusion := "逐笔检查按规则收取的资金或证券是否未存入清算交收专户。"
+     scopeNote := "资产种类已核定，另依本条核对用途及执行限制。"
+     externalFacts := ["登记结算机构身份、分种类按业务规则收取的事实和本笔专户存放情况。"] },
+   fun agency asset collected separate => scopedFact agency ((collected asset).and separate.not)⟩
+
+theorem settlement_account_by_asset (a : FactStatus) (k : Asset) (c : Asset → FactStatus)
+    (s : FactStatus) :
+    accountGap.expected a k c s =
+      if a = .established then (c k).and s.not else .undetermined := rfl
+
+example : accountGap.expected .established .funds
+    (fun | .funds => .established | .securities => .negated) .negated = .established := rfl
+example : accountGap.expected .established .securities
+    (fun | .funds => .established | .securities => .negated) .negated = .negated := rfl
+
+example : [identities.reading, documents.reading, accountGap.reading].map
+    (fun r => (r.source.provision.article, r.source.provision.paragraph)) =
+    [(157, "2"), (157, "2"), (159, "1")] := rfl
+
 end CnLaw.Semantics.SecuritiesSettlement.ClientProtection

@@ -63,6 +63,14 @@ private theorem eitherConfirmed (a b : FactStatus) :
        FactStatus.all (premaritalItems.expected.map offered)
      else .undetermined⟩
 
+/-- 医疗保健机构与公民身份均确认后才核对婚前指导、咨询和检查三项服务。 -/
+theorem premarital_coverage_status (institution citizen : FactStatus) (f : PremaritalItem → FactStatus) :
+    premaritalCoverage.expected institution citizen f =
+      if institution ≠ .established ∨ citizen ≠ .established then .undetermined
+      else (f .education).and ((f .consultation).and (f .exam)) := by
+  simp only [premaritalCoverage, premaritalItems, List.map, FactStatus.all, FactStatus.and_established]
+  cases institution <;> cases citizen <;> rfl
+
 theorem premarital_service_scope_iff (institution citizen : FactStatus) (f : PremaritalItem → FactStatus) :
     premaritalCoverage.expected institution citizen f = .established ↔
       (institution = .established ∧ citizen = .established) ∧
@@ -144,6 +152,15 @@ theorem premarital_applicant_pending (e o : FactStatus) :
      if institution = .established ∧ (reproductiveAge.or maternity) = .established then
        FactStatus.all (maternityItems.expected.map offered)
      else .undetermined⟩
+
+/-- 医疗保健机构面向育龄妇女或孕产妇时核对四项服务，对象未核准时待核。 -/
+theorem maternity_coverage_status (institution age pregnant : FactStatus) (f : MaternityItem → FactStatus) :
+    maternityCoverage.expected institution age pregnant f =
+      if institution = .established ∧ (age = .established ∨ pregnant = .established) then
+        (f .guidance).and ((f .maternal).and ((f .fetal).and (f .neonatal)))
+      else .undetermined := by
+  simp [maternityCoverage, maternityItems, FactStatus.or_eq_established_iff,
+    FactStatus.all, FactStatus.and_established]
 
 theorem maternity_service_scope_iff (institution reproductiveAge maternity : FactStatus) (f : MaternityItem → FactStatus) :
     maternityCoverage.expected institution reproductiveAge maternity f = .established ↔

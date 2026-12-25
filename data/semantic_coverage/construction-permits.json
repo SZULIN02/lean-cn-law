@@ -21,6 +21,18 @@
     "law_id": "cn_05_029",
     "article": "9",
     "module": "CnLaw.Semantics.Economic.Construction.Permits",
+    "theorem": "CnLaw.Semantics.Construction.Permits.lapse_status"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.Construction.Permits",
+    "theorem": "CnLaw.Semantics.Construction.Permits.missing_request_status"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.Construction.Permits",
     "theorem": "CnLaw.Semantics.Construction.Permits.three_month_limits"
   },
   {
@@ -52,6 +64,12 @@
     "article": "11",
     "module": "CnLaw.Semantics.Economic.Construction.Permits",
     "theorem": "CnLaw.Semantics.Construction.Permits.renewal_limit"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.Construction.Permits",
+    "theorem": "CnLaw.Semantics.Construction.Permits.approved_report_status"
   },
   {
     "law_id": "cn_05_029",
@@ -94,6 +112,12 @@
     "article": "45",
     "module": "CnLaw.Semantics.Economic.Construction.Permits",
     "theorem": "CnLaw.Semantics.Construction.Permits.safety_split"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.Construction.Permits",
+    "theorem": "CnLaw.Semantics.Construction.Permits.safety_status"
   },
   {
     "law_id": "cn_05_029",

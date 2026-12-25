@@ -41,12 +41,30 @@ open CnLaw CnLaw.Organization
     | some .administrativeTechnical => (chinese.or permanentForeign).not
     | none => .undetermined)
 
+/-- 领事官员按履职状态判断直接豁免，行政技术人员还须排除中国公民及在华永久居留外国人身份。 -/
+theorem official_basis_status (role : Option Role) (duty chinese permanent : FactStatus) :
+    officialBasis role duty chinese permanent =
+      match role with
+      | some .officer => duty
+      | some .administrativeTechnical => .all [duty, chinese.not, permanent.not]
+      | none => if duty = .negated then .negated else .undetermined := by
+  rcases role with _ | (_ | _) <;> cases duty <;> cases chinese <;> cases permanent <;> decide
+
 /-- 转致提示独立保留，即使条例自身的待遇受限也不排除另查条约。 -/
 @[legal_model] def referral (role : Option Role) (onDuty : FactStatus) : FactStatus :=
   onDuty.not.and (match role with
     | some .officer => .established
     | some .administrativeTechnical => .negated
     | none => .undetermined)
+
+/-- 非职务行为的条约或对等转致限于领事官员，身份不明但已确认履职时也能排除。 -/
+theorem referral_status (role : Option Role) (duty : FactStatus) :
+    referral role duty =
+      match role with
+      | some .officer => duty.not
+      | some .administrativeTechnical => .negated
+      | none => if duty = .established then .negated else .undetermined := by
+  rcases role with _ | (_ | _) <;> cases duty <;> decide
 
 @[legal_model] def basisBinding : LegalModel
     ((Option Role → FactStatus → FactStatus → FactStatus → FactStatus) ×
@@ -139,6 +157,16 @@ theorem civil_exception_blocks (r : Option Role) (d c p : FactStatus) (x : Claim
 @[legal_model] def invocable (immunity expressGovernmentWaiver initiated directlyRelatedCounterclaim :
     FactStatus) : FactStatus :=
   (immunity.and expressGovernmentWaiver.not).and (initiated.and directlyRelatedCounterclaim).not
+
+/-- 须有豁免且未明示放弃，主动起诉后不得对直接相关反诉援用豁免。 -/
+theorem invocable_status (immunity waived sued related : FactStatus) :
+    invocable immunity waived sued related =
+      if immunity = .negated ∨ waived = .established ∨
+          (sued = .established ∧ related = .established) then .negated
+      else if immunity = .established ∧ waived = .negated ∧
+          (sued = .negated ∨ related = .negated) then .established
+      else .undetermined := by
+  cases immunity <;> cases waived <;> cases sued <;> cases related <;> decide
 
 /-- 民事或行政判决执行阶段仅检查另行明示要件，不判断是否原有执行豁免。 -/
 @[legal_model] def executionWaiver (sendingGovernment separateExpress : FactStatus) : FactStatus :=
@@ -341,6 +369,12 @@ example :
   | .established => .negated
   | .negated => .undetermined
   | .undetermined => .undetermined
+
+/-- 私人服务人员不享有条例特权与豁免，其他身份或身份未核不能据此推定待遇。 -/
+theorem private_servant_status (servant : FactStatus) :
+    privateServantPrivileges servant =
+      if servant = .established then .negated else .undetermined := by
+  cases servant <;> rfl
 
 @[legal_model] def art22p3Binding : LegalModel (FactStatus → FactStatus) :=
   art22p3.literalModel

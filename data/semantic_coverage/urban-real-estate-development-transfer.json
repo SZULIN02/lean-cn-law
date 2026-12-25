@@ -61,6 +61,12 @@
   },
   {
     "law_id": "cn_04_021",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.DevelopmentTransfer",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.DevelopmentTransfer.bars_status"
+  },
+  {
+    "law_id": "cn_04_021",
     "article": "40",
     "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.DevelopmentTransfer",
     "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.DevelopmentTransfer.ordinary_allocation"
@@ -70,6 +76,12 @@
     "article": "40",
     "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.DevelopmentTransfer",
     "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.DevelopmentTransfer.waiver_switch"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.DevelopmentTransfer",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.DevelopmentTransfer.allocation_status"
   },
   {
     "law_id": "cn_04_021",
@@ -85,9 +97,21 @@
   },
   {
     "law_id": "cn_04_021",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.DevelopmentTransfer",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.DevelopmentTransfer.priority_step_status"
+  },
+  {
+    "law_id": "cn_04_021",
     "article": "52",
     "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.DevelopmentTransfer",
     "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.DevelopmentTransfer.separate_proceeds"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "52",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.DevelopmentTransfer",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.DevelopmentTransfer.additions_status"
   },
   {
     "law_id": "cn_04_021",

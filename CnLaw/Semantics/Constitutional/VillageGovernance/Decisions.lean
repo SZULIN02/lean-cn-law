@@ -229,6 +229,16 @@ example : disclosureRefs.referent .cooperation = some (.organizationType village
      (due, if conflict then .undetermined else due.and ordinary, due.and (frequent.and finance),
       if conflict then .undetermined else due.and major)⟩
 
+/-- 分别判断及时、按季、按月和随时公开，一般与重大分类冲突时只将按季和随时两项留待核实。 -/
+theorem publication_status (hit : Disclosure → FactStatus) (ordinary frequent finance major : FactStatus) :
+    publication.expected hit ordinary frequent finance major =
+      let due := FactStatus.any [hit .resolutions, hit .relief, hit .cooperation,
+        hit .consultation, hit .commonConcern]
+      let conflict := ordinary = .established ∧ major = .established
+      (due, if conflict then .undetermined else .all [due, ordinary],
+       .all [due, frequent, finance], if conflict then .undetermined else .all [due, major]) := by
+  simp [publication, disclosures, anyHit, FactStatus.any, FactStatus.all, FactStatus.and_established]
+
 @[legal_model] def posting : LegalModel (Option Nat → Option Nat → FactStatus × FactStatus) :=
   ⟨{ source := villagersFamily.source .amended2025 35 "4" "公布的期限不得少于十五日。"
      methods := [.literal]

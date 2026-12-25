@@ -39,6 +39,12 @@
     "law_id": "cn_07_016",
     "article": "25",
     "module": "CnLaw.Semantics.Ecology.IslandProtection.PlanningAndWorks",
+    "theorem": "CnLaw.Semantics.IslandProtection.PlanningAndWorks.sequenceCheck_status"
+  },
+  {
+    "law_id": "cn_07_016",
+    "article": "25",
+    "module": "CnLaw.Semantics.Ecology.IslandProtection.PlanningAndWorks",
     "theorem": "CnLaw.Semantics.IslandProtection.PlanningAndWorks.simultaneous_still_needs_plan"
   },
   {
@@ -64,6 +70,12 @@
     "article": "27",
     "module": "CnLaw.Semantics.Ecology.IslandProtection.PlanningAndWorks",
     "theorem": "CnLaw.Semantics.IslandProtection.PlanningAndWorks.other_coast_change"
+  },
+  {
+    "law_id": "cn_07_016",
+    "article": "27",
+    "module": "CnLaw.Semantics.Ecology.IslandProtection.PlanningAndWorks",
+    "theorem": "CnLaw.Semantics.IslandProtection.PlanningAndWorks.strictRestriction_status"
   },
   {
     "law_id": "cn_07_016",

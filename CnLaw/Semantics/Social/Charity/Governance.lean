@@ -160,6 +160,15 @@ theorem outer_limit (e : Extension) (d : Nat) (h : d > 90) :
      if covered = .established then (traded.and participated, traded.and disclosed.not)
      else (.undetermined, .undetermined)⟩
 
+/-- 发起人、主要捐赠人或管理人员与本组织交易时，参与决策和未公开分别构成违规。 -/
+theorem transaction_status (role : Role → FactStatus) (traded participated disclosed : FactStatus) :
+    transaction.expected role traded participated disclosed =
+      if role .founder = .established ∨ role .majorDonor = .established ∨ role .manager = .established then
+        (FactStatus.all [traded, participated], FactStatus.all [traded, disclosed.not])
+      else (.undetermined, .undetermined) := by
+  simp [transaction, roles, FactStatus.or_eq_established_iff, FactStatus.all,
+    FactStatus.and_established]
+
 theorem independent_duties (role : Role) (p d : FactStatus) :
     transaction.expected (fun r => if r = role then .established else .negated)
         .established p d = (p, d.not) := by cases role <;> cases p <;> cases d <;> decide

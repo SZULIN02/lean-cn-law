@@ -1,13 +1,15 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
+import CnLaw.Semantics.Administrative.Reconsideration.ReconsiderationSummary
 
 /-!
-# 《中华人民共和国行政复议法》被申请人答复、举证及第三人例外
+# 《中华人民共和国行政复议法》机构发送、被申请人答复举证及第三人例外
 
 2023 年 9 月 1 日修订，2024 年 1 月 1 日施行。全国库行政法 S036。
 按第 48 条、第 54 条第 1 款、第 88 条第 2 款分别审查书面答复与材料，
 再判断第 70 条所定视为没有证据、依据的规则是否适用。
-仅核已经收到申请书副本或申请笔录复印件并且答复期限已经届满的案件。
+机构发送从受理起算。被申请人逾期判断以收件及答复期届满均已核实为前提。
 -/
 
 namespace CnLaw.Semantics.Administrative.Reconsideration.EvidenceDefault
@@ -26,7 +28,7 @@ open CnLaw CnLaw.Organization
           "本法关于行政复议期间有关“三日”、“五日”、“七日”、“十日”的规定是指工作日，不含法定休假日。",
           .relatedProvision, "两种期限均按工作日计算。"⟩]
      conclusion := "起点均为被申请人收到相应文书，普通程序十个工作日，简易程序五个工作日。"
-     scopeNote := "不核机构从受理起的发送期限，不处理程序转换。"
+     scopeNote := "这里只取收件后的提交期限。机构发送另核，程序转换不在本模型范围内。"
      externalFacts := ["文书收讫、程序类别及工作日历。"] },
    fun summary => if summary then 5 else 10⟩
 
@@ -173,5 +175,166 @@ theorem incomplete_file :
       .undetermined ∧
     (assess.expected true .missing .missing false
       [⟨.established, .established⟩]).deemedWithoutEvidenceOrBasis = .negated := by decide
+
+/-- 机构的发送记录。sent 从受理起计，既不记录在途天数，也不证明被申请人已经收到。
+unsent 表示截至发送期届满时查明尚未发送，unknown 表示是否按期发送待核。 -/
+@[legal_model, legal_non_action] inductive Dispatch where
+  | sent (workdaysFromAcceptance : Nat)
+  | unsent
+  | unknown
+  deriving DecidableEq, Repr
+
+attribute [legal_auxiliary "自受理起至发送时依法计入的工作日数"] Dispatch.sent
+attribute [legal_auxiliary "发送期限届满时经核实尚未发送的记录"] Dispatch.unsent
+attribute [legal_auxiliary "尚不能确定有无按期发送的证据状态"] Dispatch.unknown
+
+@[legal_model] def dispatchOnTime : LegalModel (Bool → Dispatch → FactStatus) :=
+  ⟨{ source := .inEdition ⟨"cn_04_036", "2024-01-01"⟩ 48 "1"
+        "行政复议机构应当自行政复议申请受理之日起七日内，将行政复议申请书副本或者行政复议申请笔录复印件发送被申请人。"
+     methods := [.literal, .systematic]
+     supporting := [
+       ⟨.inEdition ⟨"cn_04_036", "2024-01-01"⟩ 54 "1"
+         "适用简易程序审理的行政复议案件，行政复议机构应当自受理行政复议申请之日起三日内，将行政复议申请书副本或者行政复议申请笔录复印件发送被申请人。",
+         .relatedProvision, "持续简易程序使用三日，仍从受理起算。"⟩,
+       ⟨.inEdition ⟨"cn_04_036", "2024-01-01"⟩ 88 "2"
+         "本法关于行政复议期间有关“三日”、“五日”、“七日”、“十日”的规定是指工作日，不含法定休假日。",
+         .relatedProvision, "三日、七日均用工作日。"⟩]
+     conclusion := "以发送作为履行节点。普通程序七个工作日内发送，简易程序三个工作日内发送，均含末日。"
+     scopeNote := "限已受理且程序未转换的案件。只查发送时间，不判断送达效力。"
+     externalFacts := ["程序类别、受理和发送记录、核定的工作日数。"] },
+   fun summary entry => match entry with
+     | .sent d => .ofBool (decide (d ≤ if summary then 3 else 7))
+     | .unsent => .negated
+     | .unknown => .undetermined⟩
+
+theorem dispatch_iff (s : Bool) (entry : Dispatch) :
+    (dispatchOnTime.expected s entry = .established ↔
+      ∃ k, entry = .sent k ∧ k ≤ (if s then 3 else 7)) ∧
+    (dispatchOnTime.expected s entry = .negated ↔
+      entry = .unsent ∨ ∃ k, entry = .sent k ∧ (if s then 3 else 7) < k) ∧
+    (dispatchOnTime.expected s entry = .undetermined ↔ entry = .unknown) := by
+  cases s <;> cases entry <;> simp [dispatchOnTime, FactStatus.ofBool_eq_established_iff,
+    FactStatus.ofBool_eq_negated_iff, FactStatus.ofBool_ne_undetermined]
+
+/-- 机构按期发送与被申请人按期提交分列。 -/
+@[legal_model] structure Timeline where
+  dispatchedOnTime : FactStatus
+  respondent : Assessment
+  deriving DecidableEq, Repr
+
+/-- some (a, m) 仅供已核收件且答复期已满的记录。none 表示收件起算或期限届满
+尚未核实，保留两项提交的待核状态。第三人是否提供证据仍可独立判断。 -/
+@[legal_model] def reviewTimeline :
+    LegalModel (Bool → Dispatch → Option (Record × Record) → Bool → List Party → Timeline) :=
+  ⟨{ assess.reading with
+     supporting := ⟨dispatchOnTime.reading.source, .relatedProvision,
+        "机构受理起算和被申请人收件起算分别核定。"⟩ :: assess.reading.supporting
+     conclusion := "第七十条以被申请人未按规定提交为条件。机构迟发或发送待核本身不能认定被申请人迟交。"
+     scopeNote := "程序全程不变。收件起点或届满待核时，不认定被申请人未按期提交。"
+     externalFacts := ["受理后发送记录、收件及答复期届满、两类提交记录及逐人核实的第三人证据。"] },
+   fun s entry filings complete ps =>
+     let (a, m) := filings.getD (.unknown, .unknown)
+     ⟨dispatchOnTime.expected s entry, assess.expected s a m complete ps⟩⟩
+
+/-- 发送与提交可独立查证。同一程序及各自的证据确定后，另一端的记录不进入本端判断。 -/
+theorem separate_clocks (s : Bool) (entry : Dispatch) (filings : Option (Record × Record))
+    (complete : Bool) (ps : List Party) :
+    (reviewTimeline.expected s entry filings complete ps).dispatchedOnTime =
+      dispatchOnTime.expected s entry ∧
+    (reviewTimeline.expected s entry filings complete ps).respondent =
+      match filings with
+      | some (a, m) => assess.expected s a m complete ps
+      | none => assess.expected s .unknown .unknown complete ps := by
+  cases filings <;> exact ⟨rfl, rfl⟩
+
+/-- 即使已经查明发送逾期，也不能用受理日期代替收件日期来认定被申请人违期。 -/
+theorem unverified_receipt (s : Bool) (entry : Dispatch) (complete : Bool) (ps : List Party) :
+    let r := (reviewTimeline.expected s entry none complete ps).respondent
+    r.answerOnTime = .undetermined ∧ r.materialsOnTime = .undetermined ∧
+    r.respondentDefault = .undetermined ∧ r.deemedWithoutEvidenceOrBasis ≠ .established := by
+  refine ⟨rfl, rfl, rfl, ?_⟩
+  simp [reviewTimeline, assess, onTime, FactStatus.and_eq_established_iff,
+    FactStatus.not_eq_established_iff, FactStatus.and_eq_negated_iff]
+
+/-- 持续简易程序且三份记录齐全时，以答复、举证中较晚一项复核原简易程序专题。
+前三项用工作日。决定期间 d 仍按该专题第六十二条的独立口径计。 -/
+theorem summary_timely_iff (sent answer materials d : Nat) (complete : Bool) (ps : List Party) :
+    let r := reviewTimeline.expected true (.sent sent)
+      (some (.filed answer, .filed materials)) complete ps
+    CnLaw.Semantics.ReconsiderationSummary.timely ⟨sent, max answer materials, d⟩ = true ↔
+      r.dispatchedOnTime = .established ∧ r.respondent.respondentDefault = .negated ∧ d ≤ 30 := by
+  simp [CnLaw.Semantics.ReconsiderationSummary.timely, reviewTimeline, dispatchOnTime,
+    assess, onTime, replyLimit, FactStatus.not_eq_negated_iff, FactStatus.and_eq_established_iff,
+    FactStatus.ofBool_eq_established_iff, Nat.max_le]
+
+/-- 普通程序受理后第八个工作日才发送，被申请人收件后第十个工作日交齐。
+反过来，即使发送及时，收件后第十一个工作日交材料仍然逾期。 -/
+theorem opposite_delays :
+    reviewTimeline.expected false (.sent 8) (some (.filed 10, .filed 10)) true [] =
+      ⟨.negated, ⟨.established, .established, .negated, .negated, .negated⟩⟩ ∧
+    reviewTimeline.expected false (.sent 7) (some (.filed 10, .filed 11)) true [] =
+      ⟨.established, ⟨.established, .negated, .established, .negated, .established⟩⟩ := by
+  decide
+
+/-! ## 两个起算事件、两项提交义务与第七十条的原文词项
+
+条文对照使用各模型已有的法源。第七十条列出的几种复议决定只保留其原文范围，
+并不从期限与第三人事实推导应当作出哪一种决定。 -/
+
+open CnLaw.LegalModel
+
+@[legal_model, legal_non_action] inductive TimelineClause where
+  | office | acceptance | sendPeriod (days : Nat) | applicationCopy | recordCopy | addressee
+  | respondent | receipt | replyPeriod (days : Nat) | writtenReply | evidence | grounds | materials
+  | noncompliance | deemedAbsence | revocation | partialRevocation | illegality | invalidity
+  | performanceOrder | affectedInterests | thirdPartyEvidence
+  deriving DecidableEq, Repr
+
+@[legal_model] def dispatchClauses : LegalModel (List TimelineClause) :=
+  ⟨dispatchOnTime.reading,
+   [.office, .acceptance, .sendPeriod 7, .applicationCopy, .recordCopy, .addressee]⟩
+
+@[legal_model] def dispatchTerms : EnumerationMapping dispatchClauses :=
+  dispatchClauses.mapAtoms
+    [("行政复议机构应当", .office), ("自行政复议申请受理之日起", .acceptance), ("七日内", .sendPeriod 7),
+     ("将行政复议申请书副本", .applicationCopy), ("或者行政复议申请笔录复印件", .recordCopy),
+     ("发送被申请人", .addressee)]
+
+@[legal_model] def replyClauses : LegalModel (List TimelineClause) :=
+  ⟨replyLimit.reading,
+   [.respondent, .receipt, .applicationCopy, .recordCopy, .replyPeriod 10,
+    .writtenReply, .evidence, .grounds, .materials]⟩
+
+@[legal_model] def replyTerms : EnumerationMapping replyClauses :=
+  replyClauses.mapAtoms
+    [("被申请人应当", .respondent), ("自收到", .receipt), ("行政复议申请书副本", .applicationCopy),
+     ("或者行政复议申请笔录复印件", .recordCopy), ("之日起十日内", .replyPeriod 10),
+     ("提出书面答复", .writtenReply), ("并提交作出行政行为的证据", .evidence),
+     ("依据", .grounds), ("和其他有关材料", .materials)]
+
+@[legal_model] def exceptionClauses : LegalModel (List TimelineClause) :=
+  ⟨exceptionApplies.reading, [.affectedInterests, .thirdPartyEvidence]⟩
+
+@[legal_model] def exceptionTerms : EnumerationMapping exceptionClauses :=
+  exceptionClauses.mapAtoms
+    [("但是行政行为涉及第三人合法权益", .affectedInterests), ("第三人提供证据的除外", .thirdPartyEvidence)]
+
+@[legal_model] def defaultClauses : LegalModel (List TimelineClause) :=
+  ⟨{ assess.reading with
+     scopeNote := "以违期条件、拟制、决定范围、例外分列原文。决定类型仅作定位，不作个案选择。" },
+   [.noncompliance, .writtenReply, .evidence, .grounds, .materials, .deemedAbsence,
+    .revocation, .partialRevocation, .illegality, .invalidity, .performanceOrder,
+    .affectedInterests, .thirdPartyEvidence]⟩
+
+@[legal_model] def defaultTerms : EnumerationMapping defaultClauses :=
+  defaultClauses.mapAtoms
+    [("被申请人不按照本法第四十八条、第五十四条的规定", .noncompliance),
+     ("提出书面答复", .writtenReply), ("提交作出行政行为的证据", .evidence),
+     ("依据", .grounds), ("和其他有关材料的", .materials),
+     ("视为该行政行为没有证据、依据", .deemedAbsence),
+     ("行政复议机关决定撤销", .revocation), ("部分撤销该行政行为", .partialRevocation),
+     ("确认该行政行为违法", .illegality), ("无效", .invalidity),
+     ("或者决定被申请人在一定期限内履行", .performanceOrder),
+     ("但是行政行为涉及第三人合法权益", .affectedInterests), ("第三人提供证据的除外", .thirdPartyEvidence)]
 
 end CnLaw.Semantics.Administrative.Reconsideration.EvidenceDefault

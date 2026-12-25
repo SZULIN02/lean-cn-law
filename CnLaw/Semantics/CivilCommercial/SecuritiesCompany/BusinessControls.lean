@@ -286,4 +286,56 @@ example :
      ((120, "1"), [(120, "1.5")]), ((123, "2"), []), ((123, "2"), []),
      ((123, "2"), []), ((128, "2"), []), ((128, "2"), []), ((129, "3"), [])] := by rfl
 
+/-- 两类利益冲突的防范对象。 -/
+@[legal_model, legal_non_action] inductive Conflict where
+  | firmClient | betweenClients
+  deriving DecidableEq
+
+@[legal_model] def conflicts : LegalModel (List Conflict) :=
+  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 128 "1"
+        "防范公司与客户之间、不同客户之间的利益冲突。"
+     methods := [.literal]
+     conclusion := "防范对象同时包括公司与客户、不同客户之间的利益冲突。"
+     scopeNote := "不以已发生实际损失为前提。" },
+   [.firmClient, .betweenClients]⟩
+
+@[legal_model] def conflictTerms : LegalModel.EnumerationMapping conflicts where
+  entries := [("公司与客户之间", [.firmClient]), ("不同客户之间", [.betweenClients])]
+
+/-- 核内控制度与有效隔离措施是否共同覆盖两类冲突。 -/
+@[legal_model] def controls :
+    LegalModel (FactStatus → FactStatus → (Conflict → FactStatus) → FactStatus) :=
+  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 128 "1"
+        "证券公司应当建立健全内部控制制度，采取有效隔离措施，防范公司与客户之间、不同客户之间的利益冲突。"
+     methods := [.literal]
+     conclusion := "制度健全和有效隔离须兼备，隔离的防范范围须覆盖两类冲突。"
+     scopeNote := "不要求两套独立措施，也不据此判定实际没有冲突。"
+     externalFacts := ["证券公司身份、内控制度是否健全、已采取的隔离措施对各类风险是否有效。"] },
+   fun firm system effective =>
+     forFirm firm (system.and (FactStatus.all (conflicts.expected.map effective)))⟩
+
+theorem firm_conflict_controls (f s : FactStatus) (e : Conflict → FactStatus) :
+    (controls.expected f s e = .established ↔ f = .established ∧ s = .established ∧
+      e .firmClient = .established ∧ e .betweenClients = .established) ∧
+    (controls.expected f s e = .negated ↔ f = .established ∧
+      (s = .negated ∨ e .firmClient = .negated ∨ e .betweenClients = .negated)) := by
+  simp only [controls, conflicts, List.map, FactStatus.all]
+  cases f <;> cases s <;> cases e .firmClient <;> cases e .betweenClients <;> decide
+
+example : marginEntry.expected .established .established .established = .established ∧
+    controls.expected .established .established
+      (fun k => if k = .firmClient then .established else .negated) = .negated := by
+  decide
+
+/-- 制度健全且公司与客户之间的隔离有效，另一类效果未知时仍待核。 -/
+theorem margin_controls_pending (e : Conflict → FactStatus)
+    (h : e .firmClient = .established) (k : e .betweenClients = .undetermined) :
+    controls.expected .established .established e = .undetermined := by
+  simp only [controls, conflicts, List.map, h, k]
+  rfl
+
+example : [conflicts.reading, controls.reading].map
+    (fun r => (r.source.provision.article, r.source.provision.paragraph)) =
+    [(128, "1"), (128, "1")] := rfl
+
 end CnLaw.Semantics.SecuritiesCompany.BusinessControls

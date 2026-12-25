@@ -170,6 +170,16 @@ example : disclosure.expected .established .established .undetermined =
    fun expired assessed report destroyed authorized =>
      (expired.and (assessed.and report).not, destroyed.and authorized.not)⟩
 
+/-- 到期鉴定报告缺项与擅自销毁分别判断，授权不明不能认定擅毁。 -/
+theorem disposal_status (expired assessed report destroyed authorized : FactStatus) :
+    disposal.expected expired assessed report destroyed authorized =
+      (expired.and (assessed.not.or report.not),
+       (destroyed.not.or authorized).not) := by
+  have demorgan (x y : FactStatus) : (x.and y).not = x.not.or y.not := by
+    cases x <;> cases y <;> rfl
+  simp only [disposal, demorgan]
+  cases destroyed <;> cases authorized <;> rfl
+
 theorem appraisal_gap (e a r d u : FactStatus) :
     (disposal.expected e a r d u).1 = .established ↔
       e = .established ∧ (a = .negated ∨ r = .negated) := by
@@ -217,6 +227,15 @@ sale 是本次出卖（含相应买卖关系），gift 是赠送。 -/
      if sale = .established ∧ gift = .established then (.undetermined, .undetermined)
      else (state.and sale, (safekeeping.expected o).and ((sale.or gift).and foreignParty))⟩
 
+/-- 买卖和赠送同时确认为真时待核，否则分别检查国有买卖与涉外禁令。 -/
+theorem alienation_status (o : Origin) (state sale gift foreignParty : FactStatus) :
+    alienation.expected o state sale gift foreignParty =
+      if sale = .established ∧ gift = .established then (.undetermined, .undetermined)
+      else (FactStatus.all [state, sale],
+        FactStatus.all [o.listedCreator.and (o.important.or o.secret),
+          sale.or gift, foreignParty]) := by
+  simp [alienation, safekeeping, FactStatus.all, FactStatus.and_established]
+
 theorem sale_bans (o : Origin) (state foreignParty : FactStatus) :
     alienation.expected o state .established .negated foreignParty =
       (state, (safekeeping.expected o).and foreignParty) := by
@@ -246,6 +265,13 @@ example (o : Origin) (s f : FactStatus) :
    fun actor purpose national provincial =>
      if actor = .established then purpose.and (national.or provincial) else .undetermined⟩
 
+/-- 确认出售主体后须有规定需要和国家或省级有权机关批准。 -/
+theorem copy_sale_status (actor purpose national provincial : FactStatus) :
+    copySale.expected actor purpose national provincial =
+      if actor ≠ .established then .undetermined
+      else FactStatus.all [purpose, FactStatus.any [national, provincial]] := by
+  simp [copySale, FactStatus.all, FactStatus.and_established, FactStatus.any, FactStatus.or_negated, ite_not]
+
 theorem copy_sale_iff (a p n s : FactStatus) :
     copySale.expected a p n s = .established ↔
       a = .established ∧ p = .established ∧ (n = .established ∨ s = .established) := by
@@ -269,6 +295,14 @@ theorem copy_sale_iff (a p n s : FactStatus) :
    fun o state unauthorized first necessary =>
      let covered := state.or (safekeeping.expected o)
      (covered.and unauthorized, first, first.not.and (covered.and necessary))⟩
+
+/-- 擅自出境、一级禁出与其他确需出境的报批义务分别判断。 -/
+theorem outbound_status (o : Origin) (state unauthorized first necessary : FactStatus) :
+    outbound.expected o state unauthorized first necessary =
+      let covered := state.or (o.listedCreator.and (o.important.or o.secret))
+      (FactStatus.all [covered, unauthorized], first,
+       FactStatus.all [first.not, covered, necessary]) := by
+  simp [outbound, safekeeping, FactStatus.all, FactStatus.and_established]
 
 theorem unauthorized_iff (o : Origin) (s u f n : FactStatus) :
     (outbound.expected o s u f n).1 = .established ↔

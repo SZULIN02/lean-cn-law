@@ -45,7 +45,7 @@ HTML_COMMENT_RE = re.compile(r"<!--[\s\S]*?-->")
 LINK_NEXT_RE = re.compile(r'<([^>]+)>;\s*rel="next"')
 VALID_LOGIN_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
 VALID_REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
-HEX_SHA_RE = re.compile(r"^[0-9a-fA-F]{8,40}$")
+HEX_SHA_RE = re.compile(r"^[0-9a-fA-F]{40}$")
 
 # Case-insensitive opt-out markers checked across labels, title, visible body, and non-bot comments.
 OPT_OUT_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
@@ -138,6 +138,10 @@ class DraftNudgeDecision:
     ci_state: str = "NONE"
     mergeable: str = "UNKNOWN"
     comment_body: str | None = None
+    head_oid: str | None = None  # Full OID for the live recheck, never part of public summaries.
+
+    def summary(self) -> dict[str, Any]:
+        return {k: v for k, v in asdict(self).items() if k not in {"comment_body", "head_oid"}}
 
 
 def _parse_iso_dt(value: Any) -> datetime | None:
@@ -250,29 +254,25 @@ def extract_latest_commit_info(pr: dict[str, Any]) -> tuple[str, datetime | None
         if isinstance(last_item, dict) and isinstance(last_item.get("commit"), dict):
             latest_commit = last_item["commit"]
 
-    head_oid = str(pr.get("headRefOid") or "").strip()
-    commit_oid = str(latest_commit.get("oid") or "").strip()
-    raw_sha = head_oid or commit_oid
-    if not HEX_SHA_RE.fullmatch(raw_sha):
-        return ("", None, "NONE")
-    head_sha8 = raw_sha[:8].lower()
+    head_oid = pr.get("headRefOid")
+    if not isinstance(head_oid, str) or not HEX_SHA_RE.fullmatch(head_oid):
+        return ("", None, "UNKNOWN")
+    head_sha8 = head_oid[:8].lower()
+    commit_oid = latest_commit.get("oid")
+    if not isinstance(commit_oid, str) or commit_oid.lower() != head_oid.lower():
+        # The stale trigger ignores CI, so invalidate the age evidence as well.
+        return (head_sha8, None, "UNKNOWN")
 
-    pushed_dt = _parse_iso_dt(latest_commit.get("pushedDate"))
-    committed_dt = _parse_iso_dt(latest_commit.get("committedDate"))
+    pushed = latest_commit.get("pushedDate")
+    commit_dt = _parse_iso_dt(pushed if pushed is not None else latest_commit.get("committedDate"))
     created_dt = _parse_iso_dt(pr.get("createdAt"))
+    if commit_dt is None or created_dt is None:
+        return (head_sha8, None, "UNKNOWN")
 
-    commit_dt = pushed_dt or committed_dt
-    candidates = [dt for dt in (commit_dt, created_dt) if dt is not None]
-    effective_dt = max(candidates) if candidates else None
-
-    if head_oid and commit_oid and head_oid.lower() != commit_oid.lower():
-        ci_state = "UNKNOWN"
-    else:
-        rollup = latest_commit.get("statusCheckRollup")
-        state = rollup.get("state") if isinstance(rollup, dict) else None
-        ci_state = str(state).upper() if isinstance(state, str) and state.strip() else "NONE"
-
-    return (head_sha8, effective_dt, ci_state)
+    rollup = latest_commit.get("statusCheckRollup")
+    state = rollup.get("state") if isinstance(rollup, dict) else None
+    ci_state = state.upper() if isinstance(state, str) and state.strip() else "NONE"
+    return (head_sha8, max(commit_dt, created_dt), ci_state)
 
 
 def format_hours(hours: float) -> str:
@@ -446,7 +446,7 @@ def evaluate_draft_pr(
             head_sha8=head_sha8,
             action="skip",
             reason="missing_commit_metadata",
-            detail="Missing valid head commit SHA or timestamp",
+            detail="Cannot verify current head SHA or reminder timestamps",
             ci_state=ci_state,
             mergeable=mergeable,
         )
@@ -555,6 +555,7 @@ def evaluate_draft_pr(
         ci_state=ci_state,
         mergeable=mergeable,
         comment_body=comment_body,
+        head_oid=pr["headRefOid"],
     )
 
 
@@ -760,15 +761,18 @@ def fetch_open_draft_prs(repo: str, token: str) -> list[dict[str, Any]]:
         seen_cursors.add(cursor)
 
 
-def confirm_still_matching_draft(repo: str, number: int, expected_sha8: str, token: str) -> bool:
-    """Re-verify live PR state immediately before posting so we never nudge a just-readied PR."""
+def confirm_still_matching_draft(repo: str, number: int, expected_oid: str | None, token: str) -> bool:
+    """Check live draft state and full head OID immediately before posting."""
+    if not expected_oid or not HEX_SHA_RE.fullmatch(expected_oid):
+        return False
     pr, _ = _gh_request("GET", f"{API_BASE}/repos/{repo}/pulls/{number}", token)
     if not isinstance(pr, dict):
         return False
     if pr.get("state") != "open" or pr.get("draft") is not True:
         return False
-    live_sha = str((pr.get("head") or {}).get("sha") or "").lower()
-    return live_sha.startswith(expected_sha8.lower())
+    head = pr.get("head")
+    live_sha = head.get("sha") if isinstance(head, dict) else None
+    return isinstance(live_sha, str) and live_sha.lower() == expected_oid.lower()
 
 
 def post_pr_comment(repo: str, number: int, body: str, token: str) -> str:
@@ -817,7 +821,7 @@ def execute_nudge_run(
     if apply:
         for decision in planned_nudges:
             try:
-                if not confirm_still_matching_draft(repo, decision.number, decision.head_sha8, token):
+                if not confirm_still_matching_draft(repo, decision.number, decision.head_oid, token):
                     skipped_at_apply.append(
                         {
                             "number": decision.number,
@@ -858,16 +862,10 @@ def execute_nudge_run(
         "posted_count": len(posted),
         "skipped_count": len(skipped) + len(skipped_at_apply),
         "skip_reasons": skip_counts,
-        "nudges": [
-            {k: v for k, v in asdict(d).items() if k != "comment_body"}
-            for d in planned_nudges
-        ],
+        "nudges": [d.summary() for d in planned_nudges],
         "posted": posted,
         "skipped_at_apply": skipped_at_apply,
-        "skipped": [
-            {k: v for k, v in asdict(d).items() if k != "comment_body"}
-            for d in skipped
-        ],
+        "skipped": [d.summary() for d in skipped],
         "errors": errors,
     }
     return summary, (1 if errors else 0)

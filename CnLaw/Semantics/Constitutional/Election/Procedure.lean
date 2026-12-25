@@ -308,6 +308,20 @@ example : revote.expected .established 2 6 3 2 0 2 = .negated := by decide
        | none => .undetermined
        | some minimum => (FactStatus.ofBool (decide (minimum ≤ signed))).and (written.and reasons)⟩
 
+/-- 罢免联名县级至少五十人、乡级至少三十人，还须书面说明理由，记录矛盾或层级不明留待核实。 -/
+theorem request_status (level : Option Level) (total signed : Nat) (written reasons : FactStatus) :
+    request.expected level total signed written reasons =
+      if total = 0 ∨ total < signed ∨ (written = .negated ∧ reasons = .established) then .undetermined
+      else match level with
+        | none => .undetermined
+        | some l => if (if l = .county then 50 else 30) ≤ signed then written.and reasons else .negated := by
+  have gate (n : Nat) : (FactStatus.ofBool (decide (n ≤ signed))).and (written.and reasons) =
+      (if n ≤ signed then written.and reasons else .negated) := by
+    by_cases h : n ≤ signed <;> simp [h, FactStatus.ofBool, FactStatus.and] <;> cases written <;> cases reasons <;> rfl
+  cases level with
+  | none => simp [request]
+  | some l => cases l <;> simp [request, thresholds, List.lookup, gate] <;> rfl
+
 theorem request_iff (l n k w r) :
     request.expected l n k w r = .established ↔
       k ≤ n ∧ w = .established ∧ r = .established ∧

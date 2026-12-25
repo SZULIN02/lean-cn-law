@@ -21,6 +21,12 @@
     "law_id": "cn_04_037",
     "article": "12",
     "module": "CnLaw.Semantics.Administrative.Meteorology.Services",
+    "theorem": "CnLaw.Semantics.Meteorology.Services.regulationCentral_status"
+  },
+  {
+    "law_id": "cn_04_037",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.Meteorology.Services",
     "theorem": "CnLaw.Semantics.Meteorology.Services.uncertain_background"
   },
   {
@@ -51,6 +57,12 @@
     "law_id": "cn_04_037",
     "article": "22",
     "module": "CnLaw.Semantics.Administrative.Meteorology.Services",
+    "theorem": "CnLaw.Semantics.Meteorology.Services.publicIssue_status"
+  },
+  {
+    "law_id": "cn_04_037",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.Meteorology.Services",
     "theorem": "CnLaw.Semantics.Meteorology.Services.ban_iff"
   },
   {
@@ -64,6 +76,12 @@
     "article": "22",
     "module": "CnLaw.Semantics.Administrative.Meteorology.Services",
     "theorem": "CnLaw.Semantics.Meteorology.Services.specialist_iff"
+  },
+  {
+    "law_id": "cn_04_037",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.Meteorology.Services",
+    "theorem": "CnLaw.Semantics.Meteorology.Services.specialist_status"
   },
   {
     "law_id": "cn_04_037",

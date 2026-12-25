@@ -113,6 +113,20 @@ python3 -m unittest discover -s scripts/tests -p test_semantic_mutation_check.py
 
 Contributors are warmly invited to extend [`scripts/semantic_mutation_check.py`](../../scripts/semantic_mutation_check.py) with additional legal-domain mutation operators (such as `min`↔`max` floor/cap swaps, rounding-direction flips, calendar-day `±1` start-point shifts, and automated boundary-anchor suggestions for surviving mutants).
 
+### Can an organization reference point to the wrong body?
+
+Replacing a local congress presidium with the national one still leaves a nonempty reference. A theorem that only checks `isSome` may pass, as the [review of the Election Law model](https://github.com/lean-cn-law/lean-cn-law/pull/3557#pullrequestreview-6445243591) illustrates. Use `--referents-only` to test these substitutions separately. Remove `--dry-run` to compile the candidates.
+
+```sh
+python3 scripts/semantic_mutation_check.py \
+  --file CnLaw/Semantics/Constitutional/LandBorders/BorderManagement.lean \
+  --referents-only --max-mutants-per-module 0 --dry-run
+```
+
+Each mutant redirects one arm to a different named organization or category in the same `OrganizationReferences` table, preserving `some`. For instance, can the proofs reject a change from the State Council to the Central Military Commission? The operator recognizes explicit flat arms with named targets. It skips nested conditions and computed targets. Each arm is tested separately, but repeated target names supply only one replacement choice. Check surviving edits for aliases of the same body. Zero candidates means that no substitution was tested.
+
+This option requires `--file` and excludes `--core-only` and `--author-priority`. Default sampling, author preflight and the eight-department benchmark are unchanged.
+
 ### Author preflight sampling
 
 Use `--author-priority` with `--file` and omit `--core-only`. Extended operators can turn a definite result into an undetermined one, replace an operand with a neutral value, swap multiline conjunctions and disjunctions, or swap all and any on lists. Author preflight reserves 9 of the default 24 slots for changes from undetermined to negated. Either pool fills unused slots in the other. CI still prioritizes changed ranges.

@@ -43,6 +43,12 @@
   },
   {
     "law_id": "cn_04_016",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.MilitaryFacilities.ProtectionAndApprovals",
+    "theorem": "CnLaw.Semantics.Administrative.MilitaryFacilities.zone_activity_permitted_status"
+  },
+  {
+    "law_id": "cn_04_016",
     "article": "19",
     "module": "CnLaw.Semantics.Administrative.MilitaryFacilities.ProtectionAndApprovals",
     "theorem": "CnLaw.Semantics.Administrative.MilitaryFacilities.art11_art19_literal_vs_systematic_divergence"

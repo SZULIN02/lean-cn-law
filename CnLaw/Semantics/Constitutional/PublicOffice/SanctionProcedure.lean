@@ -67,6 +67,22 @@ theorem unknown_count (d r : FactStatus) :
      h.defenceHeard, h.submissionsVerified, h.recorded,
      h.submissionFounded.not.or h.adopted, h.aggravatedForDefence.not]⟩
 
+/-- 告知、听取、核实、记录和禁止因申辩加重均须满足，材料不成立时不要求采纳。 -/
+theorem hearing_status (h : Hearing) :
+    hearing.expected h =
+      let adoption := match h.submissionFounded with
+        | .negated => FactStatus.established
+        | .established => h.adopted
+        | .undetermined => if h.adopted = .established then .established else .undetermined
+      .all [h.factsNotified, h.basisNotified, h.statementHeard, h.defenceHeard,
+        h.submissionsVerified, h.recorded, adoption, h.aggravatedForDefence.not] := by
+  have rule (a b : FactStatus) : a.not.or b = match a with
+      | .negated => FactStatus.established
+      | .established => b
+      | .undetermined => if b = .established then .established else .undetermined := by
+    cases a <;> cases b <;> decide
+  simp only [hearing, rule]
+
 theorem founded_requires_adoption (h : Hearing) (hf : h.submissionFounded = .established) :
     hearing.expected h = .established ↔
       h.factsNotified = .established ∧ h.basisNotified = .established ∧
@@ -332,6 +348,15 @@ theorem service_iff (cal : DaySchedule) (m p u : Option Ymd) (a i : FactStatus) 
        (FactStatus.all (grounds.expected.map fun g => (f g).not)).not
      else .undetermined⟩
 
+/-- 参与调查处理的身份确认后，四种回避事由任一成立即可，全部排除才否定。 -/
+theorem recusal_status (p : FactStatus) (f : Ground → FactStatus) :
+    recusal.expected p f =
+      if p = .established then .any [f .kin, f .witness, f .interest, f .other]
+      else .undetermined := by
+  have dm (a b : FactStatus) : (a.not.and b).not = a.or b.not := by
+    cases a <;> cases b <;> decide
+  simp [recusal, grounds, FactStatus.all, FactStatus.any, dm, show FactStatus.established.not = .negated from rfl]
+
 example : recusal.expected .established (fun g =>
     if g = .other then .undetermined else .negated) = .undetermined := by decide
 
@@ -364,6 +389,16 @@ theorem recusal_iff (p : FactStatus) (f : Ground → FactStatus) :
    fun principal other broad =>
      if principal = .established ∧ other = .established then .undetermined
      else if broad then principal.or other else principal⟩
+
+/-- 两种身份冲突时待核，宽口径兼查其他参与人员，窄口径只查负责人。 -/
+theorem superior_status (principal other : FactStatus) (broad : Bool) :
+    superior.expected principal other broad =
+      if principal = .established then
+        if other = .established then .undetermined else .established
+      else if broad ∧ other = .established then .established
+      else if principal = .negated ∧ (broad = false ∨ other = .negated) then .negated
+      else .undetermined := by
+  cases principal <;> cases other <;> cases broad <;> decide
 
 /-- 同一非主要负责人的两种条件性分流。未认定任何具体副职必属负责人。 -/
 theorem superior_difference :
@@ -452,6 +487,19 @@ toIssuer、toParent 分别指向原机关、上一级机关申请。national 指
      (check first toIssuer .established,
       if national = .established ∧ toParent = .established then .undetermined
       else check second toParent national.not)⟩
+
+/-- 复审和复核分别核本人、不服、受理机关与期限，复核还须排除终局及机关记录矛盾。 -/
+theorem applications_status (cal : DaySchedule) (x y : Request) (issuer parent national : FactStatus) :
+    applications.expected cal x y issuer parent national =
+      (if x.ownSanction = .established then
+         .all [x.dissatisfied, issuer, withinMonths.expected cal 1 x.received x.applied]
+       else .undetermined,
+       if y.ownSanction ≠ .established ∨ (national = .established ∧ parent = .established)
+       then .undetermined
+       else .all [national.not, y.dissatisfied, parent,
+         withinMonths.expected cal 1 y.received y.applied]) := by
+  simp [applications, FactStatus.all, FactStatus.established_and]
+  grind
 
 -- 国家监委复审已经终局，声称又向其上一级申请的矛盾记录留待核实。
 example (cal : DaySchedule) (x y : Request) (i : FactStatus) :

@@ -233,6 +233,16 @@ theorem aquaculture_review (n m : FactStatus) :
      (if necessary = .established then zoning.and reported else .undetermined,
       unauthorizedChange changed unauthorized)⟩
 
+/-- 确需变更时核区划和报批，是否擅改另按实际改变和未经授权判断。 -/
+theorem change_status (n z r c u : FactStatus) :
+    change.expected n z r c u =
+      (match n with
+       | .established => FactStatus.all [r, z]
+       | _ => .undetermined,
+       FactStatus.all [c, u]) := by
+  cases n <;> cases z <;> cases r <;> simp [change, unauthorizedChange, FactStatus.all,
+    FactStatus.and_established] <;> rfl
+
 theorem reporting_iff (n z r c u : FactStatus) :
     (change.expected n z r c u).1 = .established ↔
       n = .established ∧ z = .established ∧ r = .established := by
@@ -315,6 +325,19 @@ theorem missing_or_zero (a : Nat) :
          else (defaulted.and ordered).and refused
        else .undetermined)
      else (.undetermined, .undetermined)⟩
+
+/-- 年缴逾期触发限缴，发证机关收回还须限缴后仍拒缴，前后记录冲突则待核。 -/
+theorem arrears_status (a d o r i : FactStatus) :
+    arrears.expected a d o r i =
+      match a with
+      | .established =>
+        (d, if i ≠ .established ∨ (r = .established ∧ (d = .negated ∨ o = .negated))
+            then .undetermined else FactStatus.all [d, o, r])
+      | _ => (.undetermined, .undetermined) := by
+  have assoc (a b c : FactStatus) : (a.and b).and c = a.and (b.and c) := by
+    cases a <;> cases b <;> cases c <;> decide
+  cases a <;> simp [arrears, FactStatus.all, FactStatus.and_established, assoc]
+  grind
 
 theorem arrears_stages (a d o r i : FactStatus) :
     let result := arrears.expected a d o r i

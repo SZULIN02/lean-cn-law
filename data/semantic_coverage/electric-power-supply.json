@@ -75,6 +75,12 @@
     "law_id": "cn_05_025",
     "article": "59",
     "module": "CnLaw.Semantics.Economic.ElectricPower.Supply",
+    "theorem": "CnLaw.Semantics.ElectricPower.Supply.linked_loss_status"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "59",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.Supply",
     "theorem": "CnLaw.Semantics.ElectricPower.Supply.damages_iff"
   },
   {

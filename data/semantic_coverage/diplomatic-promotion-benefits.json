@@ -31,6 +31,12 @@
   },
   {
     "law_id": "cn_04_054",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.DiplomaticService.PromotionBenefits",
+    "theorem": "CnLaw.Semantics.DiplomaticService.PromotionBenefits.advance_status"
+  },
+  {
+    "law_id": "cn_04_054",
     "article": "35",
     "module": "CnLaw.Semantics.Administrative.DiplomaticService.PromotionBenefits",
     "theorem": "CnLaw.Semantics.DiplomaticService.PromotionBenefits.dipPay_basis"
@@ -67,6 +73,12 @@
   },
   {
     "law_id": "cn_04_054",
+    "article": "42",
+    "module": "CnLaw.Semantics.Administrative.DiplomaticService.PromotionBenefits",
+    "theorem": "CnLaw.Semantics.DiplomaticService.PromotionBenefits.factor_review_status"
+  },
+  {
+    "law_id": "cn_04_054",
     "article": "43",
     "module": "CnLaw.Semantics.Administrative.DiplomaticService.PromotionBenefits",
     "theorem": "CnLaw.Semantics.DiplomaticService.PromotionBenefits.dipSpouse_staff"
@@ -100,6 +112,12 @@
     "article": "43",
     "module": "CnLaw.Semantics.Administrative.DiplomaticService.PromotionBenefits",
     "theorem": "CnLaw.Semantics.DiplomaticService.PromotionBenefits.dipSpouse_inconsistent"
+  },
+  {
+    "law_id": "cn_04_054",
+    "article": "43",
+    "module": "CnLaw.Semantics.Administrative.DiplomaticService.PromotionBenefits",
+    "theorem": "CnLaw.Semantics.DiplomaticService.PromotionBenefits.original_unit_status"
   },
   {
     "law_id": "cn_04_054",

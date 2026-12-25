@@ -157,6 +157,16 @@ example : coordinated.expected (fun | .delivery => .negated | _ => .established)
        | .established, .established => targeted.and organized
        | _, _ => .undetermined)⟩
 
+/-- 既有且不达标的设施纳入改造范围，范围和政府权限确认后才核查计划与实施。 -/
+theorem plan_status (s : Site → FactStatus) (other existing conforms authority targeted organized : FactStatus) :
+    plan.expected s other existing conforms authority targeted organized =
+      let covered := (s .housing).or ((s .neighbourhood).or ((s .publicBuilding).or
+        ((s .publicPlace).or ((s .transport).or ((s .road).or other)))))
+      let scope := FactStatus.all [existing, conforms.not, covered]
+      (scope, if authority = .established ∧ scope = .established then targeted.and organized else .undetermined) := by
+  simp only [plan, existingSites, List.map, List.foldr, FactStatus.all, and_established]
+  split <;> simp_all
+
 theorem plan_scope (s : Site → FactStatus) (o e c a t i : FactStatus) :
     (plan.expected s o e c a t i).1 = .established ↔
       e = .established ∧ c = .negated ∧
@@ -215,6 +225,17 @@ named 仅在有约定时指向此人，无约定却确认指定属于矛盾输�
          | .established, .negated => .established
          | _, _ => .undetermined
        | _, _ => .undetermined)⟩
+
+/-- 改造责任有约定时核对指定人，无约定时只确认唯一默认责任人，矛盾证据留待核实。 -/
+theorem allocation_status (x : Assignment) :
+    allocation.expected x =
+      let base := (x.role .owner).or (x.role .manager)
+      (base, if x.agreed = .established ∧ (base = .established ∨ x.role .user = .established) then x.named
+        else if x.agreed = .negated ∧ x.named ≠ .established ∧ base = .established ∧ x.another = .negated
+        then .established else .undetermined) := by
+  simp only [allocation]
+  generalize (x.role .owner).or (x.role .manager) = b
+  split <;> (repeat' split) <;> simp_all [FactStatus.or_eq_established_iff] <;> grind
 
 theorem default_scope (x : Assignment) :
     (allocation.expected x).1 = .established ↔
@@ -298,6 +319,16 @@ example (r : Party → FactStatus) :
      match owner, existing, (add .lift).or (add .otherFacility) with
      | .established, .established, .established => consulted.and cooperated
      | _, _, _ => .undetermined⟩
+
+/-- 业主和既有多层住宅确认且加装电梯或其他设施时，核对协商与配合。 -/
+theorem owner_cooperation_status (owner existing : FactStatus) (add : Addition → FactStatus)
+    (consulted cooperated : FactStatus) :
+    ownerCooperation.expected owner existing add consulted cooperated =
+      if owner = .established ∧ existing = .established ∧
+          (add .lift = .established ∨ add .otherFacility = .established)
+      then consulted.and cooperated else .undetermined := by
+  simp only [ownerCooperation, ← FactStatus.or_eq_established_iff]
+  split <;> simp_all
 
 theorem support_iff (old existing : FactStatus) (a : Addition → FactStatus) :
     retrofitSupport.expected old existing a = .established ↔
@@ -434,6 +465,16 @@ theorem other_occupant (e : FactStatus) :
      | .established => (access, ((events.expected.map releases).foldr FactStatus.or other).and ready)
      | _ => (.undetermined, .undetermined)⟩
 
+/-- 政府主体确认后分别核对获取信息的便利和有条件时的突发事件同步服务。 -/
+theorem public_info_status (authority access : FactStatus) (r : Emergency → FactStatus)
+    (other ready : FactStatus) :
+    publicInfo.expected authority access r other ready =
+      if authority = .established then
+        (access, ((r .natural).or ((r .accident).or ((r .health).or
+          ((r .security).or other)))).and ready)
+      else (.undetermined, .undetermined) := by
+  cases authority <;> rfl
+
 theorem emergency_iff (a : FactStatus) (r : Emergency → FactStatus) (o c : FactStatus) :
     (publicInfo.expected .established a r o c).2 = .established ↔
       (r .natural = .established ∨ r .accident = .established ∨ r .health = .established ∨
@@ -494,6 +535,14 @@ theorem readiness_unknown (a o : FactStatus) :
      | .established => FactStatus.all (documents.expected.map fun d => (rules d).and (requires d))
      | _ => .undetermined⟩
 
+/-- 国务院有关部门须分别完善药品标签和说明书规范并要求提供无障碍版本。 -/
+theorem medicine_status (department : FactStatus) (rules requires : Document → FactStatus) :
+    medicine.expected department rules requires =
+      if department = .established then
+        ((rules .label).and (requires .label)).and ((rules .leaflet).and (requires .leaflet))
+      else .undetermined := by
+  cases department <;> simp [medicine, documents, FactStatus.all, and_established]
+
 theorem medicine_iff (r q : Document → FactStatus) :
     medicine.expected .established r q = .established ↔
       (r .label = .established ∧ q .label = .established) ∧
@@ -536,6 +585,16 @@ theorem leaflet_required (x : FactStatus) :
      (received, match competent, received with
        | .established, .established => timely.and replied
        | _, _ => .undetermined)⟩
+
+/-- 投诉或举报任一到达即算接件，主管权限和接件均确认后核对及时处理与答复。 -/
+theorem response_status (competent : FactStatus) (arrives : Submission → FactStatus)
+    (timely replied : FactStatus) :
+    response.expected competent arrives timely replied =
+      (FactStatus.any [arrives .complaint, arrives .report],
+        if competent = .established ∧ (arrives .complaint = .established ∨ arrives .report = .established)
+        then timely.and replied else .undetermined) := by
+  simp only [response, FactStatus.any, or_negated, ← FactStatus.or_eq_established_iff]
+  split <;> simp_all
 
 theorem response_iff (a t p : FactStatus) (r : Submission → FactStatus) :
     (response.expected a r t p).2 = .established ↔

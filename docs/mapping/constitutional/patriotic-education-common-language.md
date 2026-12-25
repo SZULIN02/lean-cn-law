@@ -2,12 +2,14 @@
 
 本专题在不改动既有模块与既有覆盖分片的前提下，补齐两部宪法相关法尚未登记的全部 53 条语义模型与纯内核定理，使两部法律在条号登记层面均达到 100% 全法覆盖（各条具体已证法律后果与留待外部核定或法学复核的边界详见下表及各模块 `scopeNote`）：
 
-1. **[《中华人民共和国爱国主义教育法》](http://www.npc.gov.cn/npc/c2/c30834/202310/t20231024_432535.html)**（`cn_02_053`，2023-10-24 通过，2024-01-01 施行，共 5 章 40 条）：在既有 `PatrioticEducation.ProhibitionsAndLiability`（第 30、37 至 40 条，5 条）基础上，新增三个模块补齐其余全部 35 条（第 1 至 29、31 至 36 条），条号登记合计 **40/40 条**。
+1. **[《中华人民共和国爱国主义教育法》](http://www.npc.gov.cn/npc/c2/c30834/202310/t20231024_432535.html)**（`cn_02_053`，权威版别 `2023-10-24` 通过，`2024-01-01` 施行，共 5 章 40 条）：在既有 `PatrioticEducation.ProhibitionsAndLiability`（第 30、37 至 40 条，5 条）基础上，其余全部 35 条（第 1 至 29、31 至 36 条）由 `GeneralPrinciples`、`DutiesAndActors`、`ImplementationAndSupport` 覆盖，条号登记合计 **40/40 条**，且四个模块均已统一对齐权威版别 `2023-10-24` 并接入全法逐条原文—规则机器核验（NormVerify，`CnLaw.Generated.Constitutional.S053.NormVerify`）。
 2. **[《中华人民共和国国家通用语言文字法》](http://www.npc.gov.cn/npc/c2/c30834/202512/t20251227_450731.html)**（`cn_02_036`，2025-12-27 修订，2026-01-01 施行，共 5 章 32 条）：在既有 `CommonLanguage.SectorStandards`（第 10 至 14、17、21 条，7 条）与 `CommonLanguage.UsageAndLiability`（第 15、16、18、19、29 至 31 条，7 条）基础上，新增两个模块补齐其余全部 18 条（第 1 至 9、20、22 至 28、32 条），条号登记合计 **32/32 条**。
 
 所引法条原文逐字核对自固定官方镜像 `lexifina/china-law@8cfb75cf`（路径 `法律/爱国主义教育法`、`法律/国家通用语言文字法`），并与全国骨架 `CnLawNational.S.Constitutional.S053`、`S036` 条款数及施行日一致；五模块直接 `.registered` 法源引文共 **95 处**（另含 5 处 `.related …reading.source` 复用）。
 
 ### 一、模块结构与条款覆盖总览
+
+模块 `CnLaw.Semantics.Constitutional.PatrioticEducation.GeneralPrinciples`、`CnLaw.Semantics.Constitutional.PatrioticEducation.DutiesAndActors`、`CnLaw.Semantics.Constitutional.PatrioticEducation.ImplementationAndSupport`、`CnLaw.Semantics.Constitutional.CommonLanguage.GeneralPrinciples`、`CnLaw.Semantics.Constitutional.CommonLanguage.PinyinSupervisionAndEffective`，各模块同名命名空间。
 
 | 法律与模块 | 新增覆盖条款 | 核心建模内容 | 代表公开定理 |
 | --- | --- | --- | --- |
@@ -36,4 +38,4 @@
 
 - **三态事实逻辑**：全量规则采用 `CnLaw.Organization.FactStatus`，未核定事实（`.undetermined`）不静默折算为否定，亦不丢弃已声明输入参数。
 - **公历精确日期与单次活动判断单位**：`cn_02_053` 第 10 条、`cn_02_036` 第 8 条第 2 款与第 32 条均采用 `CnLaw.Kernel.TimePeriod.Ymd`，非法公历日期一律 fail-closed 返回 `.undetermined`；第 29 条以单次节日活动为判断单位，农历节日与秋分节气及第 28 条 2014 年全国人大常委会决定纪念日日期均不作公历硬编码近似。
-- **既有模块零改动**：未修改 `PatrioticEducation/ProhibitionsAndLiability.lean`、`CommonLanguage/SectorStandards.lean`、`CommonLanguage/UsageAndLiability.lean` 及既有覆盖分片 `patriotic-education.json`、`common-language.json`、`common-language-sector-standards.json`。
+- **《爱国主义教育法》全法逐条机器核验（NormVerify）与既有模块同步**：`cn_02_053` 全部四个模块已统一版别至 `2023-10-24` 并接入 `CnLaw.Generated.Constitutional.S053.NormVerify`，40 条均实现 100% 实质字符原文映射；32 条达到整条核验完成，8 条因上游抽取局限或未决双读法保持部分核验（第 1 条漏抽“根据宪法”、第 2 条省略首句历史序言、第 6 条引文截断九项分项、第 11 条第 1 款与第 12 条第 1 款对“负责”误配 `.power` 模态、第 12 条第 2 款前句补入非原文“本行政区域”、第 13 条引文截断十二类群团组织主语、第 37 条第（一）项跨换行拼接、第 38 条漏抽“应当按照法定职责”且转致处罚分句保留双候选读法）。《国家通用语言文字法》既有模块 `CommonLanguage.SectorStandards`、`CommonLanguage.UsageAndLiability` 及既有覆盖分片保持原样未改动。

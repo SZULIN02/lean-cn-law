@@ -29,6 +29,16 @@ open CnLaw.Semantics.Constitutional.Legislation.Editions CnLaw.Semantics.Organiz
    fun political liberty compulsory penalty =>
      political.or (liberty.and (compulsory.or penalty))⟩
 
+/-- 剥夺政治权利独立触发法律保留，强制措施或处罚须限制人身自由。 -/
+theorem liberty_status (political liberty compulsory penalty : FactStatus) :
+    libertyReservation.expected political liberty compulsory penalty =
+      if political = .established ∨ (liberty = .established ∧
+          (compulsory = .established ∨ penalty = .established)) then .established
+      else if political = .negated ∧ (liberty = .negated ∨
+          (compulsory = .negated ∧ penalty = .negated)) then .negated
+      else .undetermined := by
+  cases political <;> cases liberty <;> cases compulsory <;> cases penalty <;> decide
+
 theorem liberty_iff (p l c s : FactStatus) :
     libertyReservation.expected p l c s = .established ↔
       p = .established ∨ l = .established ∧ (c = .established ∨ s = .established) := by
@@ -61,6 +71,18 @@ theorem liberty_iff (p l c s : FactStatus) :
        (libertyReservation.expected s.political s.liberty s.compulsory s.penalty)
      let excluded := barred.or (s.judicial.or s.furtherExcluded)
      (excluded, ((barred.or s.otherReserved).and enacted.not).and excluded.not)⟩
+
+/-- 分别判断授权排除与授权条件，保留事项须尚未立法且无排除事由。 -/
+theorem delegation_status (s : Subject) (enacted : FactStatus) :
+    delegation.expected s enacted =
+      let core := s.crimeOrPunishment.or
+        (libertyReservation.expected s.political s.liberty s.compulsory s.penalty)
+      let excluded := FactStatus.any [core, s.judicial, s.furtherExcluded]
+      (excluded, .all [core.or s.otherReserved, enacted.not, excluded.not]) := by
+  have assoc (a b c : FactStatus) : (a.and b).and c = a.and (b.and c) := by
+    cases a <;> cases b <;> cases c <;> decide
+  simp [delegation, FactStatus.any, FactStatus.all, FactStatus.or_negated,
+    FactStatus.and_established, assoc]
 
 theorem liberty_blocks_delegation (s : Subject) (law : FactStatus)
     (h : s.liberty = .established) (k : s.compulsory = .established ∨ s.penalty = .established) :
@@ -278,6 +300,19 @@ theorem incomplete_exception (f : FactStatus) :
     | some ⟨some s, some n⟩ => FactStatus.ofBool (s != n)
     | some _ => FactStatus.negated
   ((opposed.and d.sameMatter).and d.inconsistent).and d.cannotDetermine
+
+/-- 优先关系未查明与已查明不冲突分开处理，裁决还须同一事项、规定不一致且无法确定适用。 -/
+theorem trigger_status (d : Dispute) :
+    trigger d =
+      let conflict := match d.priorities with
+        | none => FactStatus.undetermined
+        | some ⟨some .left, some .right⟩ | some ⟨some .right, some .left⟩ => .established
+        | some _ => .negated
+      .all [conflict, d.sameMatter, d.inconsistent, d.cannotDetermine] := by
+  have assoc (a b c : FactStatus) : (a.and b).and c = a.and (b.and c) := by
+    cases a <;> cases b <;> cases c <;> decide
+  rcases d with ⟨(_ | ⟨(_ | (_ | _)), (_ | (_ | _))⟩), same, inconsistent, unclear⟩ <;>
+    simp only [trigger, FactStatus.all, FactStatus.and_established, assoc] <;> rfl
 
 @[legal_model] def lawDecider : LegalModel (List OrgId) :=
   ⟨{ source := legislationFamily.source .amended2023 105 "1" "全国人民代表大会常务委员会"

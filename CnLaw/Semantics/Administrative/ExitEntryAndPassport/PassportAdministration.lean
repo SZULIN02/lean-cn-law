@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
 import CnLaw.Kernel.Interpretation
@@ -69,7 +70,7 @@ private theorem ofBool_iff (b : Bool) :
 /-- 第1条：护照法立法宗旨核对。 -/
 @[legal_model] def art1PassportPurpose :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_04_048", "2007-01-01", ArticleId.ordinary 1, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_04_048", "2006-04-29", ArticleId.ordinary 1, "1"⟩,
         "为了规范中华人民共和国护照的申请、签发和管理，保障中华人民共和国公民出入中华人民共和国国境的权益，促进对外交往，制定本法。"⟩
      methods := [.literal]
      conclusion := "第1条确立规范护照申请签发管理、保障公民出入国境权益、促进对外交往三项立法宗旨。"
@@ -96,11 +97,11 @@ theorem art1PassportPurpose_iff (a b c : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def art2ProhibitedActs : LegalModel (List PassportProhibitedAct) :=
-  ⟨{ source := ⟨⟨.registered "cn_04_048", "2007-01-01", ArticleId.ordinary 2, "2"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_04_048", "2006-04-29", ArticleId.ordinary 2, "2"⟩,
         "任何组织或者个人不得伪造、变造、转让、故意损毁或者非法扣押护照。"⟩
      methods := [.literal, .systematic]
      supporting := [
-       ⟨⟨⟨.registered "cn_04_048", "2007-01-01", ArticleId.ordinary 2, "1"⟩,
+       ⟨⟨⟨.registered "cn_04_048", "2006-04-29", ArticleId.ordinary 2, "1"⟩,
          "中华人民共和国护照是中华人民共和国公民出入国境和在国外证明国籍和身份的证件。"⟩,
         .relatedProvision, "第2条第1款界定护照作为公民出入国境及在国外证明国籍身份的双重法律功能。"⟩
      ]
@@ -146,7 +147,7 @@ theorem art2PassportProtection_iff (a b c d e : FactStatus) :
 
 @[legal_model] def art5OrdinaryPassportFiling :
     LegalModel (OrdinaryPassportFilingInput → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_04_048", "2007-01-01", ArticleId.ordinary 5, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_04_048", "2006-04-29", ArticleId.ordinary 5, "1"⟩,
         "公民因前往外国定居、探亲、学习、就业、旅行、从事商务活动等非公务原因出国的，由本人向户籍所在地的县级以上地方人民政府公安机关出入境管理机构申请普通护照。"⟩
      methods := [.literal]
      conclusion := "中国公民因非公务原因出国申请普通护照，须由本人向户籍所在地县级以上地方公安出入境管理机构提出申请。"
@@ -181,14 +182,14 @@ theorem art5OrdinaryPassportFiling_iff (r : OrdinaryPassportFilingInput) :
 
 @[legal_model] def art8OfficialPassportEligibility :
     LegalModel (OfficialPassportEligibilityInput → OfficialPassportEligibilityOutcome) :=
-  ⟨{ source := ⟨⟨.registered "cn_04_048", "2007-01-01", ArticleId.ordinary 8, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_04_048", "2006-04-29", ArticleId.ordinary 8, "1"⟩,
         "外交官员、领事官员及其随行配偶、未成年子女和外交信使持用外交护照。"⟩
      methods := [.literal, .systematic]
      supporting := [
-       ⟨⟨⟨.registered "cn_04_048", "2007-01-01", ArticleId.ordinary 8, "2"⟩,
+       ⟨⟨⟨.registered "cn_04_048", "2006-04-29", ArticleId.ordinary 8, "2"⟩,
          "在中华人民共和国驻外使馆、领馆或者联合国、联合国专门机构以及其他政府间国际组织中工作的中国政府派出的职员及其随行配偶、未成年子女持用公务护照。"⟩,
         .relatedProvision, "第8条第2款界定直接持用公务护照的中国政府派出驻外使领馆/国际组织职员及其随行配偶、未成年子女。"⟩,
-       ⟨⟨⟨.registered "cn_04_048", "2007-01-01", ArticleId.ordinary 8, "3"⟩,
+       ⟨⟨⟨.registered "cn_04_048", "2006-04-29", ArticleId.ordinary 8, "3"⟩,
          "前两款规定之外的公民出国执行公务的，由其工作单位依照本法第四条第二款、第三款的规定向外交部门提出申请，由外交部门根据需要签发外交护照或者公务护照。"⟩,
         .relatedProvision, "第8条第3款规定其他出国执行公务公民须由工作单位向外交部门申请，由外交部门根据需要签发。"⟩
      ]
@@ -222,14 +223,14 @@ theorem art8OfficialPassport_spec (r : OfficialPassportEligibilityInput) :
   deriving DecidableEq, Repr
 
 @[legal_model] def art9OfficialPassportItems : LegalModel (List DiplomaticServiceItem) :=
-  ⟨{ source := ⟨⟨.registered "cn_04_048", "2007-01-01", ArticleId.ordinary 9, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_04_048", "2006-04-29", ArticleId.ordinary 9, "1"⟩,
         "外交护照、公务护照的登记项目包括：护照持有人的姓名、性别、出生日期、出生地，护照的签发日期、有效期和签发机关。"⟩
      methods := [.literal, .systematic]
      supporting := [
-       ⟨⟨⟨.registered "cn_04_048", "2007-01-01", ArticleId.ordinary 9, "2"⟩,
+       ⟨⟨⟨.registered "cn_04_048", "2006-04-29", ArticleId.ordinary 9, "2"⟩,
          "外交护照、公务护照的签发范围、签发办法、有效期以及公务护照的具体类别，由外交部规定。"⟩,
         .relatedProvision, "第9条第2款将外交、公务护照有效期及具体类别授权外交部规定。"⟩,
-       ⟨⟨⟨.registered "cn_04_048", "2007-01-01", ArticleId.ordinary 7, "1"⟩,
+       ⟨⟨⟨.registered "cn_04_048", "2006-04-29", ArticleId.ordinary 7, "1"⟩,
          "普通护照的登记项目包括：护照持有人的姓名、性别、出生日期、出生地，护照的签发日期、有效期、签发地点和签发机关。"⟩,
         .relatedProvision, "对照第7条第1款普通护照八项登记项目多出“签发地点”一项。"⟩
      ]
@@ -267,14 +268,14 @@ theorem art9OfficialPassportItems_count_is_7 :
 
 @[legal_model] def art12TechAndConfidentiality :
     LegalModel (PassportTechAndPrivacyInput → PassportTechAndPrivacyOutcome) :=
-  ⟨{ source := ⟨⟨.registered "cn_04_048", "2007-01-01", ArticleId.ordinary 12, "3"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_04_048", "2006-04-29", ArticleId.ordinary 12, "3"⟩,
         "护照签发机关及其工作人员对因制作、签发护照而知悉的公民个人信息，应当予以保密。"⟩
      methods := [.literal, .systematic]
      supporting := [
-       ⟨⟨⟨.registered "cn_04_048", "2007-01-01", ArticleId.ordinary 12, "1"⟩,
+       ⟨⟨⟨.registered "cn_04_048", "2006-04-29", ArticleId.ordinary 12, "1"⟩,
          "护照具备视读与机读两种功能。"⟩,
         .relatedProvision, "第12条第1款确立视读与机读双功能要求。"⟩,
-       ⟨⟨⟨.registered "cn_04_048", "2007-01-01", ArticleId.ordinary 12, "2"⟩,
+       ⟨⟨⟨.registered "cn_04_048", "2006-04-29", ArticleId.ordinary 12, "2"⟩,
          "护照的防伪性能参照国际技术标准制定。"⟩,
         .relatedProvision, "第12条第2款确立防伪性能参照国际技术标准。"⟩
      ]
@@ -317,11 +318,11 @@ theorem art12TechAndConfidentiality_spec (r : PassportTechAndPrivacyInput) :
   mayRequestIssuerDeclareInvalid : FactStatus
 
 @[legal_model] def art15CaseSeizure : LegalModel (Art15SeizureInput → Art15SeizureOutcome) :=
-  ⟨{ source := ⟨⟨.registered "cn_04_048", "2007-01-01", ArticleId.ordinary 15, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_04_048", "2006-04-29", ArticleId.ordinary 15, "1"⟩,
         "人民法院、人民检察院、公安机关、国家安全机关、行政监察机关因办理案件需要，可以依法扣押案件当事人的护照。"⟩
      methods := [.literal, .systematic]
      supporting := [
-       ⟨⟨⟨.registered "cn_04_048", "2007-01-01", ArticleId.ordinary 15, "2"⟩,
+       ⟨⟨⟨.registered "cn_04_048", "2006-04-29", ArticleId.ordinary 15, "2"⟩,
          "案件当事人拒不交出护照的，前款规定的国家机关可以提请护照签发机关宣布案件当事人的护照作废。"⟩,
         .relatedProvision, "第15条第2款规定当事人拒不交出时，上述五类机关可提请签发机关宣布作废。"⟩
      ]
@@ -370,7 +371,7 @@ theorem art15CaseSeizure_spec (r : Art15SeizureInput) :
   deriving DecidableEq, Repr
 
 @[legal_model] def art17FraudPassportPenalty : LegalModel (Bool → Art17FraudPassportOutcome) :=
-  ⟨{ source := ⟨⟨.registered "cn_04_048", "2007-01-01", ArticleId.ordinary 17, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_04_048", "2006-04-29", ArticleId.ordinary 17, "1"⟩,
         "弄虚作假骗取护照的，由护照签发机关收缴护照或者宣布护照作废；由公安机关处二千元以上五千元以下罚款；构成犯罪的，依法追究刑事责任。"⟩
      methods := [.literal]
      conclusion := "弄虚作假骗取护照的，由签发机关收缴或宣布作废，并由公安机关处2,000至5,000元罚款（200,000至500,000分），本条未设“情节严重”拘留档或单位双罚；构成犯罪的追究刑事责任。"
@@ -477,7 +478,7 @@ theorem art17_vs_art73_cross_law_divergence :
 
 @[legal_model] def art18SupplyOrSellPassport :
     LegalModel (Art18SupplyOrSellInput → Art18SupplyOrSellOutcome) :=
-  ⟨{ source := ⟨⟨.registered "cn_04_048", "2007-01-01", ArticleId.ordinary 18, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_04_048", "2006-04-29", ArticleId.ordinary 18, "1"⟩,
         "为他人提供伪造、变造的护照，或者出售护照的，依法追究刑事责任；尚不够刑事处罚的，由公安机关没收违法所得，处十日以上十五日以下拘留，并处二千元以上五千元以下罚款；非法护照及其印制设备由公安机关收缴。"⟩
      methods := [.literal]
      conclusion := "为他人提供伪造、变造护照或出售护照的，依法追究刑事责任；尚不够刑事处罚的，由公安机关没收违法所得、处10至15日拘留并处2,000至5,000元罚款，并收缴非法护照及其印制设备。"
@@ -512,7 +513,7 @@ theorem art18SupplyOrSellPassport_spec (r : Art18SupplyOrSellInput) :
 
 @[legal_model] def art19FakeOrImpersonatedBorderUse :
     LegalModel (FactStatus → FactStatus → Bool → Art19BorderUseOutcome) :=
-  ⟨{ source := ⟨⟨.registered "cn_04_048", "2007-01-01", ArticleId.ordinary 19, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_04_048", "2006-04-29", ArticleId.ordinary 19, "1"⟩,
         "持用伪造或者变造的护照或者冒用他人护照出入国（边）境的，由公安机关依照出境入境管理的法律规定予以处罚；非法护照由公安机关收缴。"⟩
      methods := [.literal, .systematic]
      supporting := [
@@ -589,7 +590,7 @@ theorem art19_routes_cleanly_to_art71 (u i : FactStatus) (s : Bool) :
 
 @[legal_model] def art20PassportStaffMisconduct :
     LegalModel (Art20StaffMisconductInput → Art20StaffMisconductOutcome) :=
-  ⟨{ source := ⟨⟨.registered "cn_04_048", "2007-01-01", ArticleId.ordinary 20, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_04_048", "2006-04-29", ArticleId.ordinary 20, "1"⟩,
         "护照签发机关工作人员在办理护照过程中有下列行为之一的，依法给予行政处分；构成犯罪的，依法追究刑事责任：\n（一）应当受理而不予受理的；\n（二）无正当理由不在法定期限内签发的；\n（三）超出国家规定标准收取费用的；\n（四）向申请人索取或者收受贿赂的；\n（五）泄露因制作、签发护照而知悉的公民个人信息，侵害公民合法权益的；\n（六）滥用职权、玩忽职守、徇私舞弊的其他行为。"⟩
      methods := [.literal]
      conclusion := "护照签发机关工作人员在办理护照过程中实施六项违法违纪行为之一的，依法给予行政处分；构成犯罪的，依法追究刑事责任。"
@@ -635,7 +636,7 @@ theorem art20PassportStaffMisconduct_iff (r : Art20StaffMisconductInput) :
 
 @[legal_model] def art21DesignAndProduction :
     LegalModel (CnLaw.Semantics.Passport.Issuance.Kind → PassportProductionAuthority) :=
-  ⟨{ source := ⟨⟨.registered "cn_04_048", "2007-01-01", ArticleId.ordinary 21, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_04_048", "2006-04-29", ArticleId.ordinary 21, "1"⟩,
         "普通护照由公安部规定式样并监制；外交护照、公务护照由外交部规定式样并监制。"⟩
      methods := [.literal]
      conclusion := "普通护照式样规定与监制专属公安部；外交护照与公务护照式样规定与监制专属外交部。"
@@ -658,11 +659,11 @@ theorem art21DesignAndProduction_partition (k : CnLaw.Semantics.Passport.Issuanc
   rateJointlySetAndPublishedByPriceAndFinance : FactStatus
 
 @[legal_model] def art22PassportFees : LegalModel (PassportFeeInput → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_04_048", "2007-01-01", ArticleId.ordinary 22, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_04_048", "2006-04-29", ArticleId.ordinary 22, "1"⟩,
         "护照签发机关可以收取护照的工本费、加注费。收取的工本费和加注费上缴国库。"⟩
      methods := [.literal, .systematic]
      supporting := [
-       ⟨⟨⟨.registered "cn_04_048", "2007-01-01", ArticleId.ordinary 22, "2"⟩,
+       ⟨⟨⟨.registered "cn_04_048", "2006-04-29", ArticleId.ordinary 22, "2"⟩,
          "护照工本费和加注费的标准由国务院价格行政部门会同国务院财政部门规定、公布。"⟩,
         .relatedProvision, "第22条第2款规定收费标准须由国务院价格行政部门会同财政部门规定并公布。"⟩
      ]
@@ -690,7 +691,7 @@ theorem art22PassportFees_iff (r : PassportFeeInput) :
   appliedToOverseasMissionOrMfaPost : FactStatus
 
 @[legal_model] def art23TravelDocument : LegalModel (TravelDocumentInput → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_04_048", "2007-01-01", ArticleId.ordinary 23, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_04_048", "2006-04-29", ArticleId.ordinary 23, "1"⟩,
         "短期出国的公民在国外发生护照遗失、被盗或者损毁不能使用等情形，应当向中华人民共和国驻外使馆、领馆或者外交部委托的其他驻外机构申请中华人民共和国旅行证。"⟩
      methods := [.literal]
      conclusion := "短期出国公民在国外遭遇护照遗失、被盗或损毁不能使用等情形的，应当向驻外使领馆或外交部委托的其他驻外机构申请旅行证。"
@@ -720,7 +721,7 @@ theorem art23TravelDocument_iff (r : TravelDocumentInput) :
   appliedToMpsDelegatedCountyPlusExitEntry : FactStatus
 
 @[legal_model] def art24BorderExitEntryPermit : LegalModel (ExitEntryPermitInput → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_04_048", "2007-01-01", ArticleId.ordinary 24, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_04_048", "2006-04-29", ArticleId.ordinary 24, "1"⟩,
         "公民从事边境贸易、边境旅游服务或者参加边境旅游等情形，可以向公安部委托的县级以上地方人民政府公安机关出入境管理机构申请中华人民共和国出入境通行证。"⟩
      methods := [.literal]
      conclusion := "公民从事边境贸易、边境旅游服务或参加边境旅游等情形，可向公安部委托的县级以上地方公安出入境管理机构申请出入境通行证。"
@@ -745,7 +746,7 @@ theorem art24BorderExitEntryPermit_iff (r : ExitEntryPermitInput) :
   appliedToMotDelegatedMaritimeAdmin : FactStatus
 
 @[legal_model] def art25SeafarerCertificate : LegalModel (SeafarerCertInput → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_04_048", "2007-01-01", ArticleId.ordinary 25, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_04_048", "2006-04-29", ArticleId.ordinary 25, "1"⟩,
         "公民以海员身份出入国境和在国外船舶上从事工作的，应当向交通部委托的海事管理机构申请中华人民共和国海员证。"⟩
      methods := [.literal]
      conclusion := "中国公民以海员身份出入国境并在国外船舶从事工作的，应当向交通部委托的海事管理机构申请中华人民共和国海员证。"
@@ -770,7 +771,7 @@ theorem art25SeafarerCertificate_iff (r : SeafarerCertInput) :
 
 @[legal_model] def art26CommencementAndGrandfather :
     LegalModel (Ymd → FactStatus → FactStatus → PassportTransitionOutcome) :=
-  ⟨{ source := ⟨⟨.registered "cn_04_048", "2007-01-01", ArticleId.ordinary 26, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_04_048", "2006-04-29", ArticleId.ordinary 26, "1"⟩,
         "本法自2007年1月1日起施行。本法施行前签发的护照在有效期内继续有效。"⟩
      methods := [.literal]
      conclusion := "《护照法》自2007年1月1日（含当日）起施行；施行前签发的护照在有效期内继续有效，有效期届满或被依法宣布作废的不再继续有效；无效日期保持未决。"
@@ -821,5 +822,541 @@ example :
      ArticleId.ordinary 22, ArticleId.ordinary 23, ArticleId.ordinary 24, ArticleId.ordinary 25,
      ArticleId.ordinary 26] := by
   decide
+
+/-! ## 逐条机器核验投影（第1、2、5、8、9、12、15、17–26条）
+
+注：
+- 第1、2、5、8、9、12、15、17–19、21–25条全部 `CnLawNational.N` 记录结构忠实、无上游截断，均建立真实 `@[norm_projection]`；
+- 第20条第1款上游 `CnLawNational.N`（`i_37`）六项 `cond` 完整忠实，但 `quote` 仅取统领句未录六项子项（上游部分覆盖上限），故对统领句建真实 `@[norm_projection]` 并以 `art20p1ItemsMapping` 逐字映射全部六项原文；
+- 第26条第1款上游 `CnLawNational.N`（`i_44`）忠实刻画后句过渡续效规范，但未录前句施行日期句（上游部分覆盖上限），故对后句建真实 `@[norm_projection]` 并以 `art26p1CommencementMapping` 逐字映射前句施行句。
+-/
+
+@[legal_model, legal_non_action] inductive PassportAdminNormClause where
+  | art1p1Purpose
+  | art2p1PassportDefinition
+  | art2p2ProhibitedActs
+  | art5p1OrdinaryFiling
+  | art8p1DiplomaticHolders
+  | art8p2ServiceHolders
+  | art8p3OtherOfficialDuty
+  | art9p1OfficialItems
+  | art9p2MfaMeasures
+  | art12p1DualReading
+  | art12p2AntiCounterfeit
+  | art12p3Confidentiality
+  | art15p1CaseSeizure
+  | art15p2RequestCancel
+  | art17p1FraudPenalty
+  | art18p1SupplyOrSellPenalty
+  | art19p1BorderUsePenalty
+  | art20p1StaffMisconductLead
+  | art20p1Item1RefuseAccept
+  | art20p1Item2DelayIssuance
+  | art20p1Item3Overcharge
+  | art20p1Item4Bribery
+  | art20p1Item5LeakInfo
+  | art20p1Item6OtherAbuse
+  | art21p1DesignSupervision
+  | art22p1FeeAndTreasury
+  | art22p2FeeStandard
+  | art23p1TravelDocument
+  | art24p1BorderPermit
+  | art25p1SeafarerCert
+  | art26p1Commencement
+  | art26p1GrandfatherValid
+  deriving DecidableEq, Repr
+
+@[legal_model] def art1p1Model : LegalModel (List PassportAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_048", "2006-04-29"⟩ (.ordinary 1) "1"
+    "为了规范中华人民共和国护照的申请、签发和管理，保障中华人民共和国公民出入中华人民共和国国境的权益，促进对外交往，制定本法。").literalModel
+    "第1条确立护照法规范护照申请签发管理、保障公民出入国境权益、促进对外交往的立法宗旨。"
+    "仅核对第1条第1款立法宗旨。"
+    [.art1p1Purpose]
+
+@[legal_model] def art1p1Mapping : LegalModel.EnumerationMapping art1p1Model :=
+  art1p1Model.mapSingleExplicit
+    "为了规范中华人民共和国护照的申请、签发和管理，保障中华人民共和国公民出入中华人民共和国国境的权益，促进对外交往，制定本法"
+    [.art1p1Purpose]
+
+@[norm_projection] def art1p1Projection : LegalModel.EnumerationProjection art1p1Model :=
+  art1p1Mapping.statement .purpose "国家"
+    (decode := art1p1Mapping.decodeExact
+      "规范护照的申请、签发和管理，保障公民出入国境权益，促进对外交往"
+      "为了规范中华人民共和国护照的申请、签发和管理，保障中华人民共和国公民出入中华人民共和国国境的权益，促进对外交往，制定本法")
+
+@[legal_model] def art2p1Model : LegalModel (List PassportAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_048", "2006-04-29"⟩ (.ordinary 2) "1"
+    "中华人民共和国护照是中华人民共和国公民出入国境和在国外证明国籍和身份的证件。").literalModel
+    "第2条第1款界定护照作为公民出入国境和在国外证明国籍与身份的证件属性。"
+    "仅核对第2条第1款护照法律定义。"
+    [.art2p1PassportDefinition]
+
+@[legal_model] def art2p1Mapping : LegalModel.EnumerationMapping art2p1Model :=
+  art2p1Model.mapSingleExplicit
+    "中华人民共和国护照是中华人民共和国公民出入国境和在国外证明国籍和身份的证件"
+    [.art2p1PassportDefinition]
+
+@[norm_projection] def art2p1Projection : LegalModel.EnumerationProjection art2p1Model :=
+  art2p1Mapping.statement .composition "中华人民共和国护照"
+    (decode := art2p1Mapping.decodeExact
+      "是中华人民共和国公民出入国境和在国外证明国籍和身份的证件"
+      "中华人民共和国护照是中华人民共和国公民出入国境和在国外证明国籍和身份的证件")
+
+@[legal_model] def art2p2Model : LegalModel (List PassportAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_048", "2006-04-29"⟩ (.ordinary 2) "2"
+    "任何组织或者个人不得伪造、变造、转让、故意损毁或者非法扣押护照。").literalModel
+    "第2条第2款禁止任何组织或个人伪造、变造、转让、故意损毁或非法扣押护照。"
+    "仅核对第2条第2款禁止侵害护照规范。"
+    [.art2p2ProhibitedActs]
+
+@[legal_model] def art2p2Mapping : LegalModel.EnumerationMapping art2p2Model :=
+  art2p2Model.mapSingleExplicit
+    "任何组织或者个人不得伪造、变造、转让、故意损毁或者非法扣押护照"
+    [.art2p2ProhibitedActs]
+
+@[norm_projection] def art2p2Projection : LegalModel.EnumerationProjection art2p2Model :=
+  art2p2Mapping.statement .prohibition "任何组织或者个人"
+    (decode := art2p2Mapping.decodeExact
+      "不得伪造、变造、转让、故意损毁或者非法扣押护照"
+      "任何组织或者个人不得伪造、变造、转让、故意损毁或者非法扣押护照")
+
+@[legal_model] def art5p1Model : LegalModel (List PassportAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_048", "2006-04-29"⟩ (.ordinary 5) "1"
+    "公民因前往外国定居、探亲、学习、就业、旅行、从事商务活动等非公务原因出国的，由本人向户籍所在地的县级以上地方人民政府公安机关出入境管理机构申请普通护照。").literalModel
+    "第5条规定公民因非公务原因出国由本人向户籍地县级以上地方公安出入境管理机构申请普通护照。"
+    "仅核对第5条第1款普通护照申请程序。"
+    [.art5p1OrdinaryFiling]
+
+@[legal_model] def art5p1Mapping : LegalModel.EnumerationMapping art5p1Model :=
+  art5p1Model.mapSingleExplicit
+    "公民因前往外国定居、探亲、学习、就业、旅行、从事商务活动等非公务原因出国的，由本人向户籍所在地的县级以上地方人民政府公安机关出入境管理机构申请普通护照"
+    [.art5p1OrdinaryFiling]
+
+@[norm_projection] def art5p1Projection : LegalModel.EnumerationProjection art5p1Model :=
+  art5p1Mapping.statement .procedure "公民"
+    (decode := art5p1Mapping.decodeExact
+      "向户籍所在地的县级以上地方人民政府公安机关出入境管理机构申请普通护照"
+      "公民因前往外国定居、探亲、学习、就业、旅行、从事商务活动等非公务原因出国的，由本人向户籍所在地的县级以上地方人民政府公安机关出入境管理机构申请普通护照")
+    (prerequisites := ["因前往外国定居、探亲、学习、就业、旅行、从事商务活动等非公务原因出国"])
+
+@[legal_model] def art8p1Model : LegalModel (List PassportAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_048", "2006-04-29"⟩ (.ordinary 8) "1"
+    "外交官员、领事官员及其随行配偶、未成年子女和外交信使持用外交护照。").literalModel
+    "第8条第1款规定外交官员、领事官员及其随行配偶、未成年子女和外交信使持用外交护照。"
+    "仅核对第8条第1款外交护照持用主体。"
+    [.art8p1DiplomaticHolders]
+
+@[legal_model] def art8p1Mapping : LegalModel.EnumerationMapping art8p1Model :=
+  art8p1Model.mapSingleExplicit
+    "外交官员、领事官员及其随行配偶、未成年子女和外交信使持用外交护照"
+    [.art8p1DiplomaticHolders]
+
+@[norm_projection] def art8p1Projection : LegalModel.EnumerationProjection art8p1Model :=
+  art8p1Mapping.statement .permission "外交官员、领事官员及其随行配偶、未成年子女和外交信使"
+    (decode := art8p1Mapping.decodeExact
+      "持用外交护照"
+      "外交官员、领事官员及其随行配偶、未成年子女和外交信使持用外交护照")
+
+@[legal_model] def art8p2Model : LegalModel (List PassportAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_048", "2006-04-29"⟩ (.ordinary 8) "2"
+    "在中华人民共和国驻外使馆、领馆或者联合国、联合国专门机构以及其他政府间国际组织中工作的中国政府派出的职员及其随行配偶、未成年子女持用公务护照。").literalModel
+    "第8条第2款规定驻外使领馆与联合国及政府间国际组织中国政府派出职员及其随行配偶、未成年子女持用公务护照。"
+    "仅核对第8条第2款公务护照持用主体。"
+    [.art8p2ServiceHolders]
+
+@[legal_model] def art8p2Mapping : LegalModel.EnumerationMapping art8p2Model :=
+  art8p2Model.mapSingleExplicit
+    "在中华人民共和国驻外使馆、领馆或者联合国、联合国专门机构以及其他政府间国际组织中工作的中国政府派出的职员及其随行配偶、未成年子女持用公务护照"
+    [.art8p2ServiceHolders]
+
+@[norm_projection] def art8p2Projection : LegalModel.EnumerationProjection art8p2Model :=
+  art8p2Mapping.statement .permission
+    "在中华人民共和国驻外使馆、领馆或者联合国、联合国专门机构以及其他政府间国际组织中工作的中国政府派出的职员及其随行配偶、未成年子女"
+    (decode := art8p2Mapping.decodeExact
+      "持用公务护照"
+      "在中华人民共和国驻外使馆、领馆或者联合国、联合国专门机构以及其他政府间国际组织中工作的中国政府派出的职员及其随行配偶、未成年子女持用公务护照")
+
+@[legal_model] def art8p3Model : LegalModel (List PassportAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_048", "2006-04-29"⟩ (.ordinary 8) "3"
+    "前两款规定之外的公民出国执行公务的，由其工作单位依照本法第四条第二款、第三款的规定向外交部门提出申请，由外交部门根据需要签发外交护照或者公务护照。").literalModel
+    "第8条第3款规定其他公民出国执行公务由工作单位向外交部门申请签发外交或公务护照。"
+    "仅核对第8条第3款工作单位申请程序。"
+    [.art8p3OtherOfficialDuty]
+
+@[legal_model] def art8p3Mapping : LegalModel.EnumerationMapping art8p3Model :=
+  art8p3Model.mapSingleExplicit
+    "前两款规定之外的公民出国执行公务的，由其工作单位依照本法第四条第二款、第三款的规定向外交部门提出申请，由外交部门根据需要签发外交护照或者公务护照"
+    [.art8p3OtherOfficialDuty]
+
+@[norm_projection] def art8p3Projection : LegalModel.EnumerationProjection art8p3Model :=
+  art8p3Mapping.statement .procedure "前两款规定之外的公民"
+    (decode := art8p3Mapping.decodeExact
+      "由其工作单位依照本法第四条第二款、第三款的规定向外交部门提出申请，由外交部门根据需要签发外交护照或者公务护照"
+      "前两款规定之外的公民出国执行公务的，由其工作单位依照本法第四条第二款、第三款的规定向外交部门提出申请，由外交部门根据需要签发外交护照或者公务护照")
+    (prerequisites := ["出国执行公务"])
+
+@[legal_model] def art9p1Model : LegalModel (List PassportAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_048", "2006-04-29"⟩ (.ordinary 9) "1"
+    "外交护照、公务护照的登记项目包括：护照持有人的姓名、性别、出生日期、出生地，护照的签发日期、有效期和签发机关。").literalModel
+    "第9条第1款规定外交护照与公务护照的七项法定登记项目。"
+    "仅核对第9条第1款登记项目构成。"
+    [.art9p1OfficialItems]
+
+@[legal_model] def art9p1Mapping : LegalModel.EnumerationMapping art9p1Model :=
+  art9p1Model.mapSingleExplicit
+    "外交护照、公务护照的登记项目包括：护照持有人的姓名、性别、出生日期、出生地，护照的签发日期、有效期和签发机关"
+    [.art9p1OfficialItems]
+
+@[norm_projection] def art9p1Projection : LegalModel.EnumerationProjection art9p1Model :=
+  art9p1Mapping.statement .composition "外交护照、公务护照"
+    (decode := art9p1Mapping.decodeExact
+      "登记项目包括护照持有人的姓名、性别、出生日期、出生地，护照的签发日期、有效期和签发机关"
+      "外交护照、公务护照的登记项目包括：护照持有人的姓名、性别、出生日期、出生地，护照的签发日期、有效期和签发机关")
+
+@[legal_model] def art9p2Model : LegalModel (List PassportAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_048", "2006-04-29"⟩ (.ordinary 9) "2"
+    "外交护照、公务护照的签发范围、签发办法、有效期以及公务护照的具体类别，由外交部规定。").literalModel
+    "第9条第2款授权外交部规定外交护照、公务护照的签发范围、办法、有效期及公务护照具体类别。"
+    "仅核对第9条第2款外交部规定权限。"
+    [.art9p2MfaMeasures]
+
+@[legal_model] def art9p2Mapping : LegalModel.EnumerationMapping art9p2Model :=
+  art9p2Model.mapSingleExplicit
+    "外交护照、公务护照的签发范围、签发办法、有效期以及公务护照的具体类别，由外交部规定"
+    [.art9p2MfaMeasures]
+
+@[norm_projection] def art9p2Projection : LegalModel.EnumerationProjection art9p2Model :=
+  art9p2Mapping.statement .authority "外交部"
+    (decode := art9p2Mapping.decodeExact
+      "规定外交护照、公务护照的签发范围、签发办法、有效期以及公务护照的具体类别"
+      "外交护照、公务护照的签发范围、签发办法、有效期以及公务护照的具体类别，由外交部规定")
+
+@[legal_model] def art12p1Model : LegalModel (List PassportAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_048", "2006-04-29"⟩ (.ordinary 12) "1"
+    "护照具备视读与机读两种功能。").literalModel
+    "第12条第1款规定护照具备视读与机读两种功能。"
+    "仅核对第12条第1款双功能定义。"
+    [.art12p1DualReading]
+
+@[legal_model] def art12p1Mapping : LegalModel.EnumerationMapping art12p1Model :=
+  art12p1Model.mapSingleExplicit "护照具备视读与机读两种功能" [.art12p1DualReading]
+
+@[norm_projection] def art12p1Projection : LegalModel.EnumerationProjection art12p1Model :=
+  art12p1Mapping.statement .composition "护照"
+    (decode := art12p1Mapping.decodeExact "具备视读与机读两种功能" "护照具备视读与机读两种功能")
+
+@[legal_model] def art12p2Model : LegalModel (List PassportAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_048", "2006-04-29"⟩ (.ordinary 12) "2"
+    "护照的防伪性能参照国际技术标准制定。").literalModel
+    "第12条第2款规定护照防伪性能参照国际技术标准制定。"
+    "仅核对第12条第2款防伪标准规范。"
+    [.art12p2AntiCounterfeit]
+
+@[legal_model] def art12p2Mapping : LegalModel.EnumerationMapping art12p2Model :=
+  art12p2Model.mapSingleExplicit "护照的防伪性能参照国际技术标准制定" [.art12p2AntiCounterfeit]
+
+@[norm_projection] def art12p2Projection : LegalModel.EnumerationProjection art12p2Model :=
+  art12p2Mapping.statement .other "护照的防伪性能"
+    (decode := art12p2Mapping.decodeExact "参照国际技术标准制定" "护照的防伪性能参照国际技术标准制定")
+
+@[legal_model] def art12p3Model : LegalModel (List PassportAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_048", "2006-04-29"⟩ (.ordinary 12) "3"
+    "护照签发机关及其工作人员对因制作、签发护照而知悉的公民个人信息，应当予以保密。").literalModel
+    "第12条第3款规定护照签发机关及其工作人员对知悉的公民个人信息的保密义务。"
+    "仅核对第12条第3款个人信息保密义务。"
+    [.art12p3Confidentiality]
+
+@[legal_model] def art12p3Mapping : LegalModel.EnumerationMapping art12p3Model :=
+  art12p3Model.mapSingleExplicit
+    "护照签发机关及其工作人员对因制作、签发护照而知悉的公民个人信息，应当予以保密"
+    [.art12p3Confidentiality]
+
+@[norm_projection] def art12p3Projection : LegalModel.EnumerationProjection art12p3Model :=
+  art12p3Mapping.statement .duty "护照签发机关及其工作人员"
+    (decode := art12p3Mapping.decodeExact
+      "对因制作、签发护照而知悉的公民个人信息予以保密"
+      "护照签发机关及其工作人员对因制作、签发护照而知悉的公民个人信息，应当予以保密")
+
+@[legal_model] def art15p1Model : LegalModel (List PassportAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_048", "2006-04-29"⟩ (.ordinary 15) "1"
+    "人民法院、人民检察院、公安机关、国家安全机关、行政监察机关因办理案件需要，可以依法扣押案件当事人的护照。").literalModel
+    "第15条第1款授权五类办案国家机关依法扣押案件当事人护照。"
+    "仅核对第15条第1款办案扣押职权。"
+    [.art15p1CaseSeizure]
+
+@[legal_model] def art15p1Mapping : LegalModel.EnumerationMapping art15p1Model :=
+  art15p1Model.mapSingleExplicit
+    "人民法院、人民检察院、公安机关、国家安全机关、行政监察机关因办理案件需要，可以依法扣押案件当事人的护照"
+    [.art15p1CaseSeizure]
+
+@[norm_projection] def art15p1Projection : LegalModel.EnumerationProjection art15p1Model :=
+  art15p1Mapping.statement .authority "人民法院、人民检察院、公安机关、国家安全机关、行政监察机关"
+    (decode := art15p1Mapping.decodeExact
+      "依法扣押案件当事人的护照"
+      "人民法院、人民检察院、公安机关、国家安全机关、行政监察机关因办理案件需要，可以依法扣押案件当事人的护照")
+    (prerequisites := ["因办理案件需要"])
+
+@[legal_model] def art15p2Model : LegalModel (List PassportAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_048", "2006-04-29"⟩ (.ordinary 15) "2"
+    "案件当事人拒不交出护照的，前款规定的国家机关可以提请护照签发机关宣布案件当事人的护照作废。").literalModel
+    "第15条第2款授权五类国家机关在当事人拒不交出护照时提请签发机关宣布作废。"
+    "仅核对第15条第2款提请宣布作废职权。"
+    [.art15p2RequestCancel]
+
+@[legal_model] def art15p2Mapping : LegalModel.EnumerationMapping art15p2Model :=
+  art15p2Model.mapSingleExplicit
+    "案件当事人拒不交出护照的，前款规定的国家机关可以提请护照签发机关宣布案件当事人的护照作废"
+    [.art15p2RequestCancel]
+
+@[norm_projection] def art15p2Projection : LegalModel.EnumerationProjection art15p2Model :=
+  art15p2Mapping.statement .authority "人民法院、人民检察院、公安机关、国家安全机关、行政监察机关"
+    (decode := art15p2Mapping.decodeExact
+      "提请护照签发机关宣布案件当事人的护照作废"
+      "案件当事人拒不交出护照的，前款规定的国家机关可以提请护照签发机关宣布案件当事人的护照作废")
+    (prerequisites := ["案件当事人拒不交出护照"])
+
+@[legal_model] def art17p1Model : LegalModel (List PassportAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_048", "2006-04-29"⟩ (.ordinary 17) "1"
+    "弄虚作假骗取护照的，由护照签发机关收缴护照或者宣布护照作废；由公安机关处二千元以上五千元以下罚款；构成犯罪的，依法追究刑事责任。").literalModel
+    "第17条规定弄虚作假骗取护照的收缴/作废、2,000至5,000元罚款与刑事保留。"
+    "仅核对第17条第1款法律责任规范。"
+    [.art17p1FraudPenalty]
+
+@[legal_model] def art17p1Mapping : LegalModel.EnumerationMapping art17p1Model :=
+  art17p1Model.mapSingleExplicit
+    "弄虚作假骗取护照的，由护照签发机关收缴护照或者宣布护照作废；由公安机关处二千元以上五千元以下罚款；构成犯罪的，依法追究刑事责任"
+    [.art17p1FraudPenalty]
+
+@[norm_projection] def art17p1Projection : LegalModel.EnumerationProjection art17p1Model :=
+  art17p1Mapping.statement .penalty "护照签发机关、公安机关"
+    (decode := art17p1Mapping.decodeExact
+      "收缴护照或者宣布护照作废；处二千元以上五千元以下罚款；构成犯罪的，依法追究刑事责任"
+      "弄虚作假骗取护照的，由护照签发机关收缴护照或者宣布护照作废；由公安机关处二千元以上五千元以下罚款；构成犯罪的，依法追究刑事责任")
+    (prerequisites := ["弄虚作假骗取护照"])
+    (quantityConstraint := some "二千元以上五千元以下罚款")
+
+@[legal_model] def art18p1Model : LegalModel (List PassportAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_048", "2006-04-29"⟩ (.ordinary 18) "1"
+    "为他人提供伪造、变造的护照，或者出售护照的，依法追究刑事责任；尚不够刑事处罚的，由公安机关没收违法所得，处十日以上十五日以下拘留，并处二千元以上五千元以下罚款；非法护照及其印制设备由公安机关收缴。").literalModel
+    "第18条规定为他人提供伪造变造护照或出售护照的刑事责任及不够刑事处罚时的行政处罚与收缴。"
+    "仅核对第18条第1款法律责任规范。"
+    [.art18p1SupplyOrSellPenalty]
+
+@[legal_model] def art18p1Mapping : LegalModel.EnumerationMapping art18p1Model :=
+  art18p1Model.mapSingleExplicit
+    "为他人提供伪造、变造的护照，或者出售护照的，依法追究刑事责任；尚不够刑事处罚的，由公安机关没收违法所得，处十日以上十五日以下拘留，并处二千元以上五千元以下罚款；非法护照及其印制设备由公安机关收缴"
+    [.art18p1SupplyOrSellPenalty]
+
+@[norm_projection] def art18p1Projection : LegalModel.EnumerationProjection art18p1Model :=
+  art18p1Mapping.statement .penalty "公安机关"
+    (decode := art18p1Mapping.decodeExact
+      "依法追究刑事责任；尚不够刑事处罚的，没收违法所得，处十日以上十五日以下拘留，并处二千元以上五千元以下罚款；收缴非法护照及其印制设备"
+      "为他人提供伪造、变造的护照，或者出售护照的，依法追究刑事责任；尚不够刑事处罚的，由公安机关没收违法所得，处十日以上十五日以下拘留，并处二千元以上五千元以下罚款；非法护照及其印制设备由公安机关收缴")
+    (prerequisites := ["为他人提供伪造、变造的护照", "出售护照"])
+    (exceptions := ["尚不够刑事处罚的"])
+    (quantityConstraint := some "十日以上十五日以下拘留；二千元以上五千元以下罚款")
+
+@[legal_model] def art19p1Model : LegalModel (List PassportAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_048", "2006-04-29"⟩ (.ordinary 19) "1"
+    "持用伪造或者变造的护照或者冒用他人护照出入国（边）境的，由公安机关依照出境入境管理的法律规定予以处罚；非法护照由公安机关收缴。").literalModel
+    "第19条规定持伪造变造或冒用他人护照出入国（边）境依出境入境管理法律处罚并收缴非法护照。"
+    "仅核对第19条第1款转致处罚与收缴规范。"
+    [.art19p1BorderUsePenalty]
+
+@[legal_model] def art19p1Mapping : LegalModel.EnumerationMapping art19p1Model :=
+  art19p1Model.mapSingleExplicit
+    "持用伪造或者变造的护照或者冒用他人护照出入国（边）境的，由公安机关依照出境入境管理的法律规定予以处罚；非法护照由公安机关收缴"
+    [.art19p1BorderUsePenalty]
+
+@[norm_projection] def art19p1Projection : LegalModel.EnumerationProjection art19p1Model :=
+  art19p1Mapping.statement .penalty "公安机关"
+    (decode := art19p1Mapping.decodeExact
+      "依照出境入境管理的法律规定予以处罚；收缴非法护照"
+      "持用伪造或者变造的护照或者冒用他人护照出入国（边）境的，由公安机关依照出境入境管理的法律规定予以处罚；非法护照由公安机关收缴")
+    (prerequisites := ["持用伪造或者变造的护照出入国（边）境", "冒用他人护照出入国（边）境"])
+
+@[legal_model] def art20p1LeadModel : LegalModel (List PassportAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_048", "2006-04-29"⟩ (.ordinary 20) "1"
+    "护照签发机关工作人员在办理护照过程中有下列行为之一的，依法给予行政处分；构成犯罪的，依法追究刑事责任：").literalModel
+    "第20条第1款规定护照签发机关工作人员六项违法违纪行为的行政处分与刑事责任。"
+    "核对第20条第1款上游统领句记录；六项明列行为由 `art20p1ItemsMapping` 逐字映射。"
+    [.art20p1StaffMisconductLead]
+
+@[legal_model] def art20p1LeadMapping : LegalModel.EnumerationMapping art20p1LeadModel :=
+  art20p1LeadModel.mapSingleExplicit
+    "护照签发机关工作人员在办理护照过程中有下列行为之一的，依法给予行政处分；构成犯罪的，依法追究刑事责任"
+    [.art20p1StaffMisconductLead]
+
+@[norm_projection] def art20p1LeadProjection : LegalModel.EnumerationProjection art20p1LeadModel :=
+  art20p1LeadMapping.statement .penalty "护照签发机关工作人员"
+    (decode := art20p1LeadMapping.decodeExact
+      "依法给予行政处分；构成犯罪的，依法追究刑事责任"
+      "护照签发机关工作人员在办理护照过程中有下列行为之一的，依法给予行政处分；构成犯罪的，依法追究刑事责任")
+    (prerequisites := [
+      "应当受理而不予受理",
+      "无正当理由不在法定期限内签发",
+      "超出国家规定标准收取费用",
+      "向申请人索取或者收受贿赂",
+      "泄露因制作、签发护照而知悉的公民个人信息，侵害公民合法权益",
+      "滥用职权、玩忽职守、徇私舞弊的其他行为"])
+
+@[legal_model] def art20p1ItemsModel : LegalModel (List PassportAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_048", "2006-04-29"⟩ (.ordinary 20) "1"
+    "护照签发机关工作人员在办理护照过程中有下列行为之一的，依法给予行政处分；构成犯罪的，依法追究刑事责任：\n（一）应当受理而不予受理的；\n（二）无正当理由不在法定期限内签发的；\n（三）超出国家规定标准收取费用的；\n（四）向申请人索取或者收受贿赂的；\n（五）泄露因制作、签发护照而知悉的公民个人信息，侵害公民合法权益的；\n（六）滥用职权、玩忽职守、徇私舞弊的其他行为。").literalModel
+    "第20条第1款六项工作人员违法违纪行为原文映射。"
+    "补齐上游 `CnLawNational.N` 引文截断的六项子项原文字符映射。"
+    [.art20p1Item1RefuseAccept, .art20p1Item2DelayIssuance, .art20p1Item3Overcharge,
+     .art20p1Item4Bribery, .art20p1Item5LeakInfo, .art20p1Item6OtherAbuse]
+
+@[legal_model] def art20p1ItemsMapping : LegalModel.EnumerationMapping art20p1ItemsModel :=
+  art20p1ItemsModel.mapAtoms [
+    ("应当受理而不予受理的", .art20p1Item1RefuseAccept),
+    ("无正当理由不在法定期限内签发的", .art20p1Item2DelayIssuance),
+    ("超出国家规定标准收取费用的", .art20p1Item3Overcharge),
+    ("向申请人索取或者收受贿赂的", .art20p1Item4Bribery),
+    ("泄露因制作、签发护照而知悉的公民个人信息，侵害公民合法权益的", .art20p1Item5LeakInfo),
+    ("滥用职权、玩忽职守、徇私舞弊的其他行为", .art20p1Item6OtherAbuse)]
+
+@[legal_model] def art21p1Model : LegalModel (List PassportAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_048", "2006-04-29"⟩ (.ordinary 21) "1"
+    "普通护照由公安部规定式样并监制；外交护照、公务护照由外交部规定式样并监制。").literalModel
+    "第21条规定普通护照由公安部规定式样并监制，外交护照、公务护照由外交部规定式样并监制。"
+    "仅核对第21条第1款式样规定与监制职权。"
+    [.art21p1DesignSupervision]
+
+@[legal_model] def art21p1Mapping : LegalModel.EnumerationMapping art21p1Model :=
+  art21p1Model.mapSingleExplicit
+    "普通护照由公安部规定式样并监制；外交护照、公务护照由外交部规定式样并监制"
+    [.art21p1DesignSupervision]
+
+@[norm_projection] def art21p1Projection : LegalModel.EnumerationProjection art21p1Model :=
+  art21p1Mapping.statement .authority "公安部、外交部"
+    (decode := art21p1Mapping.decodeExact
+      "规定式样并监制"
+      "普通护照由公安部规定式样并监制；外交护照、公务护照由外交部规定式样并监制")
+    (territorialScope := some "普通护照由公安部；外交护照、公务护照由外交部")
+
+@[legal_model] def art22p1Model : LegalModel (List PassportAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_048", "2006-04-29"⟩ (.ordinary 22) "1"
+    "护照签发机关可以收取护照的工本费、加注费。收取的工本费和加注费上缴国库。").literalModel
+    "第22条第1款规定护照签发机关可收取工本费、加注费并上缴国库。"
+    "仅核对第22条第1款收费许可与上缴国库规定。"
+    [.art22p1FeeAndTreasury]
+
+@[legal_model] def art22p1Mapping : LegalModel.EnumerationMapping art22p1Model :=
+  art22p1Model.mapSingleExplicit
+    "护照签发机关可以收取护照的工本费、加注费。收取的工本费和加注费上缴国库"
+    [.art22p1FeeAndTreasury]
+
+@[norm_projection] def art22p1Projection : LegalModel.EnumerationProjection art22p1Model :=
+  art22p1Mapping.statement .permission "护照签发机关"
+    (decode := art22p1Mapping.decodeExact
+      "收取护照的工本费、加注费；收取的费用上缴国库"
+      "护照签发机关可以收取护照的工本费、加注费。收取的工本费和加注费上缴国库")
+
+@[legal_model] def art22p2Model : LegalModel (List PassportAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_048", "2006-04-29"⟩ (.ordinary 22) "2"
+    "护照工本费和加注费的标准由国务院价格行政部门会同国务院财政部门规定、公布。").literalModel
+    "第22条第2款规定收费标准由国务院价格行政部门会同国务院财政部门规定并公布。"
+    "仅核对第22条第2款收费标准定价职权。"
+    [.art22p2FeeStandard]
+
+@[legal_model] def art22p2Mapping : LegalModel.EnumerationMapping art22p2Model :=
+  art22p2Model.mapSingleExplicit
+    "护照工本费和加注费的标准由国务院价格行政部门会同国务院财政部门规定、公布"
+    [.art22p2FeeStandard]
+
+@[norm_projection] def art22p2Projection : LegalModel.EnumerationProjection art22p2Model :=
+  art22p2Mapping.statement .authority "国务院价格行政部门会同国务院财政部门"
+    (decode := art22p2Mapping.decodeExact
+      "规定、公布护照工本费和加注费的标准"
+      "护照工本费和加注费的标准由国务院价格行政部门会同国务院财政部门规定、公布")
+
+@[legal_model] def art23p1Model : LegalModel (List PassportAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_048", "2006-04-29"⟩ (.ordinary 23) "1"
+    "短期出国的公民在国外发生护照遗失、被盗或者损毁不能使用等情形，应当向中华人民共和国驻外使馆、领馆或者外交部委托的其他驻外机构申请中华人民共和国旅行证。").literalModel
+    "第23条规定短期出国公民在国外护照遗失、被盗或损毁不能使用时应当向驻外使领馆或受托驻外机构申请旅行证。"
+    "仅核对第23条第1款旅行证申办义务。"
+    [.art23p1TravelDocument]
+
+@[legal_model] def art23p1Mapping : LegalModel.EnumerationMapping art23p1Model :=
+  art23p1Model.mapSingleExplicit
+    "短期出国的公民在国外发生护照遗失、被盗或者损毁不能使用等情形，应当向中华人民共和国驻外使馆、领馆或者外交部委托的其他驻外机构申请中华人民共和国旅行证"
+    [.art23p1TravelDocument]
+
+@[norm_projection] def art23p1Projection : LegalModel.EnumerationProjection art23p1Model :=
+  art23p1Mapping.statement .duty "短期出国的公民"
+    (decode := art23p1Mapping.decodeExact
+      "向中华人民共和国驻外使馆、领馆或者外交部委托的其他驻外机构申请中华人民共和国旅行证"
+      "短期出国的公民在国外发生护照遗失、被盗或者损毁不能使用等情形，应当向中华人民共和国驻外使馆、领馆或者外交部委托的其他驻外机构申请中华人民共和国旅行证")
+    (prerequisites := ["在国外发生护照遗失、被盗或者损毁不能使用等情形"])
+
+@[legal_model] def art24p1Model : LegalModel (List PassportAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_048", "2006-04-29"⟩ (.ordinary 24) "1"
+    "公民从事边境贸易、边境旅游服务或者参加边境旅游等情形，可以向公安部委托的县级以上地方人民政府公安机关出入境管理机构申请中华人民共和国出入境通行证。").literalModel
+    "第24条规定边境贸易、边境旅游服务或参加边境旅游情形公民可申请出入境通行证。"
+    "仅核对第24条第1款出入境通行证申请许可。"
+    [.art24p1BorderPermit]
+
+@[legal_model] def art24p1Mapping : LegalModel.EnumerationMapping art24p1Model :=
+  art24p1Model.mapSingleExplicit
+    "公民从事边境贸易、边境旅游服务或者参加边境旅游等情形，可以向公安部委托的县级以上地方人民政府公安机关出入境管理机构申请中华人民共和国出入境通行证"
+    [.art24p1BorderPermit]
+
+@[norm_projection] def art24p1Projection : LegalModel.EnumerationProjection art24p1Model :=
+  art24p1Mapping.statement .permission "公民"
+    (decode := art24p1Mapping.decodeExact
+      "向公安部委托的县级以上地方人民政府公安机关出入境管理机构申请中华人民共和国出入境通行证"
+      "公民从事边境贸易、边境旅游服务或者参加边境旅游等情形，可以向公安部委托的县级以上地方人民政府公安机关出入境管理机构申请中华人民共和国出入境通行证")
+    (prerequisites := ["从事边境贸易", "从事边境旅游服务", "参加边境旅游"])
+
+@[legal_model] def art25p1Model : LegalModel (List PassportAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_048", "2006-04-29"⟩ (.ordinary 25) "1"
+    "公民以海员身份出入国境和在国外船舶上从事工作的，应当向交通部委托的海事管理机构申请中华人民共和国海员证。").literalModel
+    "第25条规定公民以海员身份出入国境和在国外船舶工作时应当向交通部委托的海事管理机构申请海员证。"
+    "仅核对第25条第1款海员证申办义务。"
+    [.art25p1SeafarerCert]
+
+@[legal_model] def art25p1Mapping : LegalModel.EnumerationMapping art25p1Model :=
+  art25p1Model.mapSingleExplicit
+    "公民以海员身份出入国境和在国外船舶上从事工作的，应当向交通部委托的海事管理机构申请中华人民共和国海员证"
+    [.art25p1SeafarerCert]
+
+@[norm_projection] def art25p1Projection : LegalModel.EnumerationProjection art25p1Model :=
+  art25p1Mapping.statement .duty "公民"
+    (decode := art25p1Mapping.decodeExact
+      "向交通部委托的海事管理机构申请中华人民共和国海员证"
+      "公民以海员身份出入国境和在国外船舶上从事工作的，应当向交通部委托的海事管理机构申请中华人民共和国海员证")
+    (prerequisites := ["以海员身份出入国境和在国外船舶上从事工作"])
+
+@[legal_model] def art26p1CommencementModel : LegalModel (List PassportAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_048", "2006-04-29"⟩ (.ordinary 26) "1"
+    "本法自2007年1月1日起施行。本法施行前签发的护照在有效期内继续有效。").literalModel
+    "第26条前句确立《护照法》自2007年1月1日起施行。"
+    "补齐上游 `CnLawNational.N` 未抽取的施行日期句原文字符映射。"
+    [.art26p1Commencement]
+
+@[legal_model] def art26p1CommencementMapping : LegalModel.EnumerationMapping art26p1CommencementModel :=
+  art26p1CommencementModel.mapSingleExplicit "本法自2007年1月1日起施行" [.art26p1Commencement]
+
+@[legal_model] def art26p1GrandfatherModel : LegalModel (List PassportAdminNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_048", "2006-04-29"⟩ (.ordinary 26) "1"
+    "本法施行前签发的护照在有效期内继续有效。").literalModel
+    "第26条后句规定本法施行前签发的护照在有效期内继续有效。"
+    "仅核对第26条第1款后句过渡续效法律效果。"
+    [.art26p1GrandfatherValid]
+
+@[legal_model] def art26p1GrandfatherMapping : LegalModel.EnumerationMapping art26p1GrandfatherModel :=
+  art26p1GrandfatherModel.mapSingleExplicit
+    "本法施行前签发的护照在有效期内继续有效"
+    [.art26p1GrandfatherValid]
+
+@[norm_projection] def art26p1GrandfatherProjection : LegalModel.EnumerationProjection art26p1GrandfatherModel :=
+  art26p1GrandfatherMapping.statement .effect "护照"
+    (decode := art26p1GrandfatherMapping.decodeExact
+      "本法施行前签发的护照在有效期内继续有效"
+      "本法施行前签发的护照在有效期内继续有效")
+    (prerequisites := ["本法施行前签发"])
+    (proceduralTiming := some "有效期内")
 
 end CnLaw.Semantics.Administrative.ExitEntryAndPassport.PassportAdministration

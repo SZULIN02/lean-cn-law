@@ -9,7 +9,7 @@ import CnLaw.Kernel.VotingThreshold
 # 《中国人民解放军选举全国人民代表大会和县级以上地方各级人民代表大会代表的办法》代表候选人提出与选举程序（第 18、20–31 条及第 19 条衔接）
 
 - **正式法名**：《中国人民解放军选举全国人民代表大会和县级以上地方各级人民代表大会代表的办法》（全国目录编号 `cn_02_029`）。
-- **版本与施行**：1981 年通过，1996 年修订，2012 年第一次修正，2021 年 4 月 29 日第十三届全国人民代表大会常务委员会第二十八次会议第二次修正，自 `2021-04-30` 起施行。
+- **版本与施行**：1981 年通过，1996 年修订，2012 年第一次修正，2021 年 4 月 29 日第十三届全国人民代表大会常务委员会第二十八次会议第二次修正（权威版别键 `2021-04-29`），自 `2021-04-30` 起施行。
 - **已建模条款**：第五章与第六章全部未建模条款（第 18、20–31 条），并衔接第 19 条差额比例内核（第 19 条单名额无解结论既有证成见 `CnLaw.Findings.NationalZ3Discoveries`）。
 - **阅读导航**：
   1. 第 18、21 条：党组织推荐与 10 人以上联名推荐门槛、候选人如实报告个人基本情况及不实通报义务、军人代表大会选举候选人不限于本级代表；
@@ -36,13 +36,13 @@ open CnLaw CnLaw.Organization CnLaw.LawSource CnLaw.LegalModel CnLaw.TimePeriod
   deriving DecidableEq, Repr
 
 @[legal_model] def art18ChannelsModel : LegalModel (List NominationChannel) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 18, "2"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 18) "2"
     "中国共产党在军队中的各级组织，可以推荐代表候选人。选民或者军人代表大会代表，十人以上联名，也可以推荐代表候选人。推荐者应向选举委员会或者军人委员会介绍候选人的情况。接受推荐的代表候选人应当向选举委员会或者军人委员会如实提供个人基本情况。提供的基本情况不实的，选举委员会或者军人委员会应当向选民或者军人代表大会代表通报。").literalModel
     "第 18 条第 2 款明列党在军队中的各级组织推荐以及选民或军人代表大会代表十人以上联名推荐两类渠道，并规定候选人如实提供个人基本情况及不实通报义务。"
     "「十人以上」按立法通例含本数（≥ 10）；不实通报义务与推荐本身有效与否分开记账。"
     [.cpcOrganizationInMilitary, .jointNominationByTenOrMore]
     (supporting :=
-      [⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 18, "1"⟩ "人民解放军选举全国和县级以上地方各级人民代表大会代表，候选人按选区或者选举单位提名产生。",
+      [⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 18) "1" "人民解放军选举全国和县级以上地方各级人民代表大会代表，候选人按选区或者选举单位提名产生。",
         .relatedProvision, "第 18 条第 1 款按选区或选举单位提名产生原则。"⟩])
 
 @[legal_model] def art18ChannelsMapping : EnumerationMapping art18ChannelsModel :=
@@ -155,7 +155,7 @@ theorem art18_untruthful_profile_triggers_notification (f : Art18NominationFacts
   hasGeneralEligibility
 
 @[legal_model] def art21Binding : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 21, "1"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 21) "1"
     "军人代表大会在选举全国和县级以上地方各级人民代表大会代表时，代表候选人不限于本级军人代表大会代表。").literalModel
     "在军人代表大会选举中，是否系本级军人代表大会代表不构成候选人资格限制；具备一般被选举权即可成为候选人。"
     "显式保留 isDeputyOfThisCongress 输入以证成非本级代表亦具候选人资格。"
@@ -174,13 +174,13 @@ theorem art21_non_deputy_eligible (elig isDeputy : FactStatus) :
 @[legal_model] def art19IndirectExcessBand : ExcessRatioBand := ⟨1, 5, 1, 2⟩
 
 @[legal_model] def art19BandsBinding : LegalModel (ExcessRatioBand × ExcessRatioBand) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 19, "2"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 19) "2"
     "由选民直接选举的，代表候选人的人数应多于应选代表名额三分之一至一倍；由军人代表大会选举的，代表候选人的人数应多于应选代表名额五分之一至二分之一。").literalModel
     "以精确有理区间刻画第 19 条第 2 款两类法定差额比例（`excess = candidates - seats`）。"
     "与第 20 条预选触发和第 30 条第 2 款另行选举单名额特例直接联动。"
     (art19DirectExcessBand, art19IndirectExcessBand)
     (supporting :=
-      [⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 19, "1"⟩
+      [⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 19) "1"
         "人民解放军选举全国和县级以上地方各级人民代表大会代表实行差额选举，代表候选人的人数应多于应选代表的名额。",
         .relatedProvision, "第 19 条第 1 款差额选举一般原则。"⟩])
 
@@ -236,7 +236,7 @@ private def calendarGapDays? (earlier later : Ymd) : Option Nat :=
     requiresPrimaryElection := primaryReq }
 
 @[legal_model] def art20p1InclusiveBinding : LegalModel (DirectNoticeCase → DirectNoticeOutcome) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 20, "1"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 20) "1"
     "由选民直接选举的，代表候选人由选举委员会或者军人委员会汇总后，将代表候选人名单以及代表候选人的基本情况在选举日的十五日以前公布，并交各该选区的选民反复讨论、协商，确定正式代表候选人名单。如果所提代表候选人的人数超过本办法第十九条规定的最高差额比例，由选举委员会或者军人委员会交各该选区的选民讨论、协商，根据较多数选民的意见，确定正式代表候选人名单；对正式代表候选人不能形成较为一致意见的，进行预选，根据预选时得票多少的顺序，确定正式代表候选人名单。正式代表候选人名单以及代表候选人的基本情况应当在选举日的七日以前公布。").literalModel
     "按含本数读法，“选举日的十五日以前 / 七日以前”对应公历日距 `≥ 15` 日 / `≥ 7` 日；提名超最高差额（`candidates > 2 * seats`）且协商不能形成较一致意见时须进行预选。"
     "与严格早于读法并列作为 `.unverified` 候选解释呈交法学复核，不单方裁定“以前”是否含端点日。"
@@ -432,7 +432,7 @@ attribute [legal_auxiliary "用于刻画未达到第 19 条第 2 款最低差额
   IndirectVoteStage.insufficientOrUnsolvableRatio
 
 @[legal_model] def art20IndirectStagesModel : LegalModel (List IndirectVoteStage) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 20, "2"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 20) "2"
     "团级以上单位的军人代表大会在选举人民代表大会代表时，提名、酝酿代表候选人的时间不得少于两天。各该级选举委员会将依法提出的代表候选人名单以及代表候选人的基本情况印发军人代表大会全体代表酝酿、讨论。如果所提代表候选人的人数符合本办法第十九条规定的差额比例，直接进行投票选举。如果所提代表候选人的人数超过本办法第十九条规定的最高差额比例，进行预选，根据预选时得票多少的顺序，按照本级军人代表大会确定的具体差额比例，确定正式代表候选人名单，进行投票选举。").literalModel
     "第 20 条第 2 款规定间接选举提名酝酿不得少于两天；候选人数符合第 19 条差额比例时直接投票选举，超过最高差额比例时进行预选。"
     "不隐藏当 `seats = 1` 时第 19 条第 2 款 `[1/5, 1/2]` 在自然数域无解导致直接投票分支永不可达的结构张力。"
@@ -548,13 +548,13 @@ theorem art20_deliberation_days_boundary (f : IndirectNominationFacts) :
 
 @[legal_model] def art22Binding :
     LegalModel ((Ymd → Ymd → Option Bool) × (Art22MeetVotersFacts → Option FactStatus)) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 22, "2"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 22) "2"
     "推荐代表候选人的组织或者个人可以在选民小组或者军人代表大会小组会议上介绍所推荐的代表候选人的情况。直接选举时，选举委员会或者军人委员会根据选民的要求，应当组织代表候选人与选民见面，由代表候选人介绍本人的情况，回答选民的问题。但是，在选举日必须停止对代表候选人的介绍。").literalModel
     "第一分量判定选举日前合法公历日可开展候选人介绍、选举日当日（及本次选前窗口之后）必须停止；第二分量判定直接选举中在选举日前合法日期内，选民提出见面要求触发委员会组织见面义务，未提出要求则不据此触发。"
     "选举委员会或军人委员会负有介绍候选人情况的一般义务（第 22 条第 1 款）；选后返回 false 属本次选举介绍窗口的程序范围假设。"
     (art22IntroductionAllowed, art22MeetVotersDutyTriggered)
     (supporting :=
-      [⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 22, "1"⟩ "选举委员会或者军人委员会应当介绍代表候选人的情况。",
+      [⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 22) "1" "选举委员会或者军人委员会应当介绍代表候选人的情况。",
         .relatedProvision, "第 22 条第 1 款委员会介绍义务。"⟩])
 
 theorem art22_must_stop_on_election_day (a e : Ymd) (f : Art22MeetVotersFacts) :
@@ -615,13 +615,13 @@ theorem art22_must_stop_on_election_day (a e : Ymd) (f : Art22MeetVotersFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def art23VenuesModel : LegalModel (List DirectVotingVenue) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 23, "1"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 23) "1"
     "直接选举时，各选区应当召开军人大会进行选举，或者按照方便选民投票的原则设立投票站进行选举。驻地分散或者行动不便的选民，可以在流动票箱投票。投票选举由军人委员会或者选举委员会主持。").literalModel
     "直接选举可采用召开军人大会、设立投票站，以及针对驻地分散或行动不便选民使用流动票箱三种形式；直接选举由军人委员会或选举委员会主持，军人代表大会投票选举仅由选举委员会主持。"
     "流动票箱须具备驻地分散或者行动不便法定前提。"
     [.servicemensAssembly, .pollingStation, .mobileBallotBox]
     (supporting :=
-      [⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 23, "2"⟩ "军人代表大会的投票选举，由选举委员会主持。",
+      [⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 23) "2" "军人代表大会的投票选举，由选举委员会主持。",
         .relatedProvision, "第 23 条第 2 款间接选举由选举委员会主持。"⟩])
 
 @[legal_model] def art23VenuesMapping : EnumerationMapping art23VenuesModel :=
@@ -663,13 +663,13 @@ theorem art23_mobile_box_requires_statutory_condition (v : DirectVotingVenue) (c
   FactStatus.all [f.secretBallotUsed, f.secretBoothProvided, proxyGate]
 
 @[legal_model] def art24Binding : LegalModel (Art24BallotPrivacyFacts → FactStatus) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 24, "1"⟩ "人民解放军选举全国和县级以上地方各级人民代表大会代表，一律采用无记名投票的方法。选举时应当设有秘密写票处。").literalModel
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 24) "1" "人民解放军选举全国和县级以上地方各级人民代表大会代表，一律采用无记名投票的方法。选举时应当设有秘密写票处。").literalModel
     "选举一律采用无记名投票并设秘密写票处；采用代写选票时须满足选民因残疾等原因不能写选票且委托其信任的人代写；是否代写未决时不塌缩为否定。"
     "无记名投票与秘密写票处均为强制性程序要件。"
     art24BallotPrivacyCompliant
     (methods := [.literal, .systematic])
     (supporting :=
-      [⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 24, "2"⟩ "选民因残疾等原因不能写选票，可以委托他信任的人代写。",
+      [⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 24) "2" "选民因残疾等原因不能写选票，可以委托他信任的人代写。",
         .relatedProvision, "第 24 条第 2 款因残疾等原因委托信任人代写规则。"⟩])
 
 theorem art24_proxy_writing_requires_inability_and_trust (f : Art24BallotPrivacyFacts) :
@@ -701,7 +701,7 @@ theorem art24_proxy_writing_requires_inability_and_trust (f : Art24BallotPrivacy
      f.votesPerPrincipalsWill]
 
 @[legal_model] def art25Binding : LegalModel (Art25ProxyVoteFacts → FactStatus) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 25, "1"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 25) "1"
     "选民如果在选举期间外出，经军人委员会或者选举委员会同意，可以书面委托其他选民代为投票。每一选民接受的委托不得超过三人，并应当按照委托人的意愿代为投票。").literalModel
     "委托投票须同时满足选举期间外出、经委员会同意、书面委托其他选民、受托总数不超过 3 人（含 3 人）以及按委托人意愿投票全部要件。"
     "接受第 4 份委托即触发超限无效。"
@@ -769,7 +769,7 @@ theorem art25_proxy_cap_3_vs_4 (f : Art25ProxyVoteFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def art26ChoicesModel : LegalModel (List BallotChoice) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 26, "1"⟩ "选举人对代表候选人可以投赞成票，可以投反对票，可以另选其他任何选民，也可以弃权。").literalModel
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 26) "1" "选举人对代表候选人可以投赞成票，可以投反对票，可以另选其他任何选民，也可以弃权。").literalModel
     "第 26 条明列选举人四项合法投票选项：赞成、反对、另选其他任何选民、弃权。"
     "四种意思表示均受法律同等保护。"
     [.voteFor, .voteAgainst, .writeInOtherVoter, .abstain]
@@ -795,14 +795,14 @@ theorem art26_all_four_choices_lawful (c : BallotChoice) : c ∈ art26ChoicesMod
      f.scrutineerOrCounterIsCandidateCloseRelative.not]
 
 @[legal_model] def art27Binding : LegalModel (Art27ScrutinyFacts → FactStatus) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 27, "1"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 27) "1"
     "投票结束后，由选民推选的或者军人代表大会代表推选的监票、计票人员和选举委员会或者军人委员会的人员将投票人数和票数加以核对，作出记录，并由监票人签字。").literalModel
     "投票后须核对投票人数与票数、作出记录并由监票人签字，且监票人、计票人不得为代表候选人的近亲属。"
     "近亲属范围依相关军事及选举配套规范核定。"
     art27ScrutinyCompliant
     (methods := [.literal, .systematic])
     (supporting :=
-      [⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 27, "2"⟩ "代表候选人的近亲属不得担任监票人、计票人。",
+      [⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 27) "2" "代表候选人的近亲属不得担任监票人、计票人。",
         .relatedProvision, "第 27 条第 2 款监票人、计票人近亲属回避。"⟩])
 
 theorem art27_close_relative_disqualified (f : Art27ScrutinyFacts) :
@@ -827,12 +827,12 @@ theorem art27_close_relative_disqualified (f : Art27ScrutinyFacts) :
   decide (selectedCount ≤ seatsToElect)
 
 @[legal_model] def art28Binding : LegalModel ((Nat → Nat → Bool) × (Nat → Nat → Bool)) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 28, "1"⟩ "每次选举所投的票数，多于投票人数的无效，等于或者少于投票人数的有效。").literalModel
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 28) "1" "每次选举所投的票数，多于投票人数的无效，等于或者少于投票人数的有效。").literalModel
     "总票数等于或少于投票人数有效、多于投票人数无效；单张选票所选人数等于或少于应选代表人数有效、多于应选代表人数作废。"
     "严格以精确自然数不等式 `≤` 与 `>` 区分临界点。"
     (art28ElectionBallotTotalValid, art28SingleBallotValid)
     (supporting :=
-      [⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 28, "2"⟩ "每一选票所选的人数，多于规定应选代表人数的作废，等于或者少于规定应选代表人数的有效。",
+      [⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 28) "2" "每一选票所选的人数，多于规定应选代表人数的作废，等于或者少于规定应选代表人数的有效。",
         .relatedProvision, "第 28 条第 2 款单票作废边界。"⟩])
 
 theorem art28_exact_validity_boundaries (a b : Nat) :
@@ -864,14 +864,14 @@ theorem art28_exact_validity_boundaries (a b : Nat) :
 
 @[legal_model] def art29Binding :
     LegalModel ((Tally → Option VoteOutcome) × (Tally → Option VoteOutcome)) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 29, "1"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 29) "1"
     "直接选举时，参加投票的选民超过选区全体选民的半数，选举有效。代表候选人获得参加投票的选民过半数的选票时，始得当选。").literalModel
     "直接选举实行“参加投票过全体半数 + 得票过参加投票半数”两阶段规则；军人代表大会选举须获全体代表过半数选票始得当选（均采用精确交叉相乘，严禁整除截断）。"
     "复用 CnLaw.VotingThreshold.evaluateVote，非法计数（如 yes > present 或 total = 0）fail-closed 返回 none。"
     (art29EvaluateDirect, art29EvaluateIndirect)
     (methods := [.literal, .systematic])
     (supporting :=
-      [⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 29, "2"⟩ "军人代表大会选举时，代表候选人获得全体代表过半数的选票，始得当选。",
+      [⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 29) "2" "军人代表大会选举时，代表候选人获得全体代表过半数的选票，始得当选。",
         .relatedProvision, "第 29 条第 2 款间接选举全体代表过半数门槛。"⟩])
 
 /-- 第 29 条全称门槛刻画、分母分化与平票否决定理：
@@ -912,19 +912,19 @@ theorem art29_direct_vs_indirect_divergence_and_tie_deadlock (t : Tally) (k : Na
   deriving DecidableEq, Repr
 
 @[legal_model] def art30ActionsModel : LegalModel (List Art30PostCountAction) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 30, "1"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 30) "1"
     "获得过半数选票的代表候选人的人数超过应选代表名额时，以得票多的当选。如遇票数相等不能确定当选人时，应就票数相等的候选人再次投票，以得票多的当选。").literalModel
     "第 30 条第 1–2 款依过半人数与应选名额关系分流为：恰好相等全部当选、超额取高票、临界同票再投、不足名额就缺额另行选举。"
     "另行选举只选一人时候选人应为二人（第 30 条第 2 款末句）。"
     [.electExactWinners, .electHighestVotes, .tieBreakerRevote, .runoffElectionForShortfall]
     (supporting :=
-      [⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 30, "2"⟩
+      [⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 30) "2"
         "获得过半数选票的当选代表的人数少于应选代表名额时，不足的名额另行选举。另行选举时，根据在第一次投票时得票多少的顺序，按照本办法第十九条规定的差额比例，确定候选人名单。如果只选一人，候选人应为二人。",
         .relatedProvision, "第 30 条第 2 款不足名额另行选举与单名额 2 候选人规则。"⟩])
 
 @[legal_model] def art30ActionsMapping : EnumerationMapping art30ActionsModel :=
   art30ActionsModel.mapAtoms
-    [("以得票多的当选", .electHighestVotes),
+    [("超过应选代表名额时，以得票多的当选", .electHighestVotes),
      ("就票数相等的候选人再次投票", .tieBreakerRevote),
      ("不足的名额另行选举", .runoffElectionForShortfall),
      ("获得过半数选票的代表候选人的人数", .electExactWinners)]
@@ -965,7 +965,7 @@ theorem art29_direct_vs_indirect_divergence_and_tie_deadlock (t : Tally) (k : Na
 @[legal_model] def art30Binding :
     LegalModel ((Nat → Nat → Bool → Option Art30PostCountAction) ×
       (Bool → Nat → Nat → Bool) × (Bool → Nat → Nat → Option Bool)) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 30, "3"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 30) "3"
     "依照前款规定另行选举县级人民代表大会代表时，代表候选人以得票多的当选，但是得票数不得少于选票的三分之一；团级以上单位的军人代表大会在另行选举设区的市、自治州、省、自治区、直辖市和全国人民代表大会代表时，代表候选人获得军人代表大会全体代表过半数的选票，始得当选。").literalModel
     "完整刻画第 30 条三款：超额取高票/同票再投、另行选举单名额 2 候选人特例（填补第 19 条第 2 款单名额空白）、以及另行选举县级 ≥ 1/3 vs 间接选举全体过半数不对称门槛。"
     "县级另行选举尚须“以得票多的当选”之相对多数排序，此处核验法定最低票数底线。"
@@ -973,7 +973,7 @@ theorem art29_direct_vs_indirect_divergence_and_tie_deadlock (t : Tally) (k : Na
     (methods := [.literal, .systematic])
     (supporting :=
       [art30ActionsModel.asRelatedSupport "第 30 条第 1 款超额与同票再投。",
-       ⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 30, "2"⟩
+       ⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 30) "2"
          "获得过半数选票的当选代表的人数少于应选代表名额时，不足的名额另行选举。另行选举时，根据在第一次投票时得票多少的顺序，按照本办法第十九条规定的差额比例，确定候选人名单。如果只选一人，候选人应为二人。",
          .relatedProvision, "第 30 条第 2 款另行选举及只选一人候选人应为二人特例。"⟩])
 
@@ -1105,7 +1105,7 @@ theorem art30_runoff_one_seat_and_threshold_asymmetry
   FactStatus.and determinedByCommitteeInAccordanceWithMeasures announced
 
 @[legal_model] def art31Binding : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 31, "1"⟩ "选举结果由选举委员会或者军人委员会根据本办法确定是否有效，并予以宣布。").literalModel
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 31) "1" "选举结果由选举委员会或者军人委员会根据本办法确定是否有效，并予以宣布。").literalModel
     "选举结果须由有权限的选举委员会或军人委员会依法确定有效并予以宣布。"
     "确定有效须以第 28–30 条票数与门槛核验为基础。"
     art31ResultValidAndAnnounced
@@ -1115,5 +1115,682 @@ theorem art31_result_valid_and_announced_iff (v a : FactStatus) :
     (art31ResultValidAndAnnounced v a = .established ↔ v = .established ∧ a = .established) ∧
     (art31ResultValidAndAnnounced v a = .negated ↔ v = .negated ∨ a = .negated) := by
   cases v <;> cases a <;> decide
+
+
+/-! ## 第 18–31 条逐条原文—规则机器核验映射与投影 -/
+
+/-- 本模块覆盖条款的逐字规范分句枚举（用于逐条原文—规则机器核验）。 -/
+@[legal_model, legal_non_action] inductive NominationVotingNormClause where
+  | art18p1
+  | art18p2s1
+  | art18p2s2
+  | art18p2s3
+  | art18p2s4
+  | art18p2s5
+  | art19p1
+  | art19p2s1
+  | art19p2s2
+  | art20p1s1
+  | art20p1s2
+  | art20p1s3
+  | art20p2s1
+  | art20p2s2
+  | art20p2s3
+  | art20p2s4
+  | art21p1
+  | art22p1
+  | art22p2s1
+  | art22p2s2
+  | art22p2s3
+  | art23p1s1
+  | art23p1s2
+  | art23p1s3
+  | art23p2
+  | art24p1s1
+  | art24p1s2
+  | art24p2
+  | art25p1s1
+  | art25p1s2
+  | art26p1
+  | art27p1
+  | art27p2
+  | art28p1
+  | art28p2
+  | art29p1
+  | art29p2
+  | art30p1
+  | art30p2
+  | art30p3
+  | art31p1
+  deriving DecidableEq, Repr
+
+@[legal_model] def art18p1Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 18) "1"
+    "人民解放军选举全国和县级以上地方各级人民代表大会代表，候选人按选区或者选举单位提名产生。").literalModel
+    "第 18 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 18 条第 1 款单条规范。"
+    [.art18p1]
+
+@[legal_model] def art18p1Mapping : EnumerationMapping art18p1Model :=
+  art18p1Model.mapSingleExplicit "人民解放军选举全国和县级以上地方各级人民代表大会代表，候选人按选区或者选举单位提名产生" [.art18p1]
+
+@[norm_projection] def art18p1Projection : EnumerationProjection art18p1Model :=
+  art18p1Mapping.statement .procedure "候选人"
+    (decode := art18p1Mapping.decodeWrapped "人民解放军选举全国和县级以上地方各级人民代表大会代表，候选人" "")
+
+@[legal_model] def art18p2s1Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 18) "2"
+    "中国共产党在军队中的各级组织，可以推荐代表候选人。").literalModel
+    "第 18 条第 2 款第 1 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 18 条第 2 款第 1 句单条规范。"
+    [.art18p2s1]
+
+@[legal_model] def art18p2s1Mapping : EnumerationMapping art18p2s1Model :=
+  art18p2s1Model.mapSingleExplicit "中国共产党在军队中的各级组织，可以推荐代表候选人" [.art18p2s1]
+
+@[norm_projection] def art18p2s1Projection : EnumerationProjection art18p2s1Model :=
+  art18p2s1Mapping.statement .permission "中国共产党在军队中的各级组织"
+    (decode := art18p2s1Mapping.decodeWrapped "中国共产党在军队中的各级组织，可以" "")
+
+@[legal_model] def art18p2s2Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 18) "2"
+    "选民或者军人代表大会代表，十人以上联名，也可以推荐代表候选人。").literalModel
+    "第 18 条第 2 款第 2 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 18 条第 2 款第 2 句单条规范。"
+    [.art18p2s2]
+
+@[legal_model] def art18p2s2Mapping : EnumerationMapping art18p2s2Model :=
+  art18p2s2Model.mapSingleExplicit "选民或者军人代表大会代表，十人以上联名，也可以推荐代表候选人" [.art18p2s2]
+
+@[norm_projection] def art18p2s2Projection : EnumerationProjection art18p2s2Model :=
+  art18p2s2Mapping.statement .permission "选民或者军人代表大会代表"
+    (decode := art18p2s2Mapping.decodeExact
+      "十人以上联名推荐代表候选人"
+      "选民或者军人代表大会代表，十人以上联名，也可以推荐代表候选人")
+    (quantityConstraint := some "十人以上")
+
+@[legal_model] def art18p2s3Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 18) "2"
+    "推荐者应向选举委员会或者军人委员会介绍候选人的情况。").literalModel
+    "第 18 条第 2 款第 3 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 18 条第 2 款第 3 句单条规范。"
+    [.art18p2s3]
+
+@[legal_model] def art18p2s3Mapping : EnumerationMapping art18p2s3Model :=
+  art18p2s3Model.mapSingleExplicit "推荐者应向选举委员会或者军人委员会介绍候选人的情况" [.art18p2s3]
+
+@[norm_projection] def art18p2s3Projection : EnumerationProjection art18p2s3Model :=
+  art18p2s3Mapping.statement .duty "推荐者"
+    (decode := art18p2s3Mapping.decodeWrapped "推荐者应" "")
+
+@[legal_model] def art18p2s4Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 18) "2"
+    "接受推荐的代表候选人应当向选举委员会或者军人委员会如实提供个人基本情况。").literalModel
+    "第 18 条第 2 款第 4 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 18 条第 2 款第 4 句单条规范。"
+    [.art18p2s4]
+
+@[legal_model] def art18p2s4Mapping : EnumerationMapping art18p2s4Model :=
+  art18p2s4Model.mapSingleExplicit "接受推荐的代表候选人应当向选举委员会或者军人委员会如实提供个人基本情况" [.art18p2s4]
+
+@[norm_projection] def art18p2s4Projection : EnumerationProjection art18p2s4Model :=
+  art18p2s4Mapping.statement .duty "接受推荐的代表候选人"
+    (decode := art18p2s4Mapping.decodeWrapped "接受推荐的代表候选人应当" "")
+
+@[legal_model] def art18p2s5Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 18) "2"
+    "提供的基本情况不实的，选举委员会或者军人委员会应当向选民或者军人代表大会代表通报。").literalModel
+    "第 18 条第 2 款第 5 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 18 条第 2 款第 5 句单条规范。"
+    [.art18p2s5]
+
+@[legal_model] def art18p2s5Mapping : EnumerationMapping art18p2s5Model :=
+  art18p2s5Model.mapSingleExplicit "提供的基本情况不实的，选举委员会或者军人委员会应当向选民或者军人代表大会代表通报" [.art18p2s5]
+
+@[norm_projection] def art18p2s5Projection : EnumerationProjection art18p2s5Model :=
+  art18p2s5Mapping.statement .duty "选举委员会或者军人委员会"
+    (decode := art18p2s5Mapping.decodeExact
+      "向选民或者军人代表大会代表通报提供的基本情况不实的情况"
+      "提供的基本情况不实的，选举委员会或者军人委员会应当向选民或者军人代表大会代表通报")
+    (prerequisites := ["提供的基本情况不实"])
+
+@[legal_model] def art19p1Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 19) "1"
+    "人民解放军选举全国和县级以上地方各级人民代表大会代表实行差额选举，代表候选人的人数应多于应选代表的名额。").literalModel
+    "第 19 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 19 条第 1 款单条规范。"
+    [.art19p1]
+
+@[legal_model] def art19p1Mapping : EnumerationMapping art19p1Model :=
+  art19p1Model.mapSingleExplicit "人民解放军选举全国和县级以上地方各级人民代表大会代表实行差额选举，代表候选人的人数应多于应选代表的名额" [.art19p1]
+
+@[norm_projection] def art19p1Projection : EnumerationProjection art19p1Model :=
+  art19p1Mapping.statement .procedure "人民解放军选举全国和县级以上地方各级人民代表大会代表"
+    (decode := art19p1Mapping.decodeWrapped "人民解放军选举全国和县级以上地方各级人民代表大会代表" "")
+
+@[legal_model] def art19p2s1Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 19) "2"
+    "由选民直接选举的，代表候选人的人数应多于应选代表名额三分之一至一倍；").literalModel
+    "第 19 条第 2 款第 1 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 19 条第 2 款第 1 句单条规范。"
+    [.art19p2s1]
+
+@[legal_model] def art19p2s1Mapping : EnumerationMapping art19p2s1Model :=
+  art19p2s1Model.mapSingleExplicit "由选民直接选举的，代表候选人的人数应多于应选代表名额三分之一至一倍" [.art19p2s1]
+
+@[norm_projection] def art19p2s1Projection : EnumerationProjection art19p2s1Model :=
+  art19p2s1Mapping.statement .procedure "由选民直接选举的"
+    (decode := art19p2s1Mapping.decodeWrapped "由选民直接选举的，" "")
+    (quantityConstraint := some "三分之一至一倍")
+
+@[legal_model] def art19p2s2Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 19) "2"
+    "由军人代表大会选举的，代表候选人的人数应多于应选代表名额五分之一至二分之一。").literalModel
+    "第 19 条第 2 款第 2 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 19 条第 2 款第 2 句单条规范。"
+    [.art19p2s2]
+
+@[legal_model] def art19p2s2Mapping : EnumerationMapping art19p2s2Model :=
+  art19p2s2Model.mapSingleExplicit "由军人代表大会选举的，代表候选人的人数应多于应选代表名额五分之一至二分之一" [.art19p2s2]
+
+@[norm_projection] def art19p2s2Projection : EnumerationProjection art19p2s2Model :=
+  art19p2s2Mapping.statement .procedure "由军人代表大会选举的"
+    (decode := art19p2s2Mapping.decodeWrapped "由军人代表大会选举的，" "")
+    (quantityConstraint := some "五分之一至二分之一")
+
+@[legal_model] def art20p1s1Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 20) "1"
+    "由选民直接选举的，代表候选人由选举委员会或者军人委员会汇总后，将代表候选人名单以及代表候选人的基本情况在选举日的十五日以前公布，并交各该选区的选民反复讨论、协商，确定正式代表候选人名单。").literalModel
+    "第 20 条第 1 款第 1 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 20 条第 1 款第 1 句单条规范。"
+    [.art20p1s1]
+
+@[legal_model] def art20p1s1Mapping : EnumerationMapping art20p1s1Model :=
+  art20p1s1Model.mapSingleExplicit "由选民直接选举的，代表候选人由选举委员会或者军人委员会汇总后，将代表候选人名单以及代表候选人的基本情况在选举日的十五日以前公布，并交各该选区的选民反复讨论、协商，确定正式代表候选人名单" [.art20p1s1]
+
+@[norm_projection] def art20p1s1Projection : EnumerationProjection art20p1s1Model :=
+  art20p1s1Mapping.statement .procedure "选举委员会或者军人委员会"
+    (decode := art20p1s1Mapping.decodeExact
+      "汇总代表候选人名单以及基本情况，在选举日的十五日以前公布，并交选民讨论协商确定正式代表候选人名单"
+      "由选民直接选举的，代表候选人由选举委员会或者军人委员会汇总后，将代表候选人名单以及代表候选人的基本情况在选举日的十五日以前公布，并交各该选区的选民反复讨论、协商，确定正式代表候选人名单")
+    (prerequisites := ["由选民直接选举"])
+    (proceduralTiming := some "选举日的十五日以前")
+    (quantityConstraint := some "十五日")
+
+@[legal_model] def art20p1s2Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 20) "1"
+    "如果所提代表候选人的人数超过本办法第十九条规定的最高差额比例，由选举委员会或者军人委员会交各该选区的选民讨论、协商，根据较多数选民的意见，确定正式代表候选人名单；对正式代表候选人不能形成较为一致意见的，进行预选，根据预选时得票多少的顺序，确定正式代表候选人名单。").literalModel
+    "第 20 条第 1 款第 2 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 20 条第 1 款第 2 句单条规范。"
+    [.art20p1s2]
+
+@[legal_model] def art20p1s2Mapping : EnumerationMapping art20p1s2Model :=
+  art20p1s2Model.mapSingleExplicit "如果所提代表候选人的人数超过本办法第十九条规定的最高差额比例，由选举委员会或者军人委员会交各该选区的选民讨论、协商，根据较多数选民的意见，确定正式代表候选人名单；对正式代表候选人不能形成较为一致意见的，进行预选，根据预选时得票多少的顺序，确定正式代表候选人名单" [.art20p1s2]
+
+@[norm_projection] def art20p1s2Projection : EnumerationProjection art20p1s2Model :=
+  art20p1s2Mapping.statement .procedure "选举委员会或者军人委员会"
+    (decode := art20p1s2Mapping.decodeExact
+      "交选民讨论协商，根据较多数选民的意见确定正式代表候选人名单；不能形成较为一致意见的，进行预选，根据预选得票多少的顺序确定正式代表候选人名单"
+      "如果所提代表候选人的人数超过本办法第十九条规定的最高差额比例，由选举委员会或者军人委员会交各该选区的选民讨论、协商，根据较多数选民的意见，确定正式代表候选人名单；对正式代表候选人不能形成较为一致意见的，进行预选，根据预选时得票多少的顺序，确定正式代表候选人名单")
+    (prerequisites := ["所提代表候选人的人数超过本办法第十九条规定的最高差额比例"])
+
+@[legal_model] def art20p1s3Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 20) "1"
+    "正式代表候选人名单以及代表候选人的基本情况应当在选举日的七日以前公布。").literalModel
+    "第 20 条第 1 款第 3 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 20 条第 1 款第 3 句单条规范。"
+    [.art20p1s3]
+
+@[legal_model] def art20p1s3Mapping : EnumerationMapping art20p1s3Model :=
+  art20p1s3Model.mapSingleExplicit "正式代表候选人名单以及代表候选人的基本情况应当在选举日的七日以前公布" [.art20p1s3]
+
+@[norm_projection] def art20p1s3Projection : EnumerationProjection art20p1s3Model :=
+  art20p1s3Mapping.statement .procedure "选举委员会或者军人委员会"
+    (decode := art20p1s3Mapping.decodeExact
+      "在选举日的七日以前公布正式代表候选人名单以及代表候选人的基本情况"
+      "正式代表候选人名单以及代表候选人的基本情况应当在选举日的七日以前公布")
+    (proceduralTiming := some "选举日的七日以前")
+    (quantityConstraint := some "七日")
+
+@[legal_model] def art20p2s1Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 20) "2"
+    "团级以上单位的军人代表大会在选举人民代表大会代表时，提名、酝酿代表候选人的时间不得少于两天。").literalModel
+    "第 20 条第 2 款第 1 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 20 条第 2 款第 1 句单条规范。"
+    [.art20p2s1]
+
+@[legal_model] def art20p2s1Mapping : EnumerationMapping art20p2s1Model :=
+  art20p2s1Model.mapSingleExplicit "团级以上单位的军人代表大会在选举人民代表大会代表时，提名、酝酿代表候选人的时间不得少于两天" [.art20p2s1]
+
+@[norm_projection] def art20p2s1Projection : EnumerationProjection art20p2s1Model :=
+  art20p2s1Mapping.statement .procedure "团级以上单位的军人代表大会"
+    (decode := art20p2s1Mapping.decodeWrapped "团级以上单位的军人代表大会在选举人民代表大会代表时，" "")
+    (prerequisites := ["选举人民代表大会代表时"])
+    (quantityConstraint := some "两天")
+
+@[legal_model] def art20p2s2Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 20) "2"
+    "各该级选举委员会将依法提出的代表候选人名单以及代表候选人的基本情况印发军人代表大会全体代表酝酿、讨论。").literalModel
+    "第 20 条第 2 款第 2 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 20 条第 2 款第 2 句单条规范。"
+    [.art20p2s2]
+
+@[legal_model] def art20p2s2Mapping : EnumerationMapping art20p2s2Model :=
+  art20p2s2Model.mapSingleExplicit "各该级选举委员会将依法提出的代表候选人名单以及代表候选人的基本情况印发军人代表大会全体代表酝酿、讨论" [.art20p2s2]
+
+@[norm_projection] def art20p2s2Projection : EnumerationProjection art20p2s2Model :=
+  art20p2s2Mapping.statement .procedure "各该级选举委员会"
+    (decode := art20p2s2Mapping.decodeWrapped "各该级选举委员会" "")
+
+@[legal_model] def art20p2s3Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 20) "2"
+    "如果所提代表候选人的人数符合本办法第十九条规定的差额比例，直接进行投票选举。").literalModel
+    "第 20 条第 2 款第 3 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 20 条第 2 款第 3 句单条规范。"
+    [.art20p2s3]
+
+@[legal_model] def art20p2s3Mapping : EnumerationMapping art20p2s3Model :=
+  art20p2s3Model.mapSingleExplicit "如果所提代表候选人的人数符合本办法第十九条规定的差额比例，直接进行投票选举" [.art20p2s3]
+
+@[norm_projection] def art20p2s3Projection : EnumerationProjection art20p2s3Model :=
+  art20p2s3Mapping.statement .procedure "军人代表大会"
+    (decode := art20p2s3Mapping.decodeWrapped "如果所提代表候选人的人数符合本办法第十九条规定的差额比例，" "")
+    (prerequisites := ["所提代表候选人的人数符合本办法第十九条规定的差额比例"])
+
+@[legal_model] def art20p2s4Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 20) "2"
+    "如果所提代表候选人的人数超过本办法第十九条规定的最高差额比例，进行预选，根据预选时得票多少的顺序，按照本级军人代表大会确定的具体差额比例，确定正式代表候选人名单，进行投票选举。").literalModel
+    "第 20 条第 2 款第 4 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 20 条第 2 款第 4 句单条规范。"
+    [.art20p2s4]
+
+@[legal_model] def art20p2s4Mapping : EnumerationMapping art20p2s4Model :=
+  art20p2s4Model.mapSingleExplicit "如果所提代表候选人的人数超过本办法第十九条规定的最高差额比例，进行预选，根据预选时得票多少的顺序，按照本级军人代表大会确定的具体差额比例，确定正式代表候选人名单，进行投票选举" [.art20p2s4]
+
+@[norm_projection] def art20p2s4Projection : EnumerationProjection art20p2s4Model :=
+  art20p2s4Mapping.statement .procedure "军人代表大会"
+    (decode := art20p2s4Mapping.decodeWrapped "如果所提代表候选人的人数超过本办法第十九条规定的最高差额比例，" "")
+    (prerequisites := ["所提代表候选人的人数超过本办法第十九条规定的最高差额比例"])
+
+@[legal_model] def art21p1Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 21) "1"
+    "军人代表大会在选举全国和县级以上地方各级人民代表大会代表时，代表候选人不限于本级军人代表大会代表。").literalModel
+    "第 21 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 21 条第 1 款单条规范。"
+    [.art21p1]
+
+@[legal_model] def art21p1Mapping : EnumerationMapping art21p1Model :=
+  art21p1Model.mapSingleExplicit "军人代表大会在选举全国和县级以上地方各级人民代表大会代表时，代表候选人不限于本级军人代表大会代表" [.art21p1]
+
+@[norm_projection] def art21p1Projection : EnumerationProjection art21p1Model :=
+  art21p1Mapping.statement .other "军人代表大会"
+    (decode := art21p1Mapping.decodeWrapped "军人代表大会在选举全国和县级以上地方各级人民代表大会代表时，" "")
+    (prerequisites := ["选举全国和县级以上地方各级人民代表大会代表时"])
+
+@[legal_model] def art22p1Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 22) "1"
+    "选举委员会或者军人委员会应当介绍代表候选人的情况。").literalModel
+    "第 22 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 22 条第 1 款单条规范。"
+    [.art22p1]
+
+@[legal_model] def art22p1Mapping : EnumerationMapping art22p1Model :=
+  art22p1Model.mapSingleExplicit "选举委员会或者军人委员会应当介绍代表候选人的情况" [.art22p1]
+
+@[norm_projection] def art22p1Projection : EnumerationProjection art22p1Model :=
+  art22p1Mapping.statement .duty "选举委员会或者军人委员会"
+    (decode := art22p1Mapping.decodeWrapped "选举委员会或者军人委员会应当" "")
+
+@[legal_model] def art22p2s1Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 22) "2"
+    "推荐代表候选人的组织或者个人可以在选民小组或者军人代表大会小组会议上介绍所推荐的代表候选人的情况。").literalModel
+    "第 22 条第 2 款第 1 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 22 条第 2 款第 1 句单条规范。"
+    [.art22p2s1]
+
+@[legal_model] def art22p2s1Mapping : EnumerationMapping art22p2s1Model :=
+  art22p2s1Model.mapSingleExplicit "推荐代表候选人的组织或者个人可以在选民小组或者军人代表大会小组会议上介绍所推荐的代表候选人的情况" [.art22p2s1]
+
+@[norm_projection] def art22p2s1Projection : EnumerationProjection art22p2s1Model :=
+  art22p2s1Mapping.statement .permission "推荐代表候选人的组织或者个人"
+    (decode := art22p2s1Mapping.decodeWrapped "推荐代表候选人的组织或者个人可以" "")
+
+@[legal_model] def art22p2s2Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 22) "2"
+    "直接选举时，选举委员会或者军人委员会根据选民的要求，应当组织代表候选人与选民见面，由代表候选人介绍本人的情况，回答选民的问题。").literalModel
+    "第 22 条第 2 款第 2 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 22 条第 2 款第 2 句单条规范。"
+    [.art22p2s2]
+
+@[legal_model] def art22p2s2Mapping : EnumerationMapping art22p2s2Model :=
+  art22p2s2Model.mapSingleExplicit "直接选举时，选举委员会或者军人委员会根据选民的要求，应当组织代表候选人与选民见面，由代表候选人介绍本人的情况，回答选民的问题" [.art22p2s2]
+
+@[norm_projection] def art22p2s2Projection : EnumerationProjection art22p2s2Model :=
+  art22p2s2Mapping.statement .duty "选举委员会或者军人委员会"
+    (decode := art22p2s2Mapping.decodeExact
+      "根据选民的要求，组织代表候选人与选民见面，由代表候选人介绍本人的情况，回答选民的问题"
+      "直接选举时，选举委员会或者军人委员会根据选民的要求，应当组织代表候选人与选民见面，由代表候选人介绍本人的情况，回答选民的问题")
+    (prerequisites := ["直接选举时", "根据选民的要求"])
+
+/-- 第 22 条第 2 款第 3 句上游抽取将选举日停止介绍的普遍禁令窄化为仅限“选举委员会或者军人委员会”而遗漏推荐组织和个人，仅作逐字词项映射而不伪造投影 -/
+@[legal_model] def art22p2s3Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 22) "2"
+    "但是，在选举日必须停止对代表候选人的介绍。").literalModel
+    "第 22 条第 2 款规范文本的逐字法源与词项绑定。"
+    "第 22 条第 2 款第 3 句上游抽取将选举日停止介绍的普遍禁令窄化为仅限“选举委员会或者军人委员会”而遗漏推荐组织和个人，仅作逐字词项映射而不伪造投影。"
+    [.art22p2s3]
+
+@[legal_model] def art22p2s3Mapping : EnumerationMapping art22p2s3Model :=
+  art22p2s3Model.mapSingleExplicit "但是，在选举日必须停止对代表候选人的介绍" [.art22p2s3]
+
+@[legal_model] def art23p1s1Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 23) "1"
+    "直接选举时，各选区应当召开军人大会进行选举，或者按照方便选民投票的原则设立投票站进行选举。").literalModel
+    "第 23 条第 1 款第 1 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 23 条第 1 款第 1 句单条规范。"
+    [.art23p1s1]
+
+@[legal_model] def art23p1s1Mapping : EnumerationMapping art23p1s1Model :=
+  art23p1s1Model.mapSingleExplicit "直接选举时，各选区应当召开军人大会进行选举，或者按照方便选民投票的原则设立投票站进行选举" [.art23p1s1]
+
+@[norm_projection] def art23p1s1Projection : EnumerationProjection art23p1s1Model :=
+  art23p1s1Mapping.statement .procedure "各选区"
+    (decode := art23p1s1Mapping.decodeWrapped "直接选举时，各选区应当" "")
+    (prerequisites := ["直接选举时"])
+
+@[legal_model] def art23p1s2Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 23) "1"
+    "驻地分散或者行动不便的选民，可以在流动票箱投票。").literalModel
+    "第 23 条第 1 款第 2 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 23 条第 1 款第 2 句单条规范。"
+    [.art23p1s2]
+
+@[legal_model] def art23p1s2Mapping : EnumerationMapping art23p1s2Model :=
+  art23p1s2Model.mapSingleExplicit "驻地分散或者行动不便的选民，可以在流动票箱投票" [.art23p1s2]
+
+@[norm_projection] def art23p1s2Projection : EnumerationProjection art23p1s2Model :=
+  art23p1s2Mapping.statement .permission "驻地分散或者行动不便的选民"
+    (decode := art23p1s2Mapping.decodeWrapped "驻地分散或者行动不便的选民，可以" "")
+
+@[legal_model] def art23p1s3Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 23) "1"
+    "投票选举由军人委员会或者选举委员会主持。").literalModel
+    "第 23 条第 1 款第 3 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 23 条第 1 款第 3 句单条规范。"
+    [.art23p1s3]
+
+@[legal_model] def art23p1s3Mapping : EnumerationMapping art23p1s3Model :=
+  art23p1s3Model.mapSingleExplicit "投票选举由军人委员会或者选举委员会主持" [.art23p1s3]
+
+@[norm_projection] def art23p1s3Projection : EnumerationProjection art23p1s3Model :=
+  art23p1s3Mapping.statement .procedure "军人委员会或者选举委员会"
+    (decode := art23p1s3Mapping.decodeExact
+      "主持投票选举"
+      "投票选举由军人委员会或者选举委员会主持")
+
+@[legal_model] def art23p2Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 23) "2"
+    "军人代表大会的投票选举，由选举委员会主持。").literalModel
+    "第 23 条第 2 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 23 条第 2 款单条规范。"
+    [.art23p2]
+
+@[legal_model] def art23p2Mapping : EnumerationMapping art23p2Model :=
+  art23p2Model.mapSingleExplicit "军人代表大会的投票选举，由选举委员会主持" [.art23p2]
+
+@[norm_projection] def art23p2Projection : EnumerationProjection art23p2Model :=
+  art23p2Mapping.statement .procedure "选举委员会"
+    (decode := art23p2Mapping.decodeExact
+      "主持军人代表大会的投票选举"
+      "军人代表大会的投票选举，由选举委员会主持")
+
+@[legal_model] def art24p1s1Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 24) "1"
+    "人民解放军选举全国和县级以上地方各级人民代表大会代表，一律采用无记名投票的方法。").literalModel
+    "第 24 条第 1 款第 1 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 24 条第 1 款第 1 句单条规范。"
+    [.art24p1s1]
+
+@[legal_model] def art24p1s1Mapping : EnumerationMapping art24p1s1Model :=
+  art24p1s1Model.mapSingleExplicit "人民解放军选举全国和县级以上地方各级人民代表大会代表，一律采用无记名投票的方法" [.art24p1s1]
+
+@[norm_projection] def art24p1s1Projection : EnumerationProjection art24p1s1Model :=
+  art24p1s1Mapping.statement .procedure "人民解放军选举全国和县级以上地方各级人民代表大会代表"
+    (decode := art24p1s1Mapping.decodeWrapped "人民解放军选举全国和县级以上地方各级人民代表大会代表，" "")
+
+@[legal_model] def art24p1s2Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 24) "1"
+    "选举时应当设有秘密写票处。").literalModel
+    "第 24 条第 1 款第 2 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 24 条第 1 款第 2 句单条规范。"
+    [.art24p1s2]
+
+@[legal_model] def art24p1s2Mapping : EnumerationMapping art24p1s2Model :=
+  art24p1s2Model.mapSingleExplicit "选举时应当设有秘密写票处" [.art24p1s2]
+
+@[norm_projection] def art24p1s2Projection : EnumerationProjection art24p1s2Model :=
+  art24p1s2Mapping.statement .duty "选举组织"
+    (proceduralTiming := some "选举时")
+
+@[legal_model] def art24p2Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 24) "2"
+    "选民因残疾等原因不能写选票，可以委托他信任的人代写。").literalModel
+    "第 24 条第 2 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 24 条第 2 款单条规范。"
+    [.art24p2]
+
+@[legal_model] def art24p2Mapping : EnumerationMapping art24p2Model :=
+  art24p2Model.mapSingleExplicit "选民因残疾等原因不能写选票，可以委托他信任的人代写" [.art24p2]
+
+@[norm_projection] def art24p2Projection : EnumerationProjection art24p2Model :=
+  art24p2Mapping.statement .permission "选民"
+    (decode := art24p2Mapping.decodeExact
+      "委托他信任的人代写选票"
+      "选民因残疾等原因不能写选票，可以委托他信任的人代写")
+    (prerequisites := ["因残疾等原因不能写选票"])
+
+@[legal_model] def art25p1s1Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 25) "1"
+    "选民如果在选举期间外出，经军人委员会或者选举委员会同意，可以书面委托其他选民代为投票。").literalModel
+    "第 25 条第 1 款第 1 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 25 条第 1 款第 1 句单条规范。"
+    [.art25p1s1]
+
+@[legal_model] def art25p1s1Mapping : EnumerationMapping art25p1s1Model :=
+  art25p1s1Model.mapSingleExplicit "选民如果在选举期间外出，经军人委员会或者选举委员会同意，可以书面委托其他选民代为投票" [.art25p1s1]
+
+@[norm_projection] def art25p1s1Projection : EnumerationProjection art25p1s1Model :=
+  art25p1s1Mapping.statement .permission "选民"
+    (decode := art25p1s1Mapping.decodeWrapped "选民如果在选举期间外出，经军人委员会或者选举委员会同意，可以" "")
+    (prerequisites := ["选举期间外出", "经军人委员会或者选举委员会同意"])
+    (proceduralTiming := some "选举期间")
+
+@[legal_model] def art25p1s2Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 25) "1"
+    "每一选民接受的委托不得超过三人，并应当按照委托人的意愿代为投票。").literalModel
+    "第 25 条第 1 款第 2 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 25 条第 1 款第 2 句单条规范。"
+    [.art25p1s2]
+
+@[legal_model] def art25p1s2Mapping : EnumerationMapping art25p1s2Model :=
+  art25p1s2Model.mapSingleExplicit "每一选民接受的委托不得超过三人，并应当按照委托人的意愿代为投票" [.art25p1s2]
+
+@[norm_projection] def art25p1s2Projection : EnumerationProjection art25p1s2Model :=
+  art25p1s2Mapping.statement .duty "选民"
+    (decode := art25p1s2Mapping.decodeWrapped "每一选民" "")
+    (prerequisites := ["接受委托代为投票"])
+    (quantityConstraint := some "三人")
+
+@[legal_model] def art26p1Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 26) "1"
+    "选举人对代表候选人可以投赞成票，可以投反对票，可以另选其他任何选民，也可以弃权。").literalModel
+    "第 26 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 26 条第 1 款单条规范。"
+    [.art26p1]
+
+@[legal_model] def art26p1Mapping : EnumerationMapping art26p1Model :=
+  art26p1Model.mapSingleExplicit "选举人对代表候选人可以投赞成票，可以投反对票，可以另选其他任何选民，也可以弃权" [.art26p1]
+
+@[norm_projection] def art26p1Projection : EnumerationProjection art26p1Model :=
+  art26p1Mapping.statement .permission "选举人"
+    (decode := art26p1Mapping.decodeExact
+      "投赞成票、投反对票、另选其他任何选民、弃权"
+      "选举人对代表候选人可以投赞成票，可以投反对票，可以另选其他任何选民，也可以弃权")
+
+/-- 第 27 条第 1 款上游抽取遗漏监票、计票人员“由选民推选的或者军人代表大会代表推选的”法定产生要件，仅作逐字词项映射而不伪造投影 -/
+@[legal_model] def art27p1Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 27) "1"
+    "投票结束后，由选民推选的或者军人代表大会代表推选的监票、计票人员和选举委员会或者军人委员会的人员将投票人数和票数加以核对，作出记录，并由监票人签字。").literalModel
+    "第 27 条第 1 款规范文本的逐字法源与词项绑定。"
+    "第 27 条第 1 款上游抽取遗漏监票、计票人员“由选民推选的或者军人代表大会代表推选的”法定产生要件，仅作逐字词项映射而不伪造投影。"
+    [.art27p1]
+
+@[legal_model] def art27p1Mapping : EnumerationMapping art27p1Model :=
+  art27p1Model.mapSingleExplicit "投票结束后，由选民推选的或者军人代表大会代表推选的监票、计票人员和选举委员会或者军人委员会的人员将投票人数和票数加以核对，作出记录，并由监票人签字" [.art27p1]
+
+@[legal_model] def art27p2Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 27) "2"
+    "代表候选人的近亲属不得担任监票人、计票人。").literalModel
+    "第 27 条第 2 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 27 条第 2 款单条规范。"
+    [.art27p2]
+
+@[legal_model] def art27p2Mapping : EnumerationMapping art27p2Model :=
+  art27p2Model.mapSingleExplicit "代表候选人的近亲属不得担任监票人、计票人" [.art27p2]
+
+@[norm_projection] def art27p2Projection : EnumerationProjection art27p2Model :=
+  art27p2Mapping.statement .prohibition "代表候选人的近亲属"
+    (decode := art27p2Mapping.decodeWrapped "代表候选人的近亲属不得" "")
+
+/-- 第 28 条第 1 款上游抽取将全称量词“每次选举”误置入时间字段，仅作逐字词项映射而不伪造投影 -/
+@[legal_model] def art28p1Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 28) "1"
+    "每次选举所投的票数，多于投票人数的无效，等于或者少于投票人数的有效。").literalModel
+    "第 28 条第 1 款规范文本的逐字法源与词项绑定。"
+    "第 28 条第 1 款上游抽取将全称量词“每次选举”误置入时间字段，仅作逐字词项映射而不伪造投影。"
+    [.art28p1]
+
+@[legal_model] def art28p1Mapping : EnumerationMapping art28p1Model :=
+  art28p1Model.mapSingleExplicit "每次选举所投的票数，多于投票人数的无效，等于或者少于投票人数的有效" [.art28p1]
+
+@[legal_model] def art28p2Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 28) "2"
+    "每一选票所选的人数，多于规定应选代表人数的作废，等于或者少于规定应选代表人数的有效。").literalModel
+    "第 28 条第 2 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 28 条第 2 款单条规范。"
+    [.art28p2]
+
+@[legal_model] def art28p2Mapping : EnumerationMapping art28p2Model :=
+  art28p2Model.mapSingleExplicit "每一选票所选的人数，多于规定应选代表人数的作废，等于或者少于规定应选代表人数的有效" [.art28p2]
+
+@[norm_projection] def art28p2Projection : EnumerationProjection art28p2Model :=
+  art28p2Mapping.statement .effect "选票"
+    (decode := art28p2Mapping.decodeExact
+      "所选的人数多于规定应选代表人数的作废，等于或者少于规定应选代表人数的有效"
+      "每一选票所选的人数，多于规定应选代表人数的作废，等于或者少于规定应选代表人数的有效")
+
+@[legal_model] def art29p1Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 29) "1"
+    "直接选举时，参加投票的选民超过选区全体选民的半数，选举有效。代表候选人获得参加投票的选民过半数的选票时，始得当选。").literalModel
+    "第 29 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 29 条第 1 款单条规范。"
+    [.art29p1]
+
+@[legal_model] def art29p1Mapping : EnumerationMapping art29p1Model :=
+  art29p1Model.mapSingleExplicit "直接选举时，参加投票的选民超过选区全体选民的半数，选举有效。代表候选人获得参加投票的选民过半数的选票时，始得当选" [.art29p1]
+
+@[norm_projection] def art29p1Projection : EnumerationProjection art29p1Model :=
+  art29p1Mapping.statement .procedure "选民、代表候选人"
+    (decode := art29p1Mapping.decodeExact
+      "参加投票的选民超过选区全体选民的半数，选举有效；代表候选人获得参加投票的选民过半数的选票时，始得当选"
+      "直接选举时，参加投票的选民超过选区全体选民的半数，选举有效。代表候选人获得参加投票的选民过半数的选票时，始得当选")
+    (prerequisites := ["直接选举时"])
+    (proceduralTiming := some "直接选举时")
+    (quantityConstraint := some "过半数")
+
+@[legal_model] def art29p2Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 29) "2"
+    "军人代表大会选举时，代表候选人获得全体代表过半数的选票，始得当选。").literalModel
+    "第 29 条第 2 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 29 条第 2 款单条规范。"
+    [.art29p2]
+
+@[legal_model] def art29p2Mapping : EnumerationMapping art29p2Model :=
+  art29p2Model.mapSingleExplicit "军人代表大会选举时，代表候选人获得全体代表过半数的选票，始得当选" [.art29p2]
+
+@[norm_projection] def art29p2Projection : EnumerationProjection art29p2Model :=
+  art29p2Mapping.statement .procedure "军人代表大会代表、代表候选人"
+    (decode := art29p2Mapping.decodeWrapped "军人代表大会选举时，" "")
+    (prerequisites := ["军人代表大会选举时"])
+    (proceduralTiming := some "军人代表大会选举时")
+    (quantityConstraint := some "过半数")
+
+@[legal_model] def art30p1Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 30) "1"
+    "获得过半数选票的代表候选人的人数超过应选代表名额时，以得票多的当选。如遇票数相等不能确定当选人时，应就票数相等的候选人再次投票，以得票多的当选。").literalModel
+    "第 30 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 30 条第 1 款单条规范。"
+    [.art30p1]
+
+@[legal_model] def art30p1Mapping : EnumerationMapping art30p1Model :=
+  art30p1Model.mapSingleExplicit "获得过半数选票的代表候选人的人数超过应选代表名额时，以得票多的当选。如遇票数相等不能确定当选人时，应就票数相等的候选人再次投票，以得票多的当选" [.art30p1]
+
+@[norm_projection] def art30p1Projection : EnumerationProjection art30p1Model :=
+  art30p1Mapping.statement .procedure "代表候选人"
+    (decode := art30p1Mapping.decodeExact
+      "以得票多的当选；票数相等不能确定当选人时，就票数相等的候选人再次投票，以得票多的当选"
+      "获得过半数选票的代表候选人的人数超过应选代表名额时，以得票多的当选。如遇票数相等不能确定当选人时，应就票数相等的候选人再次投票，以得票多的当选")
+    (prerequisites := ["获得过半数选票的代表候选人的人数超过应选代表名额"])
+
+@[legal_model] def art30p2Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 30) "2"
+    "获得过半数选票的当选代表的人数少于应选代表名额时，不足的名额另行选举。另行选举时，根据在第一次投票时得票多少的顺序，按照本办法第十九条规定的差额比例，确定候选人名单。如果只选一人，候选人应为二人。").literalModel
+    "第 30 条第 2 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 30 条第 2 款单条规范。"
+    [.art30p2]
+
+@[legal_model] def art30p2Mapping : EnumerationMapping art30p2Model :=
+  art30p2Model.mapSingleExplicit "获得过半数选票的当选代表的人数少于应选代表名额时，不足的名额另行选举。另行选举时，根据在第一次投票时得票多少的顺序，按照本办法第十九条规定的差额比例，确定候选人名单。如果只选一人，候选人应为二人" [.art30p2]
+
+@[norm_projection] def art30p2Projection : EnumerationProjection art30p2Model :=
+  art30p2Mapping.statement .procedure "选举委员会、军人委员会"
+    (decode := art30p2Mapping.decodeExact
+      "不足的名额另行选举；根据第一次投票时得票多少的顺序，按照本办法第十九条规定的差额比例，确定候选人名单；如果只选一人，候选人应为二人"
+      "获得过半数选票的当选代表的人数少于应选代表名额时，不足的名额另行选举。另行选举时，根据在第一次投票时得票多少的顺序，按照本办法第十九条规定的差额比例，确定候选人名单。如果只选一人，候选人应为二人")
+    (prerequisites := ["获得过半数选票的当选代表的人数少于应选代表名额"])
+
+@[legal_model] def art30p3Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 30) "3"
+    "依照前款规定另行选举县级人民代表大会代表时，代表候选人以得票多的当选，但是得票数不得少于选票的三分之一；团级以上单位的军人代表大会在另行选举设区的市、自治州、省、自治区、直辖市和全国人民代表大会代表时，代表候选人获得军人代表大会全体代表过半数的选票，始得当选。").literalModel
+    "第 30 条第 3 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 30 条第 3 款单条规范。"
+    [.art30p3]
+
+@[legal_model] def art30p3Mapping : EnumerationMapping art30p3Model :=
+  art30p3Model.mapSingleExplicit "依照前款规定另行选举县级人民代表大会代表时，代表候选人以得票多的当选，但是得票数不得少于选票的三分之一；团级以上单位的军人代表大会在另行选举设区的市、自治州、省、自治区、直辖市和全国人民代表大会代表时，代表候选人获得军人代表大会全体代表过半数的选票，始得当选" [.art30p3]
+
+@[norm_projection] def art30p3Projection : EnumerationProjection art30p3Model :=
+  art30p3Mapping.statement .procedure "代表候选人"
+    (decode := art30p3Mapping.decodeExact
+      "县级人民代表大会代表另行选举时，以得票多的当选，但得票数不得少于选票的三分之一；团级以上单位的军人代表大会另行选举设区的市、自治州、省、自治区、直辖市和全国人民代表大会代表时，获得全体代表过半数的选票始得当选"
+      "依照前款规定另行选举县级人民代表大会代表时，代表候选人以得票多的当选，但是得票数不得少于选票的三分之一；团级以上单位的军人代表大会在另行选举设区的市、自治州、省、自治区、直辖市和全国人民代表大会代表时，代表候选人获得军人代表大会全体代表过半数的选票，始得当选")
+    (prerequisites := ["依照前款规定另行选举"])
+    (quantityConstraint := some "三分之一；过半数")
+
+@[legal_model] def art31p1Model : LegalModel (List NominationVotingNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 31) "1"
+    "选举结果由选举委员会或者军人委员会根据本办法确定是否有效，并予以宣布。").literalModel
+    "第 31 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 31 条第 1 款单条规范。"
+    [.art31p1]
+
+@[legal_model] def art31p1Mapping : EnumerationMapping art31p1Model :=
+  art31p1Model.mapSingleExplicit "选举结果由选举委员会或者军人委员会根据本办法确定是否有效，并予以宣布" [.art31p1]
+
+@[norm_projection] def art31p1Projection : EnumerationProjection art31p1Model :=
+  art31p1Mapping.statement .authority "选举委员会或者军人委员会"
+    (decode := art31p1Mapping.decodeExact
+      "根据本办法确定选举结果是否有效，并予以宣布"
+      "选举结果由选举委员会或者军人委员会根据本办法确定是否有效，并予以宣布")
 
 end CnLaw.Semantics.Constitutional.PlaElection.NominationAndVoting

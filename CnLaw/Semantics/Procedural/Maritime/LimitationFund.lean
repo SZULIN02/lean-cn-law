@@ -196,6 +196,13 @@ theorem ruling_unknown (last : Nat) (counted : Nat → Option Nat)
      scopeNote := "核全体利害关系人。该路径未触发不等于驳回。" },
    fun closed anyTimely => closed.and anyTimely.not⟩
 
+/-- 异议期已满且没有及时异议才适用无异议准予程序，未满或有及时异议均排除。 -/
+theorem unopposed_status (closed anyTimely : FactStatus) :
+    unopposed.expected closed anyTimely =
+      if closed = .negated ∨ anyTimely = .established then .negated
+      else if closed = .established ∧ anyTimely = .negated then .established else .undetermined := by
+  cases closed <;> cases anyTimely <;> decide
+
 theorem distinct_routes (c t : FactStatus) :
     (unopposed.expected c t = .established ↔ c = .established ∧ t = .negated) ∧
     contested.expected .established = (.established, .negated) ∧
@@ -243,6 +250,19 @@ theorem distinct_routes (c t : FactStatus) :
        if recognized = .negated ∧ accepted = .established then .undetermined
        else (permitted.expected form recognized).and accepted
      | none => .undetermined⟩
+
+/-- 现金按到账判断，担保另核认可与接受，法院未认可却已接受的矛盾记录待核。 -/
+theorem constituted_status (form : Option Form) (recognized credited accepted : FactStatus) :
+    constituted.expected form recognized credited accepted =
+      match form with
+      | none => .undetermined
+      | some .cash => credited
+      | some .security =>
+        match recognized with
+        | .established => accepted
+        | .negated => if accepted = .established then .undetermined else .negated
+        | .undetermined => if accepted = .negated then .negated else .undetermined := by
+  rcases form with _ | (_ | _) <;> cases recognized <;> cases accepted <;> rfl
 
 theorem fund_permitted_forms (recognized : FactStatus) :
     permitted.expected (some .cash) recognized = .established ∧
@@ -323,6 +343,15 @@ theorem meeting_iff (c n m : FactStatus) :
    fun signed approved =>
      if signed = .negated ∧ approved = .established then .undetermined
      else signed.and approved⟩
+
+/-- 受偿协议已签时效力随裁定认可确定，未签却获认可时待核，明确未认可则不生效。 -/
+theorem agreement_status (signed approved : FactStatus) :
+    agreement.expected signed approved =
+      match approved with
+      | .negated => .negated
+      | .established => if signed = .established then .established else .undetermined
+      | .undetermined => if signed = .negated then .negated else .undetermined := by
+  cases signed <;> cases approved <;> decide
 
 @[legal_model] def distribution : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_09_005", "2000-07-01"⟩ 118 "3"

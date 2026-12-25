@@ -7,11 +7,11 @@
 | 条款 | 核验范围和边界 | 证明 |
 | --- | --- | --- |
 | 67(1) | 人民法院、人民检察院、公安机关对犯罪嫌疑人、被告人查四项之一。管制、拘役、独立适用附加刑择一。第2、3项须核不致发生社会危险性，第4项须羁押期满、案未结且需要取保。机关不明、未列入或对象未确认时未定。 | `bail_listed_grounds`、`bail_scope_unresolved` |
-| 68 | 已决定取保时，责令提出保证人或交纳保证金恰选一种。并用不合要求，另一种是否责令不明时不能确认单选。 | `bail_single_security` |
+| 68 | 已决定取保时，责令提出保证人或交纳保证金恰选一种。并用不合要求，另一种是否责令不明时不能确认单选。 | `bail_single_security`、`securityOrder_status` |
 | 69 | 保证人须与本案无牵连、有履行能力、享有政治权利、人身自由未受限制，并有固定住处和收入。 | `bail_surety_requirements` |
 | 71(1) | 未经批准离市县、变动报告超时、传讯未及时到案、干扰证人作证、毁灭或伪造证据或串供，任一即违规。住址、工作单位或联系方式变动后向执行机关报告。 | `bail_general_breach_iff`、`bail_change_clock` |
 | 71(2) | 特定场所、人员会见或通信、特定活动、交存证件分别核对。行为必须与已下达的限制对应。 | `bail_matching_order` |
-| 71(3–4) | 违反任一款且已交金，核查部分或全部没收，并列具结悔过、重新交金、提出保证人、监视居住、逮捕供区别情形处理。未交金仍可能因违规且需要逮捕而先行拘留。 | `bail_forfeiture_trigger`、`bail_response_screen`、`bail_detention_without_deposit` |
+| 71(3–4) | 违反任一款且已交金，核查部分或全部没收，并列具结悔过、重新交金、提出保证人、监视居住、逮捕供区别情形处理。未交金仍可能因违规且需要逮捕而先行拘留。需要逮捕、一般违规已排除时，特别违规待核则先行拘留条件待核。 | `bail_forfeiture_trigger`、`bail_response_screen`、`bail_detention_without_deposit`、`priorDetention_status` |
 | 73 | 已交金、取保结束且两款均未违反时，凭解除通知或有关法律文书向银行领取。违规未核清，不能确认领取条件。同一违规记录触发没收审查时，未违规条件不成立。 | `bail_collection_documents`、`bail_forfeiture_blocks_collection` |
 | 74(1–2) | 逮捕条件须配合病情、孕哺、唯一扶养、因特殊情况或办案需要更适宜、羁押期满未结且需要监视居住之一。另一路须符合取保条件、不能提出保证人且不交金。仅未提出不能证明无能力提出。 适用范围已确认时，任一路成立即满足条件，两路均否才排除，其余待核。范围未确认时也待核。 | `residence_arrest_route_iff`、`residence_routes_established_iff`、`residence_routes_negated_iff`、`residence_routes_undetermined_iff`、`residence_without_arrest` |
 | 75(1) | 原则上在住处执行。无固定住处，或涉嫌危害国家安全犯罪、恐怖活动犯罪之一且在住处执行可能有碍侦查并经上一级公安机关批准，才有指定事由。羁押场所和专门办案场所仍禁用。 | `residence_site_iff`、`residence_forbidden_site` |

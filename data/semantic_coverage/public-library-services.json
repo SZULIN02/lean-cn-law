@@ -81,6 +81,12 @@
     "law_id": "cn_04_067",
     "article": "28",
     "module": "CnLaw.Semantics.Administrative.PublicLibrary.EstablishmentAndOperations",
+    "theorem": "CnLaw.Semantics.PublicLibrary.EstablishmentAndOperations.protection_status"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.EstablishmentAndOperations",
     "theorem": "CnLaw.Semantics.PublicLibrary.EstablishmentAndOperations.fragile_item"
   },
   {

@@ -297,6 +297,17 @@ example : discretionary.expected .negated .negated .established .negated = .nega
      if reviewer.expected.contains actor then (conforms, conforms.not, conforms.not)
      else (.undetermined,.undetermined,.undetermined)⟩
 
+/-- 仅最高法院的合规评价决定核准义务及两种纠正权限，主体不符或评价待核时三项均待核。 -/
+theorem review_status (actor : OrgId) (conforms : FactStatus) :
+    review.expected actor conforms =
+      if actor = supremeCourtOrgId then
+        match conforms with
+        | .established => (.established, .negated, .negated)
+        | .negated => (.negated, .established, .established)
+        | .undetermined => (.undetermined, .undetermined, .undetermined)
+      else (.undetermined, .undetermined, .undetermined) := by
+  cases conforms <;> simp [review, reviewer, FactStatus.not]
+
 theorem review_fork (actor : OrgId) :
     (review.expected actor .established = (.established,.negated,.negated) ∧
      review.expected actor .negated = (.negated,.established,.established)) ↔
@@ -406,6 +417,16 @@ theorem remand_receipt_conflict (e : FactStatus) (dest : OrgId) :
        | .established => longer
        | .negated => base
        | .undetermined => if base = longer then base else .undetermined⟩
+
+/-- 请求和延期都确认才用四十五日，延期待核时只采两期限共同结论，无请求却延期则待核。 -/
+theorem revoke_status (days : Option Nat) (requested extended : FactStatus) :
+    revoke.expected days requested extended =
+      match requested, extended with
+      | .negated, .established => .undetermined
+      | .established, .established => reaches 45 days
+      | .negated, _ | _, .negated => reaches 30 days
+      | _, _ => if reaches 30 days = reaches 45 days then reaches 30 days else .undetermined := by
+  cases requested <;> cases extended <;> rfl
 
 theorem detention_limits (days : Option Nat) (req : FactStatus) :
     (revoke.expected days req .negated = .established ↔ ∃ n, days = some n ∧ 30 ≤ n) ∧

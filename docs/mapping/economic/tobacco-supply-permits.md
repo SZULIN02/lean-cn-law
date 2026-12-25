@@ -7,13 +7,13 @@
 | 条款 | 事实、判断与边界 | 定理 |
 | --- | --- | --- |
 | 7.1–2 | 生产烟草制品所需的烤烟和名录内晾晒烟属于本法烟叶。名录外其他晾晒烟可在集市贸易市场出售。名录待核时不推定可售。 | `catalogue_switch`, `catalogue_purchase` |
-| 9.2 | 烟草公司或其委托单位应与种植者签约。仅有签字或仅约定面积均不足，还要约定收购价格。 | `contract_complete`, `unknown_buyer` |
-| 10.1–2 | 其他单位和个人不得收购。公司及受托单位须按国家标准统一收购。种植者按约定面积生产即应按合同价全收，履约事实不明不消除义务。 | `buyer_split`, `area_controls`, `agreed_price` |
-| 12 | 开办生产企业须有国务院烟草专卖行政主管部门批准、生产许可证和工商核准登记。未取证时禁止核准登记，已经登记也不能补足缺证。 | `opening_iff`, `no_registration` |
-| 14.1 | 同一企业、年度和单位的卷烟、雪茄烟拟产总量比计划少 1 或相等均未超过。因市场销售需要多产 1 即须国务院烟草专卖行政主管部门批准。任一数量缺证，超量事实未定。是否须报批与是否已获批准分开判断。需报批时，已批则无缺批违反，批准情况不明则违反待核。 | `annual_approval_duty_eq`, `annual_missing_approval_eq`, `excess_iff`, `plan_edges`, `missing_total` |
-| 15 | 联读实施条例第 12 条。省内经营由省级审批，跨省由国务院烟草专卖行政主管部门审批，均还须批发证和工商核准登记。省级批准不能替代开办生产企业所需的中央批准。 | `wholesale_iff`, `provincial_limits` |
+| 9.1–2 | 第 1 款核对县级以上计划部门依中央计划下达收购计划及禁他方变更；第 2 款烟草公司或其委托单位应与种植者签约，仅有签字或仅约定面积均不足，还要约定收购价格。 | `leafPlanControl_iff`, `contract_complete`, `unknown_buyer` |
+| 10.1–2 | 其他单位和个人不得收购。公司及受托单位须按国家标准统一收购。种植者按约定面积生产即应按合同价全收，履约事实不明不消除义务。 | `buyer_split`, `area_controls`, `agreed_price`, `purchase_status` |
+| 12 | 开办生产企业须有国务院烟草专卖行政主管部门批准、生产许可证和工商核准登记，分立、合并、撤销亦须中央批准并办变更/注销登记。未取证时禁止核准登记，已经登记也不能补足缺证。 | `opening_iff`, `no_registration`, `production_status`, `enterpriseRestructuring_iff` |
+| 14.1–2 | 同一企业、年度和单位的卷烟、雪茄烟拟产总量比计划少 1 或相等均未超过。因市场销售需要多产 1 即须国务院烟草专卖行政主管部门批准。任一数量缺证，超量事实未定。另核地方政府禁下超产任务及企业在年度总计划范围内调整分等级分种类卷烟产量指标。 | `annual_approval_duty_eq`, `annual_missing_approval_eq`, `excess_iff`, `plan_edges`, `missing_total`, `planAllocationAndAdjustment_iff` |
+| 15 | 联读实施条例第 12 条。省内经营由省级审批，跨省由国务院烟草专卖行政主管部门审批，均还须批发证和工商核准登记。省级批准不能替代开办生产企业所需的中央批准。 | `wholesale_iff`, `provincial_limits`, `wholesale_status` |
 | 16 | 企业和个人均适用。县工商须受上一级烟草主管部门委托，已设县级烟草主管部门的地方也可由后者发证。实施细则第 9 条按经营场所所在地分流，设县局由县局办理，未设由地市局办理。 | `retail_routes`, `applicant_missing`, `city_fallback` |
-| 21 | 托运、自运均须持证，签发方可为烟草主管部门或其授权机构。自运时即使持证，签发方不明仍须核实凭证是否符合要求。另查拟承运人身份和无证事实，无准运证时承运人不得承运，不以明知为本条前提。 | `permit_duty`, `issuer_check`, `self_transport_unknown_issuer`, `carrier_bar` |
+| 21 | 托运、自运均须持证，签发方可为烟草主管部门或其授权机构。自运时即使持证，签发方不明仍须核实凭证是否符合要求。另查拟承运人身份和无证事实，无准运证时承运人不得承运，不以明知为本条前提。 | `permit_duty`, `issuer_check`, `self_transport_unknown_issuer`, `carrier_bar`, `transport_status` |
 
 [实施条例](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_4882f33442244df5bd570219964612b7.html)（2023-07-20 修订）第 16 条的收购站点审批、第 32–34 条的签发权限、运输路线和视为无证情形须另核。第 65 条规定电子烟等参照条例有关卷烟的规定执行，本模型不据此扩展主法范围。
 

@@ -172,6 +172,20 @@ theorem expiry_no_cure (a e : FactStatus) :
       | some p => if p ∈ testers.expected then own.or delegated else .undetermined
       | none => .undetermined, failed.and (controlled.not.or sold))⟩
 
+/-- 仅对企业及合作社认定检测履行，不合格后的管控欠缺或销售独立判断。 -/
+theorem productionTest_status (who : Option Producer) (own delegated failed controlled sold : FactStatus) :
+    productionTest.expected who own delegated failed controlled sold =
+      let tested := FactStatus.any [own, delegated]
+      (match who with
+       | some .enterprise | some .cooperative => tested
+       | _ => .undetermined,
+       FactStatus.all [failed, FactStatus.any [controlled.not, sold]]) := by
+  simp only [productionTest, testers, FactStatus.all, FactStatus.any, FactStatus.and_established,
+    FactStatus.or_negated]
+  cases who with
+  | none => rfl
+  | some p => cases p <;> rfl
+
 theorem test_routes (who : Option Producer) (o d f c s : FactStatus) :
     ((productionTest.expected who o d f c s).1 = .established ↔
       (who = some .enterprise ∨ who = some .cooperative) ∧
@@ -199,6 +213,14 @@ theorem failed_response (p : Option Producer) (o d f c s : FactStatus) :
      externalFacts := ["依规设立、委托、抽检、发现不达标、要求销售者立即停售、向应报部门报告。"] },
    fun own delegated sampled found stop reported =>
      ((own.or delegated).and sampled, found.and (stop.and reported).not)⟩
+
+/-- 批发市场须经设立或委托机构实际抽检，发现不合格后要求停售与报告缺一即有遗漏。 -/
+theorem market_status (own delegated sampled found stop reported : FactStatus) :
+    market.expected own delegated sampled found stop reported =
+      (FactStatus.all [FactStatus.any [own, delegated], sampled],
+        FactStatus.all [found, FactStatus.any [stop.not, reported.not]]) := by
+  simp only [market, FactStatus.all, FactStatus.any, FactStatus.and_established, FactStatus.or_negated]
+  cases stop <;> cases reported <;> rfl
 
 theorem sampling_iff (o d s f t r : FactStatus) :
     (market.expected o d s f t r).1 = .established ↔
@@ -324,6 +346,18 @@ theorem batch_boundary (p b : FactStatus) :
        | _, _ => .undetermined
      (timely, if eligible = .established then objects.and timely else .undetermined)⟩
 
+/-- 普通抽查按五个工作日、快检按四小时核限，申请资格确认后另核异议和时限。 -/
+theorem application_status (rapid : FactStatus) (count : Option Nat) (eligible objects : FactStatus) :
+    application.expected rapid count eligible objects =
+      let timely := match count with
+        | none => FactStatus.undetermined
+        | some n =>
+          if rapid = .undetermined then .undetermined
+          else FactStatus.ofBool (decide (n ≤ if rapid = .established then 14400 else 5))
+      (timely, if eligible = .established then FactStatus.all [objects, timely] else .undetermined) := by
+  cases rapid <;> cases count <;>
+    simp [application, FactStatus.all, FactStatus.and_established]
+
 theorem ordinary_iff (n : Nat) (a o : FactStatus) :
     (application.expected .negated (some n) a o).2 = .established ↔
       a = .established ∧ o = .established ∧ n ≤ 5 := by
@@ -367,6 +401,13 @@ theorem unresolved_application (r a o : FactStatus) (n : Option Nat) :
      scopeNote := "第二项只作文本对照，不表示准许快检，不替代配套规定适用审查。"
      externalFacts := ["是否同机构、两次检测各自采用的方法。"] },
    fun same firstFast againFast => (same.or againFast, same.or (firstFast.and againFast))⟩
+
+/-- 同机构复检一律触禁，快检限制分别按全部复检和仅初检为快检两种读法判断。 -/
+theorem retest_status (same firstFast againFast : FactStatus) :
+    retest.expected same firstFast againFast =
+      if same = .established then (.established, .established)
+      else (FactStatus.any [againFast, same], FactStatus.any [same, FactStatus.all [firstFast, againFast]]) := by
+  cases same <;> cases firstFast <;> cases againFast <;> rfl
 
 /-- 将两种文本读法关联同一事实和同一计算。第二种未核定，不作为个案授权。 -/
 @[legal_model] def candidates :

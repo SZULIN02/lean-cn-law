@@ -27,7 +27,19 @@
     "law_id": "cn_05_046",
     "article": "25",
     "module": "CnLaw.Semantics.Economic.Waterways.Protection",
+    "theorem": "CnLaw.Semantics.Waterways.Protection.relief_status"
+  },
+  {
+    "law_id": "cn_05_046",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.Waterways.Protection",
     "theorem": "CnLaw.Semantics.Waterways.Protection.passage_options"
+  },
+  {
+    "law_id": "cn_05_046",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.Waterways.Protection",
+    "theorem": "CnLaw.Semantics.Waterways.Protection.newPassage_status"
   },
   {
     "law_id": "cn_05_046",
@@ -63,6 +75,12 @@
     "law_id": "cn_05_046",
     "article": "31",
     "module": "CnLaw.Semantics.Economic.Waterways.Protection",
+    "theorem": "CnLaw.Semantics.Waterways.Protection.adjustment_status"
+  },
+  {
+    "law_id": "cn_05_046",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.Waterways.Protection",
     "theorem": "CnLaw.Semantics.Waterways.Protection.inconsistent_adjustment"
   },
   {
@@ -93,6 +111,18 @@
     "law_id": "cn_05_046",
     "article": "33",
     "module": "CnLaw.Semantics.Economic.Waterways.Protection",
+    "theorem": "CnLaw.Semantics.Waterways.Protection.redress_status"
+  },
+  {
+    "law_id": "cn_05_046",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.Waterways.Protection",
     "theorem": "CnLaw.Semantics.Waterways.Protection.special_still_bound"
+  },
+  {
+    "law_id": "cn_05_046",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.Waterways.Protection",
+    "theorem": "CnLaw.Semantics.Waterways.Protection.danger_status"
   }
 ]

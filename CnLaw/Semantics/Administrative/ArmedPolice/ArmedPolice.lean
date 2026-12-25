@@ -121,6 +121,19 @@ attribute [legal_auxiliary "地方人民政府不在第10条组织指挥主体�
       | .peacetimeJointNonWar => cmcAuthorized
       | .wartime => cmcAuthorized
 
+/-- 按本模型保留军委直接指挥权的解释，武警部队与战区分场景核验授权。 -/
+theorem art10_command_authorized_status (s : CommandScenario) (a : Option CommandAuthority) (auth : FactStatus) :
+    art10CommandAuthorized s a auth =
+      match a with
+      | none => .undetermined
+      | some .centralMilitaryCommission => .established
+      | some .localGovernment => .negated
+      | some .armedPoliceForce => if s = .peacetimeStandalone then auth else .negated
+      | some .theaterCommand => if s = .peacetimeStandalone then .negated else auth := by
+  rcases a with _ | who
+  · rfl
+  cases who <;> cases s <;> rfl
+
 @[legal_source] def sourceArt2p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_053", "2020-06-21", 2, "1"⟩
   quotation := "人民武装警察部队是中华人民共和国武装力量的重要组成部分，由党中央、中央军事委员会集中统一领导。"
@@ -246,6 +259,19 @@ attribute [legal_auxiliary "县级以下地方人民政府不在第11条、第14
   | some .dutyTargetUnit =>
       if isDutyTask task then assignedToThisUnit else .negated
 
+/-- 提出需求时按机关层级与本单位执勤归属判定资格。 -/
+theorem art11_demand_eligible_status (a : Option CoordinationActor) (t : CoordinationTaskKind) (assigned : FactStatus) :
+    art11DemandEligible a t assigned =
+      match a with
+      | none => .undetermined
+      | some .belowCountyLocalGov => .negated
+      | some .dutyTargetUnit =>
+        if t = .dutyTask ∨ t = .majorEventSecurity then assigned else .negated
+      | _ => .established := by
+  rcases a with _ | who
+  · rfl
+  cases who <;> cases t <;> rfl
+
 /-- 第 14 条第 1、2 款：第 1 款主体覆盖模型中的全部任务。
 执勤目标单位另须核定具体工作属于第 2 款武装警卫、武装守卫、武装守护、武装警戒、
 押解、押运等任务。单凭执勤类别不能确定该事实；已知否定优先，否则缺证待定。 -/
@@ -258,6 +284,19 @@ attribute [legal_auxiliary "县级以下地方人民政府不在第11条、第14
   | some .centralStateOrgan | some .countyOrHigherLocalGov => .established
   | some .dutyTargetUnit =>
       if isDutyTask task then assignedToThisUnit.and withinArt14p2 else .negated
+
+/-- 业务指导按机关层级分流，目标单位还须符合执勤归属与任务范围。 -/
+theorem art14_guidance_eligible_status (a : Option CoordinationActor) (t : CoordinationTaskKind) (assigned scope : FactStatus) :
+    art14GuidanceEligible a t assigned scope =
+      match a with
+      | none => .undetermined
+      | some .belowCountyLocalGov => .negated
+      | some .dutyTargetUnit =>
+        if t = .dutyTask ∨ t = .majorEventSecurity then assigned.and scope else .negated
+      | _ => .established := by
+  rcases a with _ | who
+  · rfl
+  cases who <;> cases t <;> rfl
 
 @[legal_source] def sourceArt11p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_053", "2020-06-21", 11, "1"⟩
@@ -420,6 +459,12 @@ theorem art19p1i2_patrol_check_iff (p c id s : FactStatus) :
     | some _ => .established
   FactStatus.all [onDuty, triggerStatus, commanderApproved]
 
+/-- 无列举情形时不触发控制移交，有情形时还须执行任务并获同意。 -/
+theorem art20_control_and_transfer_duty_status (duty : FactStatus) (t : Option Art20ControlTrigger) (approval : FactStatus) :
+    art20ControlAndTransferDuty duty t approval =
+      if t.isSome then duty.and approval else .negated := by
+  cases t <;> cases duty <;> cases approval <;> rfl
+
 @[legal_source] def sourceArt20 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_053", "2020-06-21", 20, "1"⟩
   quotation := "人民武装警察执行任务时，发现有下列情形的人员，经现场指挥员同意，应当及时予以控制并移交公安机关、国家安全机关或者其他有管辖权的机关处理：（一）正在实施犯罪的；（二）通缉在案的；（三）违法携带危及公共安全物品的；（四）正在实施危害执勤目标安全行为的；（五）以暴力、威胁等方式阻碍人民武装警察执行任务的。"
@@ -479,6 +524,14 @@ theorem art20_control_and_transfer_iff (onDuty : FactStatus)
     | some .armedPoliceMember | some .onsiteCommander => .established
   FactStatus.all [urgentDutyNeed, presenterStatus, credentialShown]
 
+/-- 优先乘车须紧急需要并出示证件，出示人不明仍保留其他要件的否定效力。 -/
+theorem art24_priority_transit_authorized_status (urgent : FactStatus) (p : Option CredentialPresenter) (shown : FactStatus) :
+    art24PriorityTransitAuthorized urgent p shown =
+      urgent.and ((if p.isSome then FactStatus.established else .undetermined).and shown) := by
+  rcases p with _ | who
+  · simp [art24PriorityTransitAuthorized, FactStatus.all, FactStatus.and_established]
+  cases who <;> simp [art24PriorityTransitAuthorized, FactStatus.all, FactStatus.and_established]
+
 /-- 第 25 条前段：因执行任务的需要，在紧急情况下，须经**现场指挥员**出示人民武装警察证件，
 方可优先使用或者依法征用个人和组织的财产物资。 -/
 @[legal_model] def art25EmergencyRequisitionAuthorized (dutyNeed emergency : FactStatus)
@@ -489,6 +542,17 @@ theorem art20_control_and_transfer_iff (onDuty : FactStatus)
     | some .onsiteCommander => .established
     | some .armedPoliceMember => .negated
   FactStatus.all [dutyNeed, emergency, presenterStatus, credentialShown]
+
+/-- 紧急征用须有任务需要、紧急情况并由现场指挥员出示证件。 -/
+theorem art25_emergency_requisition_authorized_status (need emergency : FactStatus) (p : Option CredentialPresenter) (shown : FactStatus) :
+    art25EmergencyRequisitionAuthorized need emergency p shown =
+      need.and (emergency.and ((match p with
+        | none => FactStatus.undetermined
+        | some .onsiteCommander => .established
+        | some .armedPoliceMember => .negated).and shown)) := by
+  rcases p with _ | who
+  · simp [art25EmergencyRequisitionAuthorized, FactStatus.all, FactStatus.and_established]
+  cases who <;> simp [art25EmergencyRequisitionAuthorized, FactStatus.all, FactStatus.and_established]
 
 /-- 第 25 条后段：紧急优先使用或依法征用后的三项义务状态。 -/
 @[legal_model] structure RequisitionPostDuty where
@@ -785,6 +849,17 @@ attribute [legal_auxiliary "人民武装警察部队自身不在第45条行政�
   | some .armedPoliceInternal => .negated
   | some .publicSecurityOrgan => FactStatus.ofBool (art45PenalizedItems.expected.contains item)
 
+/-- 处罚机关不明时待核，公安机关的处罚范围不含制式服装。 -/
+theorem art45_penalty_authorized_status (a : Option SanctionAuthority) (item : ArmedPoliceItemKind) :
+    art45PenaltyAuthorized a item =
+      match a with
+      | none => .undetermined
+      | some .publicSecurityOrgan => if item = .standardUniform then .negated else .established
+      | _ => .negated := by
+  rcases a with _ | who
+  · rfl
+  cases who <;> cases item <;> rfl
+
 /-- 第 45 条主罚拘留天数合法性校验：“十五日以下拘留”对应正整数闭区间 `[1, 15]` 日。 -/
 @[legal_model] def art45DetentionDaysValid (days : Nat) : Bool :=
   decide (1 ≤ days ∧ days ≤ 15)
@@ -823,6 +898,12 @@ attribute [legal_auxiliary "人民武装警察部队自身不在第45条行政�
 @[legal_model] def art46CriminalLiabilityAttached
     (violatedLaw constitutesCrime : FactStatus) : FactStatus :=
   FactStatus.all [violatedLaw, constitutesCrime]
+
+/-- 违法与构成犯罪须同时成立，任一明确不成立即否定。 -/
+theorem art46_criminal_liability_attached_status (violation crime : FactStatus) :
+    art46CriminalLiabilityAttached violation crime =
+      violation.and crime := by
+  simp [art46CriminalLiabilityAttached, FactStatus.all, FactStatus.and_established]
 
 @[legal_model] def art46Binding : LegalModel (FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := sourceArt46p1

@@ -4,8 +4,9 @@
 # Routing policy (Discussion #2739, Batch 2):
 # - High-impact paths point at GitHub Teams; individual review routing is retired.
 # - Routine paths — department-law semantics, generated skeletons, examples, findings,
-#   corpora, general docs and docs/mapping — stay OUT of CODEOWNERS and are handled by
-#   triage labels plus the open review pool.
+#   corpora, general docs, docs/mapping and per-statute NormVerify registration shards
+#   (`scripts/norm_verify_registrations/*.json`) — stay OUT of CODEOWNERS and are
+#   handled by triage labels plus the open review pool.
 # - No global `*` wildcard owner rule (prevents review-email floods on routine PRs).
 # - Not an attribution roster: equal credits live in README.md and site/assets/contributors.json.
 # - Every team referenced here must keep write permission on this repository.
@@ -14,6 +15,7 @@
 # Core Lean 4 kernel, verification tooling, workflows, and Agent Skills
 /CnLaw/Kernel/ @lean-cn-law/kernel-and-ci
 /scripts/ @lean-cn-law/kernel-and-ci
+/scripts/norm_verify_registrations/*.json
 /.agents/skills/ @lean-cn-law/governance
 
 # Bilingual web portal (site reviewers; QR images additionally always include the community lead)

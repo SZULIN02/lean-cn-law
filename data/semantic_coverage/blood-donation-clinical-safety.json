@@ -43,9 +43,21 @@
   },
   {
     "law_id": "cn_04_032",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalSafety",
+    "theorem": "CnLaw.Semantics.BloodDonation.ClinicalSafety.screening_status"
+  },
+  {
+    "law_id": "cn_04_032",
     "article": "10",
     "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalSafety",
     "theorem": "CnLaw.Semantics.BloodDonation.ClinicalSafety.supply_bar"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalSafety",
+    "theorem": "CnLaw.Semantics.BloodDonation.ClinicalSafety.supply_status"
   },
   {
     "law_id": "cn_04_032",

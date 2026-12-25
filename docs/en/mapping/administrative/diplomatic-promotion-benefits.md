@@ -19,4 +19,10 @@ Article 18 covers a joint promotion in post and corresponding rank. Authority un
 | 44 | A spouse must be non-accompanying and approved by the sending department to visit the mission. Approval to accompany does not establish visit approval. The benefits check requires confirmed spouse status, non-accompaniment, visit approval and provision of all three benefits (visit leave, travel expenses and subsidy). | `dipSpouse_visit`, `dipSpouse_benefits`, `dipSpouse_visitProvision`, `dipSpouse_distinct` |
 | 45.1 | For a child, check minority and whether sending department approval covers residence or a visit at the mission. Even with both approvals, unknown minority leaves both results unresolved. | `dipChild_approval`, `dipChild_pending` |
 
+| Article | Three-valued result | Theorem |
+| --- | --- | --- |
+| Art. 18, 19 | Separate ordinary and merit promotion, with sanctions barring unlisted targets | `advance_status` |
+| Art. 35, 42 | Check three pay factors and four leave factors for an accompanying spouse | `factor_review_status` |
+| Art. 43 | Check work arrangements and prohibited acts only for eligible spouses with consistent periods | `original_unit_status` |
+
 Articles 35 and 42 compare the completeness of supporting facts without calculating pay or leave. Article 43 concerns listed spouses and their original employers. It establishes no placement or leave outcome here for returning officers. Article 45 paragraph 1 checks the scope of approval without requiring two documents. Paragraph 2 on education is outside scope. No legislative defect is alleged. Independent text-to-rule comparison and legal review remain pending.

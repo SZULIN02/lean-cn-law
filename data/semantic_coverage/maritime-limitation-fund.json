@@ -55,6 +55,12 @@
   },
   {
     "law_id": "cn_09_005",
+    "article": "107",
+    "module": "CnLaw.Semantics.Procedural.Maritime.LimitationFund",
+    "theorem": "CnLaw.Semantics.Maritime.LimitationFund.unopposed_status"
+  },
+  {
+    "law_id": "cn_09_005",
     "article": "108",
     "module": "CnLaw.Semantics.Procedural.Maritime.LimitationFund",
     "theorem": "CnLaw.Semantics.Maritime.LimitationFund.fund_events"
@@ -64,6 +70,12 @@
     "article": "108",
     "module": "CnLaw.Semantics.Procedural.Maritime.LimitationFund",
     "theorem": "CnLaw.Semantics.Maritime.LimitationFund.fund_permitted_forms"
+  },
+  {
+    "law_id": "cn_09_005",
+    "article": "108",
+    "module": "CnLaw.Semantics.Procedural.Maritime.LimitationFund",
+    "theorem": "CnLaw.Semantics.Maritime.LimitationFund.constituted_status"
   },
   {
     "law_id": "cn_09_005",
@@ -106,5 +118,11 @@
     "article": "118",
     "module": "CnLaw.Semantics.Procedural.Maritime.LimitationFund",
     "theorem": "CnLaw.Semantics.Maritime.LimitationFund.fund_distribution_conflict"
+  },
+  {
+    "law_id": "cn_09_005",
+    "article": "118",
+    "module": "CnLaw.Semantics.Procedural.Maritime.LimitationFund",
+    "theorem": "CnLaw.Semantics.Maritime.LimitationFund.agreement_status"
   }
 ]

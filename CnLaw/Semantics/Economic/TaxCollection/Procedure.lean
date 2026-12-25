@@ -74,6 +74,22 @@ open CnLaw CnLaw.Organization
   | .defaulted => FactStatus.all [f.liability, f.missedFiling, f.orderedToFile, f.stillUnfiledAfterOrder]
   | .understated => f.markedlyLow.and f.justified.not
 
+/-- 逐项核六类核定事由，申报依据明显偏低且无正当理由才满足第六项。 -/
+theorem basis_status (f : Assessment) (g : Ground) :
+    basis f g =
+      match g with
+      | .optional => f.booksRequired.not
+      | .missing => FactStatus.all [f.booksRequired, f.kept.not]
+      | .obstruction => FactStatus.any [f.destroyedWithoutLeave, f.refused]
+      | .unreadable => f.kept.and (FactStatus.all
+          [FactStatus.any [f.disordered, f.deficientRecords], f.difficultAudit])
+      | .defaulted => f.liability.and (f.missedFiling.and
+          (f.orderedToFile.and f.stillUnfiledAfterOrder))
+      | .understated => f.justified.not.and f.markedlyLow := by
+  cases g <;> simp [basis, FactStatus.all, FactStatus.any, FactStatus.and_established,
+    FactStatus.or_negated]
+  cases f.markedlyLow <;> cases f.justified <;> rfl
+
 @[legal_model] def assessment : LegalModel (Assessment → FactStatus) :=
   ⟨{ source := grounds.reading.source
      supporting := grounds.reading.supporting
@@ -164,6 +180,19 @@ theorem low_without_proof (f : Assessment) :
      approval.expected f.county f.higher, f.essential.not]
     else .undetermined⟩
 
+/-- 经营纳税人身份确认后核风险、限缴、转隐迹象、担保、批准和生活必需品排除。 -/
+theorem preservation_status (f : Preservation) :
+    preservation.expected f =
+      match f.businessTaxpayer with
+      | .established =>
+        let approved := f.county.or f.higher
+        let security := f.securityDemanded.and (f.unableToSecure.and (approved.and f.essential.not))
+        f.groundedEvasionRisk.and (f.orderedBeforeTaxPeriod.and
+          (f.clearTransferOrConcealmentSignsInTime.and security))
+      | _ => .undetermined := by
+  cases h : f.businessTaxpayer <;>
+    simp [preservation, h, approval, FactStatus.all, FactStatus.and_established]
+
 theorem preservation_iff (f : Preservation) :
     preservation.expected f = .established ↔
       f.businessTaxpayer = .established ∧ f.groundedEvasionRisk = .established ∧ f.orderedBeforeTaxPeriod = .established ∧
@@ -183,6 +212,13 @@ theorem preservation_iff (f : Preservation) :
      scopeNote := "不推断逾期后如何处分。" },
    fun imposed paidInTime => imposed.and paidInTime⟩
 
+/-- 已保全且限期内缴税才须立即解保，任一事实明确为否则排除。 -/
+theorem release_status (imposed paid : FactStatus) :
+    release.expected imposed paid =
+      if imposed = .negated ∨ paid = .negated then .negated
+      else if paid = .established then imposed else .undetermined := by
+  cases imposed <;> cases paid <;> rfl
+
 @[legal_model] def compensation :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_05_012", "2015-04-24"⟩ 39 "1"
@@ -196,6 +232,14 @@ theorem preservation_iff (f : Preservation) :
      if loss = .established ∧ (imposed = .negated ∨ released = .established) then
        .undetermined
      else ((release.expected imposed paid).and released.not).and loss⟩
+
+/-- 迟延解保赔偿须核保全、按期缴税、未及时解除及损失，致损记录冲突时待核。 -/
+theorem compensation_status (imposed paid released loss : FactStatus) :
+    compensation.expected imposed paid released loss =
+      if (imposed = .negated ∨ released = .established) ∧ loss = .established then
+        .undetermined
+      else FactStatus.all [imposed, paid, released.not, loss] := by
+  cases imposed <;> cases paid <;> cases released <;> cases loss <;> rfl
 
 theorem compensation_iff (i p r l : FactStatus) :
     compensation.expected i p r l = .established ↔

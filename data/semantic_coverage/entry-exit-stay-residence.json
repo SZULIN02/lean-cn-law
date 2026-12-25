@@ -69,7 +69,19 @@
     "law_id": "cn_04_058",
     "article": "39",
     "module": "CnLaw.Semantics.Administrative.EntryExit.StayAndResidence",
+    "theorem": "CnLaw.Semantics.EntryExit.StayAndResidence.hotelDuties_status"
+  },
+  {
+    "law_id": "cn_04_058",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.EntryExit.StayAndResidence",
     "theorem": "CnLaw.Semantics.EntryExit.StayAndResidence.registration_requirements"
+  },
+  {
+    "law_id": "cn_04_058",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.EntryExit.StayAndResidence",
+    "theorem": "CnLaw.Semantics.EntryExit.StayAndResidence.privateRegistration_status"
   },
   {
     "law_id": "cn_04_058",

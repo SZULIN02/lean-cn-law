@@ -31,6 +31,14 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.FixedFine
   let covered := confirmed.and major
   ⟨covered, covered, covered.and during, covered.and (during.or afterCompletion)⟩
 
+/-- 疫源地大型项目须调查并落实措施，施工时设专人，施工或竣工后监测。 -/
+theorem duties_status (c m d f : FactStatus) :
+    duties c m d f =
+      let project := if c = .negated ∨ m = .negated then FactStatus.negated
+        else if c = .established ∧ m = .established then .established else .undetermined
+      ⟨project, project, project.and d, (project.and d).or (project.and f)⟩ := by
+  cases c <;> cases m <;> cases d <;> cases f <;> rfl
+
 @[legal_model] def dutiesBinding : LegalModel
     (FactStatus → FactStatus → FactStatus → FactStatus → Duties) :=
   ⟨{ source := projectText, methods := [.literal]
@@ -73,6 +81,14 @@ attribute [legal_auxiliary "尚未核定机构或部门层级的事实状态，�
   | .unknown => isInstitute.and .undetermined
   | _ => .negated
 
+/-- 调查须省级以上疾控机构，已排除机构身份时层级不明也不合格。 -/
+theorem surveyor_status (s : FactStatus) (l : Level) :
+    surveyor s l =
+      if s = .negated then .negated
+      else if l = .unknown then .undetermined
+      else if l ≠ .provinceOrHigher then .negated else s := by
+  cases l <;> cases s <;> rfl
+
 @[legal_model] def surveyorBinding : LegalModel (FactStatus → Level → FactStatus) :=
   ⟨{ source := projectText, methods := [.literal]
      conclusion := "省级本级及以上的疾病预防控制机构符合调查主体要求。"
@@ -104,6 +120,14 @@ theorem surveyor_iff (i : FactStatus) (l : Level) :
   | .belowCounty => .negated
   | .unknown => isDepartment.and .undetermined
   | _ => isDepartment
+
+/-- 执法须县级以上疾控部门，身份未排除而层级不明时待核。 -/
+theorem enforcer_status (s : FactStatus) (l : Level) :
+    enforcer s l =
+      if s = .negated then .negated
+      else if l = .unknown then .undetermined
+      else if l = .belowCounty then .negated else s := by
+  cases l <;> cases s <;> rfl
 
 @[legal_model] def enforcerBinding : LegalModel (FactStatus → Level → FactStatus) :=
   ⟨{ source := enforcementText, methods := [.literal]

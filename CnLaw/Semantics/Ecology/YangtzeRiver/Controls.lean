@@ -127,6 +127,16 @@ theorem missing_distance (e : Work → Facility → FactStatus) :
      let basis := need.and consent
      (zone.and basis.not, (zone.and basis).and measures.not)⟩
 
+/-- 禁航区内分别核查是否缺少特殊需要或同意，以及例外成立后是否缺少减扰措施。 -/
+theorem navigation_status (z n c m : FactStatus) :
+    navigation.expected z n c m =
+      (z.and (n.not.or c.not), FactStatus.all [z, n, c, m.not]) := by
+  have assoc (a b c : FactStatus) : (a.and b).and c = a.and (b.and c) := by
+    cases a <;> cases b <;> cases c <;> decide
+  have neg (a b : FactStatus) : (a.and b).not = a.not.or b.not := by
+    cases a <;> cases b <;> rfl
+  simp [navigation, neg, assoc, FactStatus.all, FactStatus.and_established]
+
 theorem navigation_basis (z n c m : FactStatus) :
     (navigation.expected z n c m).1 = .established ↔
       z = .established ∧ (n = .negated ∨ c = .negated) := by
@@ -145,6 +155,13 @@ theorem mitigation_survives (m : FactStatus) :
      scopeNote := "不授予申请人任选机关的权利。"
      externalFacts := ["流域管理机构许可、县级以上地方水行政主管部门许可，各自依法核定。"] },
    fun basin localPermit => basin.or localPermit⟩
+
+/-- 流域管理机构或有权地方水行政主管部门许可任一成立即可，两者都排除才为否。 -/
+theorem sandPermit_status (a b : FactStatus) :
+    sandPermit.expected a b =
+      if a = .established ∨ b = .established then .established
+      else if a = .negated ∧ b = .negated then .negated else .undetermined := by
+  cases a <;> cases b <;> decide
 
 @[legal_model] def sand :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
@@ -178,6 +195,14 @@ example (b l : FactStatus) :
      scopeNote := "只核流域管理机构制定的跨省方案，不把征求意见提升为一致同意。"
      externalFacts := ["商省级人民政府、征求国务院有关部门意见、实施前国务院批准、实施前获授权部门批准。"] },
    fun consulted sought council delegated => (consulted.and sought).and (council.or delegated)⟩
+
+/-- 跨省分水须商省政府并征求有关部门意见，再由国务院或其授权部门批准。 -/
+theorem allocation_status (p s c d : FactStatus) :
+    allocation.expected p s c d =
+      FactStatus.all [p, s, c.or d] := by
+  have assoc (a b c : FactStatus) : (a.and b).and c = a.and (b.and c) := by
+    cases a <;> cases b <;> cases c <;> decide
+  simp [allocation, assoc, FactStatus.all, FactStatus.and_established]
 
 theorem allocation_iff (p o c d : FactStatus) :
     allocation.expected p o c d = .established ↔
@@ -225,6 +250,12 @@ theorem annual_conditions (a b i : FactStatus) :
      externalFacts := ["规程纳入、机制建立、下泄是否符合适用泄放要求。"] },
    fun routine mechanism meets => (routine.and mechanism, meets.not)⟩
 
+/-- 日常规程和常规机制共同决定制度是否齐备，下泄不达标独立触发整改监督。 -/
+theorem releaseCheck_status (r m f : FactStatus) :
+    releaseCheck.expected r m f =
+      (FactStatus.all [m, r], f.not) := by
+  cases r <;> cases m <;> rfl
+
 theorem correction_independent (r m f : FactStatus) :
     ((releaseCheck.expected r m f).1 = .established ↔ r = .established ∧ m = .established) ∧
     ((releaseCheck.expected r m f).2 = .established ↔ f = .negated) := by
@@ -256,6 +287,12 @@ example : releaseCheck.expected .established .established .undetermined =
      externalFacts := ["是否为流域内水运、货物分类及适用的国家禁运规定。"] },
    fun water carries => water.and (cargoes.expected.foldr
      (fun k acc => (carries k).or acc) .negated)⟩
+
+/-- 长江流域水上运输剧毒化学品或其他规定禁运危化品均受禁止。 -/
+theorem transport_status (w : FactStatus) (c : Cargo → FactStatus) :
+    transport.expected w c =
+      w.and ((c .highlyToxic).or (c .otherBanned)) := by
+  simp [transport, cargoes, FactStatus.or_negated]
 
 theorem cargo_iff (w : FactStatus) (c : Cargo → FactStatus) :
     transport.expected w c = .established ↔ w = .established ∧

@@ -163,6 +163,13 @@ example : replies.expected (some 21) (some 14) = (.negated, .established) ∧
      externalFacts := ["转移支付用于突发事件处理、及时下达、属于据实结算等特殊项目。"] },
    fun emergency timely special => (emergency.and timely.not, special)⟩
 
+/-- 突发事件未及时下达构成违反，特殊项目能否分期独立判断。 -/
+theorem special_transfers_status (e t s : FactStatus) :
+    specialTransfers.expected e t s =
+      (if e = .negated ∨ t = .established then .negated
+       else if e = .established ∧ t = .negated then .established else .undetermined, s) := by
+  cases e <;> cases t <;> cases s <;> rfl
+
 example : specialTransfers.expected .established .negated .established = (.established, .established) := by rfl
 
 /-! 第69条第3至6款。调整初步方案按常委会会议倒推。 -/
@@ -436,6 +443,13 @@ theorem adjustment_iff (f : Ground → FactStatus) :
      externalFacts := ["该笔支出变化源于上级增加专项转移支付、本级须配套。"] },
    fun caused matching => caused.and matching.not⟩
 
+/-- 新增专项导致支出变化且无需配套才适用排除调整的例外。 -/
+theorem exception_applies_status (c m : FactStatus) :
+    exceptionApplies.expected c m =
+      if c = .negated ∨ m = .established then .negated
+      else if c = .established ∧ m = .negated then .established else .undetermined := by
+  cases c <;> cases m <;> rfl
+
 /-- 把待核的一笔总支出变动与其余独立需要合并。 -/
 @[legal_model] def localAdjustment :
     LegalModel (FactStatus → FactStatus → FactStatus → (Ground → FactStatus) → FactStatus) :=
@@ -501,6 +515,22 @@ theorem matching_matters (m : FactStatus) :
        | .countyOrAbove => standing
        | .township => congress).not⟩
 
+/-- 按预算层级选择批准机关，须调整且未获批准才触发禁止。 -/
+theorem blocked_status (level : BudgetLevel) (f : Ground → FactStatus) (n s c : FactStatus) :
+    blocked.expected level f n s c =
+      let approval := match level with
+        | .central => n
+        | .countyOrAbove => s
+        | .township => c
+      if adjustment.expected f = .negated ∨ approval = .established then .negated
+      else if adjustment.expected f = .established ∧ approval = .negated then .established
+      else .undetermined := by
+  have test (a b : FactStatus) : a.and b.not =
+      if a = .negated ∨ b = .established then .negated
+      else if a = .established ∧ b = .negated then .established else .undetermined := by
+    cases a <;> cases b <;> rfl
+  exact test _ _
+
 theorem approval_routes (f : Ground → FactStatus) (n s c : FactStatus)
     (h : adjustment.expected f = .established) :
     blocked.expected .central f n s c = n.not ∧
@@ -521,6 +551,13 @@ theorem approval_routes (f : Ground → FactStatus) (n s c : FactStatus)
    fun first shortfall f =>
      let early := first.and shortfall
      (early, early.and (adjustment.expected f))⟩
+
+/-- 先动用预备费且不足才可先安排支出，列入方案还须有调整事由。 -/
+theorem emergency_status (first shortfall : FactStatus) (f : Ground → FactStatus) :
+    emergency.expected first shortfall f =
+      (FactStatus.all [first, shortfall], FactStatus.all [first, shortfall, adjustment.expected f]) := by
+  simp only [emergency, FactStatus.all, FactStatus.and_established]
+  cases first <;> cases shortfall <;> cases adjustment.expected f <;> rfl
 
 theorem emergency_still_blocked (f : Ground → FactStatus) (n c : FactStatus)
     (h : f .total = .established) :

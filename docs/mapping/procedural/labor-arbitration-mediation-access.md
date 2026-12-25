@@ -4,6 +4,8 @@
 
 [Lean 模块](../../../CnLaw/Semantics/Procedural/LaborArbitration/MediationAccess.lean)和[定理登记](../../../data/semantic_coverage/labor-arbitration-mediation-access.json)按同一劳动争议中的一个事项核对。每个判断只回答表中问题。事实分为成立、否定、未核定。已有独立依据时，其他事实未核定不妨碍该依据成立。
 
+模块 `CnLaw.Semantics.Procedural.LaborArbitration.MediationAccess`，命名空间 `CnLaw.Semantics.LaborArbitration.MediationAccess`。
+
 | 条款 | 事实与边界 | 定理 |
 | --- | --- | --- |
 | 第 5 条、第 14 条第 3 款 | 不愿调解或调解不成各自支持申请仲裁。调解提前失败，无需等满 15 日。单查调解组织收到申请后的届满事由，期内未达成协议且已过 14 个完整计期日仍不足，满 15 日即成立，满 16 日亦成立。日数不明且未达成协议时待核。 | `direct_iff`、`early_failure`、`elapsed_iff`、`fifteen_days` |
@@ -12,7 +14,7 @@
 | 第 16 条 | 上述义务方为用人单位。劳动者持协议书申请支付令还须涉及拖欠劳动报酬、工伤医疗费、经济补偿或赔偿金。主体关系不符或未核定时待核。未持协议书不改变第 15 条的判断。 | `order_iff`、`party_pending`、`document_matters` |
 | 第 29 条 | 不予受理可直接触发申请人就同一事项起诉的依据。尚未决定且未被决定不予受理时，满 4 个工作日不足，过第 5 个工作日截止时点即满足，满 6 个亦满足。日数不明时待核。不予受理与尚未决定同时成立则待核。 | `suit_iff`、`waiting_boundary`、`unknown_days`、`refusal_and_conflict` |
 | 第 6 条 | 与争议事项有关且由用人单位掌握管理的证据，单位应提供。不提供须承担不利后果，无须先有仲裁庭的限期要求。 | `evidence_iff`、`no_order` |
-| 第 39 条第 2 款 | 证据与仲裁请求有关、由单位掌管且劳动者无法提供，仲裁庭可以要求单位限期提供。本款不利后果还须实际要求且届满未提供。已要求但权限条件不成立，或既无要求又记录为违反指定期限，后果待核。 | `tribunal_iff`、`unsupported_order` |
+| 第 39 条第 2 款 | 证据与仲裁请求有关、由单位掌管且劳动者无法提供，仲裁庭可以要求单位限期提供。本款不利后果还须实际要求且届满未提供。已要求但权限条件不成立，或既无要求又记录为违反指定期限，后果待核。 | `tribunal_iff`、`unsupported_order`、`tribunalEvidence_status` |
 
 ### 适用边界
 

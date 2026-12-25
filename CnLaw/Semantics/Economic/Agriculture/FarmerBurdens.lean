@@ -73,11 +73,27 @@ attribute [legal_auxiliary "第67、73、74、98条所列受保护主体范围�
   | some .agriculturalOrganization | some .otherParty => .negated
   | none => .undetermined
 
+/-- 农民条款适用于农民及国有农场等承包职工，身份未明时待核。 -/
+theorem isFarmerScope_status (s : Option ProtectedSubject) :
+    isFarmerScope s =
+      match s with
+      | none => .undetermined
+      | some a => .ofBool (decide (a = .farmer ∨ a = .stateFarmContractWorker)) := by
+  rcases s with _ | ⟨_ | _ | _ | _⟩ <;> rfl
+
 /-- 判断主体是否落入“农民或者农业生产经营组织”保护范围（含第 98 条扩张对象）。 -/
 @[legal_model] def isFarmerOrOrgScope : Option ProtectedSubject → FactStatus
   | some .farmer | some .stateFarmContractWorker | some .agriculturalOrganization => .established
   | some .otherParty => .negated
   | none => .undetermined
+
+/-- 收费等保护范围还包括农业生产经营组织，其他主体明确排除。 -/
+theorem isFarmerOrOrgScope_status (s : Option ProtectedSubject) :
+    isFarmerOrOrgScope s =
+      match s with
+      | none => .undetermined
+      | some a => .ofBool (decide (a ≠ .otherParty)) := by
+  rcases s with _ | ⟨_ | _ | _ | _⟩ <;> rfl
 
 @[legal_model] def art98FarmerScopeModel : LegalModel (List ProtectedSubject) :=
   ⟨{ source := art98Text
@@ -236,11 +252,31 @@ attribute [legal_auxiliary "第67条所列法律、法规、规章之外的无�
   | .adminFee => sub.and (lackBasis.or feePublished.not)
   | .fine | .exaction => sub.and lackBasis
 
+/-- 保护对象负担缺乏依据即违法，收费还须独立核查公布情况。 -/
+theorem art67Violation_status (k : BurdenKind) (s : Option ProtectedSubject) (b : Option NormBasis)
+    (published : FactStatus) :
+    art67Violation k s b published =
+      let required := if k = .adminFee then (hasArt67Basis k b).and published
+                      else hasArt67Basis k b
+      (isFarmerOrOrgScope s).and required.not := by
+  unfold art67Violation
+  cases k <;> cases hasArt67Basis _ b <;> cases published <;> rfl
+
 /-- 第 67 条拒绝权（严格文义读法）：第 1 款第 3 句仅以“没有法律、法规依据”触发拒绝权，
     不因有法定依据但未公布项目、范围和标准而单独派生拒绝权。 -/
 @[legal_model] def art67RefusalRightLiteral (kind : BurdenKind) (subject : Option ProtectedSubject)
     (basis : Option NormBasis) : FactStatus :=
   (isFarmerOrOrgScope subject).and (hasArt67Basis kind basis).not
+
+/-- 文义拒绝权取决于主体受保护且欠缺相应依据，公布情况不参与判断。 -/
+theorem art67RefusalRightLiteral_status (k : BurdenKind) (s : Option ProtectedSubject) (b : Option NormBasis) :
+    art67RefusalRightLiteral k s b =
+      match hasArt67Basis k b with
+      | .established => .negated
+      | .negated => isFarmerOrOrgScope s
+      | .undetermined => (isFarmerOrOrgScope s).and .undetermined := by
+  unfold art67RefusalRightLiteral
+  cases hasArt67Basis k b <;> cases isFarmerOrOrgScope s <;> rfl
 
 /-- 第 67 条拒绝权（体系/目的读法）：第 1 款第 2 句的强制公布义务与第 3 句连读，
     未公布收费项目、范围和标准时，农民与农业生产经营组织同样有权拒绝。 -/
@@ -353,15 +389,43 @@ theorem art67_unpub_fee_refusal_divergence (s : ProtectedSubject) (b : NormBasis
     (violation hasCollectedOrUsed responsibleHead otherDirect : FactStatus) : FactStatus :=
   FactStatus.all [violation, hasCollectedOrUsed, responsibleHead.or otherDirect]
 
+/-- 分句读法要求违法且已收取或使用，两类直接责任人任一身份即可。 -/
+theorem art93DisciplineClauseBound_status (v used head other : FactStatus) :
+    art93DisciplineClauseBound v used head other =
+      if v = .established ∧ used = .established ∧
+          (head = .established ∨ other = .established) then .established
+      else if v = .negated ∨ used = .negated ∨
+          (head = .negated ∧ other = .negated) then .negated
+      else .undetermined := by
+  cases v <;> cases used <;> cases head <;> cases other <;> rfl
+
 /-- 第 93 条行政处分（整条贯通读法）：只要违反第 67 条且查明直接责任人员，
     不以实际收取钱款或使用人力物力为前提即触发行政处分。 -/
 @[legal_model] def art93DisciplineBroad
     (violation responsibleHead otherDirect : FactStatus) : FactStatus :=
   FactStatus.all [violation, responsibleHead.or otherDirect]
 
+/-- 宽读法对违法行为的两类直接责任人均核处分，不另要求收取或使用。 -/
+theorem art93DisciplineBroad_status (v head other : FactStatus) :
+    art93DisciplineBroad v head other =
+      if v = .established ∧
+          (head = .established ∨ other = .established) then .established
+      else if v = .negated ∨
+          (head = .negated ∧ other = .negated) then .negated
+      else .undetermined := by
+  cases v <;> cases head <;> cases other <;> rfl
+
 /-- 第 93 条刑事责任转致：违反第 67 条、情节严重且构成犯罪。 -/
 @[legal_model] def art93CriminalReferral (violation serious crime : FactStatus) : FactStatus :=
   FactStatus.all [violation, serious, crime]
+
+/-- 刑事追责须同时具备违法、情节严重和构成犯罪。 -/
+theorem art93CriminalReferral_status (v serious crime : FactStatus) :
+    art93CriminalReferral v serious crime =
+      if v = .established ∧ serious = .established ∧ crime = .established then .established
+      else if v = .negated ∨ serious = .negated ∨ crime = .negated then .negated
+      else .undetermined := by
+  cases v <;> cases serious <;> cases crime <;> rfl
 
 @[legal_model] def art93LiabilityBinding :=
   LegalModel.mk
@@ -532,6 +596,16 @@ attribute [legal_auxiliary "第73条第1款所列筹资筹劳法定目的之外�
     | some p => FactStatus.ofBool (art73PurposesModel.expected.contains p)
     | none => .undetermined
   FactStatus.all [actorOk, purposeOk, optBoolStatus votePassed, withinCap, forcedMoneyForLabor.not]
+
+/-- 筹资筹劳逐项核主体、目的、表决、上限及是否强行以资代劳，缺证与不合格分开。 -/
+theorem art73LawfulFundAndLabor_status (a : Option CollectiveActor) (p : Option CollectivePurpose)
+    (vote : Option Bool) (cap forced : FactStatus) :
+    art73LawfulFundAndLabor a p vote cap forced =
+      let actor := optBoolStatus (a.map fun x => decide (x ≠ .otherActor))
+      let purpose := optBoolStatus (p.map fun x => decide (x ≠ .otherPurpose))
+      actor.and (purpose.and ((optBoolStatus vote).and (cap.and forced.not))) := by
+  simp only [art73LawfulFundAndLabor, FactStatus.all, FactStatus.and_established]
+  rcases a with _ | ⟨_ | _ | _⟩ <;> rcases p with _ | ⟨_ | _ | _⟩ <;> rfl
 
 /-- 第 95 条乡（镇）人民政府责令改正并退还违法收取资金（整数分）。
     仅针对违反第 73 条第 2 款后段“强迫农民以资代劳”且已违法收取正额资金的情形。 -/
@@ -754,9 +828,26 @@ attribute [legal_auxiliary "第74条“等有偿服务”开放兜底项的对�
     FactStatus :=
   FactStatus.all [violation, serious, responsibleHead.or otherDirect]
 
+/-- 强迫接受有偿服务须情节严重才核两类直接责任人的处分。 -/
+theorem art96Discipline_status (v serious head other : FactStatus) :
+    art96Discipline v serious head other =
+      if v = .established ∧ serious = .established ∧
+          (head = .established ∨ other = .established) then .established
+      else if v = .negated ∨ serious = .negated ∨
+          (head = .negated ∧ other = .negated) then .negated
+      else .undetermined := by
+  cases v <;> cases serious <;> cases head <;> cases other <;> rfl
+
 /-- 第 96 条民事赔偿责任：独立于“情节严重”，取决于违法成立且造成农民或组织损失。 -/
 @[legal_model] def art96Damages (violation causedLoss : FactStatus) : FactStatus :=
   violation.and causedLoss
+
+/-- 强迫有偿服务违法与所致损失均成立才触发赔偿，任一否定即排除。 -/
+theorem art96Damages_status (v loss : FactStatus) :
+    art96Damages v loss =
+      if v = .negated ∨ loss = .negated then .negated
+      else if v = .established then loss else .undetermined := by
+  cases v <;> cases loss <;> rfl
 
 @[legal_model] def art74And96Binding :=
   LegalModel.mk

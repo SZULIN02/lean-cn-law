@@ -61,6 +61,12 @@
   },
   {
     "law_id": "cn_04_051",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.DrugControl.Precursors",
+    "theorem": "CnLaw.Semantics.DrugControl.Precursors.removal_status"
+  },
+  {
+    "law_id": "cn_04_051",
     "article": "21",
     "module": "CnLaw.Semantics.Administrative.DrugControl.Precursors",
     "theorem": "CnLaw.Semantics.DrugControl.Precursors.common_activities"
@@ -88,6 +94,12 @@
     "article": "23",
     "module": "CnLaw.Semantics.Administrative.DrugControl.Precursors",
     "theorem": "CnLaw.Semantics.DrugControl.Precursors.evidence_alone"
+  },
+  {
+    "law_id": "cn_04_051",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.DrugControl.Precursors",
+    "theorem": "CnLaw.Semantics.DrugControl.Precursors.incident_status"
   },
   {
     "law_id": "cn_04_051",

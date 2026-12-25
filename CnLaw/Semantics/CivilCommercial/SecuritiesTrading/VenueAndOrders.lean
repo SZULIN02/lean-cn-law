@@ -271,4 +271,28 @@ example :
      ((106, "1"), []), ((107, "1"), []), ((107, "3"), [(106, "1")]),
      ((108, "1"), []), ((115, "2"), []), ((115, "2"), [])] := by rfl
 
+/-- 区域性股权市场按国务院规定设立且涉及非公开发行证券的发行或转让时，符合场所设施服务范围。 -/
+@[legal_model] def regionalScope :
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
+  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 98 "1"
+        "按照国务院规定设立的区域性股权市场为非公开发行证券的发行、转让提供场所和设施，具体管理办法由国务院规定。"
+     methods := [.literal]
+     conclusion := "区域性股权市场按国务院规定设立且涉及非公开发行证券的发行或转让时，符合场所设施服务范围。"
+     scopeNote := "只核本条列明的服务范围，不判断具体业务获准。" },
+   fun formed nonpublic issue transfer => (formed.and nonpublic).and (issue.or transfer)⟩
+
+theorem exchange_regionalScope_criteria (f n i t : FactStatus) :
+    (regionalScope.expected f n i t = .established ↔
+      f = .established ∧ n = .established ∧ (i = .established ∨ t = .established)) ∧
+    (regionalScope.expected f n i t = .negated ↔
+      f = .negated ∨ n = .negated ∨ (i = .negated ∧ t = .negated)) := by
+  cases f <;> cases n <;> cases i <;> cases t <;> decide
+
+example : regionalScope.expected .established .established .negated .negated = .negated := rfl
+example : regionalScope.expected .established .established .negated .undetermined = .undetermined := rfl
+example : regionalScope.expected .established .established .established .undetermined = .established := rfl
+
+example : (regionalScope.reading.source.provision.article,
+    regionalScope.reading.source.provision.paragraph) = (98, "1") := rfl
+
 end CnLaw.Semantics.SecuritiesTrading.VenueAndOrders

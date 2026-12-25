@@ -11,6 +11,7 @@
 | 90(3) | 公开征集股东权利，直接或变相有偿任一成立即触及禁令。两者均排除才否定该项。未判断损失或赔偿。 | `securities_solicitation_status` |
 | 90(4) | 公开征集股东权利违反本款所列规范，且上市公司或其股东任一方因此受损，即触发赔偿责任。因果关系按受损方分别核实。范围已核时，违法被排除或双方均未因此受损则为否，其余未决情形待核。范围未核时待定。 | `securities_solicitation_loss_status` |
 | 92(3) | 发行人未按期兑付债券本息时，债券受托管理人可以接受全部或部分持有人的委托。以自己名义代表相应持有人提起或参加民事诉讼或清算程序，还查该范围的委托是否已接受。接受情况未明时，代表条件待核。 | `securities_trustee_acceptance`、`securities_trustee_representation`、`securities_partial_mandate_pending` |
+| 92.3 | `representationByProcedure` 发行人未按期兑付时，就同一组全部或部分持有人分别核查民事诉讼和清算委托。诉讼已获授权而清算被排除时，只有前者成立。无需假设两份文书。 | `securities_trustee_by_procedure` |
 | 94(1) 后句 | 在第 89 条所查双方发生纠纷的基础上，还须属于证券业务纠纷且普通投资者请求调解，证券公司才受本句不得拒绝的约束。尚无请求时举证义务仍在。 | `securities_mediation_status`、`securities_proof_without_request` |
 | 95(3) | 投资者保护机构首次参加诉讼，按有效委托的投资者去重计数。“以上”含本数，49 名不足，50、51 名达到。人数单列，主体或程序未核实仍不能判定机构能否代表。 | `securities_initial_threshold`、`securities_initial_authority`、`securities_fifty_boundary` |
 | 95(3) | 代登记还须证券登记结算机构确认权利人，且该人没有明确退出。适用范围已确认时，人数缺失仍可因明确退出或明确未获确认排除该人，其余待核。个人退出不改首次人数判断。 | `securities_registration_status`、`securities_missing_count`、`securities_individual_exit` |

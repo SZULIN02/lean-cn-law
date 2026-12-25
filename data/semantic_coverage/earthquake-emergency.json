@@ -25,6 +25,12 @@
   },
   {
     "law_id": "cn_04_033",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.Response",
+    "theorem": "CnLaw.Semantics.EarthquakeEmergency.Response.declaration_status"
+  },
+  {
+    "law_id": "cn_04_033",
     "article": "49",
     "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.Response",
     "theorem": "CnLaw.Semantics.EarthquakeEmergency.Response.activation_routes"

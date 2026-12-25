@@ -76,5 +76,23 @@
     "article": "body",
     "module": "CnLaw.Semantics.Administrative.RetiredCadres.ProvisionalRules",
     "theorem": "CnLaw.Semantics.Administrative.RetiredCadres.ProvisionalRules.resettlementAllowanceFen_spec"
+  },
+  {
+    "law_id": "cn_04_003",
+    "article": "body",
+    "module": "CnLaw.Semantics.Administrative.RetiredCadres.ProvisionalRules",
+    "theorem": "CnLaw.Semantics.Administrative.RetiredCadres.ProvisionalRules.work_injury_nursing_fee_within_cap_status"
+  },
+  {
+    "law_id": "cn_04_003",
+    "article": "body",
+    "module": "CnLaw.Semantics.Administrative.RetiredCadres.ProvisionalRules",
+    "theorem": "CnLaw.Semantics.Administrative.RetiredCadres.ProvisionalRules.should_convert_retired_to_lixiu_status"
+  },
+  {
+    "law_id": "cn_04_003",
+    "article": "body",
+    "module": "CnLaw.Semantics.Administrative.RetiredCadres.ProvisionalRules",
+    "theorem": "CnLaw.Semantics.Administrative.RetiredCadres.ProvisionalRules.meets_period_and_rank_status"
   }
 ]

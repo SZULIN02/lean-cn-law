@@ -51,6 +51,12 @@
     "law_id": "cn_06_019",
     "article": "56",
     "module": "CnLaw.Semantics.Social.EmploymentPromotion.Services",
+    "theorem": "CnLaw.Semantics.EmploymentPromotion.Services.offer_duty_status"
+  },
+  {
+    "law_id": "cn_06_019",
+    "article": "56",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.Services",
     "theorem": "CnLaw.Semantics.EmploymentPromotion.Services.confirmation_limit"
   },
   {

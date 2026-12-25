@@ -28,7 +28,10 @@ open CnLaw CnLaw.Organization
 theorem quality_iff (i v e : FactStatus) :
     consentQuality.expected i v e = .established ↔
       i = .established ∧ v = .established ∧ e = .established := by
-  simp only [consentQuality, FactStatus.and_eq_established_iff]
+  simp [consentQuality, FactStatus.and_eq_established_iff]
+
+theorem quality_status (i v e : FactStatus) :
+    consentQuality.expected i v e = i.and (v.and e) := rfl
 
 @[legal_model] def withdrawal :
     LegalModel (FactStatus → FactStatus → FactStatus × FactStatus) :=
@@ -40,6 +43,13 @@ theorem quality_iff (i v e : FactStatus) :
      externalFacts := ["是否基于同意处理、是否已提供便捷撤回方式。"] },
    fun byConsent convenient =>
      (byConsent, byConsent.and convenient.not)⟩
+
+/-- 基于同意处理即有撤回权，未提供便捷方式才有相应缺项。 -/
+theorem withdrawal_status (byConsent convenient : FactStatus) :
+    withdrawal.expected byConsent convenient =
+      (byConsent, if convenient = .established then .negated
+        else if convenient = .negated then byConsent else byConsent.and .undetermined) := by
+  cases byConsent <;> cases convenient <;> rfl
 
 @[legal_model] def priorEffect :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
@@ -110,6 +120,13 @@ theorem necessity_boundary (r : FactStatus) :
      let sensitive := (child.expected age).or other
      (sensitive, sensitive.and (purpose.and (necessity.and strict)).not)⟩
 
+/-- 年龄或其他事由确定敏感性，目的、必要性或保护任一欠缺即可触发保障缺项。 -/
+theorem sensitive_safeguards_status (age : Option Nat) (other purpose necessity strict : FactStatus) :
+    sensitiveSafeguards.expected age other purpose necessity strict =
+      let scope := (child.expected age).or other
+      (scope, scope.and (FactStatus.any [purpose.not, necessity.not, strict.not])) := by
+  cases purpose <;> cases necessity <;> cases strict <;> rfl
+
 theorem child_iff (years : Nat) :
     child.expected (some years) = .established ↔ years ≤ 13 := by
   change FactStatus.ofBool (decide (years < 14)) = .established ↔ _
@@ -150,6 +167,13 @@ theorem protection_iff (age : Option Nat) (p n s : FactStatus) :
      (sensitive.and (independent.not.and separate.not),
       sensitive.and (writtenRequired.and written.not))⟩
 
+/-- 敏感信息的独立处理事由排除单独同意缺项，书面缺项另依法定要求和实际书面同意判断。 -/
+theorem form_gaps_status (sensitive independent separate writtenRequired written : FactStatus) :
+    formGaps.expected sensitive independent separate writtenRequired written =
+      (sensitive.and (independent.or separate).not,
+       sensitive.and (writtenRequired.not.or written).not) := by
+  cases independent <;> cases separate <;> cases writtenRequired <;> cases written <;> rfl
+
 theorem separate_gap_iff (s i c r w : FactStatus) :
     (formGaps.expected s i c r w).1 = .established ↔
       s = .established ∧ i = .negated ∧ c = .negated := by
@@ -176,6 +200,13 @@ example : formGaps.expected .established .negated .established .established .neg
    fun sensitive exempt necessity impact =>
      let duty := sensitive.and exempt.not
      (duty, duty.and (necessity.and impact).not)⟩
+
+/-- 敏感信息无法定豁免时须追加告知，必要性或权益影响漏告任一即有缺项。 -/
+theorem additional_notice_status (sensitive exempt necessity impact : FactStatus) :
+    additionalNotice.expected sensitive exempt necessity impact =
+      let due := sensitive.and exempt.not
+      (due, due.and (necessity.not.or impact.not)) := by
+  cases necessity <;> cases impact <;> rfl
 
 theorem notice_gap_iff (s e n i : FactStatus) :
     (additionalNotice.expected s e n i).2 = .established ↔

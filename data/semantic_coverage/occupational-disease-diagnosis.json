@@ -15,6 +15,12 @@
     "law_id": "cn_06_015",
     "article": "46",
     "module": "CnLaw.Semantics.Social.OccupationalDisease.Diagnosis",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.Diagnosis.diagnosis_status"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "46",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.Diagnosis",
     "theorem": "CnLaw.Semantics.Social.OccupationalDisease.Diagnosis.unknown_evidence"
   },
   {
@@ -28,6 +34,12 @@
     "article": "47",
     "module": "CnLaw.Semantics.Social.OccupationalDisease.Diagnosis",
     "theorem": "CnLaw.Semantics.Social.OccupationalDisease.Diagnosis.organization_iff"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "47",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.Diagnosis",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.Diagnosis.site_inquiry_status"
   },
   {
     "law_id": "cn_06_015",

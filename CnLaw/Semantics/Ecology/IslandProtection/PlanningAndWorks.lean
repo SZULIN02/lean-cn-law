@@ -163,6 +163,13 @@ theorem capacity_pending (s : Resource → FactStatus) (h : ∀ r, s r = .establ
      externalFacts := ["规划先行、生态保护设施优先建设、同步建设。"] },
    fun planned priority concurrent => planned.and (priority.or concurrent)⟩
 
+/-- 规划先行且生态设施优先或同步才符合顺序要求，任一必要环节明确缺失即不符合。 -/
+theorem sequenceCheck_status (p a b : FactStatus) :
+    sequenceCheck.expected p a b =
+      if p = .established ∧ (a = .established ∨ b = .established) then .established
+      else if p = .negated ∨ (a = .negated ∧ b = .negated) then .negated else .undetermined := by
+  cases p <;> cases a <;> cases b <;> decide
+
 theorem sequence_iff (p a b : FactStatus) :
     sequenceCheck.expected p a b = .established ↔
       p = .established ∧ (a = .established ∨ b = .established) := by
@@ -210,6 +217,13 @@ theorem reserve_ban_iff (r a : FactStatus) :
      scopeNote := "只核有居民海岛上的严格限制范围，不推定绝对禁止。"
      externalFacts := ["改变岸线、填海连岛工程。"] },
    fun alters link => alters.or link⟩
+
+/-- 改变岸线和填海连岛各自触发严格限制，两项均排除才否定。 -/
+theorem strictRestriction_status (a b : FactStatus) :
+    strictRestriction.expected a b =
+      if a = .established ∨ b = .established then .established
+      else if a = .negated ∧ b = .negated then .negated else .undetermined := by
+  cases a <;> cases b <;> decide
 
 /-- 第一项为明文报批路径的触发，第二项为触发且申请文件、批准均已落实。 -/
 @[legal_model] def reclamation :

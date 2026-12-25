@@ -325,6 +325,12 @@ example : assessment.expected true .established .established .established =
    fun actor training management =>
      if actor = .established then training.or management else .undetermined⟩
 
+/-- 确认自主审核单位后，培养不达标或管理严重失当任一成立即触发撤销。 -/
+theorem loss_of_autonomy_status (actor training management : FactStatus) :
+    lossOfAutonomy.expected actor training management =
+      if actor ≠ .established then .undetermined else FactStatus.any [training, management] := by
+  simp [lossOfAutonomy, FactStatus.any, FactStatus.or_negated, ite_not]
+
 theorem degree_autonomy_loss_iff (a t m : FactStatus) :
     lossOfAutonomy.expected a t m = .established ↔
       a = .established ∧ (t = .established ∨ m = .established) := by
@@ -362,6 +368,16 @@ theorem degree_distinct_qualifications (j : Bool) (m s : FactStatus) :
         lossOfAutonomy.expected c.autonomousUnit c.trainingFailure c.seriousManagementProblem
       else .undetermined)⟩
 
+/-- 原审批单位撤销授予资格与国务院学位委员会撤销自主审核资格分别核对主体及事由。 -/
+theorem competent_withdrawal_status (j : Bool) (c : WithdrawalCase) :
+    competentWithdrawal.expected j c =
+      (if c.originalAuthority = .established ∧ c.approvedObject = .established then
+         c.qualityFailure.and c.serious else .undetermined,
+       if c.nationalCommittee = .established ∧ c.autonomousUnit = .established then
+         c.trainingFailure.or c.seriousManagementProblem else .undetermined) := by
+  simp only [competentWithdrawal, assessment, lossOfAutonomy]
+  apply Prod.ext <;> simp <;> split <;> simp_all <;> split <;> rfl
+
 theorem degree_withdrawal_authorities (j : Bool) (c : WithdrawalCase) :
     ((competentWithdrawal.expected j c).1 = .established ↔
       c.originalAuthority = .established ∧ c.approvedObject = .established ∧
@@ -387,6 +403,13 @@ theorem degree_withdrawal_authorities (j : Bool) (c : WithdrawalCase) :
      externalFacts := ["本单位与该点的归属、学科需要、专业需要、申请接收方。"] },
    fun owner discipline specialty original =>
      if owner = .established then (discipline.or specialty).and original else .undetermined⟩
+
+/-- 授予单位申请撤点须有学科或专业需要并向原审批单位提出。 -/
+theorem point_withdrawal_status (owner discipline specialty original : FactStatus) :
+    pointWithdrawal.expected owner discipline specialty original =
+      if owner ≠ .established then .undetermined
+      else FactStatus.all [FactStatus.any [discipline, specialty], original] := by
+  simp [pointWithdrawal, FactStatus.all, FactStatus.and_established, FactStatus.any, FactStatus.or_negated, ite_not]
 
 theorem degree_point_petition_iff (d p r : FactStatus) :
     pointWithdrawal.expected .established d p r = .established ↔

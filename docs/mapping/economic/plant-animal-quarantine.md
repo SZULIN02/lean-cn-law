@@ -9,7 +9,7 @@
 | 条款 | 同一批输出物的判断 | 公开定理 |
 | --- | --- | --- |
 | 第20条第1、2款 | 货主或其代理人须在出境前向口岸动植物检疫机关报检。需隔离检疫的动物另有指定场所要求。 | `filing_iff`、`agent_timing`、`site_iff` |
-| 第21条 | 检疫合格或除害处理合格可准予出境。海关验放另查检疫证书或报关单印章。检疫不合格且无有效除害方法才触发末句禁止。 | `permission_iff`、`release_iff`、`prohibition_iff` |
+| 第21条 | 检疫合格或除害处理合格可准予出境。海关验放另查检疫证书或报关单印章。检疫不合格且无有效除害方法才触发末句禁止。 | `permission_iff`、`release_iff`、`prohibition_iff`、`anyListed_status`、`prohibition_status` |
 | 第22条第（一）（二）项 | 对经检疫合格的货物，改换输入地须伴随检疫要求差异。换包装或由未拼装变为拼装各自足以触发货主或其代理人的重新报检义务。 | `refile_iff`、`destination_difference`、`consolidation_boundary`、`repacking_suffices` |
 | 第22条第（三）项 | 将 `expired` 的结果传给 `refile`。同一起点、同一单位下须严格超过核定期限。期限未明传入未定。 | `expired_iff`、`expiry_boundary` |
 

@@ -73,6 +73,12 @@
   },
   {
     "law_id": "cn_04_079",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.Degree.GrantingProcedure",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.GrantingProcedure.defense_vote_status"
+  },
+  {
+    "law_id": "cn_04_079",
     "article": "27",
     "module": "CnLaw.Semantics.Administrative.Degree.GrantingProcedure",
     "theorem": "CnLaw.Semantics.Administrative.Degree.GrantingProcedure.recommendation_iff"

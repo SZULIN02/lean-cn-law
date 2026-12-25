@@ -7,8 +7,8 @@ Module `CnLaw.Semantics.Social.UnionParticipation.CollectiveRights` · Namespace
 | Provision | Conditions and limits | Theorems |
 | --- | --- | --- |
 | 26 | A union may investigate a possible infringement of workers’ lawful rights. Relevant units must assist once the union investigates the matter. A prior finding of infringement is unnecessary. | `cooperation_iff` |
-| 27 | Union participation is mandatory in investigations and handling of work-related casualties or other serious threats to workers’ health. A right to investigate alone does not establish this duty. | `participation_iff`, `inquiry_without_mandatory_participation` |
-| 28 | A stoppage or slowdown triggers the union’s duty to negotiate for workers. If the reasonableness of a demand remains unknown, the unit’s duty to resolve it remains open. | `resolution_iff`, `pending_demand` |
+| 27 | Union participation is mandatory in investigations and handling of work-related casualties or other serious threats to workers’ health. A right to investigate alone does not establish this duty. | `participation_iff`, `inquiry_without_mandatory_participation`, `participation_status` |
+| 28 | A stoppage or slowdown triggers the union’s duty to negotiate for workers. If the reasonableness of a demand remains unknown, the unit’s duty to resolve it remains open. | `resolution_iff`, `pending_demand`, `stoppage_status` |
 | 39.1 | Major management and development matters require hearing the union. Meetings on workers’ immediate interests require a union representative. Assess topics beyond the 7 listed categories individually. Both duties can apply. | `listed_meeting`, `other_meeting`, `hearing_without_attendance`, `unknown_unit` |
 | 54.1.3 | Obstructing participation in an investigation of another infringement can meet this item even without a health hazard under Article 27. | `obstruction_iff`, `other_infringement` |
 | 54.1.4 | Refusal to negotiate on equal terms must lack justification. A confirmed refusal with unresolved justification leaves the item open. | `refusal_iff` |

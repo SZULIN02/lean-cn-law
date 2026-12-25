@@ -156,6 +156,12 @@ theorem concurrentTriggers (specified occurred : FactStatus) :
      externalFacts := ["各对象的对应性、渠道适当性及立即性。"] },
    fun sent => recipients.expected.foldr (fun r acc => (sent r).or acc) .negated⟩
 
+/-- 向三类对象中任一类立即报告即可，三路都未报才否定履行。 -/
+theorem general_report_status (sent : Recipient → FactStatus) :
+    generalReport.expected sent =
+      FactStatus.any [sent .localGovernment, sent .competentDepartment, sent .diseaseControl] := by
+  simp [generalReport, recipients, FactStatus.any]
+
 /-- 任一成立即可，其他对象未明不妨碍确认。 -/
 theorem generalReport_iff (sent : Recipient → FactStatus) :
     generalReport.expected sent = .established ↔

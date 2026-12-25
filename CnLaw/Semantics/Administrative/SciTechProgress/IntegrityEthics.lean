@@ -171,6 +171,18 @@ theorem funded_report_scope (b f s t : FactStatus) (h : b ≠ established ∨ f 
         harm.or (x.integrityBreach.or x.ethicsBreach))
      else (undetermined, undetermined)⟩
 
+/-- 研发应用范围内分别按诚信和伦理同时违反或任一违反判定禁令。 -/
+theorem prohibition_status (x : Activity) :
+    prohibition.expected x =
+      let harm := FactStatus.any [x.endangersNationalSecurity, x.publicInterestHarm, x.endangersHealth]
+      if x.researchDevelopmentOrApplication ≠ established then (undetermined, undetermined)
+      else (harm.or (FactStatus.all [x.integrityBreach, x.ethicsBreach]),
+            harm.or (if x.integrityBreach = established ∨ x.ethicsBreach = established
+              then established else if x.integrityBreach = negated ∧ x.ethicsBreach = negated
+              then negated else undetermined)) := by
+  simp [prohibition, FactStatus.any, FactStatus.all, or_negated, and_established, ite_not]
+  cases x.integrityBreach <;> cases x.ethicsBreach <;> rfl
+
 @[legal_model] def alternatives : LegalModel (Interpretation.Candidate Activity ×
     Interpretation.Candidate Activity) :=
   ⟨{ source := prohibition.reading.source

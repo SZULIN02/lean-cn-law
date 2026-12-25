@@ -23,6 +23,14 @@ open CnLaw.Semantics.Cryptography.Regulation (withinScope trade tradeCriteria)
      externalFacts := ["行政机关或其工作人员身份、利用行政手段、强制转让商用密码技术。"] },
    fun actor means coercion => withinScope actor (means.and coercion)⟩
 
+/-- 行政主体已确认时同时核对行政手段和强制转让。 -/
+theorem forced_transfer_status (actor means coercion : FactStatus) :
+    forcedTransfer.expected actor means coercion =
+      if actor ≠ .established then .undetermined
+      else if means = .negated ∨ coercion = .negated then .negated
+      else if means = .established ∧ coercion = .established then .established else .undetermined := by
+  cases actor <;> cases means <;> cases coercion <;> rfl
+
 theorem crypto_coercion_iff (a m c : FactStatus) :
     forcedTransfer.expected a m c = .established ↔
       a = .established ∧ m = .established ∧ c = .established := by
@@ -79,6 +87,14 @@ theorem crypto_published_controls (x : FactStatus) :
      scopeNote := "不以第一款的保护要求或评估结果代替本款审查。"
      externalFacts := ["关键信息基础设施运营者身份、所涉采购、可能影响国家安全。"] },
    fun operator purchase risk => withinScope operator (purchase.and risk)⟩
+
+/-- 运营者身份已确认时同时核对采购与国家安全风险。 -/
+theorem procurement_status (operator purchase risk : FactStatus) :
+    procurement.expected operator purchase risk =
+      if operator ≠ .established then .undetermined
+      else if purchase = .negated ∨ risk = .negated then .negated
+      else if purchase = .established ∧ risk = .established then .established else .undetermined := by
+  cases operator <;> cases purchase <;> cases risk <;> rfl
 
 theorem crypto_review_duty (o p r : FactStatus) :
     procurement.expected o p r = .established ↔

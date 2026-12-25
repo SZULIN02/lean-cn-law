@@ -74,6 +74,20 @@ private def anyListed {α : Type} (items : List α) (status : α → FactStatus)
   | [] => .negated
   | first :: rest => rest.foldl (fun acc item => acc.or (status item)) (status first)
 
+/-- 报检、合格或验放等备选事由按任一成立判断，空表为否，有待核而无肯定则待核。 -/
+@[legal_auxiliary "有限列表三值析取的完整取值，不决定各项的法律含义"]
+theorem anyListed_status (items : List α) (status : α → FactStatus) :
+    anyListed items status =
+      FactStatus.any (items.map status) := by
+  have fold (xs : List α) (a : FactStatus) :
+      xs.foldl (fun acc item => acc.or (status item)) a = a.or (FactStatus.any (xs.map status)) := by
+    induction xs generalizing a with
+    | nil => exact (FactStatus.or_negated a).symm
+    | cons x xs ih =>
+      simp only [List.foldl_cons, ih, List.map_cons, FactStatus.any]
+      cases a <;> cases status x <;> cases FactStatus.any (xs.map status) <;> rfl
+  cases items <;> simp [anyListed, fold, FactStatus.any]
+
 @[legal_model] def filing (owner agent beforeExit toPortAuthority : FactStatus) : FactStatus :=
   let eligible := anyListed filers.expected fun
     | .owner => owner
@@ -158,6 +172,13 @@ theorem site_iff (a i : FactStatus) :
 
 @[legal_model] def prohibition (failed effectiveMethod : FactStatus) : FactStatus :=
   failed.and effectiveMethod.not
+
+/-- 检疫不合格且无有效除害方法才禁止出境，方法有效性未明时不能据不合格直接禁止。 -/
+theorem prohibition_status (failed effectiveMethod : FactStatus) :
+    prohibition failed effectiveMethod =
+      if failed = .negated ∨ effectiveMethod = .established then .negated
+      else if failed = .established then effectiveMethod.not else .undetermined := by
+  cases failed <;> cases effectiveMethod <;> rfl
 
 @[legal_model] def prohibitionBinding := LegalModel.mk
   { source := exitText

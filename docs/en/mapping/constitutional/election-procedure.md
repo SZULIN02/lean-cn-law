@@ -15,6 +15,7 @@ Module `CnLaw.Semantics.Constitutional.Election.Procedure`. References give arti
 | 45.1, 3 | At the initial direct vote, turnout must exceed half the electorate and votes must exceed half the participants. The tied group faces a new vote only if higher ranks leave seats but the group overfills them. | `revote_iff` `revote_unknown` |
 | 50.1–2 | A written request to the county standing committee must give reasons. It takes at least 50 original constituency voters for a county deputy and 30 for a township deputy. | `request_iff` `request_missing` |
 | 53.1 | Recall needs more than half of all original constituency voters. Among 100 voters, 50 signatures clear both numerical thresholds, but 50 votes fall short and 51 suffice. | `recall_boundary` `signatures_not_majority` |
+| 50 | Recall requires 50 county or 30 township signatures and written reasons. Conflicting records or unknown level stay pending. | `request_status` |
 
 ### Checking the boundaries
 

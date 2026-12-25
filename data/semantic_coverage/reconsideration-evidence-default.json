@@ -40,5 +40,35 @@
     "article": "70",
     "module": "CnLaw.Semantics.Administrative.Reconsideration.EvidenceDefault",
     "theorem": "CnLaw.Semantics.Administrative.Reconsideration.EvidenceDefault.incomplete_file"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.EvidenceDefault",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.EvidenceDefault.dispatch_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.EvidenceDefault",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.EvidenceDefault.separate_clocks"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.EvidenceDefault",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.EvidenceDefault.unverified_receipt"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "54",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.EvidenceDefault",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.EvidenceDefault.summary_timely_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.EvidenceDefault",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.EvidenceDefault.opposite_delays"
   }
 ]

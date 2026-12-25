@@ -52,6 +52,13 @@ example : emergency.expected .established .established .negated .established = .
      externalFacts := ["基本医疗服务、急诊属性。"] },
    fun basic urgent => basic.and urgent.not⟩
 
+/-- 基层首诊引导适用于基本医疗中的非急诊，急诊性质待核时不直接排除。 -/
+theorem first_contact_status (b u : FactStatus) :
+    firstContact.expected b u =
+      if b = .negated ∨ u = .established then .negated
+      else if b = .established ∧ u = .negated then .established else .undetermined := by
+  cases b <;> cases u <;> rfl
+
 theorem guidance_iff (b u : FactStatus) :
     firstContact.expected b u = .established ↔ b = .established ∧ u = .negated := by
   cases b <;> cases u <;> decide
@@ -68,6 +75,12 @@ theorem guidance_iff (b u : FactStatus) :
      externalFacts := ["基层机构身份、医院转来、超出该基层机构服务能力。"] },
    fun primary incoming beyond =>
      if primary = .established then (incoming, beyond) else (.undetermined, .undetermined)⟩
+
+/-- 基层身份确认后分别核接收医院转诊与超能力转出，否则两项待核。 -/
+theorem referral_status (p i b : FactStatus) :
+    referral.expected p i b = (if p = .established then i else .undetermined,
+       if p = .established then b else .undetermined) := by
+  cases p <;> rfl
 
 /-- 非急诊首诊引导与超能力上转可以同时成立，是否由医院转来不限制上转。 -/
 theorem guidance_and_referral (b u incoming beyond : FactStatus) :
@@ -250,6 +263,18 @@ example :
        | .undetermined => .undetermined
      if f.medical = .established then (conditions, conditions.and procedure)
      else (.undetermined, .undetermined)⟩
+
+/-- 医疗机构须具备五项条件并按适用路径审批或备案，分别核条件与手续齐备情况。 -/
+theorem opening_status (f : Establishment) :
+    opening.expected f =
+      let ready := FactStatus.all [f.nameOrganizationSite, f.resourcesAndStaff, f.rules,
+        f.civilCapacity, f.otherRequirements]
+      let procedure := if f.approvalRoute = .established then f.approved
+        else if f.approvalRoute = .negated then f.filed else .undetermined
+      if f.medical ≠ .established then (.undetermined, .undetermined) else (ready, procedure.and ready) := by
+  have swap (x y : FactStatus) : x.and y = y.and x := by cases x <;> cases y <;> rfl
+  simp only [opening, swap _ (FactStatus.all _)]
+  cases f.medical <;> cases f.approvalRoute <;> rfl
 
 theorem opening_iff (f : Establishment) :
     (opening.expected f).2 = .established ↔

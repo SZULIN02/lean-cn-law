@@ -73,6 +73,13 @@ theorem complete_iff (f : Disease → FactStatus) :
      externalFacts := ["经婚检、该机构已出具相应证明。"] },
    fun examined issued => examined.and issued.not⟩
 
+/-- 医疗保健机构经婚检未出证明才确认欠发，已出具或未经婚检排除欠发。 -/
+theorem certificate_due_status (examined issued : FactStatus) :
+    certificateDue.expected examined issued =
+      if examined = .negated ∨ issued = .established then .negated
+      else if examined = .established then issued.not else .undetermined := by
+  cases examined <;> cases issued <;> rfl
+
 theorem outstanding_iff (e i : FactStatus) :
     certificateDue.expected e i = .established ↔ e = .established ∧ i = .negated := by
   cases e <;> cases i <;> decide
@@ -89,6 +96,16 @@ theorem outstanding_iff (e i : FactStatus) :
    fun examined infectiousPhase mentalEpisode given =>
      let duty := examined.and (infectiousPhase.or mentalEpisode)
      (duty, duty.and given.not)⟩
+
+/-- 婚检后任一法定病期触发暂缓结婚，医师是否已给意见只影响遗漏判断。 -/
+theorem deferral_status (examined infectious mental given : FactStatus) :
+    deferral.expected examined infectious mental given =
+      let duty := (infectious.or mental).and examined
+      (duty, if given = .established then .negated else duty.and given.not) := by
+  have swap : examined.and (infectious.or mental) = (infectious.or mental).and examined := by
+    cases (infectious.or mental) <;> cases examined <;> rfl
+  simp only [deferral, swap]
+  cases given <;> simp [FactStatus.not, FactStatus.and_negated]
 
 theorem defer_iff (e i m g : FactStatus) :
     (deferral.expected e i m g).1 = .established ↔

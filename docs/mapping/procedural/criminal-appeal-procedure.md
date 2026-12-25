@@ -7,12 +7,12 @@
 | 条款 | 核验条件与边界 | 证明 |
 | --- | --- | --- |
 | 227(1),(3) | 不服地方各级法院一审判决或裁定，向上一级法院书面或口头上诉。被告人、自诉人及其法定代理人不另查同意。辩护人、近亲属须经被告人同意。主体或形式不明则未定。被告人有上诉权且确遭剥夺才认定违反禁令。任一条件被否定即排除违反，其余待核。 | `appeal_principal_forms`、`appeal_delegated_consent`、`appeal_missing_identity`、`appeal_deprivation_status` |
-| 227(2) | 附带民事当事人及其法定代理人据此只能就附带民事部分上诉。其他身份另查。 | `appeal_civil_scope` |
-| 228 | 地方检察院认为本级法院一审判决、裁定确有错误，须向上一级法院抗诉。主体不符时未定。 | `appeal_protest_trigger` |
+| 227(2) | 附带民事当事人及其法定代理人据此只能就附带民事部分上诉。其他身份另查。 | `appeal_civil_scope`、`civilPart_status` |
+| 228 | 地方检察院认为本级法院一审判决、裁定确有错误，须向上一级法院抗诉。主体不符时未定。 | `appeal_protest_trigger`、`protest_status` |
 | 230 | 上诉与抗诉均自接到文书次日起计。判决计10日，裁定计5日，各查末日前后1日及当日。收件日不计数，不判断当天提交无效。 | `appeal_next_day`、`appeal_day_windows`、`appeal_adjacent_days` |
 | 233(1)–(2) | 包括单人案件在内，事实和法律适用都审查完整才算全面，不受上诉或抗诉范围限制。另查特别义务，只有共同犯罪中仅部分被告人上诉，且未审查全案或未一并处理，才认定违反。两项判断各自保留待核结果。 | `appeal_full_review_status`、`appeal_joint_breach_status`、`appeal_joint_review` |
 | 234(1.1–1.4) | 上诉案件中，列名主体对一审事实或证据的异议须可能影响定罪量刑。死刑上诉、检察院抗诉、其他应开庭案件各自触发合议庭开庭事由。其他依据不明且前三项均不成立时未定。 | `appeal_panel_grounds`、`appeal_unresolved_hearing` |
-| 237(1)–(2) | 辩方上诉，按被告人核定抗诉或自诉人上诉是否针对本人。两者均无时二审不得加刑。发回后须有新的犯罪事实且检察院补充起诉，才能据此解除原审限制。解除限制不授予加刑权。 | `appeal_bars_by_stage`、`appeal_exception_scope` |
+| 237(1)–(2) | 辩方上诉，按被告人核定抗诉或自诉人上诉是否针对本人。两者均无时二审不得加刑。发回后须有新的犯罪事实且检察院补充起诉，才能据此解除原审限制。解除限制不授予加刑权。没有例外但辩方上诉待核时，两项禁令均待核。 | `appeal_bars_by_stage`、`appeal_exception_scope`、`noIncrease_status` |
 | 238(1.1–1.5) | 违反公开审判规定、违反回避制度、审判组织组成违法，任一即须撤销原判发回。剥夺或限制法定诉讼权利、其他程序违法各须可能影响公正审判，风险不得跨项借用。 | `appeal_procedural_remand` |
 | 243(1)–(2) | 可能判死刑、附带民事诉讼或第158条任一情形，还须省级高院批准或决定，才可延长2个月。特殊情况还需延长须报最高法院批准，未定追加时长。最高法院受理时自定期限。 | `appeal_extension_grounds`、`appeal_further_approval` |
 | 243(1)–(2) | 通常审限和首次延长每段各加2个公历月。法院层级不明、最高法院受理或日期不存在时不给固定末日。核定末日计入，检查前后1日。 | `appeal_calendar_none`、`appeal_calendar_pair`、`appeal_month_order`、`appeal_term_neighbors` |

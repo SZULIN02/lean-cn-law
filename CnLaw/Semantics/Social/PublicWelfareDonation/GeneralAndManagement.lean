@@ -44,7 +44,7 @@ private theorem or_eq_established_iff (a b : FactStatus) :
 
 @[legal_model] def art1ProtectedParties : LegalModel (List Art1ProtectedParty) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_06_014", "1999-09-01", .ordinary 1, "1"⟩,
+    ⟨⟨.registered "cn_06_014", "1999-06-28", .ordinary 1, "1"⟩,
       "为了鼓励捐赠，规范捐赠和受赠行为，保护捐赠人、受赠人和受益人的合法权益，促进公益事业的发展，制定本法。"⟩
     "本法同时保护捐赠人、受赠人和受益人三方的合法权益，并以规范捐赠受赠行为、促进公益事业发展为目标。"
     "仅刻画总则保护对象范围与目的对齐要件，不替代具体权利义务条款。"
@@ -159,7 +159,7 @@ theorem art2_undetermined_preserved :
 @[legal_model] def publicWelfareDomains : LegalModel (List PublicWelfareDomain) :=
   art1ProtectedParties.atSource
     (art1ProtectedParties.reading.source.atPosition (.ordinary 3) "1"
-      "本法所称公益事业是指非营利的下列事项：\n\n（一）救助灾害、救济贫困、扶助残疾人等困难的社会群体和个人的活动；\n\n（二）教育、科学、文化、卫生、体育事业；\n\n（三）环境保护、社会公共设施建设；\n\n（四）促进社会发展和进步的其他社会公共和福利事业。")
+      "本法所称公益事业是指非营利的下列事项：\n（一）救助灾害、救济贫困、扶助残疾人等困难的社会群体和个人的活动；\n（二）教育、科学、文化、卫生、体育事业；\n（三）环境保护、社会公共设施建设；\n（四）促进社会发展和进步的其他社会公共和福利事业。")
     [.disasterPovertyDisabilityRelief, .educationScienceCultureHealthSports,
      .environmentAndPublicFacilities, .otherSocialPublicWelfare]
     "四项事项均受首句“非营利的”统领；第4项保留促进社会发展和进步的其他社会公共和福利事业的开放列举。"
@@ -935,5 +935,502 @@ example :
     [(.ordinary 1, "1"), (.ordinary 2, "1"), (.ordinary 3, "1"), (.ordinary 5, "1"),
      (.ordinary 6, "1"), (.ordinary 7, "1"), (.ordinary 8, "3"), (.ordinary 9, "1"),
      (.ordinary 17, "1"), (.ordinary 17, "4"), (.ordinary 18, "1"), (.ordinary 23, "1")] := rfl
+
+/-! ## 逐条机器核验投影（第1、2、3、5、6、7、8、9、17、18、23条） -/
+
+@[legal_model, legal_non_action] inductive GeneralNormClause where
+  | art1p1Purpose
+  | art2p1Scope
+  | art3p1PublicWelfareDef
+  | art5p1WishesAndPurpose
+  | art5p1NoDiversion
+  | art6p1LawCompliance
+  | art6p1MoralsAndInterests
+  | art7p1PublicPropertyStatus
+  | art7p1NoInfringement
+  | art8p1StateSupport
+  | art8p2StateEncourageDonation
+  | art8p3CommendationPower
+  | art8p3PublicPriorConsult
+  | art9p1DonorChoice
+  | art9p1LawfulDisposableProperty
+  | art17p1GroupPurposeUse
+  | art17p1DisasterTimelyUse
+  | art17p1FoundationMinRatio
+  | art17p2ValuePreservation
+  | art17p3InstitutionOwnWelfare
+  | art17p3InstitutionNoDiversion
+  | art17p4PermittedSale
+  | art17p4ProceedsAllForPurpose
+  | art18p1UseAsAgreed
+  | art18p1NoUnauthorizedChange
+  | art18p1ChangeNeedsConsent
+  | art23p1AdminCostStandard
+  deriving DecidableEq, Repr
+
+@[legal_model] def art1p1Model : LegalModel (List GeneralNormClause) :=
+  art1ProtectedParties.reading.source.literalModel
+    "本法制定目的为鼓励捐赠、规范行为、保护三方合法权益并促进公益事业发展。"
+    "仅核对第1条第1款。"
+    [.art1p1Purpose]
+
+@[legal_model] def art1p1Mapping : EnumerationMapping art1p1Model :=
+  art1p1Model.mapSingleExplicit
+    "为了鼓励捐赠，规范捐赠和受赠行为，保护捐赠人、受赠人和受益人的合法权益，促进公益事业的发展，制定本法"
+    [.art1p1Purpose]
+
+@[norm_projection] def art1p1Projection : EnumerationProjection art1p1Model :=
+  art1p1Mapping.statement .purpose "国家"
+    (decode := art1p1Mapping.decodeExact
+      "制定本法以鼓励捐赠，规范捐赠和受赠行为，保护捐赠人、受赠人和受益人的合法权益，促进公益事业的发展"
+      "为了鼓励捐赠，规范捐赠和受赠行为，保护捐赠人、受赠人和受益人的合法权益，促进公益事业的发展，制定本法")
+
+@[legal_model] def art2p1Model : LegalModel (List GeneralNormClause) :=
+  donorCategories.reading.source.literalModel
+    "自然人、法人或其他组织自愿无偿向两类公益受赠主体捐赠财产用于公益事业的适用本法。"
+    "仅核对第2条第1款。"
+    [.art2p1Scope]
+
+@[legal_model] def art2p1Mapping : EnumerationMapping art2p1Model :=
+  art2p1Model.mapSingleExplicit
+    "自然人、法人或者其他组织自愿无偿向依法成立的公益性社会团体和公益性非营利的事业单位捐赠财产，用于公益事业的，适用本法"
+    [.art2p1Scope]
+
+@[norm_projection] def art2p1Projection : EnumerationProjection art2p1Model :=
+  art2p1Mapping.statement .purpose "自然人、法人或者其他组织"
+    (decode := art2p1Mapping.decodeExact
+      "自愿无偿向依法成立的公益性社会团体和公益性非营利的事业单位捐赠财产，用于公益事业的，适用本法"
+      "自然人、法人或者其他组织自愿无偿向依法成立的公益性社会团体和公益性非营利的事业单位捐赠财产，用于公益事业的，适用本法")
+    (prerequisites :=
+      ["自愿无偿捐赠财产", "向依法成立的公益性社会团体和公益性非营利的事业单位捐赠", "用于公益事业"])
+    (territorialScope := some "本法适用范围")
+
+@[legal_model] def art3p1IntroModel : LegalModel (List GeneralNormClause) :=
+  (art1ProtectedParties.reading.source.atPosition (.ordinary 3) "1"
+    "本法所称公益事业是指非营利的下列事项：").literalModel
+    "第3条界定公益事业为非营利的四类事项（上游抽取引文止于统领句，四项明细由 `publicWelfareDomainTerms` 逐字映射）。"
+    "仅核对第3条第1款统领句定义记录。"
+    [.art3p1PublicWelfareDef]
+
+@[legal_model] def art3p1IntroMapping : EnumerationMapping art3p1IntroModel :=
+  art3p1IntroModel.mapSingleExplicit
+    "本法所称公益事业是指非营利的下列事项"
+    [.art3p1PublicWelfareDef]
+
+@[norm_projection] def art3p1IntroProjection : EnumerationProjection art3p1IntroModel :=
+  art3p1IntroMapping.statement .composition "本法"
+    (decode := art3p1IntroMapping.decodeExact
+      "公益事业是指非营利的下列事项：（一）救助灾害、救济贫困、扶助残疾人等困难的社会群体和个人的活动；（二）教育、科学、文化、卫生、体育事业；（三）环境保护、社会公共设施建设；（四）促进社会发展和进步的其他社会公共和福利事业"
+      "本法所称公益事业是指非营利的下列事项")
+
+@[legal_model] def art5p1PrincipleModel : LegalModel (List GeneralNormClause) :=
+  art5UsePrinciples.reading.source.literalModel
+    "第5条前半句要求尊重捐赠人意愿并符合公益目的（上游抽取引文未覆盖，本项保留逐字原文映射）。"
+    "仅绑定第5条前半句逐字原文映射。"
+    [.art5p1WishesAndPurpose]
+
+@[legal_model] def art5p1PrincipleMapping : EnumerationMapping art5p1PrincipleModel :=
+  art5p1PrincipleModel.mapSingleExplicit
+    "捐赠财产的使用应当尊重捐赠人的意愿，符合公益目的"
+    [.art5p1WishesAndPurpose]
+
+@[legal_model] def art5p1BanModel : LegalModel (List GeneralNormClause) :=
+  (art1ProtectedParties.reading.source.atPosition (.ordinary 5) "1"
+    "不得将捐赠财产挪作他用。").literalModel
+    "受赠人使用捐赠财产不得将捐赠财产挪作他用。"
+    "仅核对第5条后半句禁止条款。"
+    [.art5p1NoDiversion]
+
+@[legal_model] def art5p1BanMapping : EnumerationMapping art5p1BanModel :=
+  art5p1BanModel.mapSingleExplicit "不得将捐赠财产挪作他用" [.art5p1NoDiversion]
+
+@[norm_projection] def art5p1BanProjection : EnumerationProjection art5p1BanModel :=
+  art5p1BanMapping.statement .prohibition "受赠人"
+    (decode := art5p1BanMapping.decodeExact "不得将捐赠财产挪作他用" "不得将捐赠财产挪作他用")
+    (prerequisites := ["使用捐赠财产"])
+
+@[legal_model] def art6p1LawModel : LegalModel (List GeneralNormClause) :=
+  art6LegalityGate.reading.source.literalModel
+    "第6条前半句要求捐赠遵守法律、法规（上游抽取引文未覆盖，本项保留逐字原文映射）。"
+    "仅绑定第6条前半句逐字原文映射。"
+    [.art6p1LawCompliance]
+
+@[legal_model] def art6p1LawMapping : EnumerationMapping art6p1LawModel :=
+  art6p1LawModel.mapSingleExplicit "捐赠应当遵守法律、法规" [.art6p1LawCompliance]
+
+@[legal_model] def art6p1BanModel : LegalModel (List GeneralNormClause) :=
+  (art1ProtectedParties.reading.source.atPosition (.ordinary 6) "1"
+    "不得违背社会公德，不得损害公共利益和其他公民的合法权益。").literalModel
+    "捐赠不得违背社会公德，不得损害公共利益和其他公民合法权益。"
+    "仅核对第6条后半句禁止条款。"
+    [.art6p1MoralsAndInterests]
+
+@[legal_model] def art6p1BanMapping : EnumerationMapping art6p1BanModel :=
+  art6p1BanModel.mapSingleExplicit
+    "不得违背社会公德，不得损害公共利益和其他公民的合法权益"
+    [.art6p1MoralsAndInterests]
+
+@[norm_projection] def art6p1BanProjection : EnumerationProjection art6p1BanModel :=
+  art6p1BanMapping.statement .prohibition "捐赠人、受赠人"
+    (decode := art6p1BanMapping.decodeExact
+      "不得违背社会公德，不得损害公共利益和其他公民的合法权益"
+      "不得违背社会公德，不得损害公共利益和其他公民的合法权益")
+    (prerequisites := ["进行捐赠"])
+
+@[legal_model] def art7p1StatusModel : LegalModel (List GeneralNormClause) :=
+  art7PropertyInfringements.reading.source.literalModel
+    "第7条前半句定性公益性社会团体受赠财产及其增值为社会公共财产并受国家法律保护（上游抽取引文未覆盖，保留逐字原文映射）。"
+    "仅绑定第7条前半句逐字原文映射。"
+    [.art7p1PublicPropertyStatus]
+
+@[legal_model] def art7p1StatusMapping : EnumerationMapping art7p1StatusModel :=
+  art7p1StatusModel.mapSingleExplicit
+    "公益性社会团体受赠的财产及其增值为社会公共财产，受国家法律保护"
+    [.art7p1PublicPropertyStatus]
+
+@[legal_model] def art7p1BanModel : LegalModel (List GeneralNormClause) :=
+  (art1ProtectedParties.reading.source.atPosition (.ordinary 7) "1"
+    "任何单位和个人不得侵占、挪用和损毁。").literalModel
+    "任何单位和个人不得侵占、挪用和损毁公益性社会团体受赠的财产及其增值。"
+    "仅核对第7条后半句禁止条款。"
+    [.art7p1NoInfringement]
+
+@[legal_model] def art7p1BanMapping : EnumerationMapping art7p1BanModel :=
+  art7p1BanModel.mapSingleExplicit "任何单位和个人不得侵占、挪用和损毁" [.art7p1NoInfringement]
+
+@[norm_projection] def art7p1BanProjection : EnumerationProjection art7p1BanModel :=
+  art7p1BanMapping.statement .prohibition "任何单位和个人"
+    (decode := art7p1BanMapping.decodeExact
+      "不得侵占、挪用和损毁公益性社会团体受赠的财产及其增值"
+      "任何单位和个人不得侵占、挪用和损毁")
+
+@[legal_model] def art8p1Model : LegalModel (List GeneralNormClause) :=
+  (art1ProtectedParties.reading.source.atPosition (.ordinary 8) "1"
+    "国家鼓励公益事业的发展，对公益性社会团体和公益性非营利的事业单位给予扶持和优待。").literalModel
+    "国家鼓励公益事业发展并对两类公益受赠组织给予扶持和优待。"
+    "仅核对第8条第1款。"
+    [.art8p1StateSupport]
+
+@[legal_model] def art8p1Mapping : EnumerationMapping art8p1Model :=
+  art8p1Model.mapSingleExplicit
+    "国家鼓励公益事业的发展，对公益性社会团体和公益性非营利的事业单位给予扶持和优待"
+    [.art8p1StateSupport]
+
+@[norm_projection] def art8p1Projection : EnumerationProjection art8p1Model :=
+  art8p1Mapping.statement .purpose "国家"
+    (decode := art8p1Mapping.decodeExact
+      "鼓励公益事业的发展，对公益性社会团体和公益性非营利的事业单位给予扶持和优待"
+      "国家鼓励公益事业的发展，对公益性社会团体和公益性非营利的事业单位给予扶持和优待")
+
+@[legal_model] def art8p2Model : LegalModel (List GeneralNormClause) :=
+  (art1ProtectedParties.reading.source.atPosition (.ordinary 8) "2"
+    "国家鼓励自然人、法人或者其他组织对公益事业进行捐赠。").literalModel
+    "国家鼓励自然人、法人或者其他组织对公益事业进行捐赠。"
+    "仅核对第8条第2款。"
+    [.art8p2StateEncourageDonation]
+
+@[legal_model] def art8p2Mapping : EnumerationMapping art8p2Model :=
+  art8p2Model.mapSingleExplicit
+    "国家鼓励自然人、法人或者其他组织对公益事业进行捐赠"
+    [.art8p2StateEncourageDonation]
+
+@[norm_projection] def art8p2Projection : EnumerationProjection art8p2Model :=
+  art8p2Mapping.statement .purpose "国家"
+    (decode := art8p2Mapping.decodeExact
+      "鼓励自然人、法人或者其他组织对公益事业进行捐赠"
+      "国家鼓励自然人、法人或者其他组织对公益事业进行捐赠")
+
+@[legal_model] def art8p3CommendModel : LegalModel (List GeneralNormClause) :=
+  (art1ProtectedParties.reading.source.atPosition (.ordinary 8) "3"
+    "对公益事业捐赠有突出贡献的自然人、法人或者其他组织，由人民政府或者有关部门予以表彰。").literalModel
+    "对公益事业捐赠有突出贡献者由人民政府或者有关部门予以表彰。"
+    "仅核对第8条第3款前句。"
+    [.art8p3CommendationPower]
+
+@[legal_model] def art8p3CommendMapping : EnumerationMapping art8p3CommendModel :=
+  art8p3CommendModel.mapSingleExplicit
+    "对公益事业捐赠有突出贡献的自然人、法人或者其他组织，由人民政府或者有关部门予以表彰"
+    [.art8p3CommendationPower]
+
+@[norm_projection] def art8p3CommendProjection : EnumerationProjection art8p3CommendModel :=
+  art8p3CommendMapping.statement .authority "人民政府或者有关部门"
+    (decode := art8p3CommendMapping.decodeExact
+      "对公益事业捐赠有突出贡献的自然人、法人或者其他组织予以表彰"
+      "对公益事业捐赠有突出贡献的自然人、法人或者其他组织，由人民政府或者有关部门予以表彰")
+    (prerequisites := ["对公益事业捐赠有突出贡献"])
+
+@[legal_model] def art8p3ConsultModel : LegalModel (List GeneralNormClause) :=
+  (art1ProtectedParties.reading.source.atPosition (.ordinary 8) "3"
+    "对捐赠人进行公开表彰，应当事先征求捐赠人的意见。").literalModel
+    "对捐赠人进行公开表彰应当事先征求捐赠人的意见。"
+    "仅核对第8条第3款后句。"
+    [.art8p3PublicPriorConsult]
+
+@[legal_model] def art8p3ConsultMapping : EnumerationMapping art8p3ConsultModel :=
+  art8p3ConsultModel.mapSingleExplicit
+    "对捐赠人进行公开表彰，应当事先征求捐赠人的意见"
+    [.art8p3PublicPriorConsult]
+
+@[norm_projection] def art8p3ConsultProjection : EnumerationProjection art8p3ConsultModel :=
+  art8p3ConsultMapping.statement .duty "表彰组织者"
+    (decode := art8p3ConsultMapping.decodeExact
+      "对捐赠人进行公开表彰，应当事先征求捐赠人的意见"
+      "对捐赠人进行公开表彰，应当事先征求捐赠人的意见")
+    (prerequisites := ["对捐赠人进行公开表彰"])
+    (proceduralTiming := some "事先")
+
+@[legal_model] def art9p1ChoiceModel : LegalModel (List GeneralNormClause) :=
+  (art1ProtectedParties.reading.source.atPosition (.ordinary 9) "1"
+    "自然人、法人或者其他组织可以选择符合其捐赠意愿的公益性社会团体和公益性非营利的事业单位进行捐赠。").literalModel
+    "捐赠人可自由选择符合其捐赠意愿的两类公益受赠组织进行捐赠。"
+    "仅核对第9条第1款前句。"
+    [.art9p1DonorChoice]
+
+@[legal_model] def art9p1ChoiceMapping : EnumerationMapping art9p1ChoiceModel :=
+  art9p1ChoiceModel.mapSingleExplicit
+    "自然人、法人或者其他组织可以选择符合其捐赠意愿的公益性社会团体和公益性非营利的事业单位进行捐赠"
+    [.art9p1DonorChoice]
+
+@[norm_projection] def art9p1ChoiceProjection : EnumerationProjection art9p1ChoiceModel :=
+  art9p1ChoiceMapping.statement .permission "自然人、法人或者其他组织"
+    (decode := art9p1ChoiceMapping.decodeExact
+      "可以选择符合其捐赠意愿的公益性社会团体和公益性非营利的事业单位进行捐赠"
+      "自然人、法人或者其他组织可以选择符合其捐赠意愿的公益性社会团体和公益性非营利的事业单位进行捐赠")
+
+@[legal_model] def art9p1PropertyModel : LegalModel (List GeneralNormClause) :=
+  (art1ProtectedParties.reading.source.atPosition (.ordinary 9) "1"
+    "捐赠的财产应当是其有权处分的合法财产。").literalModel
+    "捐赠财产应当是捐赠人有权处分的合法财产。"
+    "仅核对第9条第1款后句。"
+    [.art9p1LawfulDisposableProperty]
+
+@[legal_model] def art9p1PropertyMapping : EnumerationMapping art9p1PropertyModel :=
+  art9p1PropertyModel.mapSingleExplicit
+    "捐赠的财产应当是其有权处分的合法财产"
+    [.art9p1LawfulDisposableProperty]
+
+@[norm_projection] def art9p1PropertyProjection : EnumerationProjection art9p1PropertyModel :=
+  art9p1PropertyMapping.statement .duty "捐赠人"
+    (decode := art9p1PropertyMapping.decodeExact
+      "捐赠的财产应当是其有权处分的合法财产"
+      "捐赠的财产应当是其有权处分的合法财产")
+
+@[legal_model] def art17p1PurposeModel : LegalModel (List GeneralNormClause) :=
+  (art1ProtectedParties.reading.source.atPosition (.ordinary 17) "1"
+    "公益性社会团体应当将受赠财产用于资助符合其宗旨的活动和事业。").literalModel
+    "公益性社会团体应当将受赠财产用于资助符合其宗旨的活动和事业。"
+    "仅核对第17条第1款第1句。"
+    [.art17p1GroupPurposeUse]
+
+@[legal_model] def art17p1PurposeMapping : EnumerationMapping art17p1PurposeModel :=
+  art17p1PurposeModel.mapSingleExplicit
+    "公益性社会团体应当将受赠财产用于资助符合其宗旨的活动和事业"
+    [.art17p1GroupPurposeUse]
+
+@[norm_projection] def art17p1PurposeProjection : EnumerationProjection art17p1PurposeModel :=
+  art17p1PurposeMapping.statement .duty "公益性社会团体"
+    (decode := art17p1PurposeMapping.decodeExact
+      "将受赠财产用于资助符合其宗旨的活动和事业"
+      "公益性社会团体应当将受赠财产用于资助符合其宗旨的活动和事业")
+
+@[legal_model] def art17p1DisasterModel : LegalModel (List GeneralNormClause) :=
+  (art1ProtectedParties.reading.source.atPosition (.ordinary 17) "1"
+    "对于接受的救助灾害的捐赠财产，应当及时用于救助活动。").literalModel
+    "接受救助灾害的捐赠财产应当及时用于救助活动。"
+    "仅核对第17条第1款第2句。"
+    [.art17p1DisasterTimelyUse]
+
+@[legal_model] def art17p1DisasterMapping : EnumerationMapping art17p1DisasterModel :=
+  art17p1DisasterModel.mapSingleExplicit
+    "对于接受的救助灾害的捐赠财产，应当及时用于救助活动"
+    [.art17p1DisasterTimelyUse]
+
+@[norm_projection] def art17p1DisasterProjection : EnumerationProjection art17p1DisasterModel :=
+  art17p1DisasterMapping.statement .duty "公益性社会团体"
+    (decode := art17p1DisasterMapping.decodeExact
+      "及时用于救助活动"
+      "对于接受的救助灾害的捐赠财产，应当及时用于救助活动")
+    (prerequisites := ["接受的救助灾害的捐赠财产"])
+    (proceduralTiming := some "及时")
+
+@[legal_model] def art17p1RatioModel : LegalModel (List GeneralNormClause) :=
+  (art1ProtectedParties.reading.source.atPosition (.ordinary 17) "1"
+    "基金会每年用于资助公益事业的资金数额，不得低于国家规定的比例。").literalModel
+    "基金会每年用于资助公益事业的资金数额不得低于国家规定的比例。"
+    "仅核对第17条第1款第3句。"
+    [.art17p1FoundationMinRatio]
+
+@[legal_model] def art17p1RatioMapping : EnumerationMapping art17p1RatioModel :=
+  art17p1RatioModel.mapSingleExplicit
+    "基金会每年用于资助公益事业的资金数额，不得低于国家规定的比例"
+    [.art17p1FoundationMinRatio]
+
+@[norm_projection] def art17p1RatioProjection : EnumerationProjection art17p1RatioModel :=
+  art17p1RatioMapping.statement .prohibition "基金会"
+    (decode := art17p1RatioMapping.decodeExact
+      "每年用于资助公益事业的资金数额不得低于国家规定的比例"
+      "基金会每年用于资助公益事业的资金数额，不得低于国家规定的比例")
+    (proceduralTiming := some "每年")
+    (quantityConstraint := some "不得低于国家规定的比例")
+
+@[legal_model] def art17p2Model : LegalModel (List GeneralNormClause) :=
+  (art1ProtectedParties.reading.source.atPosition (.ordinary 17) "2"
+    "公益性社会团体应当严格遵守国家的有关规定，按照合法、安全、有效的原则，积极实现捐赠财产的保值增值。").literalModel
+    "公益性社会团体应当按合法、安全、有效原则积极实现捐赠财产保值增值。"
+    "仅核对第17条第2款。"
+    [.art17p2ValuePreservation]
+
+@[legal_model] def art17p2Mapping : EnumerationMapping art17p2Model :=
+  art17p2Model.mapSingleExplicit
+    "公益性社会团体应当严格遵守国家的有关规定，按照合法、安全、有效的原则，积极实现捐赠财产的保值增值"
+    [.art17p2ValuePreservation]
+
+@[norm_projection] def art17p2Projection : EnumerationProjection art17p2Model :=
+  art17p2Mapping.statement .duty "公益性社会团体"
+    (decode := art17p2Mapping.decodeExact
+      "严格遵守国家的有关规定，按照合法、安全、有效的原则，积极实现捐赠财产的保值增值"
+      "公益性社会团体应当严格遵守国家的有关规定，按照合法、安全、有效的原则，积极实现捐赠财产的保值增值")
+
+@[legal_model] def art17p3UseModel : LegalModel (List GeneralNormClause) :=
+  (art1ProtectedParties.reading.source.atPosition (.ordinary 17) "3"
+    "公益性非营利的事业单位应当将受赠财产用于发展本单位的公益事业，不得挪作他用。").literalModel
+    "公益性非营利的事业单位应当将受赠财产用于发展本单位的公益事业。"
+    "仅核对第17条第3款前句义务记录。"
+    [.art17p3InstitutionOwnWelfare]
+
+@[legal_model] def art17p3UseMapping : EnumerationMapping art17p3UseModel :=
+  art17p3UseModel.mapSingleExplicit
+    "公益性非营利的事业单位应当将受赠财产用于发展本单位的公益事业"
+    [.art17p3InstitutionOwnWelfare]
+
+@[norm_projection] def art17p3UseProjection : EnumerationProjection art17p3UseModel :=
+  art17p3UseMapping.statement .duty "公益性非营利的事业单位"
+    (decode := art17p3UseMapping.decodeExact
+      "将受赠财产用于发展本单位的公益事业"
+      "公益性非营利的事业单位应当将受赠财产用于发展本单位的公益事业")
+
+@[legal_model] def art17p3BanModel : LegalModel (List GeneralNormClause) :=
+  (art1ProtectedParties.reading.source.atPosition (.ordinary 17) "3"
+    "不得挪作他用。").literalModel
+    "公益性非营利的事业单位不得将受赠财产挪作他用。"
+    "仅核对第17条第3款后句禁止记录。"
+    [.art17p3InstitutionNoDiversion]
+
+@[legal_model] def art17p3BanMapping : EnumerationMapping art17p3BanModel :=
+  art17p3BanModel.mapSingleExplicit "不得挪作他用" [.art17p3InstitutionNoDiversion]
+
+@[norm_projection] def art17p3BanProjection : EnumerationProjection art17p3BanModel :=
+  art17p3BanMapping.statement .prohibition "公益性非营利的事业单位"
+    (decode := art17p3BanMapping.decodeExact "不得挪作他用" "不得挪作他用")
+
+@[legal_model] def art17p4SaleModel : LegalModel (List GeneralNormClause) :=
+  (art1ProtectedParties.reading.source.atPosition (.ordinary 17) "4"
+    "对于不易储存、运输和超过实际需要的受赠财产，受赠人可以变卖，").literalModel
+    "对不易储存、运输和超过实际需要的受赠财产，受赠人可以变卖。"
+    "仅核对第17条第4款前句许可记录。"
+    [.art17p4PermittedSale]
+
+@[legal_model] def art17p4SaleMapping : EnumerationMapping art17p4SaleModel :=
+  art17p4SaleModel.mapSingleExplicit
+    "对于不易储存、运输和超过实际需要的受赠财产，受赠人可以变卖"
+    [.art17p4PermittedSale]
+
+@[norm_projection] def art17p4SaleProjection : EnumerationProjection art17p4SaleModel :=
+  art17p4SaleMapping.statement .permission "受赠人"
+    (decode := art17p4SaleMapping.decodeExact
+      "可以变卖"
+      "对于不易储存、运输和超过实际需要的受赠财产，受赠人可以变卖")
+    (prerequisites := ["不易储存、运输和超过实际需要的受赠财产"])
+
+@[legal_model] def art17p4ProceedsModel : LegalModel (List GeneralNormClause) :=
+  (art1ProtectedParties.reading.source.atPosition (.ordinary 17) "4"
+    "所取得的全部收入，应当用于捐赠目的。").literalModel
+    "变卖受赠财产所取得的全部收入应当用于捐赠目的。"
+    "仅核对第17条第4款后句义务记录。"
+    [.art17p4ProceedsAllForPurpose]
+
+@[legal_model] def art17p4ProceedsMapping : EnumerationMapping art17p4ProceedsModel :=
+  art17p4ProceedsModel.mapSingleExplicit
+    "所取得的全部收入，应当用于捐赠目的"
+    [.art17p4ProceedsAllForPurpose]
+
+@[norm_projection] def art17p4ProceedsProjection : EnumerationProjection art17p4ProceedsModel :=
+  art17p4ProceedsMapping.statement .duty "受赠人"
+    (decode := art17p4ProceedsMapping.decodeExact
+      "所取得的全部收入应当用于捐赠目的"
+      "所取得的全部收入，应当用于捐赠目的")
+    (prerequisites := ["变卖受赠财产"])
+    (quantityConstraint := some "全部收入")
+
+@[legal_model] def art18p1UseModel : LegalModel (List GeneralNormClause) :=
+  (art1ProtectedParties.reading.source.atPosition (.ordinary 18) "1"
+    "受赠人与捐赠人订立了捐赠协议的，应当按照协议约定的用途使用捐赠财产，").literalModel
+    "订立捐赠协议的受赠人应当按照协议约定用途使用捐赠财产。"
+    "仅核对第18条第1款第1句。"
+    [.art18p1UseAsAgreed]
+
+@[legal_model] def art18p1UseMapping : EnumerationMapping art18p1UseModel :=
+  art18p1UseModel.mapSingleExplicit
+    "受赠人与捐赠人订立了捐赠协议的，应当按照协议约定的用途使用捐赠财产"
+    [.art18p1UseAsAgreed]
+
+@[norm_projection] def art18p1UseProjection : EnumerationProjection art18p1UseModel :=
+  art18p1UseMapping.statement .duty "受赠人"
+    (decode := art18p1UseMapping.decodeExact
+      "按照协议约定的用途使用捐赠财产"
+      "受赠人与捐赠人订立了捐赠协议的，应当按照协议约定的用途使用捐赠财产")
+    (prerequisites := ["受赠人与捐赠人订立了捐赠协议"])
+
+@[legal_model] def art18p1BanModel : LegalModel (List GeneralNormClause) :=
+  (art1ProtectedParties.reading.source.atPosition (.ordinary 18) "1"
+    "不得擅自改变捐赠财产的用途。").literalModel
+    "受赠人不得擅自改变捐赠财产的用途。"
+    "仅核对第18条第1款第2句。"
+    [.art18p1NoUnauthorizedChange]
+
+@[legal_model] def art18p1BanMapping : EnumerationMapping art18p1BanModel :=
+  art18p1BanModel.mapSingleExplicit "不得擅自改变捐赠财产的用途" [.art18p1NoUnauthorizedChange]
+
+@[norm_projection] def art18p1BanProjection : EnumerationProjection art18p1BanModel :=
+  art18p1BanMapping.statement .prohibition "受赠人"
+    (decode := art18p1BanMapping.decodeExact
+      "不得擅自改变捐赠财产的用途"
+      "不得擅自改变捐赠财产的用途")
+
+@[legal_model] def art18p1ConsentModel : LegalModel (List GeneralNormClause) :=
+  (art1ProtectedParties.reading.source.atPosition (.ordinary 18) "1"
+    "如果确需改变用途的，应当征得捐赠人的同意。").literalModel
+    "确需改变用途的应当征得捐赠人的同意。"
+    "仅核对第18条第1款第3句。"
+    [.art18p1ChangeNeedsConsent]
+
+@[legal_model] def art18p1ConsentMapping : EnumerationMapping art18p1ConsentModel :=
+  art18p1ConsentModel.mapSingleExplicit
+    "如果确需改变用途的，应当征得捐赠人的同意"
+    [.art18p1ChangeNeedsConsent]
+
+@[norm_projection] def art18p1ConsentProjection : EnumerationProjection art18p1ConsentModel :=
+  art18p1ConsentMapping.statement .procedure "受赠人"
+    (decode := art18p1ConsentMapping.decodeExact
+      "应当征得捐赠人的同意"
+      "如果确需改变用途的，应当征得捐赠人的同意")
+    (prerequisites := ["确需改变用途"])
+
+@[legal_model] def art23p1Model : LegalModel (List GeneralNormClause) :=
+  art23AdminCostControl.reading.source.literalModel
+    "公益性社会团体应当厉行节约降低管理成本，工作人员工资与办公费用从利息等收入中按国家规定标准开支。"
+    "仅核对第23条第1款。"
+    [.art23p1AdminCostStandard]
+
+@[legal_model] def art23p1Mapping : EnumerationMapping art23p1Model :=
+  art23p1Model.mapSingleExplicit
+    "公益性社会团体应当厉行节约，降低管理成本，工作人员的工资和办公费用从利息等收入中按照国家规定的标准开支"
+    [.art23p1AdminCostStandard]
+
+@[norm_projection] def art23p1Projection : EnumerationProjection art23p1Model :=
+  art23p1Mapping.statement .duty "公益性社会团体"
+    (decode := art23p1Mapping.decodeExact
+      "厉行节约，降低管理成本，工作人员的工资和办公费用从利息等收入中按照国家规定的标准开支"
+      "公益性社会团体应当厉行节约，降低管理成本，工作人员的工资和办公费用从利息等收入中按照国家规定的标准开支")
 
 end CnLaw.Semantics.Social.PublicWelfareDonation.GeneralAndManagement

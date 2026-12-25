@@ -136,5 +136,11 @@
     "article": "42",
     "module": "CnLaw.Semantics.Constitutional.NpcscRules.SessionProcedure",
     "theorem": "CnLaw.Semantics.NpcscRules.SessionProcedure.npcsc_unknown_forum"
+  },
+  {
+    "law_id": "cn_02_012",
+    "article": "42",
+    "module": "CnLaw.Semantics.Constitutional.NpcscRules.SessionProcedure",
+    "theorem": "CnLaw.Semantics.NpcscRules.SessionProcedure.committeeReport_status"
   }
 ]

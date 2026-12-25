@@ -19,6 +19,12 @@
   },
   {
     "law_id": "cn_09_001",
+    "article": "68",
+    "module": "CnLaw.Semantics.Procedural.CriminalProcedure.BailResidence",
+    "theorem": "CnLaw.Semantics.CriminalProcedure.BailResidence.securityOrder_status"
+  },
+  {
+    "law_id": "cn_09_001",
     "article": "69",
     "module": "CnLaw.Semantics.Procedural.CriminalProcedure.BailResidence",
     "theorem": "CnLaw.Semantics.CriminalProcedure.BailResidence.bail_surety_requirements"
@@ -58,6 +64,12 @@
     "article": "71",
     "module": "CnLaw.Semantics.Procedural.CriminalProcedure.BailResidence",
     "theorem": "CnLaw.Semantics.CriminalProcedure.BailResidence.bail_detention_without_deposit"
+  },
+  {
+    "law_id": "cn_09_001",
+    "article": "71",
+    "module": "CnLaw.Semantics.Procedural.CriminalProcedure.BailResidence",
+    "theorem": "CnLaw.Semantics.CriminalProcedure.BailResidence.priorDetention_status"
   },
   {
     "law_id": "cn_09_001",

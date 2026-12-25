@@ -66,6 +66,11 @@ theorem boundaryRiverEntry_boundary (a r i : FactStatus) :
     (nearBorder operating coveredCraft approved : FactStatus) : FactStatus :=
   (nearBorder.and (operating.and coveredCraft)).and approved.not
 
+/-- 组织或个人在国界附近操控适用航空器且未经批准才构成本款违规。 -/
+theorem uavOperationViolation_status (n o c a : FactStatus) :
+    uavOperationViolation n o c a = FactStatus.all [n, o, c, a.not] := by
+  cases n <;> cases o <;> cases c <;> cases a <;> rfl
+
 @[legal_model] def uavRule : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := uavSource
      methods := [.literal]
@@ -95,6 +100,11 @@ theorem uav_approved_or_outside_not_violation (n o c : FactStatus) :
 @[legal_model] def unauthorizedConstruction
     (nearBorder buildingPermanent approved : FactStatus) : FactStatus :=
   (nearBorder.and buildingPermanent).and approved.not
+
+/-- 组织或个人在国界附近修建永久性建筑物且未经批准才触发禁令。 -/
+theorem unauthorizedConstruction_status (n b a : FactStatus) :
+    unauthorizedConstruction n b a = FactStatus.all [n, b, a.not] := by
+  cases n <;> cases b <;> cases a <;> rfl
 
 @[legal_model] def constructionRule : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := constructionSource
@@ -176,6 +186,12 @@ theorem suspiciousItem_boundary (p loc s : FactStatus) :
 
 @[legal_model] def art41Violation (harmfulActivity suspiciousItem : FactStatus) : FactStatus :=
   harmfulActivity.or suspiciousItem
+
+/-- 危害活动与个人处理可疑物品两类违规任一成立即触发，两类均否才排除。 -/
+theorem art41Violation_status (h s : FactStatus) :
+    art41Violation h s =
+      if h = .established ∨ s = .established then .established else if h = .negated ∧ s = .negated then .negated else .undetermined := by
+  cases h <;> cases s <;> rfl
 
 /-- 本款适用于第34条第2款或第41条任一违规。 -/
 @[legal_model] def art57_2_trigger (violation34_2 violation41 : FactStatus) : FactStatus :=
@@ -832,6 +848,13 @@ theorem art57_1_liability_distinguishes_violation_and_damage :
 /-- 第58条第1款违反第37、38条第1款或第39条的转致处罚触发。 -/
 @[legal_model] def art58_1_trigger (v37 v38_1 v39 : FactStatus) : FactStatus :=
   v37.or (v38_1.or v39)
+
+/-- 第三十七条、第三十八条第一款和第三十九条任一违规即触发转致处罚，三项均否才排除。 -/
+theorem art58_1_trigger_status (a b c : FactStatus) :
+    art58_1_trigger a b c =
+      if a = .established ∨ b = .established ∨ c = .established then .established
+      else if a = .negated ∧ b = .negated ∧ c = .negated then .negated else .undetermined := by
+  cases a <;> cases b <;> cases c <;> rfl
 
 @[legal_model] def art58_1_Rule : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
   art58_1_Source.literalModel

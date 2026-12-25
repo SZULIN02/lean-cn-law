@@ -143,6 +143,7 @@ class NormVerifyShardingTest(unittest.TestCase):
         }
         pen_articles = nv._complete_source_articles_inline(pen_source, nv.ROOT)
         self.assertEqual(len(pen_articles), 86)
+        self.assertTrue(all(a.source_file.startswith("corpus/") for a in pen_articles))
 
         # Mode 3: multi-book corpus_ids (Civil Code cn_03_001, 1,260 articles; unblocks Art. 939)
         civ_meta = index_by_law["cn_03_001"]
@@ -554,6 +555,48 @@ class NormVerifyShardingTest(unittest.TestCase):
         self.assertEqual(batched, mono)
         self.assertEqual(out_batched.getvalue(), out_mono.getvalue())
 
+    def test_article_cache_preserves_extraction_review_targets(self) -> None:
+        from parsers import parse_single_markdown
+
+        quote = "甲办理登记。"
+        parsed = parse_single_markdown("fixture", Path("fixture.md"), "fixture.md",
+                                       source_bytes=f"第一条 {quote}\n".encode())
+        source = dict(law="fixture", edition="v1", sha256="a" * 64)
+        binding = dict(module="Fixture", declaration="Fixture.rule", directModel=True,
+                       registration="registered", law="fixture", edition="v1", article=1,
+                       suffix=0, paragraph="1", quotation=quote, mappedText=[{"terms": ["登记"]}])
+        record = dict(path="1", quote=quote, verified=False,
+                      structured={"kind": "duty", "who": "甲", "what": "办理"})
+        row = dict(key=["fixture", "v1", 1, 0], records=[record], verifiedModels=[])
+        stdout = "ARTICLE RECORD RESULT " + json.dumps(row) + "\n"
+        prefix = "REVIEW NORM EXTRACTION "
+
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.object(nv, "load_national_index", return_value=[]), \
+                patch.object(nv, "conclusions_input_fingerprint", return_value="tree"), \
+                patch.object(nv, "_verifier_core_digest", return_value="core"), \
+                patch.object(nv, "compute_law_fingerprint", return_value=("fp", parsed)), \
+                patch.object(nv, "render_article_coverage", return_value=("driver", [], 1)), \
+                patch.object(nv.subprocess, "check_output", side_effect=["a" * 40, "b" * 40]), \
+                patch.object(nv.subprocess, "run", return_value=subprocess.CompletedProcess(
+                    [], 0, stdout=stdout)) as run:
+            output = Path(tmp) / "report.json"
+
+            def reviews():
+                with contextlib.redirect_stdout(io.StringIO()) as log:
+                    nv.report_article_coverage([binding], {}, {"snap": source}, None, output, approved={})
+                return [json.loads(line.removeprefix(prefix))
+                        for line in log.getvalue().splitlines() if line.startswith(prefix)]
+
+            cold = reviews()
+            warm = reviews()
+            run.assert_called_once()
+            self.assertEqual(len(cold), 1)
+            self.assertEqual(cold[0]["sourceTerm"], "登记")
+            self.assertEqual(cold[0]["reviewTarget"]["revision"], "a" * 40)
+            cold[0]["reviewTarget"]["revision"] = "b" * 40
+            self.assertEqual(warm, cold)
+
     def test_article_batching_and_per_law_incremental_cache_hit_invalidation_and_no_cache(self) -> None:
         keys = [
             ("cn_01_001", "2018-03-11", i, 0) for i in range(1, 5)
@@ -765,6 +808,11 @@ class NormVerifyShardingTest(unittest.TestCase):
                 parsed = nv._complete_source_articles_inline(source, root)
                 self.assertEqual(len(parsed), 2)
 
+            # Exercise a non-canonical parent on hosts without symlink privileges too.
+            alternate = root / "corpus" / ".."
+            self.assertEqual(nv._complete_source_articles_inline(source, alternate), parsed)
+            self.assertEqual(parsed[0].source_file, "corpus/national/cn_99_001/articles/第一条.md")
+
             # Wrong body_sha256 fails closed
             bad_source = {**source, "sha256": "0" * 64}
             with self.assertRaisesRegex(ValueError, "digest mismatch"):
@@ -774,6 +822,8 @@ class NormVerifyShardingTest(unittest.TestCase):
             (nat_dir / "第一条.md").write_bytes("第一条 篡改。\n".encode("utf-8"))
             with self.assertRaisesRegex(ValueError, "Checksum mismatch"):
                 nv._complete_source_articles_inline(source, root)
+            with self.assertRaisesRegex(ValueError, "Checksum mismatch"):
+                nv._complete_source_articles_inline(source, alternate)
 
         # Nested block comment containing unpaired `"` and `-- -/` must not swallow real declarations (#41 item 2)
         tricky = (
@@ -907,6 +957,39 @@ class NormVerifyShardingTest(unittest.TestCase):
                 nv.newly_activated_complete_text_transition(pr_num, paths, today=date(2026, 12, 20)),
                 (False, None),
             )
+
+    def test_six_previously_unbound_sources_carry_complete_text_and_resolve_units(self) -> None:
+        root = Path(__file__).resolve().parents[2]
+        raw_regs = nv.load_registrations(root=root)
+        with_snap = nv.with_validity_snapshots(raw_regs)
+        sources = nv.registered_sources(with_snap)
+
+        expected = {
+            'cn_02_001': ('2022-03-11', [73, 81, 88]),
+            'cn_02_002': ('2020-10-17', [54, 55]),
+            'cn_02_016': ('2025-10-28', [3, 24, 42]),
+            'cn_02_033': ('2025-10-28', [9, 25, 40]),
+            'cn_02_055': ('2026-03-12', [1, 33, 65]),
+            'cn_09_009': ('2010-08-28', [7, 14, 24]),
+        }
+        for law, (edition, sample_articles) in expected.items():
+            with self.subTest(law=law):
+                matching = [s for s in sources.values() if s['law'] == law and s['edition'] == edition]
+                self.assertEqual(len(matching), 1, f'{law} {edition} must have exactly one snapshot source')
+                src = matching[0]
+                self.assertEqual(
+                    src.get('complete_text'),
+                    {'manifest': f'corpus/national/{law}/source.json', 'file': 'articles'},
+                )
+                parsed = nv._complete_source_articles(src, root=root)
+                for art in sample_articles:
+                    units = nv.independently_pinned_units(src, art, 0, parsed)
+                    self.assertIn('0', units)
+                    self.assertTrue(units['0'].strip())
+
+        decl55 = 'CnLawNormVerify.TemporalValidity.snapshot_cn_02_055_2026_03_12'
+        self.assertIn(decl55, sources)
+        self.assertEqual(sources[decl55]['complete_text']['manifest'], 'corpus/national/cn_02_055/source.json')
 
     def test_directory_marker_cleanup_preserves_dotted_article_order(self) -> None:
         import parsers

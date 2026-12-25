@@ -1,6 +1,6 @@
 ## Evidence for mandatory occasions, omissions and choice of anthem version
 
-[Official text in Chinese](https://www.hmo.gov.cn/2026/08/21/ARTID1HoXzfgwQOKqL1VtN7c260821.shtml) · version effective 2017-10-01 · `cn_02_042`
+[Official text in Chinese](https://www.hmo.gov.cn/2026/08/21/ARTID1HoXzfgwQOKqL1VtN7c260821.shtml) · adopted 2017-09-01 (edition `2017-09-01`, effective 2017-10-01) · `cn_02_042`
 
 Module and namespace are both `CnLaw.Semantics.Constitutional.NationalAnthem.PerformanceEvidence`.
 

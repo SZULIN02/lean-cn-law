@@ -28,6 +28,16 @@ open CnLaw CnLaw.Organization
      if licensed = .established ∧ reason = .established then .undetermined
      else licensed.or (reason.and document)⟩
 
+/-- 进口申请可凭许可证或法定原因及说明文件，持证与未取证原因同时成立时待核。 -/
+theorem application_status (licensed reason document : FactStatus) :
+    application.expected licensed reason document =
+      if licensed = .established ∧ reason = .established then .undetermined
+      else if licensed = .established ∨ (reason = .established ∧ document = .established)
+        then .established
+      else if licensed = .negated ∧ (reason = .negated ∨ document = .negated)
+        then .negated else .undetermined := by
+  cases licensed <;> cases reason <;> cases document <;> rfl
+
 theorem unlicensed_documents (r d : FactStatus) :
     application.expected .negated r d = .established ↔
       r = .established ∧ d = .established := by
@@ -218,6 +228,14 @@ theorem transport_iff (d s p f w : FactStatus) :
      externalFacts := ["属于有关部门对运输中畜禽的检查、法律依据、行政法规依据。"] },
    fun applicable law regulation =>
      if applicable = .established then law.or regulation else .undetermined⟩
+
+/-- 运输检查适用时有任一法定依据即可，两种依据都排除才否定。 -/
+theorem inspection_status (scope law regulation : FactStatus) :
+    inspection.expected scope law regulation =
+      if scope ≠ .established then .undetermined
+      else if law = .established ∨ regulation = .established then .established
+      else if law = .negated ∧ regulation = .negated then .negated else .undetermined := by
+  cases scope <;> cases law <;> cases regulation <;> rfl
 
 theorem inspection_iff (a l r : FactStatus) :
     inspection.expected a l r = .established ↔

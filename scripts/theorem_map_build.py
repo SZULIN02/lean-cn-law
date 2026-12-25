@@ -20,7 +20,7 @@ import subprocess
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -787,6 +787,37 @@ def build_theorem_map(root: Path = ROOT) -> tuple[list[tuple[Path, str]], dict[s
 _RAW_DEFECT_ENUM_RE = re.compile(
     r"\b(legislativeDefect|interpretiveGap|constructiveLeave|falsePositive)\b"
 )
+
+_FENCE_OPEN_RE = re.compile(r"^(?: {0,3}>[ \t]?)* {0,3}(`{3,}|~{3,})(.*)$")
+
+
+def _iter_lines_with_fence_state(text: str) -> Iterator[tuple[int, str, bool]]:
+    """Yield (lineno, line, in_fence) applying CommonMark 4.5 fenced code block rules.
+
+    A fence opens with three or more backticks or tildes indented at most three
+    spaces (a backtick fence's info string may not contain another backtick) and
+    closes only with the same marker character, at least as long as the opener,
+    followed by spaces or tabs only. Four-space-indented markers are indented code
+    blocks, not fences. Fence marker lines themselves are reported as
+    ``in_fence=True``.
+    """
+    fence_char: str | None = None
+    fence_len = 0
+    for lineno, line in enumerate(text.splitlines(), 1):
+        if fence_char is not None:
+            close = rf"^(?: {{0,3}}>[ \t]?)* {{0,3}}{re.escape(fence_char)}{{{fence_len},}}[ \t]*$"
+            if re.match(close, line):
+                fence_char = None
+                fence_len = 0
+            yield lineno, line, True
+            continue
+        fm = _FENCE_OPEN_RE.match(line)
+        if fm and not (fm.group(1)[0] == "`" and "`" in fm.group(2)):
+            fence_char = fm.group(1)[0]
+            fence_len = len(fm.group(1))
+            yield lineno, line, True
+            continue
+        yield lineno, line, False
 _VERIFY_STAGE_TOPIC_RE = re.compile(r"verify_all\.py[^\n]*--stage\s+topic\b")
 _LEAN_NS_RE = re.compile(r"^\s*namespace\s+([A-Za-z_][A-Za-z0-9_.']*)", re.M)
 
@@ -967,12 +998,7 @@ def check_topic_mapping_bindings(
     # Hygiene checks across both Chinese and English changed mapping docs
     for rel in (*zh_mappings, *en_mappings):
         text = (root / rel).read_text(encoding="utf-8")
-        in_fence = False
-        for lineno, line in enumerate(text.splitlines(), 1):
-            stripped = line.lstrip()
-            if stripped.startswith(("```", "~~~")):
-                in_fence = not in_fence
-                continue
+        for lineno, line, in_fence in _iter_lines_with_fence_state(text):
             if _VERIFY_STAGE_TOPIC_RE.search(line) and not any(
                 flag in line for flag in ("--base", "--ci", "--no-base")
             ):

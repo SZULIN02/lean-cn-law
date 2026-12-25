@@ -25,9 +25,21 @@
   },
   {
     "law_id": "cn_04_051",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.DrugControl.Treatment",
+    "theorem": "CnLaw.Semantics.DrugControl.Treatment.venue_status"
+  },
+  {
+    "law_id": "cn_04_051",
     "article": "35",
     "module": "CnLaw.Semantics.Administrative.DrugControl.Treatment",
     "theorem": "CnLaw.Semantics.DrugControl.Treatment.report_iff"
+  },
+  {
+    "law_id": "cn_04_051",
+    "article": "35",
+    "module": "CnLaw.Semantics.Administrative.DrugControl.Treatment",
+    "theorem": "CnLaw.Semantics.DrugControl.Treatment.report_status"
   },
   {
     "law_id": "cn_04_051",
@@ -52,6 +64,12 @@
     "article": "38",
     "module": "CnLaw.Semantics.Administrative.DrugControl.Treatment",
     "theorem": "CnLaw.Semantics.DrugControl.Treatment.direct_without_list"
+  },
+  {
+    "law_id": "cn_04_051",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.DrugControl.Treatment",
+    "theorem": "CnLaw.Semantics.DrugControl.Treatment.histories_criteria"
   },
   {
     "law_id": "cn_04_051",

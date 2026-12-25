@@ -236,6 +236,13 @@ theorem secrecy_still_required (x : FactStatus) :
      externalFacts := ["属于本款妇女组织维权中的查处事项、已依法查处、已答复。"] },
    fun matter investigated replied => matter.and (investigated.and replied).not⟩
 
+/-- 查处答复义务适用时，未查处或未答复任一项均构成遗漏。 -/
+theorem response_status (matter investigated replied : FactStatus) :
+    response.expected matter investigated replied =
+      if matter = .negated ∨ (investigated = .established ∧ replied = .established) then .negated
+      else if investigated = .negated ∨ replied = .negated then matter else .undetermined := by
+  cases matter <;> cases investigated <;> cases replied <;> decide
+
 theorem response_lapse_by_performance (investigated replied : FactStatus) :
     response.expected .established investigated replied =
       if investigated = .negated ∨ replied = .negated then .established
@@ -264,6 +271,14 @@ theorem reply_independent (r : FactStatus) :
          let ground := refused.or improper
          (ground, ground.and necessary)
      else (.undetermined, .undetermined)⟩
+
+/-- 有权主体对拒绝或不当处理可督促，提请督查另需必要性，两种处理情况冲突时均待核。 -/
+theorem oversight_status (competent refused improper necessary : FactStatus) :
+    oversight.expected competent refused improper necessary =
+      if competent ≠ .established ∨ (refused = .established ∧ improper = .established) then (.undetermined, .undetermined)
+      else (FactStatus.any [refused, improper],
+        (refused.and necessary).or (improper.and necessary)) := by
+  cases competent <;> cases refused <;> cases improper <;> cases necessary <;> decide
 
 theorem supervision_iff (s r i n : FactStatus) :
     (oversight.expected s r i n).2 = .established ↔

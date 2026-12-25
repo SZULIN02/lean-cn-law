@@ -7,6 +7,18 @@
   },
   {
     "law_id": "cn_05_009",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.Railway.Delivery",
+    "theorem": "CnLaw.Semantics.Economic.Railway.Delivery.priority_status"
+  },
+  {
+    "law_id": "cn_05_009",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.Railway.Delivery",
+    "theorem": "CnLaw.Semantics.Economic.Railway.Delivery.inclusion_status"
+  },
+  {
+    "law_id": "cn_05_009",
     "article": "16",
     "module": "CnLaw.Semantics.Economic.Railway.Delivery",
     "theorem": "CnLaw.Semantics.Economic.Railway.Delivery.arrival_boundary"
@@ -34,6 +46,12 @@
     "article": "20",
     "module": "CnLaw.Semantics.Economic.Railway.Delivery",
     "theorem": "CnLaw.Semantics.Economic.Railway.Delivery.fallback_iff"
+  },
+  {
+    "law_id": "cn_05_009",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.Railway.Delivery",
+    "theorem": "CnLaw.Semantics.Economic.Railway.Delivery.packing_status"
   },
   {
     "law_id": "cn_05_009",
@@ -94,5 +112,11 @@
     "article": "22",
     "module": "CnLaw.Semantics.Economic.Railway.Delivery",
     "theorem": "CnLaw.Semantics.Economic.Railway.Delivery.treasury_missing"
+  },
+  {
+    "law_id": "cn_05_009",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.Railway.Delivery",
+    "theorem": "CnLaw.Semantics.Economic.Railway.Delivery.transfer_status"
   }
 ]

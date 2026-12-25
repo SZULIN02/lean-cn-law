@@ -19,6 +19,12 @@
   },
   {
     "law_id": "cn_04_072",
+    "article": "27",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Execution",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Execution.travel_duties_status"
+  },
+  {
+    "law_id": "cn_04_072",
     "article": "29",
     "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Execution",
     "theorem": "CnLaw.Semantics.CommunityCorrections.Execution.tracking_iff"
@@ -31,14 +37,38 @@
   },
   {
     "law_id": "cn_04_072",
+    "article": "46",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Execution",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Execution.proposal_status"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "46",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Execution",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Execution.routes_status"
+  },
+  {
+    "law_id": "cn_04_072",
     "article": "47",
     "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Execution",
     "theorem": "CnLaw.Semantics.CommunityCorrections.Execution.request_conditions"
   },
   {
     "law_id": "cn_04_072",
+    "article": "47",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Execution",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Execution.arrest_request_status"
+  },
+  {
+    "law_id": "cn_04_072",
     "article": "48",
     "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Execution",
     "theorem": "CnLaw.Semantics.CommunityCorrections.Execution.custody_first_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "48",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Execution",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Execution.release_status"
   }
 ]

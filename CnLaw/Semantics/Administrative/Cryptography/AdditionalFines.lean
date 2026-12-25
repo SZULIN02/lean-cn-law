@@ -103,6 +103,14 @@ theorem crossing (s : Schedule) (f : Nat) :
 @[legal_model] def art35 (agencyAct breachP2 breachP3 : FactStatus) :=
   check .testingOrEGov (agencyAct.and (breachP2.or breachP3))
 
+/-- 检测认证机构违反任一款即可进入并罚审查，两款均排除时不适用。 -/
+theorem art35_status (agency p₂ p₃ : FactStatus) (gain fine : Option Nat) :
+    art35 agency p₂ p₃ gain fine =
+      check .testingOrEGov
+        (agency.and (if p₂ = .established ∨ p₃ = .established then .established
+          else if p₂ = .negated ∧ p₃ = .negated then .negated else .undetermined)) gain fine := by
+  cases p₂ <;> cases p₃ <;> rfl
+
 @[legal_model] def model35 := LegalModel.mk
   { source := art35p1, methods := [.literal, .systematic]
     supporting := [⟨art25p2, .relatedProvision, "资质及开展活动的要求"⟩,
@@ -144,8 +152,28 @@ theorem art35_iff (a p q : FactStatus) (g f : Nat) :
   | .product scope sold provided => scope.and (sold.or provided)
   | .service scope provided => scope.and provided
 
+/-- 范围内产品可由销售或提供满足行为要件，服务只查提供。 -/
+theorem supply_status (item : Supply) :
+    supplied item =
+      match item with
+      | .product scope sold provided => scope.and
+          (if sold = .established then .established else if sold = .negated then provided
+           else if provided = .established then .established else .undetermined)
+      | .service scope provided => provided.and scope := by
+  cases item with
+  | product scope sold provided => cases sold <;> cases provided <;> rfl
+  | service scope provided => cases scope <;> cases provided <;> rfl
+
 @[legal_model] def art36 (item : Supply) (missing failed : FactStatus) :=
   check .productOrService ((supplied item).and (missing.or failed))
+
+/-- 供应行为须与未认证或认证不合格相结合才能适用并罚。 -/
+theorem art36_status (item : Supply) (missing failed : FactStatus) (gain fine : Option Nat) :
+    art36 item missing failed gain fine =
+      check .productOrService
+        ((supplied item).and (if missing = .established ∨ failed = .established then .established
+          else if missing = .negated ∧ failed = .negated then .negated else .undetermined)) gain fine := by
+  cases missing <;> cases failed <;> rfl
 
 @[legal_model] def model36 := LegalModel.mk
   { source := art36p1, methods := [.literal, .systematic]

@@ -230,6 +230,100 @@ theorem energy_measures_joint (m d : Measure → FactStatus) :
   rw [eq]
   cases m .plan <;> cases d .plan <;> cases m .technology <;> cases d .technology <;> decide
 
+/-- 两个证据函数按同一对象取值。未制定却称已实施同一文件或措施，交回核实。 -/
+@[legal_model] def execution : LegalModel
+    (FactStatus → (Measure → FactStatus) → (Measure → FactStatus) → Measure → FactStatus) :=
+  ⟨{ source := .inEdition ⟨"cn_07_011", "2018-10-26"⟩ 24 "1"
+       "用能单位应当按照合理用能的原则，加强节能管理，制定并实施节能计划和节能技术措施，降低能源消耗。"
+     methods := [.literal]
+     conclusion := "逐项判断制定与实施是否齐备，单有制定不够。"
+     scopeNote := "不以能耗变化替代履行，也不判断合理用能和实际降耗。"
+     assumptions := ["同一对象的制定被否定而实施被肯定时暂不下结论。"]
+     externalFacts := ["用能单位身份、各项制定和实施事实。"] },
+   fun user made carried i =>
+     if user = .established ∧ i ∈ measures.expected then
+       if made i = .negated ∧ carried i = .established then .undetermined
+       else (made i).and (carried i)
+     else .undetermined⟩
+
+/-- 三态全表。缺制定且实施未明时仍可否定两者齐备。 -/
+theorem energy_program_status (u : FactStatus) (m c : Measure → FactStatus) (i : Measure) :
+    execution.expected u m c i =
+      if u ≠ .established then .undetermined
+      else if m i = .established then c i
+      else if c i = .negated ∨ (m i = .negated ∧ c i = .undetermined) then .negated
+      else .undetermined := by
+  have hi : i ∈ measures.expected := by cases i <;> decide
+  change (if u = .established ∧ i ∈ measures.expected then
+    if m i = .negated ∧ c i = .established then FactStatus.undetermined
+    else (m i).and (c i) else .undetermined) = _
+  simp only [hi, and_true]
+  cases u <;> cases m i <;> cases c i <;> decide
+
+theorem energy_program_both (u : FactStatus) (m c : Measure → FactStatus) :
+    (∀ i, execution.expected u m c i = .established) ↔
+      u = .established ∧ m .plan = .established ∧ c .plan = .established ∧
+      m .technology = .established ∧ c .technology = .established := by
+  have one (i : Measure) : execution.expected u m c i = .established ↔
+      u = .established ∧ m i = .established ∧ c i = .established := by
+    rw [energy_program_status]
+    cases u <;> cases m i <;> cases c i <;> decide
+  simp only [one]
+  constructor
+  · intro h
+    exact ⟨(h .plan).1, (h .plan).2.1, (h .plan).2.2, (h .technology).2⟩
+  · rintro ⟨h,a,b,d,e⟩ i
+    cases i
+    · exact ⟨h,a,b⟩
+    · exact ⟨h,d,e⟩
+
+/-- 主干按已给事实合查，逐项入口先筛同一对象的冲突。合取仅供比较。
+身份确立且有冲突时，若另有明确欠缺，两边仍同为否。其余冲突才产生差异。 -/
+theorem energy_program_comparison (u : FactStatus) (m c : Measure → FactStatus) :
+    let items := (execution.expected u m c .plan).and (execution.expected u m c .technology)
+    let joint := implementation.expected u m c
+    if u = .established ∧
+        ((m .plan = .negated ∧ c .plan = .established) ∨
+         (m .technology = .negated ∧ c .technology = .established)) then
+      joint = .negated ∧ items =
+        (if c .plan = .negated ∨ c .technology = .negated ∨
+            (m .plan = .negated ∧ c .plan = .undetermined) ∨
+            (m .technology = .negated ∧ c .technology = .undetermined)
+         then .negated else .undetermined)
+    else items = joint := by
+  dsimp only
+  rw [energy_program_status, energy_program_status]
+  have hj : implementation.expected u m c =
+      if u = .established then
+        ((m .plan).and (c .plan)).and (((m .technology).and (c .technology)).and .established)
+      else .undetermined := rfl
+  rw [hj]
+  cases u
+  all_goals first
+    | rfl
+    | cases m .plan <;> cases c .plan <;> cases m .technology <;> cases c .technology <;> decide
+
+/-- 已制定而明确未实施，另一项即使有证据冲突也不能抵消欠缺。 -/
+theorem energy_program_unimplemented (m c : Measure → FactStatus) (i : Measure)
+    (hm : m i = .established) (hc : c i = .negated) :
+    execution.expected .established m c i = .negated ∧
+    implementation.expected .established m c = .negated := by
+  constructor
+  · rw [energy_program_status, hm, hc]
+    decide
+  · apply (energy_measures_joint m c).2.mpr
+    cases i <;> simp [hc]
+
+-- 未制定却称已实施计划，技术措施齐备。把逐项补证直接替换为合查会丢失待核信号。
+example :
+    let m : Measure → FactStatus := fun | .plan => .negated | .technology => .established
+    let c : Measure → FactStatus := fun _ => .established
+    (implementation.expected .established m c, execution.expected .established m c .plan,
+      execution.expected .established m c .technology) = (.negated, .undetermined, .established) := rfl
+
+example : (execution.reading.source.provision.article,
+    execution.reading.source.provision.paragraph) = (24, "1") := rfl
+
 /-- 分别核查一个集体或个人的成绩。 -/
 @[legal_model, legal_non_action] inductive Recipient where
   | collective | individual

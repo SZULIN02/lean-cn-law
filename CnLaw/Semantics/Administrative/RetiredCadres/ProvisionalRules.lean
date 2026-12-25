@@ -262,6 +262,29 @@ def art1p1Reading : Interpretation.Reading SourceText where
       posOk.or (meetsAdminGradeAtLeast 14 adminGrade)
   | .postFounding => .negated
 
+/-- 按参加革命时期核职务或级别，职务缺证时达标级别仍可确认，否则保留待核。 -/
+theorem meets_period_and_rank_status (period : RevolutionaryPeriod) (pos : Option PositionRank)
+    (grade : Option Nat) :
+    meetsPeriodAndRank period pos grade =
+      match period with
+      | .firstSecondCivilWar => .established
+      | .postFounding => .negated
+      | .antiJapaneseWar =>
+        match pos with
+        | some .otherPosition => meetsAdminGradeAtLeast 18 grade
+        | none => if meetsAdminGradeAtLeast 18 grade = .established then .established
+                  else .undetermined
+        | _ => .established
+      | .preFoundingPostAntiJapanese =>
+        match pos with
+        | some .deputyCommissionerOrEquivalent => .established
+        | none => if meetsAdminGradeAtLeast 14 grade = .established then .established
+                  else .undetermined
+        | _ => meetsAdminGradeAtLeast 14 grade := by
+  cases period <;> rcases pos with _ | (_ | _ | _) <;>
+    simp [meetsPeriodAndRank, FactStatus.established_or, FactStatus.negated_or] <;>
+    split <;> grind [FactStatus.or]
+
 /-- 结合第十一条适用范围与第一条第一款全部实体条件，判定是否满足“应当离休”。 -/
 @[legal_model] def shouldLixiu (unit : UnitKind) (assignedStateCadre : FactStatus)
     (period : RevolutionaryPeriod) (pos : Option PositionRank) (adminGrade : Option Nat)
@@ -294,6 +317,16 @@ def art1p2Reading : Interpretation.Reading SourceText where
     (period : RevolutionaryPeriod) (pos : Option PositionRank) (adminGrade : Option Nat)
     (agedWeakUnableToWork : FactStatus) : FactStatus :=
   alreadyRetired.and (shouldLixiu unit assignedStateCadre period pos adminGrade agedWeakUnableToWork)
+
+/-- 改为离休须同时满足已退休、单位范围、时期职级及健康条件，任一否定即排除。 -/
+theorem should_convert_retired_to_lixiu_status (retired : FactStatus) (unit : UnitKind) (assigned : FactStatus)
+    (period : RevolutionaryPeriod) (pos : Option PositionRank) (grade : Option Nat)
+    (unable : FactStatus) :
+    shouldConvertRetiredToLixiu retired unit assigned period pos grade unable =
+      FactStatus.all [retired, if unit = .collectiveUnit then assigned else .established,
+        meetsPeriodAndRank period pos grade, unable] := by
+  cases unit <;> simp [shouldConvertRetiredToLixiu, shouldLixiu, unitCovered,
+    FactStatus.all, FactStatus.and_established]
 
 @[legal_model] def shouldConvertRetiredToLixiuModel :
     LegalModel (FactStatus → UnitKind → FactStatus → RevolutionaryPeriod → Option PositionRank → Option Nat → FactStatus → FactStatus) :=
@@ -588,6 +621,16 @@ def art5p2Reading : Interpretation.Reading SourceText where
     (localGrade2MachineryWageFen proposedFeeFen : Nat) : FactStatus :=
   if localGrade2MachineryWageFen = 0 then .undetermined
   else workInjuryNeedsAssistance.and (FactStatus.ofBool (proposedFeeFen ≤ localGrade2MachineryWageFen))
+
+/-- 工资基准为零时待核，正基准下超额即排除，未超额时取因公致残需扶助的状态。 -/
+theorem work_injury_nursing_fee_within_cap_status (needs : FactStatus) (wage fee : Nat) :
+    workInjuryNursingFeeWithinCap needs wage fee =
+      if wage = 0 then .undetermined else if fee > wage then .negated else needs := by
+  by_cases h : fee ≤ wage
+  · simp [workInjuryNursingFeeWithinCap, h, Nat.not_lt.mpr h, FactStatus.ofBool,
+      FactStatus.and_established]
+  · simp [workInjuryNursingFeeWithinCap, h, Nat.lt_of_not_ge h, FactStatus.ofBool,
+      FactStatus.and_negated]
 
 @[legal_model] def workInjuryNursingFeeModel :
     LegalModel (FactStatus → Nat → Nat → FactStatus) :=

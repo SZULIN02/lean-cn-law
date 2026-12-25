@@ -208,6 +208,15 @@ theorem review_steps (s r c : FactStatus) :
    fun n y => if n = 0 ∨ n < y then .undetermined
      else if atLeastTwoThirds.meets y n then .established else .negated⟩
 
+/-- 零成员或赞成票超员时待核，有效票数按全体成员三分之二含本数判定。 -/
+theorem defense_vote_status (n y : Nat) :
+    defenseVote.expected n y =
+      if 0 < n ∧ y ≤ n then
+        if 3 * y < 2 * n then .negated else .established
+      else .undetermined := by
+  simp only [defenseVote, atLeastTwoThirds, RatioThreshold.meets]
+  grind
+
 /-- 同一份已核票数分别代入硕士、博士人数条件。外单位专家数只用于博士。 -/
 @[legal_model] def defense :
     LegalModel (Nat → Nat → Nat → FactStatus × FactStatus) :=

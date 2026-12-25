@@ -6,12 +6,12 @@
 
 | 条款 | 判断与边界 | 定理 |
 | --- | --- | --- |
-| 14.1 | 本人充分知情、自愿、明确三项须同时成立。这里只检验以同意为依据时的表示质量。 | `quality_iff` |
-| 15.1–2 | 未提供便捷方式不消灭撤回权。撤回不影响此前基于该同意已进行的处理的效力，不能据此推定原处理有效或允许继续处理。 | `channel_gap`, `prior_effect_iff` |
+| 14.1 | 本人充分知情、自愿、明确三项须同时成立。这里只检验以同意为依据时的表示质量。任一项明确不满足即为否，其余两项成立而一项未明时待核。 | `quality_iff`、`quality_status` |
+| 15.1–2 | 未提供便捷方式不消灭撤回权。撤回不影响此前基于该同意已进行的处理的效力，不能据此推定原处理有效或允许继续处理。 | `channel_gap`, `prior_effect_iff`, `withdrawal_status` |
 | 16 | 因不同意或撤回而拒供产品或服务，且处理并非提供所必需，才认定违反本条。必要性待核时，已知因撤回拒供仍未决。 | `refusal_iff`, `necessity_boundary` |
-| 28.1–2 | 按处理时已满周岁计算。13 岁直接触发敏感保护，14、15 岁仍查其他事由。年龄未知且其他事由已排除时未决。敏感处理须有特定目的、充分必要性和严格保护措施。 | `child_iff`, `age_boundary`, `protection_iff` |
-| 29 | 须同意时核对单独同意。另查法律、行政法规是否仍要求书面同意，已取单独同意仍可能欠缺书面形式。 | `separate_gap_iff`, `writing_gap_iff` |
-| 30 | 除本法允许免告知外，追加告知须涵盖必要性和权益影响。仅免取同意不能证明免告知。 | `notice_gap_iff`, `exempt_notice` |
+| 28.1–2 | 按处理时已满周岁计算。13 岁直接触发敏感保护，14、15 岁仍查其他事由。年龄未知且其他事由已排除时未决。敏感处理须有特定目的、充分必要性和严格保护措施。 | `child_iff`, `age_boundary`, `protection_iff`, `sensitive_safeguards_status` |
+| 29 | 须同意时核对单独同意。另查法律、行政法规是否仍要求书面同意，已取单独同意仍可能欠缺书面形式。 | `separate_gap_iff`, `writing_gap_iff`, `form_gaps_status` |
+| 30 | 除本法允许免告知外，追加告知须涵盖必要性和权益影响。仅免取同意不能证明免告知。 | `notice_gap_iff`, `exempt_notice`, `additional_notice_status` |
 | 31.1–2 | 不满 14 周岁且须同意时查父母或其他监护人的同意。即使有独立处理依据，缺少专门规则仍是缺项。无独立依据、年龄未知且两类同意皆无时，监护人同意缺项待核。 | `guardian_gap_iff`, `rules_gap_iff`, `independent_still_needs_rules`, `unknown_age` |
 | 28–29, 31 | 不满 14 周岁时，父母已同意但未单独同意且无严格保护措施，在无独立依据时仍有两项缺失。 | `child_consent_limits` |
 

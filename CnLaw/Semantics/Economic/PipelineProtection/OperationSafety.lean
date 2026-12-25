@@ -70,6 +70,14 @@ theorem pipeline_local_scope (body : OrgType) (level ext major : FactStatus)
    fun firm system staffed =>
      if firm = .established then system.and staffed else .undetermined⟩
 
+/-- 管道企业身份确认后须有制度和专人日常巡护，身份未确认时待核。 -/
+theorem daily_patrol_status (firm system staffed : FactStatus) :
+    dailyPatrol.expected firm system staffed =
+      match firm with
+      | .established => FactStatus.all [system, staffed]
+      | _ => .undetermined := by
+  cases firm <;> cases system <;> cases staffed <;> rfl
+
 theorem pipeline_daily_patrol (s p : FactStatus) :
     dailyPatrol.expected .established s p = .established ↔
     s = .established ∧ p = .established := FactStatus.and_eq_established_iff s p
@@ -121,6 +129,16 @@ theorem pipeline_patrol_report_alone (d : FactStatus) :
        f.higherRisk.and (f.focusedMonitoring.and f.effectivePrevention))
      else (.undetermined, .undetermined, .undetermined)⟩
 
+/-- 企业身份确认后分列日常维护、高风险及其防护，身份未确认时三项待核。 -/
+theorem upkeep_status (f : Maintenance) :
+    upkeep.expected f =
+      match f.enterprise with
+      | .established =>
+        (FactStatus.all [f.regularTest, f.regularRepair, f.goodCondition], f.higherRisk,
+         FactStatus.all [f.higherRisk, f.focusedMonitoring, f.effectivePrevention])
+      | _ => (.undetermined, .undetermined, .undetermined) := by
+  cases h : f.enterprise <;> simp [upkeep, h, FactStatus.all, FactStatus.and_established]
+
 theorem pipeline_upkeep_risk_status (f : Maintenance) :
     (upkeep.expected f).2.1 =
       if f.enterprise = .established then f.higherRisk else .undetermined := by
@@ -158,6 +176,14 @@ theorem pipeline_upkeep_layers (f : Maintenance) (h : f.enterprise = .establishe
      if firm = .established then (unsafeUse, unsafeUse.and (renew.or (alter.or stop)))
      else (.undetermined, .undetermined)⟩
 
+/-- 企业身份确认后分列不安全状态与及时处置，更新、改造、停用任一即可。 -/
+theorem unsafe_response_status (firm unsafeUse renew alter stop : FactStatus) :
+    unsafeResponse.expected firm unsafeUse renew alter stop =
+      match firm with
+      | .established => (unsafeUse, unsafeUse.and (FactStatus.any [renew, alter, stop]))
+      | _ => (.undetermined, .undetermined) := by
+  cases firm <;> simp [unsafeResponse, FactStatus.any, FactStatus.or_negated]
+
 theorem pipeline_unsafe_trigger_status (firm u renew alter stop : FactStatus) :
     (unsafeResponse.expected firm u renew alter stop).1 =
       if firm = .established then u else .undetermined := by
@@ -180,6 +206,15 @@ theorem pipeline_unsafe_alternatives (u a b c : FactStatus) :
    fun firm found ext difficult =>
      if firm = .established then (found, ext.and difficult)
      else (.undetermined, .undetermined)⟩
+
+/-- 企业身份确认后按发现事实核排除义务，外部隐患且难以自行排除才须报告。 -/
+theorem hazard_duties_status (firm found ext difficult : FactStatus) :
+    hazardDuties.expected firm found ext difficult =
+      match firm with
+      | .established => (found, if ext = .negated ∨ difficult = .negated then .negated
+          else if ext = .established then difficult else .undetermined)
+      | _ => (.undetermined, .undetermined) := by
+  cases firm <;> cases ext <;> cases difficult <;> rfl
 
 theorem pipeline_hazard_report (f e d : FactStatus) :
     (hazardDuties.expected .established f e d).2 = .established ↔
@@ -211,6 +246,15 @@ theorem pipeline_distinct_triggers (found : FactStatus) :
      if dept = .established then (received, received.and (coordinate.or request))
      else (.undetermined, .undetermined)⟩
 
+/-- 主管部门身份确认后分列接报与履行，协调或报请政府组织排除任选其一。 -/
+theorem hazard_receipt_status (dept received coordinate request : FactStatus) :
+    hazardReceipt.expected dept received coordinate request =
+      match dept with
+      | .established => (received, FactStatus.all [received, FactStatus.any [coordinate, request]])
+      | _ => (.undetermined, .undetermined) := by
+  cases dept <;> simp [hazardReceipt, FactStatus.all, FactStatus.and_established,
+    FactStatus.any, FactStatus.or_negated]
+
 theorem pipeline_hazard_followup (r c g : FactStatus) :
     (hazardReceipt.expected .established r c g).2 = .established ↔
     r = .established ∧ (c = .established ∨ g = .established) := by
@@ -235,6 +279,17 @@ theorem pipeline_hazard_followup (r c g : FactStatus) :
          let notify := permission.and used
          (permission, notify, notify.and loss)
      else (.undetermined, .undetermined, .undetermined)⟩
+
+/-- 紧急抢修许可、使用后告知和致损赔偿逐层判断，否认使用却确认致损时后两项待核。 -/
+theorem urgent_repair_status (firm urgent repair used loss : FactStatus) :
+    urgentRepair.expected firm urgent repair used loss =
+      if firm ≠ .established then (.undetermined, .undetermined, .undetermined)
+      else
+        let allowed := urgent.and repair
+        let conflict := used = .negated ∧ loss = .established
+        (allowed, if conflict then .undetermined else FactStatus.all [urgent, repair, used],
+         if conflict then .undetermined else FactStatus.all [urgent, repair, used, loss]) := by
+  cases firm <;> cases urgent <;> cases repair <;> cases used <;> cases loss <;> rfl
 
 example (u r : FactStatus) :
     (urgentRepair.expected .established u r .negated .established).2 =
@@ -328,6 +383,20 @@ example (p e d : FactStatus) :
       f.occurred.and (FactStatus.all (destinations.expected.map f.reported))⟩
     else ⟨.undetermined, .undetermined, .undetermined, .undetermined, .undetermined⟩⟩
 
+/-- 确认企业身份后，事故触发、通报、启动、减害和向三类部门报告各按其事实判断。 -/
+theorem accident_response_status (f : Accident) :
+    accidentResponse.expected f =
+      match f.enterprise with
+      | .established =>
+        ⟨f.occurred, FactStatus.all [f.occurred, f.exposed],
+         FactStatus.all [f.occurred, f.immediateStart],
+         f.occurred.and (FactStatus.any [f.eliminated, f.mitigated]),
+         FactStatus.all [f.occurred, f.reported .protection, f.reported .safety,
+           f.reported .otherRelevant]⟩
+      | _ => ⟨.undetermined, .undetermined, .undetermined, .undetermined, .undetermined⟩ := by
+  cases h : f.enterprise <;> simp [accidentResponse, h, destinations, FactStatus.all,
+    FactStatus.and_established, FactStatus.any, FactStatus.or_negated]
+
 theorem pipeline_accident_trigger_status (f : Accident) :
     (accidentResponse.expected f).triggered =
       if f.enterprise = .established then f.occurred else .undetermined := by
@@ -392,6 +461,14 @@ theorem pipeline_exposure_unknown (s e m : FactStatus) (r : Recipient → FactSt
    fun dept received upward direct request =>
      if dept = .established then (received, received.and (upward.and (direct.or request)))
      else (.undetermined, .undetermined)⟩
+
+/-- 主管部门接报后须上报，并自行组织处置或报请政府启动预案，主体未确认时两项待核。 -/
+theorem accident_receipt_status (dept received upward direct request : FactStatus) :
+    accidentReceipt.expected dept received upward direct request =
+      match dept with
+      | .established => (received, FactStatus.all [received, upward, direct.or request])
+      | _ => (.undetermined, .undetermined) := by
+  cases dept <;> simp [accidentReceipt, FactStatus.all, FactStatus.and_established]
 
 theorem pipeline_accident_escalation (r u d g : FactStatus) :
     (accidentReceipt.expected .established r u d g).2 = .established ↔

@@ -7,6 +7,12 @@
   },
   {
     "law_id": "cn_06_021",
+    "article": "13",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.Transfer",
+    "theorem": "CnLaw.Semantics.MilitaryInsurance.Transfer.pension_grant_status"
+  },
+  {
+    "law_id": "cn_06_021",
     "article": "15",
     "module": "CnLaw.Semantics.Social.MilitaryInsurance.Transfer",
     "theorem": "CnLaw.Semantics.MilitaryInsurance.Transfer.enlistment_pension_complete"

@@ -80,6 +80,12 @@ theorem inconsistent_record (h d : FactStatus) :
      ((upper.and (.ofBool (upperGrades.expected.contains g))).or
        (city.and (.ofBool (cityGrades.expected.contains g)))).or (exceptional.and granted)⟩
 
+/-- 上级所列机关覆盖三级，设区市路径排除绝密，特殊授权另查。 -/
+theorem competence_status (g : Grade) (upper city exceptional granted : FactStatus) :
+    competence.expected g upper city exceptional granted =
+      (upper.or (if g = .top then .negated else city)).or (exceptional.and granted) := by
+  cases g <;> cases upper <;> cases city <;> rfl
+
 theorem top_authority (u c e a : FactStatus) :
     competence.expected .top u c e a = .established ↔
       u = .established ∨ e = .established ∧ a = .established := by
@@ -110,6 +116,14 @@ example : competence.expected .top .negated .established .established .undetermi
        | .established => superior
        | .negated => sector.or secrecy
        | .undetermined => .undetermined)⟩
+
+/-- 先行保密后按有无上级选择报请机关，上级是否存在未明时路径待核。 -/
+theorem referral_status (first hasSuperior superior sector secrecy : FactStatus) :
+    referral.expected first hasSuperior superior sector secrecy =
+      if hasSuperior = .established then first.and superior
+      else if hasSuperior = .negated then first.and (sector.or secrecy)
+      else first.and .undetermined := by
+  cases hasSuperior <;> rfl
 
 theorem referral_iff (p h u b s : FactStatus) :
     referral.expected p h u b s = .established ↔ p = .established ∧
@@ -246,6 +260,15 @@ example : deadlines.expected (some 0) (some 11) = .negated ∧
        | .negated => sentNational.not
        | .undetermined => .undetermined
      correct.and (term.and (scope.and (guarded.and (deadlines.expected r d))))⟩
+
+/-- 不明确事项须报对部门并满足期限、范围、保密措施与两段时限要求。 -/
+theorem unclear_status (g : Grade) (central sent term scope guarded : FactStatus)
+    (report decision : Option Nat) :
+    unclear.expected g central sent term scope guarded report decision =
+      let route := if g = .top ∨ central = .established then sent
+        else if central = .negated then sent.not else .undetermined
+      FactStatus.all [route, term, scope, guarded, deadlines.expected report decision] := by
+  cases g <;> cases central <;> simp only [FactStatus.all, FactStatus.and_established] <;> rfl
 
 theorem provincial_case (t s p : FactStatus) (r d : Nat) :
     unclear.expected .secret .negated .negated t s p (some r) (some d) = .established ↔

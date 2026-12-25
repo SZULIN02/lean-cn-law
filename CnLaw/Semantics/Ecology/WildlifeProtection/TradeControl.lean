@@ -153,6 +153,12 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
        published.and unlawful
      else .negated⟩
 
+/-- 仅为食用发布广告不触发本条，制品广告另要求基础交易违法。 -/
+theorem advertising_status (o : SubjectMatter) (p : Purpose) (a u : FactStatus) :
+    advertising.expected o p a u =
+      if p = .eating then .negated else if o = .product then a.and u else a := by
+  cases o <;> cases p <;> rfl
+
 /-- 具名场所与其他场所分别输入。其他场所须核其是否属于“等”的范围。 -/
 @[legal_model] def serviceBan :
     LegalModel (Venue ⊕ FactStatus → SubjectMatter → Purpose → Service →
@@ -462,6 +468,18 @@ theorem wildlife_origin_routes (x : FactStatus) :
      if provider.elim (fun c => decide (c ∈ carriers.expected)) (· == .established) ∧
          t ∈ tenders.expected then (tendered, tendered.and compliant.not)
      else (.undetermined, .undetermined)⟩
+
+/-- 企业归属确认后，交付触发查验，已交付且不合规才禁止承运或寄递。 -/
+theorem carrierChecks_status (v : Carrier ⊕ FactStatus) (t : Tender) (a c : FactStatus) :
+    carrierChecks.expected v t a c =
+      match v with
+      | .inl _ | .inr .established => (a, c.not.and a)
+      | _ => (.undetermined, .undetermined) := by
+  have swap : c.not.and a = a.and c.not := by cases a <;> cases c <;> rfl
+  rw [swap]
+  cases v with
+  | inl k => cases k <;> cases t <;> rfl
+  | inr s => cases s <;> cases t <;> rfl
 
 theorem wildlife_carrier_split (v : Carrier) (t : Tender) (c : FactStatus) :
     carrierChecks.expected (.inl v) t .established c = (.established, c.not) := by

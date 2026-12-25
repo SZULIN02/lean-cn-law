@@ -3,6 +3,7 @@
 [《中华人民共和国国旗法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_5e1206b52a484dfdba6ea8b76d75a7f0.html)（全国目录 `cn_02_018`）于 2020-10-17 第二次修正，[第 59 号主席令](https://www.court.gov.cn/xinshidai/xiangqing/263741.html)载明修改决定自 2021-01-01 施行。模型所引原文与固定镜像 `lexifina/china-law@8cfb75cf/法律/国旗法` 一致。第 5 条第 2 项的全国政协另起一行，全国目录骨架把第 3、4 项标作 `2.3`、`2.4`。[模型](../../../CnLaw/Semantics/Constitutional/NationalFlag/Display.lean)按官方正文连续列项，使用 `1.3`、`1.4`。
 
 逝者仅符合对世界和平作出杰出贡献这一项时，可进入下半旗报请程序。覆盖国旗还须查其他资格。下表的否定只表示所问条件不成立，未查明或相互矛盾的证据按未定输入。[登记的定理](../../../data/semantic_coverage/national-flag-display.json)位于 `CnLaw.Semantics.NationalFlag.Display`。
+模块 `CnLaw.Semantics.Constitutional.NationalFlag.Display`，命名空间 `CnLaw.Semantics.NationalFlag.Display`。
 
 | 条款 | 判断及边界 | 证明 |
 | --- | --- | --- |
@@ -19,6 +20,9 @@
 | 20 / 16(1) | 假设仅作仪式覆盖且无其他不适宜情形。第 16 条许可条件齐备时，若又认定为私人丧事，两项判断并存，综合结果待核。 | `funeral_overlap` |
 | 23 | 公共场合、故意、侮辱国旗及相应方式须同时核实，保留列举以外的方式。情节较轻分流到拘留，否则转查刑责。共同条件未成立或轻重未核时不作分流。单有褪色不能推出故意。 | `common_iff`、`route_split`、`faded_without_intent` |
 | 23 | 较轻分支只查公安机关拟拘留日数的上限。“以下”含 15 日，14、15 日未超，16 日超出。机关不符、日数缺失或 0 日待核。正日数是方案校验约定。 | `detention_iff`、`detention_missing`、`detention_edges` |
+| 15(4) | 治丧机构或国务院任一决定即可确定下半旗日期和场所。 | `schedule_status` |
+| 17(3) | 同时升挂确认后核中心、较高或突出位置，否则不评价该款。 | `placement_status` |
+| 16、20 | 覆盖许可与丧事禁令同时成立时待核，否则须有许可且排除禁用。 | `funeralCheck_status` |
 
 第 5 条第 2 项中，中国共产党中央委员会沿用已登记的机构标识，仅用于识别名称。中国共产党中央纪律检查委员会尚无独立登记，模型保留原文并单独核查其所在地，不赋予组织标识。
 

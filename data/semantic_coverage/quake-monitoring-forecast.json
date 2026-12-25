@@ -55,6 +55,12 @@
   },
   {
     "law_id": "cn_04_033",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.QuakeMonitoring.Forecast",
+    "theorem": "CnLaw.Semantics.QuakeMonitoring.Forecast.local_relay_status"
+  },
+  {
+    "law_id": "cn_04_033",
     "article": "26",
     "module": "CnLaw.Semantics.Administrative.QuakeMonitoring.Forecast",
     "theorem": "CnLaw.Semantics.QuakeMonitoring.Forecast.quake_prediction_written_iff"
@@ -64,6 +70,12 @@
     "article": "26",
     "module": "CnLaw.Semantics.Administrative.QuakeMonitoring.Forecast",
     "theorem": "CnLaw.Semantics.QuakeMonitoring.Forecast.quake_receipt_omission_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.QuakeMonitoring.Forecast",
+    "theorem": "CnLaw.Semantics.QuakeMonitoring.Forecast.receipt_status"
   },
   {
     "law_id": "cn_04_033",

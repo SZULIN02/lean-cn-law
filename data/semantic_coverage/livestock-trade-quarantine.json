@@ -25,6 +25,12 @@
   },
   {
     "law_id": "cn_05_037",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.TradeQuarantine",
+    "theorem": "CnLaw.Semantics.AnimalHusbandry.TradeQuarantine.application_status"
+  },
+  {
+    "law_id": "cn_05_037",
     "article": "30",
     "module": "CnLaw.Semantics.Economic.AnimalHusbandry.TradeQuarantine",
     "theorem": "CnLaw.Semantics.AnimalHusbandry.TradeQuarantine.breeding_papers_iff"
@@ -112,5 +118,11 @@
     "article": "64",
     "module": "CnLaw.Semantics.Economic.AnimalHusbandry.TradeQuarantine",
     "theorem": "CnLaw.Semantics.AnimalHusbandry.TradeQuarantine.outside_scope"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "64",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.TradeQuarantine",
+    "theorem": "CnLaw.Semantics.AnimalHusbandry.TradeQuarantine.inspection_status"
   }
 ]

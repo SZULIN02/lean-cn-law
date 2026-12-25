@@ -278,6 +278,15 @@ theorem registration_before_filing (k : Kind) (other : FactStatus) :
      if signed = .negated ∧ rights.or duties = .established then .undetermined
      else signed.and (rights.and duties)⟩
 
+/-- 本人或代理人签约须同时明确权利义务，未签约却已明确其中一项时待核。 -/
+theorem service_agreement_status (self agent rights duties : FactStatus) :
+    serviceAgreement.expected self agent rights duties =
+      if self = .negated ∧ agent = .negated ∧
+          (rights = .established ∨ duties = .established) then .undetermined
+      else .all [.any [self, agent], rights, duties] := by
+  simp [serviceAgreement, FactStatus.or_eq_negated_iff,
+    FactStatus.or_eq_established_iff, FactStatus.all, FactStatus.and_established, FactStatus.any, FactStatus.or_negated, and_assoc]
+
 theorem agreement_iff (s a r d : FactStatus) :
     serviceAgreement.expected s a r d = .established ↔
       (s = .established ∨ a = .established) ∧ r = .established ∧ d = .established := by
@@ -305,6 +314,13 @@ theorem inconsistent_document (d : FactStatus) :
    fun change stop admitted =>
      let event := change.or stop
      ⟨event, event.and admitted, event.and admitted⟩⟩
+
+/-- 养老机构变更或终止须办手续，安置与部门帮助另核有无收住老人。 -/
+theorem transition_status (change stop admitted : FactStatus) :
+    transition.expected change stop admitted =
+      let event := FactStatus.any [change, stop]
+      ⟨event, admitted.and event, admitted.and event⟩ := by
+  cases change <;> cases stop <;> cases admitted <;> decide
 
 theorem placement_iff (c t a : FactStatus) :
     (transition.expected c t a).placement = .established ↔
@@ -351,6 +367,15 @@ theorem either_event (other admitted : FactStatus) :
      | none => .undetermined
      | some _ => (i.personal.or i.property).or i.otherInterest⟩
 
+/-- 主体已核实时，人身、财产或其他权益任一受侵即命中禁止规定。 -/
+theorem infringement_status (i : Incident) :
+    infringement.expected i =
+      if i.actor.isSome then .any [i.personal, i.property, i.otherInterest]
+      else .undetermined := by
+  have assoc (x y z : FactStatus) : (x.or y).or z = x.or (y.or z) := by
+    cases x <;> cases y <;> cases z <;> decide
+  cases h : i.actor <;> simp [infringement, h, FactStatus.any, FactStatus.or_negated, assoc]
+
 /-- 依次列出原文行为条件、主体核实后的责任事由、另构成犯罪时的刑责转致。 -/
 @[legal_model] structure Grounds where
   conduct : FactStatus
@@ -374,6 +399,22 @@ theorem either_event (other admitted : FactStatus) :
        | none => Grounds.mk ground .undetermined .undetermined
        | some _ => Grounds.mk ground ground (ground.and crime)
      (assess (i.personal.or i.property), assess (i.personal.and i.property))⟩
+
+/-- 两种侵害读法下违约均可独立构成事由，刑事追责另须主体适格且构成犯罪。 -/
+theorem responsibility_status (i : Incident) (crime : FactStatus) :
+    responsibility.expected i crime =
+      let eitherHarm := FactStatus.any [i.personal, i.property, i.breach]
+      let bothHarms := (i.personal.and i.property).or i.breach
+      if i.actor.isSome then
+        (⟨eitherHarm, eitherHarm, crime.and eitherHarm⟩,
+         ⟨bothHarms, bothHarms, crime.and bothHarms⟩)
+      else
+        (⟨eitherHarm, .undetermined, .undetermined⟩, ⟨bothHarms, .undetermined, .undetermined⟩) := by
+  have assoc (x y z : FactStatus) : (x.or y).or z = x.or (y.or z) := by
+    cases x <;> cases y <;> cases z <;> decide
+  have commute (x : FactStatus) : crime.and x = x.and crime := by
+    cases crime <;> cases x <;> decide
+  cases h : i.actor <;> simp [responsibility, h, FactStatus.any, FactStatus.or_negated, assoc, commute]
 
 theorem outside_actor (p f o b crime : FactStatus) :
     let i : Incident := ⟨none, p, f, o, b⟩

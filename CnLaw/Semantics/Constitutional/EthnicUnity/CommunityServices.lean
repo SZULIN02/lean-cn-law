@@ -31,6 +31,19 @@ open Editions (ethnicUnityFamily)
     .established
   else .undetermined
 
+/-- 地方政府按县级分界，国务院不附地方层级时纳入，身份或层级资料不足时待核。 -/
+theorem county_scope_status (g : Authority) :
+    countyScope g =
+      if g.actor = .organizationType localGovernmentType ∧ g.localLevel = some .belowCounty
+      then .negated
+      else if (g.actor = .organizationType localGovernmentType ∧ g.localLevel ≠ none) ∨
+          (g.actor = .organization stateCouncilOrgId ∧ g.localLevel = none) then .established
+      else .undetermined := by
+  unfold countyScope
+  cases h : g.localLevel with
+  | none => simp <;> grind
+  | some l => cases l <;> simp <;> grind
+
 /-- 仅在适用范围确定时评价本分句履行。 -/
 @[legal_model] def assess (scope performance : FactStatus) : FactStatus :=
   if scope = .established then performance else .undetermined
@@ -104,6 +117,16 @@ theorem coordination_iff (g : Authority) (f : Resource → FactStatus) :
       .all (fields.expected.map fun p => (organize p).and (guide p))
     else .undetermined⟩
 
+/-- 地方政府须在社区建设、治理、活动三方面都组织并引导群众参与。 -/
+theorem community_participation_status (g : Authority) (organize guide : Participation → FactStatus) :
+    participation.expected g organize guide =
+      if g.actor = .organizationType localGovernmentType then
+        .all [(organize .construction).and (guide .construction),
+          (organize .governance).and (guide .governance),
+          (organize .activities).and (guide .activities)]
+      else .undetermined := by
+  simp [participation, communityActor, fields]
+
 theorem participation_iff (l : Option Level) (o d : Participation → FactStatus) :
     participation.expected ⟨.organizationType localGovernmentType, l⟩ o d = .established ↔
       ∀ p, o p = .established ∧ d p = .established := by
@@ -163,6 +186,18 @@ theorem local_boundary (l : Option Level) (h : l = none ∨ l = some .belowCount
   else if j.crossing = .negated ∧ j.origin ≠ j.destination then
     .undetermined
   else j.crossing.and (.ofBool (pairs.contains (j.origin, j.destination)))
+
+/-- 两端已知时按地域组合查跨区状态，同区属性矛盾待核，属性不全时结合已知一端判断。 -/
+theorem journey_status (j : Journey) (pairs : List (FactStatus × FactStatus)) :
+    j.covered pairs =
+      if j.origin = .undetermined ∨ j.destination = .undetermined then
+        j.crossing.and (j.origin.or j.destination)
+      else if j.crossing = .negated ∧ j.origin ≠ j.destination then .undetermined
+      else if (j.origin, j.destination) ∈ pairs then j.crossing else .negated := by
+  simp [Journey.covered]
+  split <;> simp_all
+  split <;> simp_all
+  split <;> simp_all [FactStatus.ofBool, FactStatus.and_established, FactStatus.and_negated]
 
 /-- 第一项是地域条件，第二项是本次平台共建和信息共享两方面的履行。 -/
 @[legal_model] def mobility :

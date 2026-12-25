@@ -93,6 +93,12 @@
     "law_id": "cn_02_044",
     "article": "11",
     "module": "CnLaw.Semantics.Constitutional.PeopleAssessors.SelectionRemoval",
+    "theorem": "CnLaw.Semantics.PeopleAssessors.SelectionRemoval.assessor_special_route_procedure_iff"
+  },
+  {
+    "law_id": "cn_02_044",
+    "article": "11",
+    "module": "CnLaw.Semantics.Constitutional.PeopleAssessors.SelectionRemoval",
     "theorem": "CnLaw.Semantics.PeopleAssessors.SelectionRemoval.assessor_fifth_iff"
   },
   {
@@ -130,5 +136,11 @@
     "article": "27",
     "module": "CnLaw.Semantics.Constitutional.PeopleAssessors.SelectionRemoval",
     "theorem": "CnLaw.Semantics.PeopleAssessors.SelectionRemoval.assessor_bar_pending"
+  },
+  {
+    "law_id": "cn_02_044",
+    "article": "27",
+    "module": "CnLaw.Semantics.Constitutional.PeopleAssessors.SelectionRemoval",
+    "theorem": "CnLaw.Semantics.PeopleAssessors.SelectionRemoval.assessor_art27p2_discipline_and_crime_iff"
   }
 ]

@@ -55,6 +55,12 @@
   },
   {
     "law_id": "cn_04_080",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.Preschool.Operation",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.Operation.serving_status"
+  },
+  {
+    "law_id": "cn_04_080",
     "article": "59",
     "module": "CnLaw.Semantics.Administrative.Preschool.Operation",
     "theorem": "CnLaw.Semantics.Administrative.Preschool.Operation.teaching_iff"
@@ -76,6 +82,12 @@
     "article": "79",
     "module": "CnLaw.Semantics.Administrative.Preschool.Operation",
     "theorem": "CnLaw.Semantics.Administrative.Preschool.Operation.grounds_iff"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.Preschool.Operation",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.Operation.effects_status"
   },
   {
     "law_id": "cn_04_080",

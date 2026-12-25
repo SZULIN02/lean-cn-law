@@ -176,6 +176,13 @@ theorem juvenile_notice_independent (a : FactStatus) :
      if release = .established then (substitute.not, substitute, .established)
      else (.undetermined, .undetermined, .undetermined)⟩
 
+/-- 刑满释放确认后，监护人缺失或无法查明时改通知司法行政部门，协助安置义务仍在。 -/
+theorem release_notice_status (release absent untraceable : FactStatus) :
+    releaseNotice.expected release absent untraceable =
+      if release ≠ .established then (.undetermined, .undetermined, .undetermined)
+      else (absent.not.and untraceable.not, FactStatus.any [absent, untraceable], .established) := by
+  cases release <;> cases absent <;> cases untraceable <;> decide
+
 /-- 核对替代路径中是否已提前通知法定地点之一的司法行政部门安排按时接回。 -/
 @[legal_model] def pickupNotice :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
@@ -188,6 +195,14 @@ theorem juvenile_notice_independent (a : FactStatus) :
      if release = .established then
        (releaseNotice.expected release absent untraceable).2.1.and (registered.or residence).not
      else .undetermined⟩
+
+/-- 刑满释放且须替代接回时，原户籍地和居住地均未通知才确认遗漏。 -/
+theorem pickup_notice_status (release absent untraceable registered residence : FactStatus) :
+    pickupNotice.expected release absent untraceable registered residence =
+      if release ≠ .established then .undetermined
+      else FactStatus.all [absent.or untraceable, registered.not, residence.not] := by
+  cases release <;> simp [pickupNotice, releaseNotice, FactStatus.all, FactStatus.and_established]
+  cases registered <;> cases residence <;> rfl
 
 theorem juvenile_pickup_switch (a u : FactStatus) :
     releaseNotice.expected .established a u = (.negated, .established, .established) ↔
@@ -218,6 +233,13 @@ theorem juvenile_pickup_omission (a u h r : FactStatus) :
      if actor = .established then
        (community.or released).and (effective.and assistance).not
      else .undetermined⟩
+
+/-- 社区矫正或刑满释放的未成年人应获帮教，法定主体缺少有效措施或协助均有遗漏。 -/
+theorem local_support_status (actor community released effective assistance : FactStatus) :
+    localSupport.expected actor community released effective assistance =
+      if actor ≠ .established then .undetermined
+      else (community.or released).and (effective.not.or assistance.not) := by
+  cases actor <;> cases effective <;> cases assistance <;> rfl
 
 theorem juvenile_local_support_gap (c r e a : FactStatus) :
     localSupport.expected .established c r e a = .established ↔

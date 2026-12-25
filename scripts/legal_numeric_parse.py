@@ -228,7 +228,9 @@ def comparison_patterns(val_re: str) -> tuple[tuple[str, str], ...]:
         (rf"{start}{greater}{val_re}", ">"),
         (rf"{start}(?:{less}|不满|不足|未满|未达到){val_re}", "<"),
         # Do not restart inside a negated prefix or its compound 满 form.
-        (rf"{start}(?:达到|年满|已满|(?<!年)(?<!已)满){val_re}(?:以上)?", ">="),
+        # 届满 is the expiry event in 届满三十日前 / 届满六十日内.
+        # Do not turn its final character into a duration lower bound.
+        (rf"{start}(?:达到|年满|已满|(?<!年)(?<!已)(?<!届)(?<!届\s)满){val_re}(?:以上)?", ">="),
         (rf"{val_re}以上", ">="),
         (rf"{val_re}(?:以下|以内)", "<="),
         (rf"{start}{negation}{greater}{val_re}", "<="),

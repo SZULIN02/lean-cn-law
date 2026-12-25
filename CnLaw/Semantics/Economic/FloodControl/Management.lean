@@ -38,6 +38,14 @@ private theorem either (x y : FactStatus) :
      let trigger := inside.and (special.and (national.and necessary))
      (inside.and unrelated, trigger, trigger.and (submitted.and consulted))⟩
 
+/-- 分别核保留区一般禁令、特殊项目程序的适用及报批征求意见两项是否齐备。 -/
+theorem reserve_status (inside unrelated special national needed submitted consulted : FactStatus) :
+    reserve.expected inside unrelated special national needed submitted consulted =
+      let project := FactStatus.all [inside, special, national, needed]
+      (unrelated.and inside, project, project.and (submitted.and consulted)) := by
+  simp only [reserve, FactStatus.all, FactStatus.and_established]
+  cases inside <;> cases unrelated <;> rfl
+
 theorem reserve_steps (i u s n c b w : FactStatus) :
     (reserve.expected i u s n c b w).2.2 = .established ↔
       (i = .established ∧ s = .established ∧ n = .established ∧ c = .established) ∧
@@ -79,6 +87,12 @@ theorem reserve_overlap (w : FactStatus) :
      | .building | .structureWork => inside.and blocks
      | .rubbish | .spoil => inside⟩
 
+/-- 管理范围内倾倒垃圾渣土即受禁，建筑物和构筑物还须妨碍行洪。 -/
+theorem prohibited_status (kind : ObjectKind) (inside blocks : FactStatus) :
+    prohibited.expected kind inside blocks =
+      if kind = .rubbish ∨ kind = .spoil then inside else inside.and blocks := by
+  cases kind <;> rfl
+
 theorem obstruction_scope (i b : FactStatus) :
     (prohibited.expected .building i b = .established ↔ i = .established ∧ b = .established) ∧
     prohibited.expected .structureWork i b = prohibited.expected .building i b ∧
@@ -118,6 +132,16 @@ theorem obstruction_scope (i b : FactStatus) :
      externalFacts := ["围湖造地、围垦河道及该河道的论证、确认、报批事实。"] },
    fun lake river n s f t a l p =>
      (lake, river.and (riverReview.expected n s f t a l p).2.not)⟩
+
+/-- 围湖造地独立受禁，围垦河道另按是否满足例外程序判断。 -/
+theorem reclamation_status (lake river n s f t a : FactStatus)
+    (l : Option Ordering) (p : FactStatus) :
+    reclamation.expected lake river n s f t a l p =
+      (lake, match river with
+        | .negated => .negated
+        | .established => (riverReview.expected n s f t a l p).2.not
+        | .undetermined => FactStatus.undetermined.and (riverReview.expected n s f t a l p).2.not) := by
+  cases river <;> simp [reclamation, FactStatus.negated_and, FactStatus.established_and]
 
 theorem lake_independent (p : FactStatus) :
     reclamation.expected .established .established .established .established
@@ -164,6 +188,14 @@ example : riverReview.expected .established .established .established .establish
      let site := covered.and (land.or (span.or bed))
      (covered.and scheme.not, site, site.and prior.not)⟩
 
+/-- 分别核开工禁令、位置界限审批要求及缺少该批准的手续障碍。 -/
+theorem works_status (covered scheme land span bed prior : FactStatus) :
+    works.expected covered scheme land span bed prior =
+      let site := covered.and (FactStatus.any [land, span, bed])
+      (scheme.not.and covered, site, site.and prior.not) := by
+  simp only [works, FactStatus.any, FactStatus.or_negated]
+  cases covered <;> cases scheme <;> rfl
+
 theorem site_trigger (c s l x b p : FactStatus) :
     (works.expected c s l x b p).2.2 = .established ↔
       (c = .established ∧ (l = .established ∨ x = .established ∨ b = .established)) ∧
@@ -207,6 +239,14 @@ theorem distinct_reviews (l x : FactStatus) :
        (plain.or detention, detention, detention.and frequent)
      else (.undetermined, .undetermined, .undetermined)⟩
 
+/-- 省级主体确认后分别核两区计划、蓄滞洪区人口控制及经常使用区居民外迁。 -/
+theorem safety_status (actor plain detention frequent : FactStatus) :
+    safety.expected actor plain detention frequent =
+      match actor with
+      | .established => (detention.or plain, detention, frequent.and detention)
+      | _ => (.undetermined, .undetermined, .undetermined) := by
+  cases actor <;> cases detention <;> cases plain <;> cases frequent <;> rfl
+
 theorem organizer_unverified (actor p d f : FactStatus) (h : actor ≠ .established) :
     safety.expected actor p d f = (.undetermined, .undetermined, .undetermined) := by
   simp [safety, h]
@@ -246,6 +286,13 @@ theorem plain_only (f : FactStatus) :
      | none => .undetermined
      | some _ => if benefit = .negated ∧ direct = .established then .undetermined
                  else benefit.and direct⟩
+
+/-- 主体未明或直接性与未受益冲突时待核，否则按是否直接受益核补偿救助义务。 -/
+theorem assistance_status (who : Option Beneficiary) (benefit direct : FactStatus) :
+    assistance.expected who benefit direct =
+      if who.isNone ∨ (direct = .established ∧ benefit = .negated) then .undetermined
+      else direct.and benefit := by
+  cases who <;> cases benefit <;> cases direct <;> rfl
 
 theorem assistance_scope (b d : FactStatus) (k : Beneficiary) :
     assistance.expected none b d = .undetermined ∧

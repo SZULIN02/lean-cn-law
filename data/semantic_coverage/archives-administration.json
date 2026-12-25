@@ -55,6 +55,12 @@
   },
   {
     "law_id": "cn_04_011",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.Archives.Administration",
+    "theorem": "CnLaw.Semantics.Archives.Administration.disposal_status"
+  },
+  {
+    "law_id": "cn_04_011",
     "article": "22",
     "module": "CnLaw.Semantics.Administrative.Archives.Administration",
     "theorem": "CnLaw.Semantics.Archives.Administration.custody_iff"
@@ -79,6 +85,18 @@
   },
   {
     "law_id": "cn_04_011",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.Archives.Administration",
+    "theorem": "CnLaw.Semantics.Archives.Administration.alienation_status"
+  },
+  {
+    "law_id": "cn_04_011",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.Archives.Administration",
+    "theorem": "CnLaw.Semantics.Archives.Administration.copy_sale_status"
+  },
+  {
+    "law_id": "cn_04_011",
     "article": "25",
     "module": "CnLaw.Semantics.Administrative.Archives.Administration",
     "theorem": "CnLaw.Semantics.Archives.Administration.unauthorized_iff"
@@ -94,6 +112,12 @@
     "article": "25",
     "module": "CnLaw.Semantics.Administrative.Archives.Administration",
     "theorem": "CnLaw.Semantics.Archives.Administration.separate_approvals"
+  },
+  {
+    "law_id": "cn_04_011",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.Archives.Administration",
+    "theorem": "CnLaw.Semantics.Archives.Administration.outbound_status"
   },
   {
     "law_id": "cn_04_011",

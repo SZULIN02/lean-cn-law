@@ -5,6 +5,7 @@ Whose approval follows a local chief procurator’s election? May spouses serve 
 The [Ministry of Justice text of the Procurators Law](https://xzfy.moj.gov.cn/c/2021-01-06/487587.shtml) (`cn_02_027`, revised 2019-04-23, effective 2019-10-01) corresponds to [entry 27 in the NPC list of laws in force](https://www.npc.gov.cn/c2/c30834/202603/P020260316580245162685.pdf#page=5). Compared with the pinned mirror `lexifina/china-law@8cfb75cf/法律/检察官法`, the Ministry uses half-width rather than full-width parentheses around item numbers in Articles 24 and 25. The quoted text matches after omitting the printed item numbers.
 
 Module `CnLaw.Semantics.Constitutional.ProcuratorOffice.SelectionAndRecusal`. Each assessment concerns one candidate, procedure or pair of people. An unverified or inapplicable subject yields no conclusion. Missing evidence stays unresolved unless other facts suffice to establish or exclude the condition. Failure to satisfy a condition does not establish immunity, invalidity or disciplinary liability.
+Namespace `CnLaw.Semantics.ProcuratorOffice.SelectionAndRecusal`.
 
 | Provision | Conditions and limits | Proofs |
 | --- | --- | --- |
@@ -15,6 +16,10 @@ Module `CnLaw.Semantics.Constitutional.ProcuratorOffice.SelectionAndRecusal`. Ea
 | 22 | Discovery of an appointment violating eligibility requirements obliges the appointing authority to revoke it. A superior procuratorate discovering this at a lower office must also require that office to seek revocation from the appointing authority. Denying any discovery while affirming discovery by the superior leaves both duties unresolved. | `correction_iff`, `contradictory_discovery` |
 | 24(1), all items | Marriage, direct blood relationship, collateral kinship within 3 generations or close affinity suffices. Counting from a common ancestor includes generations 2 and 3, excludes 4 and flags counts below 2. Check chiefs and deputies with committee members, chiefs and deputies with ordinary procurators in the same office, ordinary procurators in one department, and chiefs and deputies at adjacent superior and subordinate offices. | `generation_boundary`, `missing_generation`, `kin_iff`, `peer_difference`, `leadership_pairs`, `inconsistent_location` |
 | 25(1), both items | For one spouse, parent or child, check partnership or founding status at a local law firm, representation or defence as a lawyer in the district, and other paid legal services to litigants there. Any applicable route requires recusal from office. | `recusal_iff`, `paid_difference`, `outside_subject` |
+| 15 | Unknown duration stays pending and exactly five years qualifies. | `fiveYears_status` |
+| 22 | Separate revocation and the superior procuratorate’s duty to request action, preserving inconsistent discovery records. | `correction_status` |
+| 24 | Check both readings of same-office pairings alongside department and adjacent-level grounds. | `posts_status` |
+| 24 | Both readings require consistent records, confirmed procurators, concurrency, kinship and covered posts. | `incompatible_status` |
 
 ### Two questions for legal review
 

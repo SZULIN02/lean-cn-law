@@ -36,6 +36,14 @@ private theorem confirmedAlternative (x y : FactStatus) :
        (change, if change = .established then unit.or archive else .undetermined)
      else (.undetermined, .undetermined)⟩
 
+/-- 组织身份确认后判断移交义务，变动成立才核对两种接收去向。 -/
+theorem reorganization_status (subject change unit archive : FactStatus) :
+    reorganization.expected subject change unit archive =
+      (if subject = .established then change else .undetermined,
+       if subject = .established ∧ change = .established then unit.or archive
+       else .undetermined) := by
+  cases subject <;> cases change <;> rfl
+
 theorem archives_change_delivery (s c u a : FactStatus) :
     (reorganization.expected s c u a).2 = .established ↔
       s = .established ∧ c = .established ∧ (u = .established ∨ a = .established) := by
@@ -57,6 +65,12 @@ theorem archives_change_unverified (s c u a : FactStatus) (h : s ≠ .establishe
    fun scope digitized kept =>
      if scope = .established then digitized.and kept.not else .undetermined⟩
 
+/-- 在适用范围内，已数字化而未妥善保管原件才构成缺项。 -/
+theorem originals_status (scope digitized kept : FactStatus) :
+    originals.expected scope digitized kept =
+      if scope ≠ .established then .undetermined else (digitized.not.or kept).not := by
+  cases scope <;> cases digitized <;> cases kept <;> rfl
+
 theorem archives_original_gap (s d k : FactStatus) :
     originals.expected s d k = .established ↔
       s = .established ∧ d = .established ∧ k = .negated := by
@@ -73,6 +87,13 @@ theorem archives_original_gap (s d k : FactStatus) :
      externalFacts := ["是否向档案馆移交电子档案、该通道是否为网络、是否为存储介质、是否符合安全管理要求。"] },
    fun scope network medium secure =>
      if scope = .established then (network.or medium).and secure else .undetermined⟩
+
+/-- 确认移交范围后须有网络或介质途径且符合安全要求。 -/
+theorem transport_status (scope network medium secure : FactStatus) :
+    transport.expected scope network medium secure =
+      if scope ≠ .established then .undetermined
+      else FactStatus.all [FactStatus.any [network, medium], secure] := by
+  simp [transport, FactStatus.all, FactStatus.and_established, FactStatus.any, FactStatus.or_negated, ite_not]
 
 theorem archives_secure_channel (s n m k : FactStatus) :
     transport.expected s n m k = .established ↔
@@ -105,6 +126,13 @@ theorem archives_medium_security (k : FactStatus) :
        r.tested.and (r.authentic.and (r.complete.and (r.usable.and r.safe)))
      else .undetermined⟩
 
+/-- 档案馆接收后须完成检测并同时满足四项质量安全要求。 -/
+theorem reception_status (r : Receipt) :
+    reception.expected r =
+      if r.receivedByArchive ≠ .established then .undetermined
+      else FactStatus.all [r.tested, r.authentic, r.complete, r.usable, r.safe] := by
+  simp [reception, FactStatus.all, FactStatus.and_established, ite_not]
+
 theorem archives_reception_requirements (r : Receipt) :
     reception.expected r = .established ↔
       r.receivedByArchive = .established ∧ r.tested = .established ∧
@@ -136,6 +164,14 @@ theorem archives_transfer_without_test (a c u s : FactStatus) :
        let covered := electronic.and important
        (covered, if applicable = .established then covered else .undetermined)
      else (.undetermined, .undetermined)⟩
+
+/-- 档案馆异地备份许可取决于重要电子档案，义务还须确认办法适用。 -/
+theorem offsite_status (archive electronic important applicable : FactStatus) :
+    offsite.expected archive electronic important applicable =
+      (if archive = .established then electronic.and important else .undetermined,
+       if archive = .established ∧ applicable = .established then electronic.and important
+       else .undetermined) := by
+  cases archive <;> cases applicable <;> rfl
 
 theorem archives_offsite_scope (a e i b : FactStatus) :
     (offsite.expected a e i b).1 = .established ↔
@@ -171,6 +207,14 @@ theorem archives_backup_unresolved (b : FactStatus) (h : b ≠ .established) :
      if authority = .established ∧ target = .established then
        digitalMatter basis construction security
      else .undetermined⟩
+
+/-- 机关与对象确认后，检查须有依据并涉及信息化建设或信息安全。 -/
+theorem digital_inspection_status (authority target basis construction security : FactStatus) :
+    digitalInspection.expected authority target basis construction security =
+      if authority = .established ∧ target = .established then
+        FactStatus.all [basis, FactStatus.any [construction, security]]
+      else .undetermined := by
+  simp [digitalInspection, digitalMatter, FactStatus.all, FactStatus.and_established, FactStatus.any, FactStatus.or_negated]
 
 theorem archives_inspection_power (a t b c s : FactStatus) :
     digitalInspection.expected a t b c s = .established ↔

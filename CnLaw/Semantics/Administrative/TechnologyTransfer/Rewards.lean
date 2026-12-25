@@ -160,6 +160,15 @@ theorem use_after_payment (r p m : FactStatus) :
    fun f unit converted creation conversion =>
      withinScope unit ((serviceResult.expected f).and (converted.and (creation.or conversion)))⟩
 
+/-- 确认完成单位后，职务成果已转化且完成或转化有重要贡献才确认奖励依据。 -/
+theorem entitlement_status (f : ResultFacts) (unit converted creation conversion : FactStatus) :
+    entitlement.expected f unit converted creation conversion =
+      if unit = .established then
+        FactStatus.all [serviceResult.expected f, converted, FactStatus.any [creation, conversion]]
+      else .undetermined := by
+  simp [entitlement, withinScope, FactStatus.all, FactStatus.any,
+    FactStatus.or_negated, FactStatus.and_established]
+
 theorem entitlement_iff (f : ResultFacts) (u c a b : FactStatus) :
     entitlement.expected f u c a b = .established ↔
       u = .established ∧ serviceResult.expected f = .established ∧ c = .established ∧
@@ -181,7 +190,12 @@ theorem entitlement_iff (f : ResultFacts) (u c a b : FactStatus) :
 theorem procedure_iff (u a h d : FactStatus) :
     ruleProcedure.expected u a h d = .established ↔
       (u = .established ∧ a = .established) ∧ h = .established ∧ d = .established := by
-  simp only [ruleProcedure, scope_iff, FactStatus.and_eq_established_iff]
+  simp [ruleProcedure, scope_iff, FactStatus.and_eq_established_iff]
+
+theorem procedure_status (u a h d : FactStatus) :
+    ruleProcedure.expected u a h d =
+      if u = .established ∧ a = .established then h.and d else .undetermined := by
+  simp [ruleProcedure, withinScope, FactStatus.and_eq_established_iff]
 
 /-- 第45条两条路径共用同一组事实。已确定方式和数额记成立，
 两者均未确定记否定，部分确定或效力有争议记未定。仅约定时限不算确定两者。 -/

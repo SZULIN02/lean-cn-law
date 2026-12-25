@@ -64,6 +64,13 @@ theorem health_priority (k : Kind) (c : FactStatus) :
      externalFacts := ["本款适用且主体适格、发现事件、发现异常。"] },
    fun scope found abnormal => withinScope scope (found.or abnormal)⟩
 
+/-- 适格主体发现事件或异常即须报告，两者均排除才否定触发。 -/
+theorem report_status (s f a : FactStatus) :
+    report.expected s f a =
+      if s ≠ .established then .undetermined else if f = .established ∨ a = .established then .established
+      else if f = .negated ∧ a = .negated then .negated else .undetermined := by
+  cases s <;> cases f <;> cases a <;> rfl
+
 theorem report_iff (s f a : FactStatus) :
     report.expected s f a = .established ↔
       s = .established ∧ (f = .established ∨ a = .established) := by
@@ -128,6 +135,18 @@ theorem transfer_boundary (c : FactStatus) :
         | none => .undetermined
         | some x => if x ∈ warnable.expected then predictable else .negated)⟩
 
+/-- 社会安全事件不适用四级预警，公共卫生事项先查特别规定，类型未明时待核。 -/
+theorem grading_status (k : Option Kind) (c p : FactStatus) :
+    grading.expected k c p =
+      match k with
+      | some .security => .negated
+      | some .natural | some .accident => p
+      | some .health => if c = .negated then p else .undetermined
+      | none => .undetermined := by
+  cases k with
+  | none => rfl
+  | some kind => cases kind <;> cases c <;> rfl
+
 theorem grading_scope (k : Kind) (c p : FactStatus) :
     grading.expected (some k) c p = .established ↔
       (k ≠ .health ∨ c = .negated) ∧ k ≠ .security ∧ p = .established := by
@@ -178,6 +197,19 @@ theorem issue_iff (k : Option Kind) (c p a i r : FactStatus) :
       | some _ => .negated
       | none => .undetermined))⟩
 
+/-- 三四级警报须已发布并宣布进入预警期才直接触发第六十六条。 -/
+theorem ordinary_status (w : Warning) :
+    ordinary.expected w =
+      if w.authority ≠ .established then .undetermined
+      else if w.level = some .three ∨ w.level = some .four then
+        w.published.and w.declared
+      else if w.level = none then (w.published.and w.declared).and .undetermined else .negated := by
+  rcases w with ⟨a, p, d, l⟩
+  cases l with
+  | none => cases a <;> rfl
+  | some level => cases level <;> cases a <;> simp [ordinary, withinScope, FactStatus.and_established,
+      FactStatus.and_negated]
+
 @[legal_model] def heightened : LegalModel (Warning → FactStatus) :=
   ⟨{ source := family.source .revised2024 67 "1"
          "发布一级、二级警报，宣布进入预警期后，县级以上地方人民政府除采取本法第六十六条规定的措施外，还应当针对即将发生的突发事件的特点和可能造成的危害，采取下列一项或者多项措施："
@@ -192,6 +224,19 @@ theorem issue_iff (k : Option Kind) (c p a i r : FactStatus) :
       | some _ => .negated
       | none => .undetermined))⟩
 
+/-- 一二级警报须已发布并宣布进入预警期才触发附加措施。 -/
+theorem heightened_status (w : Warning) :
+    heightened.expected w =
+      if w.authority ≠ .established then .undetermined
+      else if w.level = some .one ∨ w.level = some .two then
+        w.published.and w.declared
+      else if w.level = none then (w.published.and w.declared).and .undetermined else .negated := by
+  rcases w with ⟨a, p, d, l⟩
+  cases l with
+  | none => cases a <;> rfl
+  | some level => cases level <;> cases a <;> simp [heightened, withinScope, FactStatus.and_established,
+      FactStatus.and_negated]
+
 @[legal_model] def basic : LegalModel (Warning → FactStatus) :=
   ⟨{ source := family.source .revised2024 67 "1"
          "发布一级、二级警报，宣布进入预警期后，县级以上地方人民政府除采取本法第六十六条规定的措施外"
@@ -203,6 +248,17 @@ theorem issue_iff (k : Option Kind) (c p a i r : FactStatus) :
    fun w => match w.level with
    | some _ => (ordinary.expected w).or (heightened.expected w)
    | none => withinScope w.authority (w.published.and w.declared)⟩
+
+/-- 各级均须采取基础措施，机关适格时只看发布和宣布两项。 -/
+theorem basic_status (w : Warning) :
+    basic.expected w =
+      if w.authority = .established then w.published.and w.declared else .undetermined := by
+  rcases w with ⟨a, p, d, l⟩
+  cases l with
+  | none => rfl
+  | some level =>
+    simp only [basic, ordinary, heightened, withinScope]
+    cases level <;> cases a <;> cases p.and d <;> rfl
 
 theorem basic_iff (w : Warning) :
     basic.expected w = .established ↔ w.authority = .established ∧
@@ -342,6 +398,20 @@ theorem activation_iff (r : Response) :
       | none => .undetermined
       | some k => if k ∈ disposalKinds.expected then r.occurred else .negated)⟩
 
+/-- 统一领导的政府在三类事件发生后采取处置措施，公共卫生事项先查特别规定。 -/
+theorem disposal_status (r : Response) :
+    disposal.expected r =
+      if r.leads ≠ .established then .undetermined else
+        match r.kind with
+        | some .security => .negated
+        | some .natural | some .accident => r.occurred
+        | some .health => if r.covered = .negated then r.occurred else .undetermined
+        | none => .undetermined := by
+  rcases r with ⟨k, c, o, l, h⟩
+  cases k with
+  | none => cases l <;> rfl
+  | some kind => cases kind <;> cases c <;> cases l <;> rfl
+
 theorem disposal_iff (k : Kind) (c o l g : FactStatus) :
     disposal.expected ⟨some k,c,o,l,g⟩ = .established ↔
       (k ≠ .health ∨ c = .negated) ∧ l = .established ∧ k ≠ .security ∧ o = .established := by
@@ -371,6 +441,13 @@ theorem missing_kind (c p l g o : FactStatus) :
    fun taken finished ended damaged lost =>
      (withinScope taken (finished.or ended), withinScope taken .established,
       withinScope taken (damaged.or lost))⟩
+
+/-- 征用后分别核返还、征用补偿及毁损灭失补偿，使用完毕或处置结束均触发返还。 -/
+theorem property_status (t f e d l : FactStatus) :
+    property.expected t f e d l =
+      if t = .established then (e.or f, .established, l.or d) else (.undetermined, .undetermined, .undetermined) := by
+  have swap (a b : FactStatus) : a.or b = b.or a := by cases a <;> cases b <;> rfl
+  cases t <;> simp [property, withinScope, swap f e, swap d l]
 
 theorem return_iff (t u e d l : FactStatus) :
     (property.expected t u e d l).1 = .established ↔

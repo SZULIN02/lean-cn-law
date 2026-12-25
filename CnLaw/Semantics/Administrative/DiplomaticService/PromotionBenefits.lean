@@ -88,6 +88,21 @@ private def withinScope (subject result : FactStatus) : FactStatus :=
          common.and (f.missionRecommendation.and f.selectedOnMerit)
        else f.underSanction.not.and .undetermined)⟩
 
+/-- 分别核对逐级和择优晋升，未列目标仅在处分期间明确否定。 -/
+theorem advance_status (f : Promotion) :
+    advance.expected f =
+      let common := FactStatus.all [f.underSanction.not, f.qualified, f.termMet,
+        f.stepwise, f.postAuthority, f.rankAuthority]
+      if f.personnel ≠ .established then .undetermined
+      else if f.target ∈ juniorPosts.expected then common
+      else if f.target ∈ meritPosts.expected then
+        common.and (f.missionRecommendation.and f.selectedOnMerit)
+      else if f.underSanction = .established then .negated else .undetermined := by
+  have fallback : f.underSanction.not.and .undetermined =
+      (if f.underSanction = .established then .negated else .undetermined) := by
+    cases f.underSanction <;> rfl
+  simp [advance, withinScope, ite_not, fallback]
+
 @[legal_model] def deferral : LegalModel (FactStatus → (DiplomaticPost ⊕ ConsularPost) → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_04_054", "2010-01-01"⟩ 18 "1"
        "驻外外交人员晋升三等秘书、副领事以及相应的衔级，按照规定的晋升条件、期限，分别依照本法第十六条、第十七条规定的权限逐级晋升；经考核不具备晋升条件的，根据驻外外交机构的意见，经派出部门批准，延期晋升。"
@@ -226,6 +241,18 @@ theorem dipSpouse_recall (t : FactStatus) :
       withinScope (personnel.and spouse)
         (accompanying.and (FactStatus.all (leaveFactors.expected.map known))))⟩
 
+/-- 工资资料查本人三项，休假资料另查配偶身份、随任及四项依据。 -/
+theorem factor_review_status (personnel spouse accompanying : FactStatus)
+    (known : Factor → FactStatus) :
+    factorReview.expected personnel spouse accompanying known =
+      (if personnel = .established then FactStatus.all [known .post, known .rank, known .grade]
+       else .undetermined,
+       if personnel = .established ∧ spouse = .established then
+         FactStatus.all [accompanying, known .post, known .rank, known .years, known .livingConditions]
+       else .undetermined) := by
+  simp [factorReview, withinScope, FactStatus.and_eq_established_iff, payFactors, leaveFactors,
+    FactStatus.all]
+
 theorem dipLeave_basis (k : Factor → FactStatus) (c : FactStatus) :
     (factorReview.expected .established .established c k).2 = .established ↔
       c = .established ∧ k .post = .established ∧ k .rank = .established ∧
@@ -299,6 +326,19 @@ theorem dipLeave_grade (g : FactStatus) :
      if during = .established ∧ ended = .established then (.undetermined, .undetermined)
      else (withinScope scope (during.or (ended.and returned)),
            withinScope scope (u.becauseOfPosting.and act))⟩
+
+/-- 配偶及就业身份均确认且期间无冲突时分别核对工作安排和因随任实施的禁止行为。 -/
+theorem original_unit_status (spouse : FactStatus) (member : Employment → FactStatus)
+    (staffed during ended returned : FactStatus) (u : UnitConduct) :
+    originalUnit.expected spouse member staffed during ended returned u =
+      if spouse = .established ∧ employmentTest.expected member staffed = .established ∧
+          ¬(during = .established ∧ ended = .established) then
+        (during.or (ended.and returned), u.becauseOfPosting.and
+          (FactStatus.any [u.expulsion, u.dismissal, u.compensation, u.managementFee, u.otherFee]))
+      else (.undetermined, .undetermined) := by
+  simp only [originalUnit, withinScope, FactStatus.and_eq_established_iff, FactStatus.any,
+    FactStatus.or_negated]
+  (repeat' split) <;> grind
 
 theorem dipSpouse_staff (m : Employment → FactStatus) (b : FactStatus) :
     employmentTest.expected m b = .established ↔

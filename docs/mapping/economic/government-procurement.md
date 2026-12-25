@@ -2,7 +2,7 @@
 
 谁的报价进入基准价，谁能获得推荐资格，哪些情形需要停止评标？本专题从采购方式和资格审查出发，核对同一项目的评审、签约、救济和责任。金额与评分使用精确运算。各函数标明单位，接入以分计价的台账时须先换算。
 
-[逐条映射](../../../data/government_procurement/coverage.csv)列出 17 份规范的 500 条记录，其中 92 条已建模、352 条部分建模、56 条仅作背景。[全国法律证据分片](../../../data/semantic_coverage/government-procurement.json)为《政府采购法》81 个条号各选一条公开证明，包含部分建模。第 1、3、9、13、14、39、87 条只作背景。配套文件不计入全国法律部数。
+[逐条映射](../../../data/government_procurement/coverage.csv)列出 17 份规范的 500 条记录，其中 92 条已建模、352 条部分建模、56 条仅作背景。[全国法律证据分片](../../../data/semantic_coverage/government-procurement.json)列出《政府采购法》81 个条号的公开证明，包含部分建模。原表将第 1、3、9、13、14、39、87 条列为背景。下文将第 39 条与第 31 条合读，[四项证明另行登记](../../../data/semantic_coverage/procurement-single-source.json)，另见[原则与实施义务](gov-procurement-completion.md)。配套文件不计入全国法律部数。
 
 ## 法源与核对入口
 
@@ -27,3 +27,18 @@
 ## 证明的边界
 
 请同时核对定义和定理前提。两模型等价的结论限于共同适用范围。证据真伪、行为定性、情节是否严重、日历例外和政策资格仍需外部认定。[算例与复现](../../topics/economic/government-procurement.md) · [法学复核清单](../../topics/economic/government-procurement-review.md) · [案例对照](../../topics/economic/government-procurement-cases.md)。
+
+## 单一来源采购的方式事由与实施义务
+
+模块 `CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4`，命名空间 `CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4`。
+
+[《中华人民共和国政府采购法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_47b5807c40c040368eb5f13b489d6c43.html)第 3、31、39 条，限 2014 年 8 月 31 日修正版适用期间。先核本法适用和主体资格。第 27 条事前批准等程序另核。
+
+| 条文 | 同一笔采购要核对什么 | 定理 |
+|---|---|---|
+| 第 31、39 条 | 货物或服务按同一原合同以分累计，添购超过原合同采购金额的 10% 只排除第三项。仍须看是否只能向唯一供应商采购，或不可预见的紧急情况是否导致无法向其他供应商采购。已采用该方式且原则、质量保障和价格合理性均成立时，实施结果与双方就该价达成合意的三态相同。 | `art31_over_cap_art39_agreement` |
+| 第 3、31、39 条 | 已排除紧急与添购事由时，唯一供应商事由和实际采用分别判断。其余三原则、质量与合理性成立时，严格读法还核公平竞争，适配读法暂不计这一项。两者均核实际采用及合意，均待法学复核。 | `art31_ground_art39_readings` |
+| 第 39 条 | 采购人与供应商共同负担义务。删去双方商定会使事项解码失败。若原文无误而合意证据不足，合意仍待核。 | `art39_duty_fields` |
+| 第 39 条 | 两种读法下，解码后核原则、项目质量保障、双方商定和同一价格的合理性，连同实际采用，与原模型综合结果三态一致。未采用时综合结果为否，不能据此认定违法。 | `art39_decoded_compliance` |
+
+第 27 条数额标准的前导语未收入抽取引句。第 37 条引句列明批准机关，结构化的批准事项却缺少机关及层级限定。两处均保留原文映射，仍待核验。第 39 条的核验结果不能证明已取得事前批准。

@@ -13,6 +13,12 @@
   },
   {
     "law_id": "cn_05_037",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.ResourcesAndFarms",
+    "theorem": "CnLaw.Semantics.AnimalHusbandry.ResourcesAndFarms.interim_status"
+  },
+  {
+    "law_id": "cn_05_037",
     "article": "16",
     "module": "CnLaw.Semantics.Economic.AnimalHusbandry.ResourcesAndFarms",
     "theorem": "CnLaw.Semantics.AnimalHusbandry.ResourcesAndFarms.ordinary_import"
@@ -22,6 +28,12 @@
     "article": "16",
     "module": "CnLaw.Semantics.Economic.AnimalHusbandry.ResourcesAndFarms",
     "theorem": "CnLaw.Semantics.AnimalHusbandry.ResourcesAndFarms.other_authority"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.ResourcesAndFarms",
+    "theorem": "CnLaw.Semantics.AnimalHusbandry.ResourcesAndFarms.inbound_status"
   },
   {
     "law_id": "cn_05_037",
@@ -55,6 +67,24 @@
   },
   {
     "law_id": "cn_05_037",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.ResourcesAndFarms",
+    "theorem": "CnLaw.Semantics.AnimalHusbandry.ResourcesAndFarms.outbound_status"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.ResourcesAndFarms",
+    "theorem": "CnLaw.Semantics.AnimalHusbandry.ResourcesAndFarms.benefitProcedure_status"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.ResourcesAndFarms",
+    "theorem": "CnLaw.Semantics.AnimalHusbandry.ResourcesAndFarms.preIdentificationBan_status"
+  },
+  {
+    "law_id": "cn_05_037",
     "article": "39",
     "module": "CnLaw.Semantics.Economic.AnimalHusbandry.ResourcesAndFarms",
     "theorem": "CnLaw.Semantics.AnimalHusbandry.ResourcesAndFarms.facilities_complete"
@@ -79,6 +109,12 @@
   },
   {
     "law_id": "cn_05_037",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.ResourcesAndFarms",
+    "theorem": "CnLaw.Semantics.AnimalHusbandry.ResourcesAndFarms.filing_status"
+  },
+  {
+    "law_id": "cn_05_037",
     "article": "40",
     "module": "CnLaw.Semantics.Economic.AnimalHusbandry.ResourcesAndFarms",
     "theorem": "CnLaw.Semantics.AnimalHusbandry.ResourcesAndFarms.planning_and_law"
@@ -94,6 +130,12 @@
     "article": "50",
     "module": "CnLaw.Semantics.Economic.AnimalHusbandry.ResourcesAndFarms",
     "theorem": "CnLaw.Semantics.AnimalHusbandry.ResourcesAndFarms.either_harmful_use"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.ResourcesAndFarms",
+    "theorem": "CnLaw.Semantics.AnimalHusbandry.ResourcesAndFarms.beeBan_status"
   },
   {
     "law_id": "cn_05_037",

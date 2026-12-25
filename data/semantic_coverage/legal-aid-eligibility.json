@@ -115,6 +115,12 @@
   },
   {
     "law_id": "cn_06_027",
+    "article": "20",
+    "module": "CnLaw.Semantics.Social.LegalAid.Eligibility",
+    "theorem": "CnLaw.Semantics.Social.LegalAid.Eligibility.collection_status"
+  },
+  {
+    "law_id": "cn_06_027",
     "article": "63",
     "module": "CnLaw.Semantics.Social.LegalAid.Eligibility",
     "theorem": "CnLaw.Semantics.Social.LegalAid.Eligibility.sanction_iff"

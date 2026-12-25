@@ -19,6 +19,12 @@
   },
   {
     "law_id": "cn_05_034",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.Ports.PlanningOperation",
+    "theorem": "CnLaw.Semantics.Ports.PlanningOperation.planning_status"
+  },
+  {
+    "law_id": "cn_05_034",
     "article": "13",
     "module": "CnLaw.Semantics.Economic.Ports.PlanningOperation",
     "theorem": "CnLaw.Semantics.Ports.PlanningOperation.separate_routes"
@@ -67,6 +73,12 @@
   },
   {
     "law_id": "cn_05_034",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.Ports.PlanningOperation",
+    "theorem": "CnLaw.Semantics.Ports.PlanningOperation.followUp_status"
+  },
+  {
+    "law_id": "cn_05_034",
     "article": "35",
     "module": "CnLaw.Semantics.Economic.Ports.PlanningOperation",
     "theorem": "CnLaw.Semantics.Ports.PlanningOperation.reporting"
@@ -85,6 +97,12 @@
   },
   {
     "law_id": "cn_05_034",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.Ports.PlanningOperation",
+    "theorem": "CnLaw.Semantics.Ports.PlanningOperation.report_status"
+  },
+  {
+    "law_id": "cn_05_034",
     "article": "37",
     "module": "CnLaw.Semantics.Economic.Ports.PlanningOperation",
     "theorem": "CnLaw.Semantics.Ports.PlanningOperation.exception_iff"
@@ -94,5 +112,11 @@
     "article": "37",
     "module": "CnLaw.Semantics.Economic.Ports.PlanningOperation",
     "theorem": "CnLaw.Semantics.Ports.PlanningOperation.prohibition_iff"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.Ports.PlanningOperation",
+    "theorem": "CnLaw.Semantics.Ports.PlanningOperation.portWatersProhibitions_status"
   }
 ]

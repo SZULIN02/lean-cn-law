@@ -21,6 +21,12 @@
     "law_id": "cn_04_015",
     "article": "49",
     "module": "CnLaw.Semantics.Administrative.InfectiousDisease.Response",
+    "theorem": "CnLaw.Semantics.InfectiousDisease.Response.verification_status"
+  },
+  {
+    "law_id": "cn_04_015",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.InfectiousDisease.Response",
     "theorem": "CnLaw.Semantics.InfectiousDisease.Response.completion_iff"
   },
   {
@@ -106,6 +112,12 @@
     "article": "65",
     "module": "CnLaw.Semantics.Administrative.InfectiousDisease.Response",
     "theorem": "CnLaw.Semantics.InfectiousDisease.Response.concurrent_report"
+  },
+  {
+    "law_id": "cn_04_015",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.InfectiousDisease.Response",
+    "theorem": "CnLaw.Semantics.InfectiousDisease.Response.oversight_status"
   },
   {
     "law_id": "cn_04_015",

@@ -71,6 +71,7 @@
 | 按改动范围补充的定向核验 | `python3 scripts/verify_all.py --stage topic --base <base>`（或 `--stage checks --base <base>` 等阶段） |
 
 - 只改文档或 Agent Skills 时，至少运行目录契约、一键预检与 `--stage topic` 定向核验，并运行受影响的单元测试（如 `python3 -m unittest ...`）；草稿文件可用 `python3 scripts/tests/test_human_readability.py --check-draft <草稿路径>` 预检。
+- 使用 `--pr-body-file` 核对文件数时，如需保留回执，原样复制预检输出中以 `PR-DIFF-RECEIPT` 开头的整行。回执由空格分隔的 `字段名=值` 组成。在 PR 正文中另起一段顶格粘贴，前后留空行。不要放进引用、列表、注释或代码块。基线或提交变化后重新生成。仅在同一对提交的有效回执与 Git 比较结果矛盾时，文件数声明才阻断送审。
 - 修改站点渲染的文档或页面时，补充 `python3 scripts/build_site.py --check-topic --check-links --base <base>`（`--base` 需完整 40 位 SHA）。
 - 改动超出文档范围时，按 `python3 scripts/preflight_pr.py --help` 与 `python3 scripts/verification/verify_all.py --help` 选择适用的阶段与选项，并在记录中如实写明实际运行与跳过的项目。
 

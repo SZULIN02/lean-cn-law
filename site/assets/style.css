@@ -1041,6 +1041,19 @@ html[lang="en"] .nav-tools .theme-toggle {
   color: var(--accent);
 }
 
+#public-reports li a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  text-wrap: balance;
+}
+
+#public-reports .report-phase {
+  color: var(--ink-muted);
+  font-size: 0.875em;
+  white-space: nowrap;
+}
+
 .reading-paths li:last-child a {
   padding-bottom: 4px;
 }

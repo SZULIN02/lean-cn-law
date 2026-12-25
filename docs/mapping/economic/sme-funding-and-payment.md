@@ -8,10 +8,10 @@
 
 | 条款 | 可核验的结论与边界 | 定理 |
 | --- | --- | --- |
-| 8.1、8.2 | 中央财政须在本级预算设科目并安排专项资金。县级以上地方政府须安排专项资金，履行还要核对当地实际情况。 | `central_both`、`local_performance` |
+| 8.1、8.2 | 中央财政须在本级预算设科目并安排专项资金。县级以上地方政府须安排专项资金，履行还要核对当地实际情况。 | `central_both`、`local_performance`、`localBudget_status` |
 | 10.2 | 县级也在内。即使未安排专项资金，地方政府仍可设立发展基金。权限不代表设立义务。 | `permission_despite_omission`、`local_scope` |
-| 16.2 | 对国家政策性金融机构，仅在业务范围内核验是否以多种形式为中小企业提供金融服务。不能据此要求批准单笔贷款。 | `service_requirements`、`service_actor` |
-| 20.1 | 中小企业以应收账款申请担保融资时，该笔账款的付款方须及时确认债权债务关系。及时性未明不能认定迟延。 | `confirmation_missed`、`timing_unknown` |
+| 16.2 | 对国家政策性金融机构，仅在业务范围内核验是否以多种形式为中小企业提供金融服务。不能据此要求批准单笔贷款。 | `service_requirements`、`service_actor`、`policyService_status` |
+| 20.1 | 中小企业以应收账款申请担保融资时，该笔账款的付款方须及时确认债权债务关系。及时性未明不能认定迟延。 | `confirmation_missed`、`timing_unknown`、`confirmation_status` |
 | 40.2 | 从本部门年度政府采购项目预算总额扣除中小企业无法提供的商品和服务预算。中小企业预留至少占余额的 30%，小微预留至少占实际中小企业预留的 60%。两个端点都计入，按分交叉相乘，检验恰好达标及上下各 1 分。 | `both_shares`、`annual_edges`、`inner_edges` |
 | 40.2 | 整份数据缺失、扣除后无正余额、预留超过余额或小微超过中小企业预留时，两项均未定。正余额下预留为零，第一项不足，第二项未定。 | `unusable_report`、`zero_reserved`、`fixed_eighteen` |
 | 53.1、53.2 | 国家机关、事业单位或大型企业违约拖欠中小企业货物、工程或服务款项时，可要求付款。索赔另查拖欠造成的损失。及时确认债权仍可能违约拖欠。第 1 款未证成时，两项请求均留待核实。 | `default_elements`、`outside_or_unknown`、`independent_loss`、`confirmation_and_default` |

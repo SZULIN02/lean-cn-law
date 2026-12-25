@@ -7,7 +7,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 # 《中国人民解放军选举全国人民代表大会和县级以上地方各级人民代表大会代表的办法》总则、选举委员会、名额分配与选区选举单位（第 1–17 条）
 
 - **正式法名**：《中国人民解放军选举全国人民代表大会和县级以上地方各级人民代表大会代表的办法》（全国目录编号 `cn_02_029`）。
-- **版本与施行**：1981 年通过，1996 年修订，2012 年第一次修正，2021 年 4 月 29 日第十三届全国人民代表大会常务委员会第二十八次会议第二次修正，自 `2021-04-30` 起施行。
+- **版本与施行**：1981 年通过，1996 年修订，2012 年第一次修正，2021 年 4 月 29 日第十三届全国人民代表大会常务委员会第二十八次会议第二次修正（权威版别键 `2021-04-29`），自 `2021-04-30` 起施行。
 - **已建模条款**：第一至四章全部十七条（第 1–17 条），与同目录
   `NominationAndVoting`（第 18、20–31 条及第 19 条衔接）、`SupervisionRecallAndByElection`（第 32–40 条）
   及既有 `CnLaw.Findings.NationalZ3Discoveries`（第 19 条）共同构成全法 40/40 条号登记。
@@ -34,7 +34,7 @@ open CnLaw CnLaw.Organization CnLaw.LawSource CnLaw.LegalModel
   deriving DecidableEq, Repr
 
 @[legal_model] def art1BasisModel : LegalModel (List PlaElectionBasis) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 1, "1"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 1) "1"
     "根据《中华人民共和国宪法》和《中华人民共和国全国人民代表大会和地方各级人民代表大会选举法》的有关规定，制定本办法。").literalModel
     "第 1 条明确本办法以宪法和全国人民代表大会和地方各级人民代表大会选举法为双法依据。"
     "本办法与《选举法》构成特别法与一般法衔接关系。"
@@ -82,7 +82,7 @@ attribute [legal_auxiliary "乡级人大不在《解放军选举人大代表办�
   CongressLevel.townshipLevel
 
 @[legal_model] def art2CoveredLevelsModel : LegalModel (List CongressLevel) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 2, "1"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 2) "1"
     "人民解放军军人和参加军队选举的其他人员依照本办法选举全国人民代表大会和县级以上地方各级人民代表大会代表。").literalModel
     "第 2 条将本办法适用层级限定在全国人民代表大会和县级以上地方各级人民代表大会，不涵盖乡级人大。"
     "武警部队参照适用另见第 40 条。"
@@ -131,16 +131,16 @@ theorem art2_county_and_above_included (v : FactStatus) (lvl : CongressLevel) :
   deriving DecidableEq, Repr
 
 @[legal_model] def art3And4BodiesModel : LegalModel (List ElectionPresidingBody) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 3, "2"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 3) "2"
     "人民解放军选举委员会领导全军的选举工作，其他各级选举委员会主持本单位的选举工作。").literalModel
     "第 3 条与第 4 条确立三级选举组织：人民解放军选举委员会领导全军选举，团级以上单位选举委员会主持本单位选举，连和其他基层单位军人委员会主持本单位选举。"
     "团级以下、连级以上过渡单位未单独设选举委员会的，按上级选举委员会指导与基层衔接办理。"
     [.plaElectionCommittee, .unitElectionCommittee, .servicemensCommittee]
     (methods := [.literal, .systematic])
     (supporting :=
-      [⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 3, "1"⟩ "人民解放军及人民解放军团级以上单位设立选举委员会。",
+      [⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 3) "1" "人民解放军及人民解放军团级以上单位设立选举委员会。",
         .relatedProvision, "第 3 条第 1 款选举委员会设立层级。"⟩,
-       ⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 4, "1"⟩ "连和其他基层单位的军人委员会，主持本单位的选举工作。",
+       ⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 4) "1" "连和其他基层单位的军人委员会，主持本单位的选举工作。",
         .relatedProvision, "第 4 条基层军人委员会主持职责。"⟩])
 
 @[legal_model] def art3And4BodiesMapping : EnumerationMapping art3And4BodiesModel :=
@@ -150,17 +150,17 @@ theorem art2_county_and_above_included (v : FactStatus) (lvl : CongressLevel) :
      ("连和其他基层单位的军人委员会", .servicemensCommittee)]
 
 @[legal_model] def art3And4TiersModel : LegalModel (List MilitaryUnitTier) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 3, "1"⟩ "人民解放军及人民解放军团级以上单位设立选举委员会。").literalModel
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 3) "1" "人民解放军及人民解放军团级以上单位设立选举委员会。").literalModel
     "按全军、团级以上单位、连和其他基层单位划分选举组织设置层级。"
     "与第 4 条共同覆盖军队选举组织体系。"
     [.plaWholeArmy, .regimentAndAbove, .companyAndGrassroots]
     (supporting :=
-      [⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 4, "1"⟩ "连和其他基层单位的军人委员会，主持本单位的选举工作。",
+      [⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 4) "1" "连和其他基层单位的军人委员会，主持本单位的选举工作。",
         .relatedProvision, "第 4 条连和其他基层单位。"⟩])
 
 @[legal_model] def art3And4TiersMapping : EnumerationMapping art3And4TiersModel :=
   art3And4TiersModel.mapAtoms
-    [("人民解放军", .plaWholeArmy), ("团级以上单位", .regimentAndAbove), ("连和其他基层单位", .companyAndGrassroots)]
+    [("人民解放军及", .plaWholeArmy), ("人民解放军团级以上单位", .regimentAndAbove), ("连和其他基层单位", .companyAndGrassroots)]
 
 @[legal_model] def art3And4PresidingBody : MilitaryUnitTier → ElectionPresidingBody
   | .plaWholeArmy => .plaElectionCommittee
@@ -192,14 +192,14 @@ theorem art4_grassroots_servicemens_committee_exact :
   deriving DecidableEq, Repr
 
 @[legal_model] def art5CategoriesModel : LegalModel (List MilitaryVoterCategory) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 5, "1"⟩ "人民解放军军人、文职人员，军队管理的离休、退休人员和其他人员，参加军队选举。").literalModel
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 5) "1" "人民解放军军人、文职人员，军队管理的离休、退休人员和其他人员，参加军队选举。").literalModel
     "第 5 条第 1 款列明军人、文职人员、军队管理的离休退休人员和其他人员直接参加军队选举；第 2 款规定随军家属在驻地距当地居民居住地较远、参加地方选举有困难且经选举委员会或军人委员会批准时，可以参加军队选举。"
     "第 2 款随军家属系附条件许可参选，非强制纳入。"
     [.plaServiceman, .civilianStaff, .militaryManagedRetiree,
      .otherMilitaryManagedPersonnel, .accompanyingDependent]
     (methods := [.literal, .systematic])
     (supporting :=
-      [⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 5, "2"⟩
+      [⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 5) "2"
         "驻军的驻地距离当地居民的居住地较远，随军家属参加地方选举有困难的，经选举委员会或者军人委员会批准，可以参加军队选举。",
         .relatedProvision, "第 5 条第 2 款随军家属附条件参加军队选举。"⟩])
 
@@ -250,7 +250,7 @@ theorem art5_dependent_requires_all_three_conditions (f : Art5ParticipationFacts
   deriving DecidableEq, Repr
 
 @[legal_model] def art6CategoriesModel : LegalModel (List LocalElectionOptInCategory) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 6, "1"⟩ "驻地方工厂、铁路、水运、科研等单位的军代表，在地方院校学习的军队人员，可以参加地方选举。").literalModel
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 6) "1" "驻地方工厂、铁路、水运、科研等单位的军代表，在地方院校学习的军队人员，可以参加地方选举。").literalModel
     "第 6 条允许驻地方工厂、铁路、水运、科研等单位的军代表以及在地方院校学习的军队人员参加地方选举。"
     "「可以参加地方选举」系选择性许可，不剥夺其第 5 条原则上的军队选举资格（但同一届同级选举不得重复投票）。"
     [.militaryRepAtLocalUnit, .militaryPersonnelAtLocalCollege]
@@ -309,16 +309,16 @@ theorem art6_both_categories_permitted (c : Option LocalElectionOptInCategory) :
 
 @[legal_model] def art7Binding :
     LegalModel ((Art7VoterFacts → FactStatus) × (Art7VoterFacts → FactStatus)) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 7, "1"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 7) "1"
     "本办法第五条所列人员，凡年满十八周岁，不分民族、种族、性别、职业、家庭出身、宗教信仰、教育程度、财产状况、居住期限，都具有选民资格，享有选举权和被选举权。").literalModel
     "第一分量判定年满 18 周岁且未被依法剥夺政治权利的第 5 条人员享有选举权与被选举权，且严格独立于九项非歧视属性；第二分量判定精神病患者不参加选举必须同时具备不能行使选举权利与选举委员会确认两项要件。"
     "精神病患者不参加选举属于选举权行使暂停而非剥夺政治权利；仅有医学诊断而未经选举委员会确认不得排除其参选。"
     (art7HasVoteAndStandRights, art7ExcludedFromVotingForMentalIllness)
     (methods := [.literal, .systematic])
     (supporting :=
-      [⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 7, "2"⟩ "依照法律被剥夺政治权利的人没有选举权和被选举权。",
+      [⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 7) "2" "依照法律被剥夺政治权利的人没有选举权和被选举权。",
         .relatedProvision, "第 7 条第 2 款剥夺政治权利排除规则。"⟩,
-       ⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 7, "3"⟩ "精神病患者不能行使选举权利的，经选举委员会确认，不参加选举。",
+       ⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 7) "3" "精神病患者不能行使选举权利的，经选举委员会确认，不参加选举。",
         .relatedProvision, "第 7 条第 3 款精神病患者须经选举委员会确认方可不参选。"⟩])
     (externalFacts := ["第 5 条参选资格、实际周岁、是否存在依法剥夺政治权利生效裁判、精神病患者行使能力及选举委员会确认决定。"])
 
@@ -396,7 +396,7 @@ theorem art7_nondiscrimination_invariance (f : Art7VoterFacts)
   deriving DecidableEq, Repr
 
 @[legal_model] def art8ChangeEffectsModel : LegalModel (List CommitteeMemberChangeEffect) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 8, "3"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 8) "3"
     "选举委员会任期五年，行使职权至新的选举委员会产生为止。选举委员会的组成人员调离本单位或者免职、退役的，其在选举委员会中担任的职务自行终止；因职务调整或者其他原因不宜继续在选举委员会中担任职务的，应当免除其在选举委员会中担任的职务。选举委员会的组成人员出缺时，应当及时增补。").literalModel
     "第 8 条第 3 款规定选举委员会任期五年并延续至新委员会产生，且严格区分调离本单位/免职/退役导致的职务自行终止，与职务调整或其他原因不宜继续任职时的应当免除程序。"
     "出缺时应当及时增补，增补程序仍循第 8 条第 1 款批准层级。"
@@ -444,7 +444,7 @@ theorem art7_nondiscrimination_invariance (f : Art7VoterFacts)
       (FactStatus → FactStatus → FactStatus) ×
       (CommitteeMemberChangeCause → CommitteeMemberChangeEffect) ×
       (Bool → FactStatus → FactStatus → FactStatus)) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 8, "1"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 8) "1"
     "人民解放军选举委员会的组成人员，由全国人民代表大会常务委员会批准。其他各级选举委员会的组成人员，由上一级选举委员会批准。").literalModel
     "人民解放军选举委员会组成人员由全国人大常委会批准，其他各级由上一级选举委员会批准；任期五年且在本届已组成而新委尚未产生时继续行使职权，新委产生即终止继续行权；成员出缺须及时增补；职务变动分自行终止与应当免除两轨。"
     "下级选举委员会受上级选举委员会领导（第 8 条第 2 款）。"
@@ -452,7 +452,7 @@ theorem art7_nondiscrimination_invariance (f : Art7VoterFacts)
      art8MemberChangeEffect, art8ApprovalValid)
     (methods := [.literal, .systematic])
     (supporting :=
-      [⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 8, "2"⟩ "下级选举委员会受上级选举委员会的领导。",
+      [⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 8) "2" "下级选举委员会受上级选举委员会的领导。",
         .relatedProvision, "第 8 条第 2 款上下级领导关系。"⟩,
        art8ChangeEffectsModel.asRelatedSupport "第 8 条第 3 款任期、继续行权、职务变动与及时增补规则。"])
 
@@ -498,7 +498,7 @@ theorem art8_approval_and_termination_distinct (a b formed nextFormed vacant rep
 
 @[legal_model] def art9Binding :
     LegalModel ((CommitteeComposition → Nat) × (Bool → CommitteeComposition → Bool)) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 9, "1"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 9) "1"
     "人民解放军选举委员会由十一至十九人组成，设主任一人，副主任一至三人，委员若干人。其他各级选举委员会由七至十七人组成，设主任一人，副主任一至二人，委员若干人。").literalModel
     "以精确整数算术刻画全军选举委员会（总人数 11–19、主任 1、副主任 1–3）及其他各级选举委员会（总人数 7–17、主任 1、副主任 1–2）的法定组成边界。"
     "委员人数由总人数减去主任和副主任后自动锁定非空正整数区间（全军 7–17 人、其他各级 4–15 人）。"
@@ -546,8 +546,8 @@ example :
   deriving DecidableEq, Repr
 
 @[legal_model] def art10DutiesModel : LegalModel (List ElectionCommitteeDuty) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 10, "1"⟩
-    "团级以上单位的选举委员会组织、指导所属单位的选举，办理下列事项：\n\n（一）审查军人代表大会代表资格；\n\n（二）确定选举日期；\n\n（三）公布人民代表大会代表候选人名单；\n\n（四）主持本级军人代表大会或者军人大会的投票选举；\n\n（五）确定选举结果是否有效，公布当选的人民代表大会代表名单；\n\n（六）主持本级军人代表大会或者军人大会罢免和补选人民代表大会代表、接受人民代表大会代表辞职。").literalModel
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 10) "1"
+    "团级以上单位的选举委员会组织、指导所属单位的选举，办理下列事项：\n（一）审查军人代表大会代表资格；\n（二）确定选举日期；\n（三）公布人民代表大会代表候选人名单；\n（四）主持本级军人代表大会或者军人大会的投票选举；\n（五）确定选举结果是否有效，公布当选的人民代表大会代表名单；\n（六）主持本级军人代表大会或者军人大会罢免和补选人民代表大会代表、接受人民代表大会代表辞职。").literalModel
     "第 10 条明列团级以上单位选举委员会办理的六项核心选举事项。"
     "各项职权的具体投票与期限规则分别由后续各章规制。"
     [.examineCongressDeputyCredentials, .determineElectionDate, .publishCandidateList,
@@ -574,13 +574,13 @@ theorem art10_duties_complete (d : ElectionCommitteeDuty) : d ∈ art10DutiesMod
   FactStatus.all [officeEstablished, locatedInPoliticalWorkDept, staffDeterminedBySameLevelEc]
 
 @[legal_model] def art11Binding : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 11, "1"⟩ "选举委员会下设办公室，具体承办本级有关选举的日常工作。").literalModel
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 11) "1" "选举委员会下设办公室，具体承办本级有关选举的日常工作。").literalModel
     "选举委员会须下设办公室、设于政治工作部门且工作人员由本级选举委员会确定。"
     "办公室承办日常选举事务，不替代选举委员会的法定决定权。"
     art11OfficeCompliant
     (methods := [.literal, .systematic])
     (supporting :=
-      [⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 11, "2"⟩ "办公室设在政治工作部门，工作人员由本级选举委员会确定。",
+      [⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 11) "2" "办公室设在政治工作部门，工作人员由本级选举委员会确定。",
         .relatedProvision, "第 11 条第 2 款办公室设置位置与人员确定主体。"⟩])
 
 theorem art11_office_compliant_iff (a b c : FactStatus) :
@@ -600,16 +600,16 @@ theorem art11_office_compliant_iff (a b c : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def art12To14AuthoritiesModel : LegalModel (List QuotaAuthority) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 12, "1"⟩ "人民解放军应选全国人民代表大会代表的名额，由全国人民代表大会常务委员会决定。").literalModel
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 12) "1" "人民解放军应选全国人民代表大会代表的名额，由全国人民代表大会常务委员会决定。").literalModel
     "第 12–14 条确立三级名额决定与分配分工：全国人大代表总名额由全国人大常委会决定、各军队大单位名额由解放军选举委员会分配、地方县级以上名额由驻地同级人大常委会决定。"
     "中央军委直属机构参加其代管部门的选举（第 13 条后句）。"
     [.npcStandingCommittee, .plaElectionCommittee, .localPcscAtLevel]
     (methods := [.literal, .systematic])
     (supporting :=
-      [⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 13, "1"⟩
+      [⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 13) "1"
         "中央军事委员会机关部门和战区、军兵种、军事科学院、国防大学、国防科技大学等单位应选全国人民代表大会代表的名额，由人民解放军选举委员会分配。中央军事委员会直属机构参加其代管部门的选举。",
         .relatedProvision, "第 13 条全军全国人大代表名额分配与军委直属机构代管参加规则。"⟩,
-       ⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 14, "1"⟩ "各地驻军应选县级以上地方各级人民代表大会代表的名额，由驻地各该级人民代表大会常务委员会决定。",
+       ⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 14) "1" "各地驻军应选县级以上地方各级人民代表大会代表的名额，由驻地各该级人民代表大会常务委员会决定。",
         .relatedProvision, "第 14 条第 1 款地方各级代表名额决定主体。"⟩])
 
 @[legal_model] def art12To14AuthoritiesMapping : EnumerationMapping art12To14AuthoritiesModel :=
@@ -649,7 +649,7 @@ theorem art11_office_compliant_iff (a b c : FactStatus) :
     LegalModel ((CongressLevel → Option QuotaAuthority) ×
       (FactStatus → FactStatus → FactStatus → FactStatus) ×
       (FactStatus → FactStatus → FactStatus)) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 14, "2"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 14) "2"
     "有关选举事宜，由省军区（卫戍区、警备区）、军分区（警备区）、人民武装部分别与驻地的人民代表大会常务委员会协商决定。").literalModel
     "整合第 12–14 条名额决定主体、全国人大名额由解放军选举委员会分配及军委直属机构代管参选、以及地方选举事宜由相应层级军事机关与驻地人大常委会协商决定规则。"
     "乡级不在本办法名额决定范围，返回 none。"
@@ -657,10 +657,10 @@ theorem art11_office_compliant_iff (a b c : FactStatus) :
     (methods := [.literal, .systematic])
     (supporting :=
       [art12To14AuthoritiesModel.asRelatedSupport "第 12 条全国人大代表名额决定。",
-       ⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 13, "1"⟩
+       ⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 13) "1"
          "中央军事委员会机关部门和战区、军兵种、军事科学院、国防大学、国防科技大学等单位应选全国人民代表大会代表的名额，由人民解放军选举委员会分配。中央军事委员会直属机构参加其代管部门的选举。",
          .relatedProvision, "第 13 条名额分配与直属机构代管参加。"⟩,
-       ⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 14, "1"⟩ "各地驻军应选县级以上地方各级人民代表大会代表的名额，由驻地各该级人民代表大会常务委员会决定。",
+       ⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 14) "1" "各地驻军应选县级以上地方各级人民代表大会代表的名额，由驻地各该级人民代表大会常务委员会决定。",
          .relatedProvision, "第 14 条第 1 款地方名额决定。"⟩])
 
 theorem art12_npc_quota_decided_by_npcsc (lvl : CongressLevel) :
@@ -692,16 +692,16 @@ theorem art14_local_consultation_iff (q c : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def art15And16ModesModel : LegalModel (List ElectionMode) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 15, "1"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 15) "1"
     "驻军选举县级人民代表大会代表，由驻该行政区域的军人和参加军队选举的其他人员按选区直接选举产生。选区按该行政区域内驻军各单位的分布情况划分。").literalModel
     "县级人大代表按选区直接选举产生；设区的市、自治州、省、自治区、直辖市和全国人大代表由相应层级军人代表大会间接选举产生。"
     "乡级不在本办法范围内。"
     [.directByElectoralDistrict, .indirectByServicemensCongress]
     (methods := [.literal, .systematic])
     (supporting :=
-      [⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 16, "1"⟩ "驻军应选的设区的市、自治州、省、自治区、直辖市人民代表大会代表，由团级以上单位召开军人代表大会选举产生。",
+      [⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 16) "1" "驻军应选的设区的市、自治州、省、自治区、直辖市人民代表大会代表，由团级以上单位召开军人代表大会选举产生。",
         .relatedProvision, "第 16 条第 1 款设区的市至省级代表间接选举。"⟩,
-       ⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 16, "2"⟩
+       ⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 16) "2"
          "中央军事委员会机关部门和战区、军兵种、军事科学院、国防大学、国防科技大学等单位的军人代表大会，选举全国人民代表大会代表。",
          .relatedProvision, "第 16 条第 2 款全国人大代表由军委机关部门及战区军兵种等单位军人代表大会选举。"⟩])
 
@@ -723,16 +723,16 @@ theorem art14_local_consultation_iff (q c : FactStatus) :
 
 @[legal_model] def art15And16Binding :
     LegalModel ((Nat → Bool) × (CongressLevel → Option ElectionMode)) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 15, "2"⟩ "选区的大小，按照每一选区选一名至三名代表划分。").literalModel
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 15) "2" "选区的大小，按照每一选区选一名至三名代表划分。").literalModel
     "直接选举每选区应选代表严格限定为 1 至 3 名；县级采用按选区直接选举，设区的市及以上及全国人大采用军人代表大会间接选举。"
     "0 名或 4 名及以上选区划分均不符合第 15 条第 2 款。"
     (art15DistrictSeatCountValid, art15And16ElectionMode)
     (methods := [.literal, .systematic])
     (supporting :=
       [art15And16ModesModel.asRelatedSupport "第 15 条第 1 款直接选举原则。",
-       ⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 16, "1"⟩ "驻军应选的设区的市、自治州、省、自治区、直辖市人民代表大会代表，由团级以上单位召开军人代表大会选举产生。",
+       ⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 16) "1" "驻军应选的设区的市、自治州、省、自治区、直辖市人民代表大会代表，由团级以上单位召开军人代表大会选举产生。",
         .relatedProvision, "第 16 条第 1 款间接选举层级。"⟩,
-       ⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 16, "2"⟩
+       ⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 16) "2"
          "中央军事委员会机关部门和战区、军兵种、军事科学院、国防大学、国防科技大学等单位的军人代表大会，选举全国人民代表大会代表。",
          .relatedProvision, "第 16 条第 2 款全国人大代表间接选举。"⟩])
 
@@ -762,18 +762,18 @@ theorem art16_indirect_levels_exact (lvl : CongressLevel) :
   deriving DecidableEq, Repr
 
 @[legal_model] def art17MeetingsModel : LegalModel (List ElectingMeetingKind) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 17, "1"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 17) "1"
     "人民解放军师级以上单位的军人代表大会代表，由下级军人代表大会选举产生。下级单位不召开军人代表大会的，由军人大会选举产生。").literalModel
     "师级以上单位军人代表大会代表原则上由下级军人代表大会选举产生，下级不召开军人代表大会的由军人大会选举产生；旅、团级单位代表由连和其他基层单位召开军人大会选举产生。"
     "军人代表大会由选举委员会召集，军人大会由选举委员会或者军人委员会召集，每届任期五年。"
     [.lowerServicemensCongress, .servicemensAssembly]
     (methods := [.literal, .systematic])
     (supporting :=
-      [⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 17, "2"⟩ "旅、团级单位的军人代表大会代表，由连和其他基层单位召开军人大会选举产生。",
+      [⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 17) "2" "旅、团级单位的军人代表大会代表，由连和其他基层单位召开军人大会选举产生。",
         .relatedProvision, "第 17 条第 2 款旅团级代表产生方式。"⟩,
-       ⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 17, "3"⟩ "军人代表大会由选举委员会召集，军人大会由选举委员会或者军人委员会召集。",
+       ⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 17) "3" "军人代表大会由选举委员会召集，军人大会由选举委员会或者军人委员会召集。",
         .relatedProvision, "第 17 条第 3 款召集主体。"⟩,
-       ⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 17, "4"⟩ "军人代表大会每届任期五年。军人代表大会代表任期从本届军人代表大会举行第一次会议开始，到下届军人代表大会举行第一次会议为止。",
+       ⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 17) "4" "军人代表大会每届任期五年。军人代表大会代表任期从本届军人代表大会举行第一次会议开始，到下届军人代表大会举行第一次会议为止。",
         .relatedProvision, "第 17 条第 4 款五年任期起止点。"⟩])
 
 @[legal_model] def art17MeetingsMapping : EnumerationMapping art17MeetingsModel :=
@@ -825,5 +825,608 @@ theorem art17_brigade_always_assembly_and_servicemens_committee_cannot_convene_c
     (art17ConvenerAuthorized isCong body = true ↔
       isCong = false ∨ body ≠ .servicemensCommittee) := by
   cases lc <;> cases isCong <;> cases body <;> decide
+
+
+/-! ## 第 1–17 条逐条原文—规则机器核验映射与投影 -/
+
+/-- 本模块覆盖条款的逐字规范分句枚举（用于逐条原文—规则机器核验）。 -/
+@[legal_model, legal_non_action] inductive OrgFranchiseNormClause where
+  | art1p1
+  | art2p1
+  | art3p1
+  | art3p2
+  | art4p1
+  | art5p1
+  | art5p2
+  | art6p1
+  | art7p1
+  | art7p2
+  | art7p3
+  | art8p1
+  | art8p2
+  | art8p3
+  | art9p1
+  | art10p1Lead
+  | art10p1Item1
+  | art10p1Item2
+  | art10p1Item3
+  | art10p1Item4
+  | art10p1Item5
+  | art10p1Item6
+  | art11p1
+  | art11p2
+  | art12p1
+  | art13p1s1
+  | art13p1s2
+  | art14p1
+  | art14p2
+  | art15p1s1
+  | art15p1s2
+  | art15p2
+  | art16p1
+  | art16p2
+  | art17p1s1
+  | art17p1s2
+  | art17p2
+  | art17p3
+  | art17p4s1
+  | art17p4s2
+  deriving DecidableEq, Repr
+
+@[legal_model] def art1p1Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 1) "1"
+    "根据《中华人民共和国宪法》和《中华人民共和国全国人民代表大会和地方各级人民代表大会选举法》的有关规定，制定本办法。").literalModel
+    "第 1 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 1 条第 1 款单条规范。"
+    [.art1p1]
+
+@[legal_model] def art1p1Mapping : EnumerationMapping art1p1Model :=
+  art1p1Model.mapSingleExplicit "根据《中华人民共和国宪法》和《中华人民共和国全国人民代表大会和地方各级人民代表大会选举法》的有关规定，制定本办法" [.art1p1]
+
+@[norm_projection] def art1p1Projection : EnumerationProjection art1p1Model :=
+  art1p1Mapping.statement .purpose "全国人民代表大会常务委员会"
+    (decode := art1p1Mapping.decodeExact
+      "根据宪法和选举法的有关规定制定本办法"
+      "根据《中华人民共和国宪法》和《中华人民共和国全国人民代表大会和地方各级人民代表大会选举法》的有关规定，制定本办法")
+    (territorialScope := some "中国人民解放军选举全国人民代表大会和县级以上地方各级人民代表大会代表")
+
+@[legal_model] def art2p1Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 2) "1"
+    "人民解放军军人和参加军队选举的其他人员依照本办法选举全国人民代表大会和县级以上地方各级人民代表大会代表。").literalModel
+    "第 2 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 2 条第 1 款单条规范。"
+    [.art2p1]
+
+@[legal_model] def art2p1Mapping : EnumerationMapping art2p1Model :=
+  art2p1Model.mapSingleExplicit "人民解放军军人和参加军队选举的其他人员依照本办法选举全国人民代表大会和县级以上地方各级人民代表大会代表" [.art2p1]
+
+@[norm_projection] def art2p1Projection : EnumerationProjection art2p1Model :=
+  art2p1Mapping.statement .right "人民解放军军人和参加军队选举的其他人员"
+    (decode := art2p1Mapping.decodeWrapped "人民解放军军人和参加军队选举的其他人员" "")
+
+@[legal_model] def art3p1Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 3) "1"
+    "人民解放军及人民解放军团级以上单位设立选举委员会。").literalModel
+    "第 3 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 3 条第 1 款单条规范。"
+    [.art3p1]
+
+@[legal_model] def art3p1Mapping : EnumerationMapping art3p1Model :=
+  art3p1Model.mapSingleExplicit "人民解放军及人民解放军团级以上单位设立选举委员会" [.art3p1]
+
+@[norm_projection] def art3p1Projection : EnumerationProjection art3p1Model :=
+  art3p1Mapping.statement .authority "人民解放军及人民解放军团级以上单位"
+    (decode := art3p1Mapping.decodeWrapped "人民解放军及人民解放军团级以上单位" "")
+
+/-- 第 3 条第 2 款上游抽取遗漏后半句“其他各级选举委员会主持本单位的选举工作”，仅作逐字词项映射而不伪造投影 -/
+@[legal_model] def art3p2Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 3) "2"
+    "人民解放军选举委员会领导全军的选举工作，其他各级选举委员会主持本单位的选举工作。").literalModel
+    "第 3 条第 2 款规范文本的逐字法源与词项绑定。"
+    "第 3 条第 2 款上游抽取遗漏后半句“其他各级选举委员会主持本单位的选举工作”，仅作逐字词项映射而不伪造投影。"
+    [.art3p2]
+
+@[legal_model] def art3p2Mapping : EnumerationMapping art3p2Model :=
+  art3p2Model.mapSingleExplicit "人民解放军选举委员会领导全军的选举工作，其他各级选举委员会主持本单位的选举工作" [.art3p2]
+
+@[legal_model] def art4p1Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 4) "1"
+    "连和其他基层单位的军人委员会，主持本单位的选举工作。").literalModel
+    "第 4 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 4 条第 1 款单条规范。"
+    [.art4p1]
+
+@[legal_model] def art4p1Mapping : EnumerationMapping art4p1Model :=
+  art4p1Model.mapSingleExplicit "连和其他基层单位的军人委员会，主持本单位的选举工作" [.art4p1]
+
+@[norm_projection] def art4p1Projection : EnumerationProjection art4p1Model :=
+  art4p1Mapping.statement .authority "连和其他基层单位的军人委员会"
+    (decode := art4p1Mapping.decodeWrapped "连和其他基层单位的军人委员会，" "")
+
+@[legal_model] def art5p1Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 5) "1"
+    "人民解放军军人、文职人员，军队管理的离休、退休人员和其他人员，参加军队选举。").literalModel
+    "第 5 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 5 条第 1 款单条规范。"
+    [.art5p1]
+
+@[legal_model] def art5p1Mapping : EnumerationMapping art5p1Model :=
+  art5p1Model.mapSingleExplicit "人民解放军军人、文职人员，军队管理的离休、退休人员和其他人员，参加军队选举" [.art5p1]
+
+@[norm_projection] def art5p1Projection : EnumerationProjection art5p1Model :=
+  art5p1Mapping.statement .permission "人民解放军军人、文职人员，军队管理的离休、退休人员和其他人员"
+    (decode := art5p1Mapping.decodeWrapped "人民解放军军人、文职人员，军队管理的离休、退休人员和其他人员，" "")
+
+/-- 第 5 条第 2 款上游抽取遗漏第三项法定前提“经选举委员会或者军人委员会批准”，仅作逐字词项映射而不伪造投影 -/
+@[legal_model] def art5p2Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 5) "2"
+    "驻军的驻地距离当地居民的居住地较远，随军家属参加地方选举有困难的，经选举委员会或者军人委员会批准，可以参加军队选举。").literalModel
+    "第 5 条第 2 款规范文本的逐字法源与词项绑定。"
+    "第 5 条第 2 款上游抽取遗漏第三项法定前提“经选举委员会或者军人委员会批准”，仅作逐字词项映射而不伪造投影。"
+    [.art5p2]
+
+@[legal_model] def art5p2Mapping : EnumerationMapping art5p2Model :=
+  art5p2Model.mapSingleExplicit "驻军的驻地距离当地居民的居住地较远，随军家属参加地方选举有困难的，经选举委员会或者军人委员会批准，可以参加军队选举" [.art5p2]
+
+@[legal_model] def art6p1Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 6) "1"
+    "驻地方工厂、铁路、水运、科研等单位的军代表，在地方院校学习的军队人员，可以参加地方选举。").literalModel
+    "第 6 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 6 条第 1 款单条规范。"
+    [.art6p1]
+
+@[legal_model] def art6p1Mapping : EnumerationMapping art6p1Model :=
+  art6p1Model.mapSingleExplicit "驻地方工厂、铁路、水运、科研等单位的军代表，在地方院校学习的军队人员，可以参加地方选举" [.art6p1]
+
+@[norm_projection] def art6p1Projection : EnumerationProjection art6p1Model :=
+  art6p1Mapping.statement .permission "驻地方工厂、铁路、水运、科研等单位的军代表，在地方院校学习的军队人员"
+    (decode := art6p1Mapping.decodeWrapped "驻地方工厂、铁路、水运、科研等单位的军代表，在地方院校学习的军队人员，可以" "")
+
+/-- 第 7 条第 1 款上游抽取遗漏“不分民族、种族、性别、职业、家庭出身、宗教信仰、教育程度、财产状况、居住期限”九项平等保障，仅作逐字词项映射而不伪造投影 -/
+@[legal_model] def art7p1Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 7) "1"
+    "本办法第五条所列人员，凡年满十八周岁，不分民族、种族、性别、职业、家庭出身、宗教信仰、教育程度、财产状况、居住期限，都具有选民资格，享有选举权和被选举权。").literalModel
+    "第 7 条第 1 款规范文本的逐字法源与词项绑定。"
+    "第 7 条第 1 款上游抽取遗漏“不分民族、种族、性别、职业、家庭出身、宗教信仰、教育程度、财产状况、居住期限”九项平等保障，仅作逐字词项映射而不伪造投影。"
+    [.art7p1]
+
+@[legal_model] def art7p1Mapping : EnumerationMapping art7p1Model :=
+  art7p1Model.mapSingleExplicit "本办法第五条所列人员，凡年满十八周岁，不分民族、种族、性别、职业、家庭出身、宗教信仰、教育程度、财产状况、居住期限，都具有选民资格，享有选举权和被选举权" [.art7p1]
+
+@[legal_model] def art7p2Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 7) "2"
+    "依照法律被剥夺政治权利的人没有选举权和被选举权。").literalModel
+    "第 7 条第 2 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 7 条第 2 款单条规范。"
+    [.art7p2]
+
+@[legal_model] def art7p2Mapping : EnumerationMapping art7p2Model :=
+  art7p2Model.mapSingleExplicit "依照法律被剥夺政治权利的人没有选举权和被选举权" [.art7p2]
+
+@[norm_projection] def art7p2Projection : EnumerationProjection art7p2Model :=
+  art7p2Mapping.statement .prohibition "依照法律被剥夺政治权利的人"
+    (decode := art7p2Mapping.decodeWrapped "依照法律被剥夺政治权利的人" "")
+
+@[legal_model] def art7p3Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 7) "3"
+    "精神病患者不能行使选举权利的，经选举委员会确认，不参加选举。").literalModel
+    "第 7 条第 3 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 7 条第 3 款单条规范。"
+    [.art7p3]
+
+@[legal_model] def art7p3Mapping : EnumerationMapping art7p3Model :=
+  art7p3Model.mapSingleExplicit "精神病患者不能行使选举权利的，经选举委员会确认，不参加选举" [.art7p3]
+
+@[norm_projection] def art7p3Projection : EnumerationProjection art7p3Model :=
+  art7p3Mapping.statement .exemption "精神病患者"
+    (decode := art7p3Mapping.decodeWrapped "精神病患者不能行使选举权利的，经选举委员会确认，" "")
+    (prerequisites := ["不能行使选举权利", "经选举委员会确认"])
+
+@[legal_model] def art8p1Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 8) "1"
+    "人民解放军选举委员会的组成人员，由全国人民代表大会常务委员会批准。其他各级选举委员会的组成人员，由上一级选举委员会批准。").literalModel
+    "第 8 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 8 条第 1 款单条规范。"
+    [.art8p1]
+
+@[legal_model] def art8p1Mapping : EnumerationMapping art8p1Model :=
+  art8p1Model.mapSingleExplicit "人民解放军选举委员会的组成人员，由全国人民代表大会常务委员会批准。其他各级选举委员会的组成人员，由上一级选举委员会批准" [.art8p1]
+
+@[norm_projection] def art8p1Projection : EnumerationProjection art8p1Model :=
+  art8p1Mapping.statement .procedure "人民解放军选举委员会的组成人员"
+    (decode := art8p1Mapping.decodeExact
+      "由全国人民代表大会常务委员会批准；其他各级选举委员会的组成人员，由上一级选举委员会批准"
+      "人民解放军选举委员会的组成人员，由全国人民代表大会常务委员会批准。其他各级选举委员会的组成人员，由上一级选举委员会批准")
+
+@[legal_model] def art8p2Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 8) "2"
+    "下级选举委员会受上级选举委员会的领导。").literalModel
+    "第 8 条第 2 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 8 条第 2 款单条规范。"
+    [.art8p2]
+
+@[legal_model] def art8p2Mapping : EnumerationMapping art8p2Model :=
+  art8p2Model.mapSingleExplicit "下级选举委员会受上级选举委员会的领导" [.art8p2]
+
+@[norm_projection] def art8p2Projection : EnumerationProjection art8p2Model :=
+  art8p2Mapping.statement .authority "上级选举委员会"
+    (decode := art8p2Mapping.decodeExact
+      "领导下级选举委员会"
+      "下级选举委员会受上级选举委员会的领导")
+
+/-- 第 8 条第 3 款上游抽取混淆“自行终止”与“应当免除”两轨并遗漏“应当”义务词及“因职务调整或者其他原因”，仅作逐字词项映射而不伪造投影 -/
+@[legal_model] def art8p3Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 8) "3"
+    "选举委员会任期五年，行使职权至新的选举委员会产生为止。选举委员会的组成人员调离本单位或者免职、退役的，其在选举委员会中担任的职务自行终止；因职务调整或者其他原因不宜继续在选举委员会中担任职务的，应当免除其在选举委员会中担任的职务。选举委员会的组成人员出缺时，应当及时增补。").literalModel
+    "第 8 条第 3 款规范文本的逐字法源与词项绑定。"
+    "第 8 条第 3 款上游抽取混淆“自行终止”与“应当免除”两轨并遗漏“应当”义务词及“因职务调整或者其他原因”，仅作逐字词项映射而不伪造投影。"
+    [.art8p3]
+
+@[legal_model] def art8p3Mapping : EnumerationMapping art8p3Model :=
+  art8p3Model.mapSingleExplicit "选举委员会任期五年，行使职权至新的选举委员会产生为止。选举委员会的组成人员调离本单位或者免职、退役的，其在选举委员会中担任的职务自行终止；因职务调整或者其他原因不宜继续在选举委员会中担任职务的，应当免除其在选举委员会中担任的职务。选举委员会的组成人员出缺时，应当及时增补" [.art8p3]
+
+@[legal_model] def art9p1Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 9) "1"
+    "人民解放军选举委员会由十一至十九人组成，设主任一人，副主任一至三人，委员若干人。其他各级选举委员会由七至十七人组成，设主任一人，副主任一至二人，委员若干人。").literalModel
+    "第 9 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 9 条第 1 款单条规范。"
+    [.art9p1]
+
+@[legal_model] def art9p1Mapping : EnumerationMapping art9p1Model :=
+  art9p1Model.mapSingleExplicit "人民解放军选举委员会由十一至十九人组成，设主任一人，副主任一至三人，委员若干人。其他各级选举委员会由七至十七人组成，设主任一人，副主任一至二人，委员若干人" [.art9p1]
+
+@[norm_projection] def art9p1Projection : EnumerationProjection art9p1Model :=
+  art9p1Mapping.statement .procedure "人民解放军选举委员会"
+    (decode := art9p1Mapping.decodeExact
+      "由十一至十九人组成，设主任一人，副主任一至三人，委员若干人；其他各级选举委员会由七至十七人组成，设主任一人，副主任一至二人，委员若干人"
+      "人民解放军选举委员会由十一至十九人组成，设主任一人，副主任一至三人，委员若干人。其他各级选举委员会由七至十七人组成，设主任一人，副主任一至二人，委员若干人")
+    (quantityConstraint := some "十一至十九人；副主任一至三人；七至十七人；副主任一至二人")
+
+/-- 第 10 条第 1 款统领句逐字词项映射（第 10 条第 1 款上游抽取将六项编号分项压平且省略“本级军人代表大会或者军人大会”“是否有效”等要件，仅作逐项逐字词项映射而不伪造投影。）。 -/
+@[legal_model] def art10p1LeadModel : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 10) "1"
+    "团级以上单位的选举委员会组织、指导所属单位的选举，办理下列事项：\n（一）审查军人代表大会代表资格；\n（二）确定选举日期；\n（三）公布人民代表大会代表候选人名单；\n（四）主持本级军人代表大会或者军人大会的投票选举；\n（五）确定选举结果是否有效，公布当选的人民代表大会代表名单；\n（六）主持本级军人代表大会或者军人大会罢免和补选人民代表大会代表、接受人民代表大会代表辞职。").literalModel
+    "第 10 条第 1 款规定团级以上单位选举委员会组织、指导所属单位选举并办理所列六项事项。"
+    "第 10 条第 1 款上游抽取将六项编号分项压平且省略“本级军人代表大会或者军人大会”“是否有效”等要件，仅作逐项逐字词项映射而不伪造投影。"
+    [.art10p1Lead]
+
+@[legal_model] def art10p1LeadMapping : EnumerationMapping art10p1LeadModel :=
+  art10p1LeadModel.mapSingleExplicit "团级以上单位的选举委员会组织、指导所属单位的选举，办理下列事项" [.art10p1Lead]
+
+@[legal_model] def art10p1Item1Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 10) "1.1"
+    "（一）审查军人代表大会代表资格；").literalModel
+    "第 10 条第 1 款第 1 项逐字法源绑定。"
+    "对应团级以上单位选举委员会办理事项第 1 项。"
+    [.art10p1Item1]
+
+@[legal_model] def art10p1Item1Mapping : EnumerationMapping art10p1Item1Model :=
+  art10p1Item1Model.mapSingleExplicit "（一）审查军人代表大会代表资格" [.art10p1Item1]
+
+@[legal_model] def art10p1Item2Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 10) "1.2"
+    "（二）确定选举日期；").literalModel
+    "第 10 条第 1 款第 2 项逐字法源绑定。"
+    "对应团级以上单位选举委员会办理事项第 2 项。"
+    [.art10p1Item2]
+
+@[legal_model] def art10p1Item2Mapping : EnumerationMapping art10p1Item2Model :=
+  art10p1Item2Model.mapSingleExplicit "（二）确定选举日期" [.art10p1Item2]
+
+@[legal_model] def art10p1Item3Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 10) "1.3"
+    "（三）公布人民代表大会代表候选人名单；").literalModel
+    "第 10 条第 1 款第 3 项逐字法源绑定。"
+    "对应团级以上单位选举委员会办理事项第 3 项。"
+    [.art10p1Item3]
+
+@[legal_model] def art10p1Item3Mapping : EnumerationMapping art10p1Item3Model :=
+  art10p1Item3Model.mapSingleExplicit "（三）公布人民代表大会代表候选人名单" [.art10p1Item3]
+
+@[legal_model] def art10p1Item4Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 10) "1.4"
+    "（四）主持本级军人代表大会或者军人大会的投票选举；").literalModel
+    "第 10 条第 1 款第 4 项逐字法源绑定。"
+    "对应团级以上单位选举委员会办理事项第 4 项。"
+    [.art10p1Item4]
+
+@[legal_model] def art10p1Item4Mapping : EnumerationMapping art10p1Item4Model :=
+  art10p1Item4Model.mapSingleExplicit "（四）主持本级军人代表大会或者军人大会的投票选举" [.art10p1Item4]
+
+@[legal_model] def art10p1Item5Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 10) "1.5"
+    "（五）确定选举结果是否有效，公布当选的人民代表大会代表名单；").literalModel
+    "第 10 条第 1 款第 5 项逐字法源绑定。"
+    "对应团级以上单位选举委员会办理事项第 5 项。"
+    [.art10p1Item5]
+
+@[legal_model] def art10p1Item5Mapping : EnumerationMapping art10p1Item5Model :=
+  art10p1Item5Model.mapSingleExplicit "（五）确定选举结果是否有效，公布当选的人民代表大会代表名单" [.art10p1Item5]
+
+@[legal_model] def art10p1Item6Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 10) "1.6"
+    "（六）主持本级军人代表大会或者军人大会罢免和补选人民代表大会代表、接受人民代表大会代表辞职。").literalModel
+    "第 10 条第 1 款第 6 项逐字法源绑定。"
+    "对应团级以上单位选举委员会办理事项第 6 项。"
+    [.art10p1Item6]
+
+@[legal_model] def art10p1Item6Mapping : EnumerationMapping art10p1Item6Model :=
+  art10p1Item6Model.mapSingleExplicit "（六）主持本级军人代表大会或者军人大会罢免和补选人民代表大会代表、接受人民代表大会代表辞职" [.art10p1Item6]
+
+@[legal_model] def art11p1Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 11) "1"
+    "选举委员会下设办公室，具体承办本级有关选举的日常工作。").literalModel
+    "第 11 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 11 条第 1 款单条规范。"
+    [.art11p1]
+
+@[legal_model] def art11p1Mapping : EnumerationMapping art11p1Model :=
+  art11p1Model.mapSingleExplicit "选举委员会下设办公室，具体承办本级有关选举的日常工作" [.art11p1]
+
+@[norm_projection] def art11p1Projection : EnumerationProjection art11p1Model :=
+  art11p1Mapping.statement .procedure "选举委员会"
+    (decode := art11p1Mapping.decodeWrapped "选举委员会" "")
+
+@[legal_model] def art11p2Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 11) "2"
+    "办公室设在政治工作部门，工作人员由本级选举委员会确定。").literalModel
+    "第 11 条第 2 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 11 条第 2 款单条规范。"
+    [.art11p2]
+
+@[legal_model] def art11p2Mapping : EnumerationMapping art11p2Model :=
+  art11p2Model.mapSingleExplicit "办公室设在政治工作部门，工作人员由本级选举委员会确定" [.art11p2]
+
+@[norm_projection] def art11p2Projection : EnumerationProjection art11p2Model :=
+  art11p2Mapping.statement .procedure "办公室"
+    (decode := art11p2Mapping.decodeWrapped "办公室" "")
+
+@[legal_model] def art12p1Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 12) "1"
+    "人民解放军应选全国人民代表大会代表的名额，由全国人民代表大会常务委员会决定。").literalModel
+    "第 12 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 12 条第 1 款单条规范。"
+    [.art12p1]
+
+@[legal_model] def art12p1Mapping : EnumerationMapping art12p1Model :=
+  art12p1Model.mapSingleExplicit "人民解放军应选全国人民代表大会代表的名额，由全国人民代表大会常务委员会决定" [.art12p1]
+
+@[norm_projection] def art12p1Projection : EnumerationProjection art12p1Model :=
+  art12p1Mapping.statement .authority "全国人民代表大会常务委员会"
+    (decode := art12p1Mapping.decodeExact
+      "决定人民解放军应选全国人民代表大会代表的名额"
+      "人民解放军应选全国人民代表大会代表的名额，由全国人民代表大会常务委员会决定")
+
+@[legal_model] def art13p1s1Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 13) "1"
+    "中央军事委员会机关部门和战区、军兵种、军事科学院、国防大学、国防科技大学等单位应选全国人民代表大会代表的名额，由人民解放军选举委员会分配。").literalModel
+    "第 13 条第 1 款第 1 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 13 条第 1 款第 1 句单条规范。"
+    [.art13p1s1]
+
+@[legal_model] def art13p1s1Mapping : EnumerationMapping art13p1s1Model :=
+  art13p1s1Model.mapSingleExplicit "中央军事委员会机关部门和战区、军兵种、军事科学院、国防大学、国防科技大学等单位应选全国人民代表大会代表的名额，由人民解放军选举委员会分配" [.art13p1s1]
+
+@[norm_projection] def art13p1s1Projection : EnumerationProjection art13p1s1Model :=
+  art13p1s1Mapping.statement .authority "人民解放军选举委员会"
+    (decode := art13p1s1Mapping.decodeExact
+      "分配中央军事委员会机关部门和战区、军兵种、军事科学院、国防大学、国防科技大学等单位应选全国人民代表大会代表的名额"
+      "中央军事委员会机关部门和战区、军兵种、军事科学院、国防大学、国防科技大学等单位应选全国人民代表大会代表的名额，由人民解放军选举委员会分配")
+
+@[legal_model] def art13p1s2Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 13) "1"
+    "中央军事委员会直属机构参加其代管部门的选举。").literalModel
+    "第 13 条第 1 款第 2 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 13 条第 1 款第 2 句单条规范。"
+    [.art13p1s2]
+
+@[legal_model] def art13p1s2Mapping : EnumerationMapping art13p1s2Model :=
+  art13p1s2Model.mapSingleExplicit "中央军事委员会直属机构参加其代管部门的选举" [.art13p1s2]
+
+@[norm_projection] def art13p1s2Projection : EnumerationProjection art13p1s2Model :=
+  art13p1s2Mapping.statement .other "中央军事委员会直属机构"
+    (decode := art13p1s2Mapping.decodeWrapped "中央军事委员会直属机构" "")
+
+@[legal_model] def art14p1Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 14) "1"
+    "各地驻军应选县级以上地方各级人民代表大会代表的名额，由驻地各该级人民代表大会常务委员会决定。").literalModel
+    "第 14 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 14 条第 1 款单条规范。"
+    [.art14p1]
+
+@[legal_model] def art14p1Mapping : EnumerationMapping art14p1Model :=
+  art14p1Model.mapSingleExplicit "各地驻军应选县级以上地方各级人民代表大会代表的名额，由驻地各该级人民代表大会常务委员会决定" [.art14p1]
+
+@[norm_projection] def art14p1Projection : EnumerationProjection art14p1Model :=
+  art14p1Mapping.statement .authority "驻地各该级人民代表大会常务委员会"
+    (decode := art14p1Mapping.decodeExact
+      "决定各地驻军应选县级以上地方各级人民代表大会代表的名额"
+      "各地驻军应选县级以上地方各级人民代表大会代表的名额，由驻地各该级人民代表大会常务委员会决定")
+
+@[legal_model] def art14p2Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 14) "2"
+    "有关选举事宜，由省军区（卫戍区、警备区）、军分区（警备区）、人民武装部分别与驻地的人民代表大会常务委员会协商决定。").literalModel
+    "第 14 条第 2 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 14 条第 2 款单条规范。"
+    [.art14p2]
+
+@[legal_model] def art14p2Mapping : EnumerationMapping art14p2Model :=
+  art14p2Model.mapSingleExplicit "有关选举事宜，由省军区（卫戍区、警备区）、军分区（警备区）、人民武装部分别与驻地的人民代表大会常务委员会协商决定" [.art14p2]
+
+@[norm_projection] def art14p2Projection : EnumerationProjection art14p2Model :=
+  art14p2Mapping.statement .procedure "省军区（卫戍区、警备区）、军分区（警备区）、人民武装部与驻地的人民代表大会常务委员会"
+    (decode := art14p2Mapping.decodeExact
+      "协商决定有关选举事宜"
+      "有关选举事宜，由省军区（卫戍区、警备区）、军分区（警备区）、人民武装部分别与驻地的人民代表大会常务委员会协商决定")
+
+@[legal_model] def art15p1s1Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 15) "1"
+    "驻军选举县级人民代表大会代表，由驻该行政区域的军人和参加军队选举的其他人员按选区直接选举产生。").literalModel
+    "第 15 条第 1 款第 1 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 15 条第 1 款第 1 句单条规范。"
+    [.art15p1s1]
+
+@[legal_model] def art15p1s1Mapping : EnumerationMapping art15p1s1Model :=
+  art15p1s1Model.mapSingleExplicit "驻军选举县级人民代表大会代表，由驻该行政区域的军人和参加军队选举的其他人员按选区直接选举产生" [.art15p1s1]
+
+@[norm_projection] def art15p1s1Projection : EnumerationProjection art15p1s1Model :=
+  art15p1s1Mapping.statement .procedure "驻该行政区域的军人和参加军队选举的其他人员"
+    (decode := art15p1s1Mapping.decodeExact
+      "按选区直接选举产生驻军选举的县级人民代表大会代表"
+      "驻军选举县级人民代表大会代表，由驻该行政区域的军人和参加军队选举的其他人员按选区直接选举产生")
+
+@[legal_model] def art15p1s2Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 15) "1"
+    "选区按该行政区域内驻军各单位的分布情况划分。").literalModel
+    "第 15 条第 1 款第 2 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 15 条第 1 款第 2 句单条规范。"
+    [.art15p1s2]
+
+@[legal_model] def art15p1s2Mapping : EnumerationMapping art15p1s2Model :=
+  art15p1s2Model.mapSingleExplicit "选区按该行政区域内驻军各单位的分布情况划分" [.art15p1s2]
+
+@[norm_projection] def art15p1s2Projection : EnumerationProjection art15p1s2Model :=
+  art15p1s2Mapping.statement .procedure "驻军选举组织"
+    (decode := art15p1s2Mapping.decodeExact
+      "按该行政区域内驻军各单位的分布情况划分选区"
+      "选区按该行政区域内驻军各单位的分布情况划分")
+
+@[legal_model] def art15p2Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 15) "2"
+    "选区的大小，按照每一选区选一名至三名代表划分。").literalModel
+    "第 15 条第 2 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 15 条第 2 款单条规范。"
+    [.art15p2]
+
+@[legal_model] def art15p2Mapping : EnumerationMapping art15p2Model :=
+  art15p2Model.mapSingleExplicit "选区的大小，按照每一选区选一名至三名代表划分" [.art15p2]
+
+@[norm_projection] def art15p2Projection : EnumerationProjection art15p2Model :=
+  art15p2Mapping.statement .procedure "选举组织"
+    (decode := art15p2Mapping.decodeExact
+      "按照每一选区选一名至三名代表划分选区大小"
+      "选区的大小，按照每一选区选一名至三名代表划分")
+    (quantityConstraint := some "一名至三名代表")
+
+@[legal_model] def art16p1Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 16) "1"
+    "驻军应选的设区的市、自治州、省、自治区、直辖市人民代表大会代表，由团级以上单位召开军人代表大会选举产生。").literalModel
+    "第 16 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 16 条第 1 款单条规范。"
+    [.art16p1]
+
+@[legal_model] def art16p1Mapping : EnumerationMapping art16p1Model :=
+  art16p1Model.mapSingleExplicit "驻军应选的设区的市、自治州、省、自治区、直辖市人民代表大会代表，由团级以上单位召开军人代表大会选举产生" [.art16p1]
+
+@[norm_projection] def art16p1Projection : EnumerationProjection art16p1Model :=
+  art16p1Mapping.statement .procedure "团级以上单位"
+    (decode := art16p1Mapping.decodeExact
+      "召开军人代表大会选举产生驻军应选的设区的市、自治州、省、自治区、直辖市人民代表大会代表"
+      "驻军应选的设区的市、自治州、省、自治区、直辖市人民代表大会代表，由团级以上单位召开军人代表大会选举产生")
+
+@[legal_model] def art16p2Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 16) "2"
+    "中央军事委员会机关部门和战区、军兵种、军事科学院、国防大学、国防科技大学等单位的军人代表大会，选举全国人民代表大会代表。").literalModel
+    "第 16 条第 2 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 16 条第 2 款单条规范。"
+    [.art16p2]
+
+@[legal_model] def art16p2Mapping : EnumerationMapping art16p2Model :=
+  art16p2Model.mapSingleExplicit "中央军事委员会机关部门和战区、军兵种、军事科学院、国防大学、国防科技大学等单位的军人代表大会，选举全国人民代表大会代表" [.art16p2]
+
+@[norm_projection] def art16p2Projection : EnumerationProjection art16p2Model :=
+  art16p2Mapping.statement .procedure "中央军事委员会机关部门和战区、军兵种、军事科学院、国防大学、国防科技大学等单位的军人代表大会"
+    (decode := art16p2Mapping.decodeWrapped "中央军事委员会机关部门和战区、军兵种、军事科学院、国防大学、国防科技大学等单位的军人代表大会，" "")
+
+@[legal_model] def art17p1s1Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 17) "1"
+    "人民解放军师级以上单位的军人代表大会代表，由下级军人代表大会选举产生。").literalModel
+    "第 17 条第 1 款第 1 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 17 条第 1 款第 1 句单条规范。"
+    [.art17p1s1]
+
+@[legal_model] def art17p1s1Mapping : EnumerationMapping art17p1s1Model :=
+  art17p1s1Model.mapSingleExplicit "人民解放军师级以上单位的军人代表大会代表，由下级军人代表大会选举产生" [.art17p1s1]
+
+@[norm_projection] def art17p1s1Projection : EnumerationProjection art17p1s1Model :=
+  art17p1s1Mapping.statement .procedure "人民解放军师级以上单位"
+    (decode := art17p1s1Mapping.decodeExact
+      "由下级军人代表大会选举产生军人代表大会代表"
+      "人民解放军师级以上单位的军人代表大会代表，由下级军人代表大会选举产生")
+    (exceptions := ["下级单位不召开军人代表大会的，由军人大会选举产生"])
+
+@[legal_model] def art17p1s2Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 17) "1"
+    "下级单位不召开军人代表大会的，由军人大会选举产生。").literalModel
+    "第 17 条第 1 款第 2 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 17 条第 1 款第 2 句单条规范。"
+    [.art17p1s2]
+
+@[legal_model] def art17p1s2Mapping : EnumerationMapping art17p1s2Model :=
+  art17p1s2Model.mapSingleExplicit "下级单位不召开军人代表大会的，由军人大会选举产生" [.art17p1s2]
+
+@[norm_projection] def art17p1s2Projection : EnumerationProjection art17p1s2Model :=
+  art17p1s2Mapping.statement .procedure "下级单位"
+    (decode := art17p1s2Mapping.decodeExact
+      "由军人大会选举产生军人代表大会代表"
+      "下级单位不召开军人代表大会的，由军人大会选举产生")
+    (prerequisites := ["下级单位不召开军人代表大会"])
+
+@[legal_model] def art17p2Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 17) "2"
+    "旅、团级单位的军人代表大会代表，由连和其他基层单位召开军人大会选举产生。").literalModel
+    "第 17 条第 2 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 17 条第 2 款单条规范。"
+    [.art17p2]
+
+@[legal_model] def art17p2Mapping : EnumerationMapping art17p2Model :=
+  art17p2Model.mapSingleExplicit "旅、团级单位的军人代表大会代表，由连和其他基层单位召开军人大会选举产生" [.art17p2]
+
+@[norm_projection] def art17p2Projection : EnumerationProjection art17p2Model :=
+  art17p2Mapping.statement .procedure "旅、团级单位"
+    (decode := art17p2Mapping.decodeExact
+      "由连和其他基层单位召开军人大会选举产生军人代表大会代表"
+      "旅、团级单位的军人代表大会代表，由连和其他基层单位召开军人大会选举产生")
+
+/-- 第 17 条第 3 款上游抽取遗漏后半句“军人大会由选举委员会或者军人委员会召集”及军人委员会主体，仅作逐字词项映射而不伪造投影 -/
+@[legal_model] def art17p3Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 17) "3"
+    "军人代表大会由选举委员会召集，军人大会由选举委员会或者军人委员会召集。").literalModel
+    "第 17 条第 3 款规范文本的逐字法源与词项绑定。"
+    "第 17 条第 3 款上游抽取遗漏后半句“军人大会由选举委员会或者军人委员会召集”及军人委员会主体，仅作逐字词项映射而不伪造投影。"
+    [.art17p3]
+
+@[legal_model] def art17p3Mapping : EnumerationMapping art17p3Model :=
+  art17p3Model.mapSingleExplicit "军人代表大会由选举委员会召集，军人大会由选举委员会或者军人委员会召集" [.art17p3]
+
+@[legal_model] def art17p4s1Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 17) "4"
+    "军人代表大会每届任期五年。").literalModel
+    "第 17 条第 4 款第 1 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 17 条第 4 款第 1 句单条规范。"
+    [.art17p4s1]
+
+@[legal_model] def art17p4s1Mapping : EnumerationMapping art17p4s1Model :=
+  art17p4s1Model.mapSingleExplicit "军人代表大会每届任期五年" [.art17p4s1]
+
+@[norm_projection] def art17p4s1Projection : EnumerationProjection art17p4s1Model :=
+  art17p4s1Mapping.statement .procedure "军人代表大会"
+    (decode := art17p4s1Mapping.decodeWrapped "军人代表大会" "")
+    (proceduralTiming := some "每届")
+    (quantityConstraint := some "五年")
+
+@[legal_model] def art17p4s2Model : LegalModel (List OrgFranchiseNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 17) "4"
+    "军人代表大会代表任期从本届军人代表大会举行第一次会议开始，到下届军人代表大会举行第一次会议为止。").literalModel
+    "第 17 条第 4 款第 2 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 17 条第 4 款第 2 句单条规范。"
+    [.art17p4s2]
+
+@[legal_model] def art17p4s2Mapping : EnumerationMapping art17p4s2Model :=
+  art17p4s2Model.mapSingleExplicit "军人代表大会代表任期从本届军人代表大会举行第一次会议开始，到下届军人代表大会举行第一次会议为止" [.art17p4s2]
+
+@[norm_projection] def art17p4s2Projection : EnumerationProjection art17p4s2Model :=
+  art17p4s2Mapping.statement .procedure "军人代表大会代表"
+    (decode := art17p4s2Mapping.decodeWrapped "军人代表大会代表" "")
 
 end CnLaw.Semantics.Constitutional.PlaElection.OrgAndFranchise

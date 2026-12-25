@@ -117,6 +117,12 @@
     "law_id": "cn_04_069",
     "article": "68",
     "module": "CnLaw.Semantics.Administrative.VaccineAdministration.Vaccination",
+    "theorem": "CnLaw.Semantics.VaccineAdministration.Vaccination.insurance_status"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.Vaccination",
     "theorem": "CnLaw.Semantics.VaccineAdministration.Vaccination.insurance_payment_limit_iff"
   },
   {

@@ -113,6 +113,20 @@ python3 -m unittest discover -s scripts/tests -p test_semantic_mutation_check.py
 
 欢迎社区协作者在 [`scripts/semantic_mutation_check.py`](../scripts/semantic_mutation_check.py) 基础上继续扩展更多法律领域算子（例如 `min`↔`max` 封顶/保底互换、除数/取整方向切换、日期起算点 `±1` 偏移，以及针对幸存变异的自动边界锚定理补全）。
 
+### 能否发现引用指向了错误的机关
+
+若将地方人大主席团错指为全国人大主席团，引用仍然存在。只证明 `isSome` 的定理可能继续通过。[选举法专题的审查意见](https://github.com/lean-cn-law/lean-cn-law/pull/3557#pullrequestreview-6445243591)给出了这个反例。用 `--referents-only` 可以单独检查这种错接。以下命令只列出候选，去掉 `--dry-run` 后才会编译。
+
+```sh
+python3 scripts/semantic_mutation_check.py \
+  --file CnLaw/Semantics/Constitutional/LandBorders/BorderManagement.lean \
+  --referents-only --max-mutants-per-module 0 --dry-run
+```
+
+每个变体只把一个分支的目标换成同一张 `OrganizationReferences` 表内另一项的机关或类别，保留 `some`。例如把国务院改指中央军委，检查原有证明能否排除这一替换。脚本只识别直接列出的扁平分支和具名标识，跳过嵌套判断与动态生成的目标。多个分支使用同一标识时，对每个分支分别尝试替换，作为候选目标则只计一次。不同名称可能是同一机关的别名，需人工核对存活样本。零候选表示本次没有测到这类替换。
+
+本选项只用于 `--file`，不与 `--core-only` 或 `--author-priority` 同用。单文件默认抽样、作者预检和八部门基准保持原样。
+
 ### 作者自审选点
 
 单文件模式下，`--file` 可配合 `--author-priority` 使用，不能同时指定 `--core-only`。扩展算子可把明确结果改为待核、用中性值替换操作数、互换跨行的合取与析取，或互换列表的 all 与 any。默认作者预检在 24 个名额中为待核改否定预留 9 个。任一组不足时由另一组补足。CI 仍按变更范围优先抽样。

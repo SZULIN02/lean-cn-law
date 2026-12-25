@@ -39,6 +39,12 @@
     "law_id": "cn_04_063",
     "article": "15",
     "module": "CnLaw.Semantics.Administrative.TraditionalChineseMedicine.Practice",
+    "theorem": "CnLaw.Semantics.TCM.Practice.practice_status"
+  },
+  {
+    "law_id": "cn_04_063",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.TraditionalChineseMedicine.Practice",
     "theorem": "CnLaw.Semantics.TCM.Practice.registration_limits"
   },
   {
@@ -57,7 +63,19 @@
     "law_id": "cn_04_063",
     "article": "28",
     "module": "CnLaw.Semantics.Administrative.TraditionalChineseMedicine.Practice",
+    "theorem": "CnLaw.Semantics.TCM.Practice.inHouse_status"
+  },
+  {
+    "law_id": "cn_04_063",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.TraditionalChineseMedicine.Practice",
     "theorem": "CnLaw.Semantics.TCM.Practice.omission_iff"
+  },
+  {
+    "law_id": "cn_04_063",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.TraditionalChineseMedicine.Practice",
+    "theorem": "CnLaw.Semantics.TCM.Practice.filingDuty_status"
   },
   {
     "law_id": "cn_04_063",
@@ -70,6 +88,12 @@
     "article": "28",
     "module": "CnLaw.Semantics.Administrative.TraditionalChineseMedicine.Practice",
     "theorem": "CnLaw.Semantics.TCM.Practice.supplied_reprocessing"
+  },
+  {
+    "law_id": "cn_04_063",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.TraditionalChineseMedicine.Practice",
+    "theorem": "CnLaw.Semantics.TCM.Practice.reprocessing_status"
   },
   {
     "law_id": "cn_04_063",
@@ -106,6 +130,12 @@
     "article": "42",
     "module": "CnLaw.Semantics.Administrative.TraditionalChineseMedicine.Practice",
     "theorem": "CnLaw.Semantics.TCM.Practice.duties_iff"
+  },
+  {
+    "law_id": "cn_04_063",
+    "article": "42",
+    "module": "CnLaw.Semantics.Administrative.TraditionalChineseMedicine.Practice",
+    "theorem": "CnLaw.Semantics.TCM.Practice.selection_status"
   },
   {
     "law_id": "cn_04_063",

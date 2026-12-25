@@ -215,6 +215,14 @@ theorem product_iff (n l i q p : FactStatus) :
      let applies := (equipment.and special).or ((equipment.or special).and single)
      (applies, withinScope applies (agency.and passed))⟩
 
+/-- 分别核对设备适用范围及范围内认证机构资格与认证结果。 -/
+theorem service_gate_status (equipment special single agency passed : FactStatus) :
+    serviceGate.expected equipment special single agency passed =
+      let applies := FactStatus.any [equipment.and special, (equipment.or special).and single]
+      (applies, if applies = .established then passed.and agency else .undetermined) := by
+  have cert : agency.and passed = passed.and agency := by cases agency <;> cases passed <;> rfl
+  simp [serviceGate, withinScope, FactStatus.any, FactStatus.or_negated, cert]
+
 /-- 仅用一类时，两种范围假设给出不同触发结果。未核定时不作履行判断。 -/
 theorem single_category (a p : FactStatus) :
     (serviceGate.expected .established .negated .established a p).1 = .established ∧

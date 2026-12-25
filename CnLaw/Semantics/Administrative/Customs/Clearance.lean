@@ -54,6 +54,16 @@ theorem approval_routes (a : Director → FactStatus) (d : FactStatus) :
      if suspect = .negated ∧ criminal = .established then (.undetermined, .undetermined)
      else (area.and suspect, area.and (criminal.and (approval.expected a d)))⟩
 
+/-- 区内查身须有走私嫌疑，扣留还要核犯罪嫌疑与批准，嫌疑记录矛盾时两项待核。 -/
+theorem personal_powers_status (z s c : FactStatus) (a : Director → FactStatus)
+    (d : FactStatus) :
+    personalPowers.expected z s c a d =
+      if c = .established ∧ s = .negated then (.undetermined, .undetermined)
+      else if z = .negated then (.negated, .negated)
+      else (s.and z, (z.and c).and (approval.expected a d)) := by
+  simp only [personalPowers]
+  cases z <;> cases s <;> cases c <;> cases approval.expected a d <;> rfl
+
 theorem inspection_without_detention (a : Director → FactStatus) (d : FactStatus) :
     personalPowers.expected .established .established .negated a d =
       (.established, .negated) ∧
@@ -189,6 +199,15 @@ theorem sample_only (c q p : FactStatus) :
    fun inspecting party necessary act =>
      (if party = .established then inspecting else .undetermined, inspecting.and (necessary act))⟩
 
+/-- 查验时分别核当事人的到场义务和海关认为必要的查验措施。 -/
+theorem inspection_status (i p : FactStatus) (need : Measure → FactStatus) (m : Measure) :
+    inspection.expected i p need m =
+      (if p = .established then i else .undetermined,
+       if i = .negated ∨ need m = .negated then .negated
+       else if i = .established ∧ need m = .established then .established else .undetermined) := by
+  simp only [inspection]
+  cases i <;> cases p <;> cases need m <;> rfl
+
 theorem attendance_independent (n : Measure → FactStatus) (m : Measure) (p : FactStatus) :
     inspection.expected .established .established n m = (.established, n m) ∧
     (p ≠ .established → inspection.expected .established p n m = (.undetermined, n m)) := by
@@ -259,6 +278,19 @@ theorem sale_after_expiry (e c last : Ymd) (d : FactStatus)
      | .negated =>
        if b.applied = .undetermined then (FactStatus.undetermined.and bar.not, .undetermined)
        else (.negated, .established)⟩
+
+/-- 分别核余款发还与上缴，逾期申请记录不明时仅已确认的禁退事由能排除发还。 -/
+theorem proceeds_status (b : Balance) :
+    proceeds.expected b =
+      let bar := b.restricted.and (b.licenceDue.and b.unable)
+      let time := withinDates b.sold b.asOf (b.sold.addYearsClamped? 1)
+      if time = .established then (bar.not.and b.applied, bar.and b.applied)
+      else if time = .undetermined then (.undetermined, .undetermined)
+      else if b.applied ≠ .undetermined then (.negated, .established)
+      else (if bar = .established then .negated else .undetermined, .undetermined) := by
+  simp only [proceeds]
+  cases withinDates b.sold b.asOf (b.sold.addYearsClamped? 1) <;>
+    cases b.applied <;> cases b.restricted.and (b.licenceDue.and b.unable) <;> rfl
 
 theorem timely_refund (b : Balance) (last : Ymd)
     (h : b.sold.addYearsClamped? 1 = some last)

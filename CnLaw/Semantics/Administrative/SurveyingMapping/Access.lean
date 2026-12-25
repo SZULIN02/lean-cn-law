@@ -43,6 +43,17 @@ private theorem either (a b : FactStatus) :
      (if w.territory.and w.otherWaters = .established then .undetermined
       else w.centralApproval.and w.militaryParticipation)⟩
 
+/-- 外国主体与作业地域须确认，两地记录冲突时待核，否则核对两部门共同批准。 -/
+theorem approval_status (w : ForeignWork) :
+    approval.expected w =
+      if w.foreignActor = .established ∧
+          (w.territory = .established ∨ w.otherWaters = .established) then
+        if w.territory = .established ∧ w.otherWaters = .established then .undetermined
+        else w.centralApproval.and w.militaryParticipation
+      else .undetermined := by
+  cases a : w.foreignActor <;> cases t : w.territory <;> cases o : w.otherWaters <;>
+    simp only [approval, a, t, o] <;> rfl
+
 /-- 第2款单独评价境内合作及两项禁令。 -/
 @[legal_model] def cooperation :
     LegalModel (ForeignWork → FactStatus → FactStatus → FactStatus → FactStatus) :=
@@ -56,6 +67,18 @@ private theorem either (a b : FactStatus) :
      withinScope (w.foreignActor.and w.territory)
        (if w.otherWaters = .established then .undetermined
         else partner.and (secret.or harm).not)⟩
+
+/-- 仅对领域内的外国主体核对合作、保密与安全，另记为其他海域时待核。 -/
+theorem cooperation_status (w : ForeignWork) (partner secret harm : FactStatus) :
+    cooperation.expected w partner secret harm =
+      if w.foreignActor = .established ∧ w.territory = .established ∧
+          w.otherWaters ≠ .established then
+        FactStatus.all [partner, secret.not, harm.not]
+      else .undetermined := by
+  have h : (secret.or harm).not = secret.not.and harm.not := by
+    cases secret <;> cases harm <;> decide
+  cases a : w.foreignActor <;> cases t : w.territory <;> cases o : w.otherWaters <;>
+    simp only [cooperation, a, t, o, h, FactStatus.all, FactStatus.and_established] <;> rfl
 
 theorem maritime_limits (a m p s h : FactStatus) :
     let w : ForeignWork := ⟨.established, .negated, .established, a, m⟩
@@ -304,6 +327,16 @@ theorem free_still_reviewed (u : Purpose → FactStatus) (h : u .defence = .esta
      externalFacts := ["基础成果、是否财政投资完成、国家机关决策、社会公益性事业。"] },
    fun basic fiscal decision welfare => (basic.or fiscal).and (decision.or welfare)⟩
 
+/-- 无偿提供须同时有适格成果和法定用途，任一组全否即排除本款义务。 -/
+theorem regulation_supply_status (basic fiscal decision welfare : FactStatus) :
+    regulationSupply.expected basic fiscal decision welfare =
+      if (basic = .negated ∧ fiscal = .negated) ∨
+          (decision = .negated ∧ welfare = .negated) then .negated
+      else if (basic = .established ∨ fiscal = .established) ∧
+          (decision = .established ∨ welfare = .established) then .established
+      else .undetermined := by
+  cases basic <;> cases fiscal <;> cases decision <;> cases welfare <;> decide
+
 /-- 合成对照：国防建设若未归入条例任一用途，两处第一款的触发结果不同。 -/
 theorem defence_comparison (u : Purpose → FactStatus) (h : u .defence = .established) :
     supply.expected .established .negated u = .established ∧
@@ -356,6 +389,18 @@ theorem defence_comparison (u : Purpose → FactStatus) (h : u .defence = .estab
      else withinScope r.importantInArea (FactStatus.all
      [r.reviewedBeforeSubmission, r.departmentsBeforeSubmission, r.militaryBeforeSubmission,
       r.councilApprovedSubmission, issued])⟩
+
+/-- 未获批准却记录批准后公布时待核，其余适用记录逐项核验审核、会商、批准和公布。 -/
+theorem publication_status (r : Release) :
+    publication.expected r =
+      let issued := (r.issuedAfterApproval .council).or (r.issuedAfterApproval .authorized)
+      if r.councilApprovedSubmission = .negated ∧ issued = .established then .undetermined
+      else if r.importantInArea = .established then
+        FactStatus.all [r.reviewedBeforeSubmission, r.departmentsBeforeSubmission,
+          r.militaryBeforeSubmission, r.councilApprovedSubmission, issued]
+      else .undetermined := by
+  simp [publication, publishers, withinScope, FactStatus.or_negated,
+    FactStatus.and_eq_established_iff, FactStatus.not_eq_established_iff]
 
 theorem publication_iff (r : Release) :
     publication.expected r = .established ↔
@@ -413,6 +458,13 @@ theorem uncertain_point (p : FactStatus) :
      scopeNote := "仅核机关选项，不适用于部门专用标志，不判断现实权限承继。"
      externalFacts := ["已触发手续的基础性标志及两级主管部门批准事实。"] },
    fun central provincial => central.or provincial⟩
+
+/-- 基础性标志有一级法定机关批准即满足机关要求，两级都否才排除。 -/
+theorem basic_mark_authority_status (central provincial : FactStatus) :
+    basicMarkAuthority.expected central provincial =
+      if central = .established ∨ provincial = .established then .established
+      else if central = .negated ∧ provincial = .negated then .negated else .undetermined := by
+  cases central <;> cases provincial <;> decide
 
 /-- 同一非军用基础性标志，只有中央批准时两处机关条件分离。 -/
 theorem central_only (a m d : FactStatus) (h : trigger.expected a m d = .established) :

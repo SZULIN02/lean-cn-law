@@ -1,9 +1,10 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Semantics.Shared.OpenEnumeration
 
 /-!
 # 《中华人民共和国台湾同胞投资保护法》· 权益处置、出资与汇款范围
-2019-12-28 第二次修正，修正决定自2020-01-01施行。
+2019-12-28 第二次修正（权威版别 `2019-12-28`），修正决定自2020-01-01施行。
 国家市场监督管理总局 https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_cc91604ef2b44c45a63e8d79d241046f.html
 第5、6、10条。已核定本法所称投资者身份。一次考察同一标的，分类可重叠。
 结论限于各条明文路径，不推定已取得个案许可或已完成任何交易。
@@ -12,7 +13,7 @@ namespace CnLaw.Semantics.Economic.CrossStraitInvestment.Proceeds
 open CnLaw CnLaw.Organization CnLaw.Semantics.ComparisonConditions
 
 @[legal_source] def rightsText : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_018", "2020-01-01", 5, "1"⟩
+  provision := ⟨.registered "cn_05_018", "2019-12-28", .ordinary 5, "1"⟩
   quotation := "台湾同胞投资者投资的财产、工业产权、投资收益和其他合法权益，可以依法转让和继承。"
 
 /-- 对同一权益分别核对转让与继承。“依法”在两条路径上分别查明。
@@ -54,11 +55,11 @@ example : disposition .negated .negated .established .negated .established .unde
     (.undetermined, .negated) := by decide
 
 @[legal_source] def formsText : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_018", "2020-01-01", 6, "1"⟩
+  provision := ⟨.registered "cn_05_018", "2019-12-28", .ordinary 6, "1"⟩
   quotation := "台湾同胞投资者可以用可自由兑换货币、机器设备或者其他实物、工业产权、非专利技术等作为投资。"
 
 @[legal_source] def reinvestText : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_018", "2020-01-01", 6, "2"⟩
+  provision := ⟨.registered "cn_05_018", "2019-12-28", .ordinary 6, "2"⟩
   quotation := "台湾同胞投资者可以用投资获得的收益进行再投资。"
 
 /-- 第一分量核对出资形式，“等”项由个案认定，未查明不得填否定。
@@ -103,7 +104,7 @@ example : investment .negated .negated .negated .negated .undetermined .establis
     (.established, .negated) := by decide
 
 @[legal_source] def remittanceText : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_018", "2020-01-01", 10, "1"⟩
+  provision := ⟨.registered "cn_05_018", "2019-12-28", .ordinary 10, "1"⟩
   quotation := "台湾同胞投资者依法获得的投资收益、其他合法收入和清算后的资金，可以依法汇回台湾或者汇往境外。"
 
 /-- lawfulReturn 是对该笔投资收益是否依法取得的认定。otherIncome 已含合法收入条件，
@@ -159,5 +160,94 @@ example : remittance .negated .undetermined .negated .undetermined .established 
     (.undetermined, .negated) ∧
     remittance .undetermined .undetermined .established .negated .undetermined .established =
     (.undetermined, .established) := by decide
+
+/-! ## NormVerify 类型化规范投影（第5、6、10条） -/
+
+/-- 第5、6、10条规范句及第10条上游遗漏限定枚举。 -/
+@[legal_model, legal_non_action] inductive ProceedsNormClause where
+  | art5TransferAndInherit
+  | art6p1InvestmentForms
+  | art6p2ReinvestReturns
+  | art10ActorSubject
+  | art10LawfulAcquisitionOmitted
+  | art10RemitFunds
+  deriving DecidableEq, Repr
+
+@[legal_model] def art5NormScope : LegalModel (List ProceedsNormClause) :=
+  LegalModel.literal rightsText
+    "第5条确立台湾同胞投资者投资财产、工业产权、投资收益和其他合法权益可依法转让和继承。"
+    "对应 `CnLawNational.N.Economic.S018.i_6[0]`。"
+    [.art5TransferAndInherit]
+
+@[legal_model] def art5NormMap : LegalModel.EnumerationMapping art5NormScope :=
+  art5NormScope.mapSingleExplicit
+    "台湾同胞投资者投资的财产、工业产权、投资收益和其他合法权益，可以依法转让和继承"
+    [.art5TransferAndInherit]
+
+@[norm_projection] def art5NormProj : LegalModel.EnumerationProjection art5NormScope :=
+  art5NormMap.statement .permission "台湾同胞投资者"
+    (decode := art5NormMap.decodeExact
+      "可以依法转让和继承投资的财产、工业产权、投资收益和其他合法权益"
+      "台湾同胞投资者投资的财产、工业产权、投资收益和其他合法权益，可以依法转让和继承")
+
+@[legal_model] def art6p1NormScope : LegalModel (List ProceedsNormClause) :=
+  LegalModel.literal formsText
+    "第6条第1款确立台湾同胞投资者可用货币、实物、工业产权、非专利技术等作为投资。"
+    "对应 `CnLawNational.N.Economic.S018.i_7[0]`。"
+    [.art6p1InvestmentForms]
+
+@[legal_model] def art6p1NormMap : LegalModel.EnumerationMapping art6p1NormScope :=
+  art6p1NormScope.mapSingleExplicit
+    "台湾同胞投资者可以用可自由兑换货币、机器设备或者其他实物、工业产权、非专利技术等作为投资"
+    [.art6p1InvestmentForms]
+
+@[norm_projection] def art6p1NormProj : LegalModel.EnumerationProjection art6p1NormScope :=
+  art6p1NormMap.statement .permission "台湾同胞投资者"
+    (decode := art6p1NormMap.decodeWrapped "台湾同胞投资者")
+
+@[legal_model] def art6p2NormScope : LegalModel (List ProceedsNormClause) :=
+  LegalModel.literal reinvestText
+    "第6条第2款确立台湾同胞投资者可用投资获得的收益进行再投资。"
+    "对应 `CnLawNational.N.Economic.S018.i_8[0]`。"
+    [.art6p2ReinvestReturns]
+
+@[legal_model] def art6p2NormMap : LegalModel.EnumerationMapping art6p2NormScope :=
+  art6p2NormScope.mapSingleExplicit
+    "台湾同胞投资者可以用投资获得的收益进行再投资"
+    [.art6p2ReinvestReturns]
+
+@[norm_projection] def art6p2NormProj : LegalModel.EnumerationProjection art6p2NormScope :=
+  art6p2NormMap.statement .permission "台湾同胞投资者"
+    (decode := art6p2NormMap.decodeWrapped "台湾同胞投资者")
+
+@[legal_model] def art10LawfulAcquisitionScope : LegalModel (List ProceedsNormClause) :=
+  LegalModel.literal remittanceText
+    "第10条“依法获得的”收益取得合法性限定逐字映射（上游 `S018.i_13[0].what` 遗漏该前置限定，不附加 `@[norm_projection]`）。"
+    "可执行模型 `remittance` 仍通过 `lawfulReturn` 严格强制核验收益依法取得前提（见 `pending_return`）。"
+    [.art10LawfulAcquisitionOmitted]
+
+@[legal_model] def art10LawfulAcquisitionMap :
+    LegalModel.EnumerationMapping art10LawfulAcquisitionScope :=
+  art10LawfulAcquisitionScope.mapSingleExplicit "依法获得的" [.art10LawfulAcquisitionOmitted]
+
+@[legal_model] def art10NormScope : LegalModel (List ProceedsNormClause) :=
+  LegalModel.literal remittanceText
+    "第10条已抽取主体与汇回台湾或汇往境外权限（对应 `CnLawNational.N.Economic.S018.i_13[0]` 已抽取字段）。"
+    "上游 `i_13[0].what` 未收录“依法获得的”前置限定，该限定由 `art10LawfulAcquisitionMap` 独立逐字映射，保持上游省略可见。"
+    [.art10ActorSubject, .art10RemitFunds]
+
+@[legal_model] def art10NormMap : LegalModel.EnumerationMapping art10NormScope :=
+  art10NormScope.mapAtoms
+    [("台湾同胞投资者", .art10ActorSubject),
+     ("投资收益、其他合法收入和清算后的资金，可以依法汇回台湾或者汇往境外", .art10RemitFunds)]
+
+@[norm_projection] def art10NormProj : LegalModel.EnumerationProjection art10NormScope :=
+  art10NormMap.statement .permission "台湾同胞投资者"
+    (decode := fun text => do
+      let afterPre ← text.dropPrefix? "可以依法将"
+      let core ← afterPre.toString.dropSuffix? "汇回台湾或者汇往境外"
+      let a ← art10NormMap.decode "台湾同胞投资者"
+      let b ← art10NormMap.decode (core.toString ++ "，可以依法汇回台湾或者汇往境外")
+      return a ++ b)
 
 end CnLaw.Semantics.Economic.CrossStraitInvestment.Proceeds

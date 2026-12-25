@@ -324,6 +324,34 @@ class ReaderNavigationTests(unittest.TestCase):
                                             check=True, capture_output=True, timeout=120)
                     self.assertTrue(b"<body>passed</body>" in result.stdout, result.stdout[-500:])
 
+    def test_public_report_questions_identify_their_catalog_phase(self):
+        for root, browse in ((SITE, "按期浏览"), (SITE / "en", "Browse by phase")):
+            with self.subTest(root=root):
+                home = (root / "index.html").read_text(encoding="utf-8")
+                start = home.index('<section id="public-reports">')
+                end = home.index("</section>", start) + len("</section>")
+                card = ElementTree.fromstring(home[start:end])
+                catalog_link = card.find('./div/a[@href="public/index.html"]')
+                self.assertIsNotNone(catalog_link)
+                self.assertIn(browse, catalog_link.text)
+                self.assertIn(browse, catalog_link.get("aria-label", ""))
+
+                catalog = (root / "public/index.html").read_text(encoding="utf-8")
+                phases = {
+                    "public/" + path: phase
+                    for path, phase in re.findall(
+                        r'<a class="entry-row" href="([^"]+)">\s*<div class="entry-meta">([^<]+?) /',
+                        catalog,
+                    )
+                }
+                questions = card.findall("./ul/li/a")
+                self.assertTrue(questions)
+                for question in questions:
+                    target = urlsplit(question.get("href"))
+                    self.assertTrue(target.fragment, question.get("href"))
+                    self.assertIn(target.path, phases)
+                    self.assertEqual(question.findtext('span[@class="report-phase"]'), phases[target.path])
+
     def test_home_and_participation_guide(self):
         for root in (SITE, SITE / "en"):
             home = (root / "index.html").read_text(encoding="utf-8")

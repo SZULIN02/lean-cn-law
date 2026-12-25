@@ -82,5 +82,17 @@
     "article": "47",
     "module": "CnLaw.Semantics.Economic.Audit.MaterialRequests",
     "theorem": "CnLaw.Semantics.Economic.Audit.MaterialRequests.obstruction_independent"
+  },
+  {
+    "law_id": "cn_05_021",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.AssetAppraisalAndAudit.AuditMaterialRequests",
+    "theorem": "CnLaw.Semantics.Economic.AssetAppraisalAndAudit.AuditMaterialRequests.barred_request_effects"
+  },
+  {
+    "law_id": "cn_05_021",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.AssetAppraisalAndAudit.AuditMaterialRequests",
+    "theorem": "CnLaw.Semantics.Economic.AssetAppraisalAndAudit.AuditMaterialRequests.sufficiency_decisive_iff"
   }
 ]

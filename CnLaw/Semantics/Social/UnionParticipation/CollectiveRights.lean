@@ -56,6 +56,14 @@ theorem cooperation_iff (u : UnitKind) (i a : FactStatus) :
      externalFacts := ["是否涉及职工因工伤亡事故、是否涉及其他严重危害职工健康的问题。"] },
    fun casualty hazard => casualty.or hazard⟩
 
+/-- 因工伤亡或其他严重健康危害任一成立即须工会参加，两者均排除才否定。 -/
+theorem participation_status (casualty hazard : FactStatus) :
+    participation.expected casualty hazard =
+      if casualty = .established ∨ hazard = .established then .established
+      else if casualty = .negated ∧ hazard = .negated then .negated
+      else .undetermined := by
+  cases casualty <;> cases hazard <;> decide
+
 theorem participation_iff (c h : FactStatus) :
     participation.expected c h = .established ↔ c = .established ∨ h = .established := by
   cases c <;> cases h <;> decide
@@ -90,6 +98,15 @@ theorem inquiry_without_mandatory_participation (u : UnitKind) (a : FactStatus) 
                    let event := stopped.or slowed
                    (event, event.and reasonable)
                  else (.undetermined, .undetermined)⟩
+
+/-- 三类单位发生停工或怠工即须协商，解决要求另核合理性，单位不明时均待核。 -/
+theorem stoppage_status (unit : Option UnitKind) (stopped slowed reasonable : FactStatus) :
+    stoppage.expected unit stopped slowed reasonable =
+      match unit with
+      | none => (.undetermined, .undetermined)
+      | some _ => (.any [stopped, slowed], .all [.any [stopped, slowed], reasonable]) := by
+  have mem (u : UnitKind) : u ∈ stoppageUnits.expected := by cases u <;> decide
+  cases unit <;> simp [stoppage, mem, FactStatus.any, FactStatus.or_negated, FactStatus.all, FactStatus.and_established]
 
 theorem resolution_iff (u : UnitKind) (s l r : FactStatus) :
     (stoppage.expected (some u) s l r).2 = .established ↔

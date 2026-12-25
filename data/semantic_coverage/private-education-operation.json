@@ -21,6 +21,12 @@
     "law_id": "cn_04_040",
     "article": "18",
     "module": "CnLaw.Semantics.Administrative.PrivateEducation.Operation",
+    "theorem": "CnLaw.Semantics.PrivateEducation.Operation.follow_up_status"
+  },
+  {
+    "law_id": "cn_04_040",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.PrivateEducation.Operation",
     "theorem": "CnLaw.Semantics.PrivateEducation.Operation.inconsistent_refusal"
   },
   {
@@ -40,6 +46,12 @@
     "article": "21",
     "module": "CnLaw.Semantics.Administrative.PrivateEducation.Operation",
     "theorem": "CnLaw.Semantics.PrivateEducation.Operation.composition_iff"
+  },
+  {
+    "law_id": "cn_04_040",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.PrivateEducation.Operation",
+    "theorem": "CnLaw.Semantics.PrivateEducation.Operation.experience_status"
   },
   {
     "law_id": "cn_04_040",
@@ -82,6 +94,12 @@
     "article": "37",
     "module": "CnLaw.Semantics.Administrative.PrivateEducation.Operation",
     "theorem": "CnLaw.Semantics.PrivateEducation.Operation.all_assets"
+  },
+  {
+    "law_id": "cn_04_040",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.PrivateEducation.Operation",
+    "theorem": "CnLaw.Semantics.PrivateEducation.Operation.management_status"
   },
   {
     "law_id": "cn_04_040",

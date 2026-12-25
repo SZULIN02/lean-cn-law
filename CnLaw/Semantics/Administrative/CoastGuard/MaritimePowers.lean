@@ -98,7 +98,12 @@ theorem distinct_grounds (instruction : FactStatus) :
 theorem foreign_review (v f c : FactStatus) :
     treatyReview.expected v f c = .established ↔
       (v = .established ∧ f = .established) ∧ c = .established := by
-  simp only [treatyReview, verified, FactStatus.and_eq_established_iff]
+  simp [treatyReview, verified, FactStatus.and_eq_established_iff]
+
+theorem foreign_review_status (v f c : FactStatus) :
+    treatyReview.expected v f c =
+      if v = .established ∧ f = .established then c else .undetermined := by
+  simp [treatyReview, checked, FactStatus.and_eq_established_iff]
 
 @[legal_model] def administrative : LegalModel (FactStatus → Encounter → Grounds) :=
   ⟨{ source := .inEdition ⟨"cn_04_073", "2021-01-22"⟩ 24 "1"
@@ -230,6 +235,25 @@ theorem government_purpose (use : FactStatus) :
        ((z.need .emergency).or ((z.need .conservation).or (z.need .other))))
      checked z.valid (level.and (z.inWaters.and need))⟩
 
+/-- 材料确认后低于省级即无划定权限，级别不明时仍可由海域或事由排除权限。 -/
+theorem designation_status (z : Zone) :
+    designation.expected z =
+      let grounds := FactStatus.any [z.need .security, z.need .enforcement, z.need .emergency,
+        z.need .conservation, z.need .other]
+      let eligible := z.inWaters.and grounds
+      if z.valid = .established then
+        match z.relativeToProvince with
+        | some .lt => .negated
+        | none => if eligible = .negated then .negated else .undetermined
+        | _ => eligible
+      else .undetermined := by
+  have pending (x : FactStatus) : FactStatus.undetermined.and x =
+      if x = .negated then .negated else .undetermined := by
+    cases x <;> decide
+  rcases h : z.relativeToProvince with _ | (_ | _ | _) <;>
+    simp [designation, checked, h, FactStatus.any, FactStatus.or_negated, pending,
+      FactStatus.negated_and, FactStatus.established_and]
+
 theorem designation_iff (z : Zone) :
     designation.expected z = .established ↔
       z.valid = .established ∧
@@ -350,6 +374,13 @@ theorem cumulative_duties (before applied consent : FactStatus) :
      scopeNote := "限既有警戒区。首参核实主体与材料一致性，次参为继续需要。未评判延期权限。" },
    fun valid continuing timely published =>
      checked valid (continuing.not.and (timely.and published).not)⟩
+
+/-- 材料确认且无需继续警戒时，未及时解除或未公告均构成遗漏。 -/
+theorem release_omission_status (valid continuing timely published : FactStatus) :
+    releaseOmission.expected valid continuing timely published =
+      if valid = .established then continuing.not.and (timely.not.or published.not)
+      else .undetermined := by
+  cases valid <;> cases continuing <;> cases timely <;> cases published <;> decide
 
 theorem release_iff (v c t p : FactStatus) :
     releaseOmission.expected v c t p = .established ↔

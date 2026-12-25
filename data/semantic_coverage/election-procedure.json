@@ -106,5 +106,11 @@
     "article": "53",
     "module": "CnLaw.Semantics.Constitutional.Election.Procedure",
     "theorem": "CnLaw.Semantics.Constitutional.Election.Procedure.signatures_not_majority"
+  },
+  {
+    "law_id": "cn_02_002",
+    "article": "50",
+    "module": "CnLaw.Semantics.Constitutional.Election.Procedure",
+    "theorem": "CnLaw.Semantics.Constitutional.Election.Procedure.request_status"
   }
 ]

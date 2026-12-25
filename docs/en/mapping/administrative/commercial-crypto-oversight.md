@@ -15,6 +15,11 @@ The [Cryptography Law of the PRC](https://www.sca.gov.cn/sca/xxgk/2023-06/04/con
 | 38 | Apply Article 28 and its mass consumer product exception. Match actual imports and exports to violations in the same direction. An import and an export violation cannot be combined. The exception removes both controls and leaves both penalty assessments unresolved. For each direction, an unconfirmed scope leaves the result unresolved. Once scope is established, the result is the three-valued conjunction of the transaction and its corresponding violation. | `crypto_trade_referral_iff`, `crypto_consumer_referral`, `crypto_cross_direction`, `crypto_import_pending`, `crypto_import_in_scope`, `crypto_export_pending`, `crypto_export_in_scope` |
 | 40 | Check individual staff conduct in cryptography work at the specified departments or units. Unlawful provision of private information learned on duty meets the information and conduct tests. An agency breach alone cannot establish individual responsibility. | `crypto_staff_scope`, `crypto_privacy_discipline` |
 
+| Article | Three-valued result | Theorem |
+| --- | --- | --- |
+| Art. 21 | Check administrative means and coercion for a confirmed actor | `forced_transfer_status` |
+| Art. 27 | Check purchase and security risk for a confirmed operator | `procurement_status` |
+
 ### Evidence and limits
 
 Each assessment concerns one object at one time. Missing or conflicting evidence on a fact leaves it unresolved. Consequences remain unresolved unless the actor falls within scope. Article 24 checks all applicable requirements per category. A category with no applicable requirements passes once this is confirmed. Uncertain applicability remains unresolved. Articles 31 and 40 share information and conduct tests with separate actor inputs. Only the disclosure branch of Article 40 is covered.

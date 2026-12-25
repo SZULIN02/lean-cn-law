@@ -225,6 +225,14 @@ theorem related_equipment (s : FactStatus) :
    fun institution used compliant => (institution.and used,
      if institution = .established then used.and compliant.not else .undetermined)⟩
 
+/-- 分别判断军队医疗卫生机构使用标志和使用不合规，机构身份未确认时不判违规。 -/
+theorem military_use_status (institution used compliant : FactStatus) :
+    militaryUse.expected institution used compliant =
+      (FactStatus.all [institution, used],
+        if institution ≠ .established then .undetermined else if compliant = .established ∨ used = .negated then .negated
+        else if compliant = .negated then used else .undetermined) := by
+  cases institution <;> cases used <;> cases compliant <;> decide
+
 theorem military_breach_iff (i u c : FactStatus) :
     (militaryUse.expected i u c).2 = .established ↔
       i = .established ∧ u = .established ∧ c = .negated := by
@@ -299,6 +307,23 @@ theorem no_profit_needed (profit : FactStatus) :
        let hit := listed.expected c f
        ⟨hit.and harm, hit.and violation, hit.and crime⟩
      else ⟨.undetermined, .undetermined, .undetermined⟩⟩
+
+/-- 法定主体命中所选行为后，民事、治安和刑事责任各自还须满足相应条件。 -/
+theorem grounds_status (actor : FactStatus) (c : Conduct) (f : Interference)
+    (harm violation crime : FactStatus) :
+    grounds.expected actor c f harm violation crime =
+      if actor ≠ .established then ⟨.undetermined, .undetermined, .undetermined⟩
+      else
+        match (prohibited.expected c).or (obstruction.expected f) with
+        | .established => ⟨harm, violation, crime⟩
+        | .negated => ⟨.negated, .negated, .negated⟩
+        | .undetermined =>
+          let pending := fun x : FactStatus => if x = .negated then x else FactStatus.undetermined
+          ⟨pending harm, pending violation, pending crime⟩ := by
+  cases actor <;> simp [grounds, listed]
+  cases (prohibited.expected c).or (obstruction.expected f) <;>
+    simp only [FactStatus.established_and, FactStatus.negated_and]
+  cases harm <;> cases violation <;> cases crime <;> rfl
 
 theorem outside_actor (a : FactStatus) (c : Conduct) (f : Interference)
     (d v k : FactStatus) (h : a ≠ .established) :

@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 
@@ -910,5 +911,536 @@ example :
      [(28, "1.6")],
      [(28, "1"), (21, "1"), (28, "1.1"), (28, "1.2"), (28, "1.3"), (28, "1.4"), (28, "1.5"), (28, "1.6")]] := rfl
 
+
+/-! ## 第21条第2款、第23条后段、第26条后段、第28条第2款补全模型 -/
+
+/-- 第21条第2款：戒严执勤人员执行戒严任务时，应当佩带由戒严实施机关统一规定的标志。 -/
+@[legal_model] def badgeDuty : LegalModel (Duty → FactStatus) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_028", "1996-03-01"⟩ (.ordinary 21) "2"
+      "戒严执勤人员执行戒严任务时，应当佩带由戒严实施机关统一规定的标志。")
+    "具备戒严执勤人员身份并执行戒严任务时，触发佩带由戒严实施机关统一规定标志的义务。"
+    "仅核对第21条第2款义务触发，不替代统一标志样式核定。"
+    (fun d => officer.expected d)
+    (methods := [.literal, .systematic])
+    (supporting := [⟨officer.reading.source, .relatedProvision, "执勤身份须结合实际执行戒严任务事实。"⟩])
+
+theorem martial_badge_duty_iff (d : Duty) :
+    badgeDuty.expected d = .established ↔ officer.expected d = .established :=
+  Iff.rfl
+
+/-- 第23条后段：戒严执勤人员依照戒严实施机关的规定，有权对违反宵禁规定被扣留者的人身进行搜查，对其携带的物品进行检查。 -/
+@[legal_model] def curfewDetaineeInspection :
+    LegalModel (Duty → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_028", "1996-03-01"⟩ (.ordinary 23) "1"
+      "戒严执勤人员依照戒严实施机关的规定，有权对违反宵禁规定的人予以扣留，直至清晨宵禁结束；并有权对被扣留者的人身进行搜查，对其携带的物品进行检查。")
+    "依实施机关规定，对违反宵禁规定被依法扣留者可进行人身搜查及携带物品检查；被扣留事实未成立时不得据此搜查检查。"
+    "仅核对第23条后段对被扣留者的人身搜查与携带物品检查权限，不扩及未被扣留人员。"
+    (fun d rules detainedByCurfew hasCarriedItems =>
+      let bodySearch := withinRole (officer.expected d) (rules.and detainedByCurfew)
+      let itemCheck := withinRole (officer.expected d) (.all [rules, detainedByCurfew, hasCarriedItems])
+      (bodySearch, itemCheck))
+    (methods := [.literal, .systematic])
+    (supporting := [⟨officer.reading.source, .relatedProvision, "执勤身份须结合实际任务。"⟩])
+
+theorem martial_curfew_inspection_iff (d : Duty) (r det items : FactStatus) :
+    ((curfewDetaineeInspection.expected d r det items).1 = .established ↔
+      officer.expected d = .established ∧ r = .established ∧ det = .established) ∧
+    ((curfewDetaineeInspection.expected d r det items).2 = .established ↔
+      officer.expected d = .established ∧ r = .established ∧ det = .established ∧ items = .established) := by
+  simp [curfewDetaineeInspection, LegalModel.literal, role_iff, FactStatus.all,
+    FactStatus.and_eq_established_iff]
+
+/-- 第26条后段：对满足第26条聚众处置条件的组织者和拒不服从的人员，可强行带离现场或者立即予以拘留。 -/
+@[legal_model] def crowdRemovalOrDetention :
+    LegalModel (Duty → FactStatus → (Crowd → FactStatus) → FactStatus → FactStatus →
+      FactStatus → FactStatus → FactStatus) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_028", "1996-03-01"⟩ (.ordinary 26) "1"
+      "在戒严地区有下列聚众情形之一、阻止无效的，戒严执勤人员根据有关规定，可以使用警械强行制止或者驱散，并将其组织者和拒不服从的人员强行带离现场或者立即予以拘留：")
+    "在满足第26条聚众情形、阻止无效及有关规定前提下，仅对其组织者或拒不服从的人员可强行带离现场或立即予以拘留。"
+    "严格区分组织者、拒不服从人员与一般无拒不服从行为的现场人员。"
+    (fun d region facts failed rules isOrganizer isRefusingCompliance =>
+      (equipment.expected d region facts failed rules).and (isOrganizer.or isRefusingCompliance))
+    (methods := [.literal, .systematic])
+    (supporting := [⟨equipment.reading.source, .relatedProvision, "复用第26条聚众情形与阻止无效前提。"⟩])
+
+theorem martial_crowd_removal_or_detention_iff (d : Duty) (region : FactStatus)
+    (f : Crowd → FactStatus) (failed rules org ref : FactStatus) :
+    crowdRemovalOrDetention.expected d region f failed rules org ref = .established ↔
+      equipment.expected d region f failed rules = .established ∧
+      (org = .established ∨ ref = .established) := by
+  have hor : org.or ref = .established ↔ org = .established ∨ ref = .established := by
+    cases org <;> cases ref <;> decide
+  simp [crowdRemovalOrDetention, LegalModel.literal, FactStatus.and_eq_established_iff, hor]
+
+/-- 第28条第2款：戒严执勤人员必须严格遵守使用枪支等武器的规定。 -/
+@[legal_model] def weaponRulesComplianceDuty : LegalModel (Duty → FactStatus) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_028", "1996-03-01"⟩ (.ordinary 28) "2"
+      "戒严执勤人员必须严格遵守使用枪支等武器的规定。")
+    "凡具备戒严执勤人员身份者均负有严格遵守使用枪支等武器规定的绝对义务。"
+    "本义务独立于第28条第1款是否满足特别紧急情形。"
+    (fun d => officer.expected d)
+    (methods := [.literal, .systematic])
+    (supporting := [⟨officer.reading.source, .relatedProvision, "执勤身份须结合实际任务。"⟩])
+
+theorem martial_weapon_rules_compliance_iff (d : Duty) :
+    weaponRulesComplianceDuty.expected d = .established ↔ officer.expected d = .established :=
+  Iff.rfl
+
+/-! ## 逐条机器核验投影（第8、13—16、21、23、26、28条） -/
+
+@[legal_model, legal_non_action] inductive MeasuresNormClause where
+  | art8RegularDuty
+  | art8PlaAssist
+  | art13Intro
+  | art13Item1
+  | art13Item2
+  | art13Item3
+  | art13Item4
+  | art13Item5
+  | art13Item6
+  | art14TrafficControl
+  | art15CurfewPower
+  | art15CurfewPassDuty
+  | art16Intro
+  | art16Item4OpenHazards
+  | art21p1Definition
+  | art21p2BadgeDuty
+  | art23CurfewDetentionAndSearch
+  | art26Intro
+  | art28p1Intro
+  | art28p2WeaponRulesDuty
+  deriving DecidableEq, Repr
+
+-- 第8条：前段通常执行义务与后段解放军协助派出分句分别核对，互不重叠覆盖。
+@[legal_model] def art8DutyClauseModel : LegalModel (List MeasuresNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_028", "1996-03-01"⟩ (.ordinary 8) "1"
+      "戒严任务由人民警察、人民武装警察执行；必要时，国务院可以向中央军事委员会提出，由中央军事委员会决定派出人民解放军协助执行戒严任务。")
+    "第8条前段规定戒严任务由人民警察、人民武装警察执行。"
+    "映射跨度限定于前段，后段解放军协助派出由独立投影核对。"
+    [.art8RegularDuty]
+
+@[legal_model] def art8DutyClauseMapping : LegalModel.EnumerationMapping art8DutyClauseModel :=
+  art8DutyClauseModel.mapSingleExplicit "戒严任务由人民警察、人民武装警察执行" [.art8RegularDuty]
+
+@[norm_projection] def art8DutyProjection : LegalModel.EnumerationProjection art8DutyClauseModel :=
+  art8DutyClauseMapping.statement .duty "人民警察、人民武装警察"
+    (decode := art8DutyClauseMapping.decodeExact
+      "执行戒严任务"
+      "戒严任务由人民警察、人民武装警察执行")
+    (prerequisites := ["戒严期间"])
+
+@[legal_model] def art8AssistClauseModel : LegalModel (List MeasuresNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_028", "1996-03-01"⟩ (.ordinary 8) "1"
+      "必要时，国务院可以向中央军事委员会提出，由中央军事委员会决定派出人民解放军协助执行戒严任务。")
+    "第8条后段规定必要时国务院向中央军委提出、中央军委决定派出人民解放军协助执行戒严任务。"
+    "仅核对第8条后段原文与结构化记录。"
+    [.art8PlaAssist]
+
+@[legal_model] def art8AssistClauseMapping : LegalModel.EnumerationMapping art8AssistClauseModel :=
+  art8AssistClauseModel.mapSingleExplicit
+    "必要时，国务院可以向中央军事委员会提出，由中央军事委员会决定派出人民解放军协助执行戒严任务"
+    [.art8PlaAssist]
+
+@[norm_projection] def art8AssistProjection : LegalModel.EnumerationProjection art8AssistClauseModel :=
+  art8AssistClauseMapping.statement .authority "国务院、中央军事委员会"
+    (decode := art8AssistClauseMapping.decodeExact
+      "国务院提出请求，中央军事委员会决定派出人民解放军协助执行戒严任务"
+      "必要时，国务院可以向中央军事委员会提出，由中央军事委员会决定派出人民解放军协助执行戒严任务")
+    (prerequisites := ["必要时"])
+
+-- 第13条：统领句与第1—6项逐条投影。
+@[legal_model] def art13IntroClauseModel : LegalModel (List MeasuresNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_028", "1996-03-01"⟩ (.ordinary 13) "1"
+      "戒严期间，戒严实施机关可以决定在戒严地区采取下列措施，并可以制定具体实施办法：")
+    "第13条第1款统领句规定戒严实施机关决定采取所列措施并制定具体实施办法的权限。"
+    "仅核对第13条统领句与结构化记录。"
+    [.art13Intro]
+
+@[legal_model] def art13IntroClauseMapping : LegalModel.EnumerationMapping art13IntroClauseModel :=
+  art13IntroClauseModel.mapSingleExplicit
+    "戒严期间，戒严实施机关可以决定在戒严地区采取下列措施，并可以制定具体实施办法"
+    [.art13Intro]
+
+@[norm_projection] def art13IntroProjection : LegalModel.EnumerationProjection art13IntroClauseModel :=
+  art13IntroClauseMapping.statement .authority "戒严实施机关"
+    (decode := art13IntroClauseMapping.decodeExact
+      "决定在戒严地区采取下列措施，并可以制定具体实施办法"
+      "戒严期间，戒严实施机关可以决定在戒严地区采取下列措施，并可以制定具体实施办法")
+    (prerequisites := ["戒严期间"])
+    (territorialScope := some "戒严地区")
+    (proceduralTiming := some "戒严期间")
+
+@[legal_model] def art13Item1ClauseModel : LegalModel (List MeasuresNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_028", "1996-03-01"⟩ (.ordinary 13) "1.1"
+      "（一）禁止或者限制集会、游行、示威、街头讲演以及其他聚众活动；")
+    "第13条第1项规定禁止或者限制集会、游行、示威、街头讲演以及其他聚众活动。"
+    "仅核对第13条第1项完整措施动宾短语。"
+    [.art13Item1]
+
+@[legal_model] def art13Item1ClauseMapping : LegalModel.EnumerationMapping art13Item1ClauseModel :=
+  art13Item1ClauseModel.mapSingleExplicit
+    "禁止或者限制集会、游行、示威、街头讲演以及其他聚众活动" [.art13Item1]
+
+@[norm_projection] def art13Item1Projection : LegalModel.EnumerationProjection art13Item1ClauseModel :=
+  art13Item1ClauseMapping.statement .prohibition "戒严实施机关"
+    (decode := art13Item1ClauseMapping.decode)
+    (prerequisites := ["戒严期间", "戒严实施机关决定采取该措施"])
+    (territorialScope := some "戒严地区")
+    (proceduralTiming := some "戒严期间")
+
+@[legal_model] def art13Item2ClauseModel : LegalModel (List MeasuresNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_028", "1996-03-01"⟩ (.ordinary 13) "1.2"
+      "（二）禁止罢工、罢市、罢课；")
+    "第13条第2项规定禁止罢工、罢市、罢课。"
+    "仅核对第13条第2项完整措施动宾短语。"
+    [.art13Item2]
+
+@[legal_model] def art13Item2ClauseMapping : LegalModel.EnumerationMapping art13Item2ClauseModel :=
+  art13Item2ClauseModel.mapSingleExplicit "禁止罢工、罢市、罢课" [.art13Item2]
+
+@[norm_projection] def art13Item2Projection : LegalModel.EnumerationProjection art13Item2ClauseModel :=
+  art13Item2ClauseMapping.statement .prohibition "戒严实施机关"
+    (decode := art13Item2ClauseMapping.decode)
+    (prerequisites := ["戒严期间", "戒严实施机关决定采取该措施"])
+    (territorialScope := some "戒严地区")
+    (proceduralTiming := some "戒严期间")
+
+@[legal_model] def art13Item3ClauseModel : LegalModel (List MeasuresNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_028", "1996-03-01"⟩ (.ordinary 13) "1.3"
+      "（三）实行新闻管制；")
+    "第13条第3项规定实行新闻管制。"
+    "仅核对第13条第3项完整措施动宾短语。"
+    [.art13Item3]
+
+@[legal_model] def art13Item3ClauseMapping : LegalModel.EnumerationMapping art13Item3ClauseModel :=
+  art13Item3ClauseModel.mapSingleExplicit "实行新闻管制" [.art13Item3]
+
+@[norm_projection] def art13Item3Projection : LegalModel.EnumerationProjection art13Item3ClauseModel :=
+  art13Item3ClauseMapping.statement .authority "戒严实施机关"
+    (decode := art13Item3ClauseMapping.decode)
+    (prerequisites := ["戒严期间", "戒严实施机关决定采取该措施"])
+    (territorialScope := some "戒严地区")
+    (proceduralTiming := some "戒严期间")
+
+@[legal_model] def art13Item4ClauseModel : LegalModel (List MeasuresNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_028", "1996-03-01"⟩ (.ordinary 13) "1.4"
+      "（四）实行通讯、邮政、电信管制；")
+    "第13条第4项规定实行通讯、邮政、电信管制。"
+    "仅核对第13条第4项完整措施动宾短语。"
+    [.art13Item4]
+
+@[legal_model] def art13Item4ClauseMapping : LegalModel.EnumerationMapping art13Item4ClauseModel :=
+  art13Item4ClauseModel.mapSingleExplicit "实行通讯、邮政、电信管制" [.art13Item4]
+
+@[norm_projection] def art13Item4Projection : LegalModel.EnumerationProjection art13Item4ClauseModel :=
+  art13Item4ClauseMapping.statement .authority "戒严实施机关"
+    (decode := art13Item4ClauseMapping.decode)
+    (prerequisites := ["戒严期间", "戒严实施机关决定采取该措施"])
+    (territorialScope := some "戒严地区")
+    (proceduralTiming := some "戒严期间")
+
+@[legal_model] def art13Item5ClauseModel : LegalModel (List MeasuresNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_028", "1996-03-01"⟩ (.ordinary 13) "1.5"
+      "（五）实行出境入境管制；")
+    "第13条第5项规定实行出境入境管制。"
+    "仅核对第13条第5项完整措施动宾短语。"
+    [.art13Item5]
+
+@[legal_model] def art13Item5ClauseMapping : LegalModel.EnumerationMapping art13Item5ClauseModel :=
+  art13Item5ClauseModel.mapSingleExplicit "实行出境入境管制" [.art13Item5]
+
+@[norm_projection] def art13Item5Projection : LegalModel.EnumerationProjection art13Item5ClauseModel :=
+  art13Item5ClauseMapping.statement .authority "戒严实施机关"
+    (decode := art13Item5ClauseMapping.decode)
+    (prerequisites := ["戒严期间", "戒严实施机关决定采取该措施"])
+    (territorialScope := some "戒严地区")
+    (proceduralTiming := some "戒严期间")
+
+@[legal_model] def art13Item6ClauseModel : LegalModel (List MeasuresNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_028", "1996-03-01"⟩ (.ordinary 13) "1.6"
+      "（六）禁止任何反对戒严的活动。")
+    "第13条第6项规定禁止任何反对戒严的活动。"
+    "仅核对第13条第6项完整措施动宾短语。"
+    [.art13Item6]
+
+@[legal_model] def art13Item6ClauseMapping : LegalModel.EnumerationMapping art13Item6ClauseModel :=
+  art13Item6ClauseModel.mapSingleExplicit "禁止任何反对戒严的活动" [.art13Item6]
+
+@[norm_projection] def art13Item6Projection : LegalModel.EnumerationProjection art13Item6ClauseModel :=
+  art13Item6ClauseMapping.statement .prohibition "戒严实施机关"
+    (decode := art13Item6ClauseMapping.decode)
+    (prerequisites := ["戒严期间", "戒严实施机关决定采取该措施"])
+    (territorialScope := some "戒严地区")
+    (proceduralTiming := some "戒严期间")
+
+-- 第14条：交通管制与检查。
+@[legal_model] def art14ClauseModel : LegalModel (List MeasuresNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_028", "1996-03-01"⟩ (.ordinary 14) "1"
+      "戒严期间，戒严实施机关可以决定在戒严地区采取交通管制措施，限制人员进出交通管制区域，并对进出交通管制区域人员的证件、车辆、物品进行检查。")
+    "第14条规定戒严期间戒严实施机关决定交通管制并检查进出人员证件、车辆、物品的权限。"
+    "仅核对第14条原文与结构化记录。"
+    [.art14TrafficControl]
+
+@[legal_model] def art14ClauseMapping : LegalModel.EnumerationMapping art14ClauseModel :=
+  art14ClauseModel.mapSingleExplicit
+    "戒严期间，戒严实施机关可以决定在戒严地区采取交通管制措施，限制人员进出交通管制区域，并对进出交通管制区域人员的证件、车辆、物品进行检查"
+    [.art14TrafficControl]
+
+@[norm_projection] def art14Projection : LegalModel.EnumerationProjection art14ClauseModel :=
+  art14ClauseMapping.statement .authority "戒严实施机关"
+    (decode := art14ClauseMapping.decodeExact
+      "决定在戒严地区采取交通管制措施，限制人员进出交通管制区域，并对进出交通管制区域人员的证件、车辆、物品进行检查"
+      "戒严期间，戒严实施机关可以决定在戒严地区采取交通管制措施，限制人员进出交通管制区域，并对进出交通管制区域人员的证件、车辆、物品进行检查")
+    (prerequisites := ["戒严期间"])
+    (territorialScope := some "戒严地区")
+    (proceduralTiming := some "戒严期间")
+
+-- 第15条：宵禁决定与通行双证义务。
+@[legal_model] def art15CurfewPowerClauseModel : LegalModel (List MeasuresNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_028", "1996-03-01"⟩ (.ordinary 15) "1"
+      "戒严期间，戒严实施机关可以决定在戒严地区采取宵禁措施。")
+    "第15条前句规定戒严期间戒严实施机关可以决定在戒严地区采取宵禁措施。"
+    "仅核对第15条前句原文与结构化记录。"
+    [.art15CurfewPower]
+
+@[legal_model] def art15CurfewPowerClauseMapping :
+    LegalModel.EnumerationMapping art15CurfewPowerClauseModel :=
+  art15CurfewPowerClauseModel.mapSingleExplicit
+    "戒严期间，戒严实施机关可以决定在戒严地区采取宵禁措施" [.art15CurfewPower]
+
+@[norm_projection] def art15CurfewPowerProjection :
+    LegalModel.EnumerationProjection art15CurfewPowerClauseModel :=
+  art15CurfewPowerClauseMapping.statement .authority "戒严实施机关"
+    (decode := art15CurfewPowerClauseMapping.decodeExact
+      "决定在戒严地区采取宵禁措施"
+      "戒严期间，戒严实施机关可以决定在戒严地区采取宵禁措施")
+    (prerequisites := ["戒严期间"])
+    (territorialScope := some "戒严地区")
+    (proceduralTiming := some "戒严期间")
+
+@[legal_model] def art15PassDutyClauseModel : LegalModel (List MeasuresNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_028", "1996-03-01"⟩ (.ordinary 15) "1"
+      "宵禁期间，在实行宵禁地区的街道或者其他公共场所通行，必须持有本人身份证件和戒严实施机关制发的特别通行证。")
+    "第15条后句规定宵禁期间在实行宵禁地区街道或其他公共场所通行须持双证的义务。"
+    "仅核对第15条后句原文与结构化记录。"
+    [.art15CurfewPassDuty]
+
+@[legal_model] def art15PassDutyClauseMapping :
+    LegalModel.EnumerationMapping art15PassDutyClauseModel :=
+  art15PassDutyClauseModel.mapSingleExplicit
+    "宵禁期间，在实行宵禁地区的街道或者其他公共场所通行，必须持有本人身份证件和戒严实施机关制发的特别通行证"
+    [.art15CurfewPassDuty]
+
+@[norm_projection] def art15PassDutyProjection :
+    LegalModel.EnumerationProjection art15PassDutyClauseModel :=
+  art15PassDutyClauseMapping.statement .duty "在实行宵禁地区的街道或者其他公共场所通行的人员"
+    (decode := art15PassDutyClauseMapping.decodeExact
+      "必须持有本人身份证件和戒严实施机关制发的特别通行证"
+      "宵禁期间，在实行宵禁地区的街道或者其他公共场所通行，必须持有本人身份证件和戒严实施机关制发的特别通行证")
+    (prerequisites := ["宵禁期间", "在实行宵禁地区的街道或者其他公共场所通行"])
+    (territorialScope := some "实行宵禁地区")
+    (proceduralTiming := some "宵禁期间")
+
+-- 第16条：统领句与第1—4项特别管理物品。
+@[legal_model] def art16IntroClauseModel : LegalModel (List MeasuresNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_028", "1996-03-01"⟩ (.ordinary 16) "1"
+      "戒严期间，戒严实施机关或者戒严指挥机构可以在戒严地区对下列物品采取特别管理措施：")
+    "第16条统领句规定戒严实施机关或戒严指挥机构对所列物品采取特别管理措施的权限。"
+    "仅核对第16条统领句与结构化记录。"
+    [.art16Intro]
+
+@[legal_model] def art16IntroClauseMapping : LegalModel.EnumerationMapping art16IntroClauseModel :=
+  art16IntroClauseModel.mapSingleExplicit
+    "戒严期间，戒严实施机关或者戒严指挥机构可以在戒严地区对下列物品采取特别管理措施"
+    [.art16Intro]
+
+@[norm_projection] def art16IntroProjection : LegalModel.EnumerationProjection art16IntroClauseModel :=
+  art16IntroClauseMapping.statement .authority "戒严实施机关或者戒严指挥机构"
+    (decode := art16IntroClauseMapping.decodeExact
+      "在戒严地区对下列物品采取特别管理措施"
+      "戒严期间，戒严实施机关或者戒严指挥机构可以在戒严地区对下列物品采取特别管理措施")
+    (prerequisites := ["戒严期间"])
+    (territorialScope := some "戒严地区")
+    (proceduralTiming := some "戒严期间")
+
+@[norm_projection] def art16Item1Projection : LegalModel.EnumerationProjection arms :=
+  armsTerms.statement .authority "戒严实施机关或者戒严指挥机构"
+    (decode := armsTerms.decodeStrippedSplit "、" (dropPre := "对") (dropSuf := "采取特别管理措施"))
+    (prerequisites := ["戒严期间", "决定采取特别管理措施"])
+    (territorialScope := some "戒严地区")
+    (proceduralTiming := some "戒严期间")
+
+@[norm_projection] def art16Item2Projection : LegalModel.EnumerationProjection knives :=
+  knivesTerms.statement .authority "戒严实施机关或者戒严指挥机构"
+    (decode := knivesTerms.decodeStripped (dropPre := "对") (dropSuf := "采取特别管理措施"))
+    (prerequisites := ["戒严期间", "决定采取特别管理措施"])
+    (territorialScope := some "戒严地区")
+    (proceduralTiming := some "戒严期间")
+
+@[norm_projection] def art16Item3Projection : LegalModel.EnumerationProjection flammables :=
+  flammablesTerms.statement .authority "戒严实施机关或者戒严指挥机构"
+    (decode := flammablesTerms.decodeStripped (dropPre := "对") (dropSuf := "采取特别管理措施"))
+    (prerequisites := ["戒严期间", "决定采取特别管理措施"])
+    (territorialScope := some "戒严地区")
+    (proceduralTiming := some "戒严期间")
+
+@[legal_model] def art16Item4ClauseModel : LegalModel (List MeasuresNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_028", "1996-03-01"⟩ (.ordinary 16) "1.4"
+      "（四）化学危险物品、放射性物品、剧毒物品等。")
+    "第16条第4项明列化学危险物品、放射性物品、剧毒物品并保留开放标记“等”。"
+    "仅核对第16条第4项完整短语（含开放标记“等”）；三类明列物品的细分枚举另见 hazardsTerms。"
+    [.art16Item4OpenHazards]
+
+@[legal_model] def art16Item4ClauseMapping : LegalModel.EnumerationMapping art16Item4ClauseModel :=
+  art16Item4ClauseModel.mapSingleExplicit "化学危险物品、放射性物品、剧毒物品等" [.art16Item4OpenHazards]
+
+@[norm_projection] def art16Item4Projection : LegalModel.EnumerationProjection art16Item4ClauseModel :=
+  art16Item4ClauseMapping.statement .authority "戒严实施机关或者戒严指挥机构"
+    (decode := art16Item4ClauseMapping.decodeStripped (dropPre := "对") (dropSuf := "采取特别管理措施"))
+    (prerequisites := ["戒严期间", "决定采取特别管理措施"])
+    (territorialScope := some "戒严地区")
+    (proceduralTiming := some "戒严期间")
+
+-- 第21条：第1款执勤人员定义与第2款佩带标志义务。
+@[legal_model] def art21p1ClauseModel : LegalModel (List MeasuresNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_028", "1996-03-01"⟩ (.ordinary 21) "1"
+      "执行戒严任务的人民警察、人民武装警察和人民解放军是戒严执勤人员。")
+    "第21条第1款定义戒严执勤人员范围。"
+    "仅核对第21条第1款原文与结构化记录。"
+    [.art21p1Definition]
+
+@[legal_model] def art21p1ClauseMapping : LegalModel.EnumerationMapping art21p1ClauseModel :=
+  art21p1ClauseModel.mapSingleExplicit
+    "执行戒严任务的人民警察、人民武装警察和人民解放军是戒严执勤人员" [.art21p1Definition]
+
+@[norm_projection] def art21p1Projection : LegalModel.EnumerationProjection art21p1ClauseModel :=
+  art21p1ClauseMapping.statement .composition "执行戒严任务的人民警察、人民武装警察和人民解放军"
+    (decode := art21p1ClauseMapping.decodeExact
+      "是戒严执勤人员"
+      "执行戒严任务的人民警察、人民武装警察和人民解放军是戒严执勤人员")
+
+@[legal_model] def art21p2ClauseModel : LegalModel (List MeasuresNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_028", "1996-03-01"⟩ (.ordinary 21) "2"
+      "戒严执勤人员执行戒严任务时，应当佩带由戒严实施机关统一规定的标志。")
+    "第21条第2款规定戒严执勤人员执行戒严任务时应当佩带统一规定标志。"
+    "仅核对第21条第2款原文与结构化记录。"
+    [.art21p2BadgeDuty]
+
+@[legal_model] def art21p2ClauseMapping : LegalModel.EnumerationMapping art21p2ClauseModel :=
+  art21p2ClauseModel.mapSingleExplicit
+    "戒严执勤人员执行戒严任务时，应当佩带由戒严实施机关统一规定的标志" [.art21p2BadgeDuty]
+
+@[norm_projection] def art21p2Projection : LegalModel.EnumerationProjection art21p2ClauseModel :=
+  art21p2ClauseMapping.statement .duty "戒严执勤人员"
+    (decode := art21p2ClauseMapping.decodeExact
+      "佩带由戒严实施机关统一规定的标志"
+      "戒严执勤人员执行戒严任务时，应当佩带由戒严实施机关统一规定的标志")
+    (prerequisites := ["执行戒严任务时"])
+    (proceduralTiming := some "执行戒严任务时")
+
+-- 第23条：宵禁扣留与搜查检查。
+@[legal_model] def art23ClauseModel : LegalModel (List MeasuresNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_028", "1996-03-01"⟩ (.ordinary 23) "1"
+      "戒严执勤人员依照戒严实施机关的规定，有权对违反宵禁规定的人予以扣留，直至清晨宵禁结束；并有权对被扣留者的人身进行搜查，对其携带的物品进行检查。")
+    "第23条规定戒严执勤人员对违反宵禁规定者的扣留、人身搜查及携带物品检查权。"
+    "仅核对第23条原文与结构化记录。"
+    [.art23CurfewDetentionAndSearch]
+
+@[legal_model] def art23ClauseMapping : LegalModel.EnumerationMapping art23ClauseModel :=
+  art23ClauseModel.mapSingleExplicit
+    "戒严执勤人员依照戒严实施机关的规定，有权对违反宵禁规定的人予以扣留，直至清晨宵禁结束；并有权对被扣留者的人身进行搜查，对其携带的物品进行检查"
+    [.art23CurfewDetentionAndSearch]
+
+@[norm_projection] def art23Projection : LegalModel.EnumerationProjection art23ClauseModel :=
+  art23ClauseMapping.statement .authority "戒严执勤人员"
+    (decode := art23ClauseMapping.decodeExact
+      "对违反宵禁规定的人予以扣留，直至清晨宵禁结束；并有权对被扣留者的人身进行搜查，对其携带的物品进行检查"
+      "戒严执勤人员依照戒严实施机关的规定，有权对违反宵禁规定的人予以扣留，直至清晨宵禁结束；并有权对被扣留者的人身进行搜查，对其携带的物品进行检查")
+    (prerequisites := ["依照戒严实施机关的规定", "违反宵禁规定"])
+    (territorialScope := some "戒严地区")
+    (proceduralTiming := some "宵禁期间")
+
+-- 第26条：统领句投影（上游全国库 `i_32` 漏抽第1—5项，五项保留既有逐字映射）。
+@[legal_model] def art26IntroClauseModel : LegalModel (List MeasuresNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_028", "1996-03-01"⟩ (.ordinary 26) "1"
+      "在戒严地区有下列聚众情形之一、阻止无效的，戒严执勤人员根据有关规定，可以使用警械强行制止或者驱散，并将其组织者和拒不服从的人员强行带离现场或者立即予以拘留：")
+    "第26条第1款统领句规定使用警械制止驱散及对组织者和拒不服从人员强行带离或立即拘留权限。"
+    "上游全国库 `i_32` 遗漏第1—5项，此处仅核对统领句，五项由既有枚举映射保留。"
+    [.art26Intro]
+
+@[legal_model] def art26IntroClauseMapping : LegalModel.EnumerationMapping art26IntroClauseModel :=
+  art26IntroClauseModel.mapSingleExplicit
+    "在戒严地区有下列聚众情形之一、阻止无效的，戒严执勤人员根据有关规定，可以使用警械强行制止或者驱散，并将其组织者和拒不服从的人员强行带离现场或者立即予以拘留"
+    [.art26Intro]
+
+@[norm_projection] def art26IntroProjection : LegalModel.EnumerationProjection art26IntroClauseModel :=
+  art26IntroClauseMapping.statement .authority "戒严执勤人员"
+    (decode := art26IntroClauseMapping.decodeExact
+      "使用警械强行制止或者驱散，并将组织者和拒不服从的人员强行带离现场或者立即予以拘留"
+      "在戒严地区有下列聚众情形之一、阻止无效的，戒严执勤人员根据有关规定，可以使用警械强行制止或者驱散，并将其组织者和拒不服从的人员强行带离现场或者立即予以拘留")
+    (prerequisites := ["在戒严地区有下列聚众情形之一", "阻止无效"])
+
+-- 第28条：第1款统领句投影（上游全国库 `i_35` 漏抽第1—6项，六项保留既有逐字映射）及第2款完整投影。
+@[legal_model] def art28p1IntroClauseModel : LegalModel (List MeasuresNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_028", "1996-03-01"⟩ (.ordinary 28) "1"
+      "在戒严地区遇有下列特别紧急情形之一，使用警械无法制止时，戒严执勤人员可以使用枪支等武器：")
+    "第28条第1款统领句规定在特别紧急情形下使用警械无法制止时可以使用枪支等武器。"
+    "上游全国库 `i_35` 遗漏第1—6项，此处仅核对统领句，六项由既有枚举映射保留。"
+    [.art28p1Intro]
+
+@[legal_model] def art28p1IntroClauseMapping :
+    LegalModel.EnumerationMapping art28p1IntroClauseModel :=
+  art28p1IntroClauseModel.mapSingleExplicit
+    "在戒严地区遇有下列特别紧急情形之一，使用警械无法制止时，戒严执勤人员可以使用枪支等武器"
+    [.art28p1Intro]
+
+@[norm_projection] def art28p1IntroProjection :
+    LegalModel.EnumerationProjection art28p1IntroClauseModel :=
+  art28p1IntroClauseMapping.statement .authority "戒严执勤人员"
+    (decode := art28p1IntroClauseMapping.decodeExact
+      "使用枪支等武器"
+      "在戒严地区遇有下列特别紧急情形之一，使用警械无法制止时，戒严执勤人员可以使用枪支等武器")
+    (prerequisites := ["在戒严地区遇有下列特别紧急情形之一", "使用警械无法制止"])
+
+@[legal_model] def art28p2ClauseModel : LegalModel (List MeasuresNormClause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_028", "1996-03-01"⟩ (.ordinary 28) "2"
+      "戒严执勤人员必须严格遵守使用枪支等武器的规定。")
+    "第28条第2款规定戒严执勤人员必须严格遵守使用枪支等武器的规定。"
+    "仅核对第28条第2款原文与结构化记录。"
+    [.art28p2WeaponRulesDuty]
+
+@[legal_model] def art28p2ClauseMapping : LegalModel.EnumerationMapping art28p2ClauseModel :=
+  art28p2ClauseModel.mapSingleExplicit
+    "戒严执勤人员必须严格遵守使用枪支等武器的规定" [.art28p2WeaponRulesDuty]
+
+@[norm_projection] def art28p2Projection : LegalModel.EnumerationProjection art28p2ClauseModel :=
+  art28p2ClauseMapping.statement .duty "戒严执勤人员"
+    (decode := art28p2ClauseMapping.decodeExact
+      "严格遵守使用枪支等武器的规定"
+      "戒严执勤人员必须严格遵守使用枪支等武器的规定")
 
 end CnLaw.Semantics.Constitutional.MartialLaw.Measures

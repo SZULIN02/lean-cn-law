@@ -7,15 +7,33 @@
   },
   {
     "law_id": "cn_07_012",
+    "article": "10",
+    "module": "CnLaw.Semantics.Ecology.Desertification.Project",
+    "theorem": "CnLaw.Semantics.Desertification.Project.planning_status"
+  },
+  {
+    "law_id": "cn_07_012",
     "article": "24",
     "module": "CnLaw.Semantics.Ecology.Desertification.Project",
     "theorem": "CnLaw.Semantics.Desertification.Project.support_iff"
   },
   {
     "law_id": "cn_07_012",
+    "article": "24",
+    "module": "CnLaw.Semantics.Ecology.Desertification.Project",
+    "theorem": "CnLaw.Semantics.Desertification.Project.support_status"
+  },
+  {
+    "law_id": "cn_07_012",
     "article": "25",
     "module": "CnLaw.Semantics.Ecology.Desertification.Project",
     "theorem": "CnLaw.Semantics.Desertification.Project.holder_scope"
+  },
+  {
+    "law_id": "cn_07_012",
+    "article": "25",
+    "module": "CnLaw.Semantics.Ecology.Desertification.Project",
+    "theorem": "CnLaw.Semantics.Desertification.Project.holder_status"
   },
   {
     "law_id": "cn_07_012",

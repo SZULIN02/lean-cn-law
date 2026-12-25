@@ -13,9 +13,21 @@
   },
   {
     "law_id": "cn_06_011",
+    "article": "8",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.MedicalAdvice",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.MedicalAdvice.certificate_due_status"
+  },
+  {
+    "law_id": "cn_06_011",
     "article": "9",
     "module": "CnLaw.Semantics.Social.MaternalInfantHealth.MedicalAdvice",
     "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.MedicalAdvice.defer_iff"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "9",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.MedicalAdvice",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.MedicalAdvice.deferral_status"
   },
   {
     "law_id": "cn_06_011",

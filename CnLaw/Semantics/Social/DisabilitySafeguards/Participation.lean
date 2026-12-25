@@ -26,6 +26,16 @@ open CnLaw CnLaw.Organization
      if total = .established ∧ partialLoss = .established then .undetermined
      else impairment.and (total.or partialLoss)⟩
 
+/-- 组织或功能障碍须伴随全部或部分能力丧失，两种程度同时确证时待核。 -/
+theorem definition_test_status (impairment total partialLoss : FactStatus) :
+    definitionTest.expected impairment total partialLoss =
+      match total, partialLoss with
+      | .established, .established => .undetermined
+      | .established, _ | _, .established => impairment
+      | .negated, .negated => .negated
+      | _, _ => if impairment = .negated then .negated else .undetermined := by
+  cases impairment <;> cases total <;> cases partialLoss <;> decide
+
 @[legal_model, legal_non_action] inductive Category where
   | vision | hearing | speech | physical | intellectual | mental | multiple | other
   deriving DecidableEq, Repr
@@ -107,6 +117,18 @@ theorem capacity_alternatives (a b : FactStatus) :
    fun hosted unit actual =>
      let route := hosted.and (unit.elim .undetermined fun u => .ofBool (units.expected.contains u))
      (route, route.and actual)⟩
+
+/-- 三类福利单位均须核举办背景，集中就业另核实际安排，单位不明仍保留已否定的举办事实。 -/
+theorem placement_status (hosted : FactStatus) (unit : Option WelfareUnit) (actual : FactStatus) :
+    placement.expected hosted unit actual =
+      match unit with
+      | some _ => (hosted, hosted.and actual)
+      | none =>
+        let route := if hosted = .negated then FactStatus.negated else FactStatus.undetermined
+        (route, route.and actual) := by
+  cases unit with
+  | none => cases hosted <;> rfl
+  | some u => cases u <;> cases hosted <;> rfl
 
 theorem massage_not_automatic (actual : FactStatus) :
     placement.expected .established (some .massage) actual = (.established, actual) := by

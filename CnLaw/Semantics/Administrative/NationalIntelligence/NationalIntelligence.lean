@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.TimePeriod
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Shared.ActionVocabulary
@@ -58,11 +59,11 @@ open CnLaw CnLaw.Organization CnLaw.TimePeriod
   (Ymd.ofDay? ymd).isSome && decide (amendment2018Date ≤ ymd)
 
 @[legal_source] def sourceArt32p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_065", "2018-04-27", 32, "1"⟩
+  provision := ⟨.registered "cn_04_065", "2018-04-27", .ordinary 32, "1"⟩
   quotation := "本法自2017年6月28日起施行。"
 
 @[legal_source] def sourceAmendment2018 : LawSource.SourceText where
-  provision := ⟨.pending "npc_20180427_six_laws_amendment" "全国人民代表大会常务委员会关于修改《中华人民共和国国境卫生检疫法》等六部法律的决定", "2018-04-27", 6, "1"⟩
+  provision := ⟨.pending "npc_20180427_six_laws_amendment" "全国人民代表大会常务委员会关于修改《中华人民共和国国境卫生检疫法》等六部法律的决定", "2018-04-27", .ordinary 6, "1"⟩
   quotation := "将第二十四条第二款中的“人力资源和社会保障”修改为“人力资源社会保障、退役军人事务、医疗保障”。本决定自公布之日起施行。"
 
 @[legal_model] def effectiveTimelineBinding :
@@ -120,7 +121,7 @@ example : inForceOn 20200229 = true ∧ in2018EditionOn 20200229 = true := by de
   deriving DecidableEq, Repr
 
 @[legal_source] def sourceArt5p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_065", "2018-04-27", 5, "1"⟩
+  provision := ⟨.registered "cn_04_065", "2018-04-27", .ordinary 5, "1"⟩
   quotation := "国家安全机关和公安机关情报机构、军队情报机构（以下统称国家情报工作机构）按照职责分工，相互配合，做好情报工作、开展情报行动。"
 
 /-- 第 5 条第 1 款明列的国家情报工作机构完整名单。 -/
@@ -148,6 +149,32 @@ theorem art5_agency_mem_scope (a : IntelligenceAgency) :
     a ∈ intelligenceAgencyScope.expected := by
   cases a <;> decide
 
+@[legal_source] def sourceArt5p2 : LawSource.SourceText where
+  provision := ⟨.registered "cn_04_065", "2018-04-27", .ordinary 5, "2"⟩
+  quotation := "各有关国家机关应当根据各自职能和任务分工，与国家情报工作机构密切配合。"
+
+/-- 第 5 条第 2 款：各有关国家机关应当根据各自职能和任务分工，与国家情报工作机构密切配合。 -/
+@[legal_model] def art5p2OrganCooperation
+    (isRelevantStateOrgan followsFunctionsAndDivision closelyCooperates : FactStatus) : FactStatus :=
+  FactStatus.all [isRelevantStateOrgan, followsFunctionsAndDivision, closelyCooperates]
+
+@[legal_model] def art5p2Binding :
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
+  ⟨{ source := sourceArt5p2
+     methods := [.literal]
+     conclusion := "各有关国家机关履行第 5 条第 2 款配合义务须主体属有关国家机关、遵循各自职能和任务分工并与国家情报工作机构密切配合。"
+     scopeNote := "仅核验三值履职要件，具体分工口径依各机关三定职责与协作机制确定。"
+     externalFacts := ["主体是否有关国家机关、是否遵循职能和任务分工以及是否与国家情报工作机构密切配合。"] },
+   art5p2OrganCooperation⟩
+
+/-- 第 5 条第 2 款充要与否定保真定理。 -/
+theorem art5p2_cooperation_iff (organ division coop : FactStatus) :
+    (art5p2OrganCooperation organ division coop = .established ↔
+      organ = .established ∧ division = .established ∧ coop = .established) ∧
+    (art5p2OrganCooperation organ division coop = .negated ↔
+      organ = .negated ∨ division = .negated ∨ coop = .negated) := by
+  cases organ <;> cases division <;> cases coop <;> decide
+
 /-! ## 三、职权行使与差异化程序门控（第 15、16、17、18 条） -/
 
 /-- 第 15 条：国家情报工作机构采取技术侦察措施和身份保护措施的法定前提。
@@ -161,8 +188,16 @@ theorem art5_agency_mem_scope (a : IntelligenceAgency) :
     | some _ => .established
   FactStatus.all [agencyStatus, workNeed, followsRegulations, strictApproval]
 
+/-- 机构未明时特别措施最多待核，工作需要、依规或严格批准任一不成立即否定。 -/
+theorem art15_authorized_status (agency : Option IntelligenceAgency) (need rules approval : FactStatus) :
+    art15SpecialMeasureAuthorized agency need rules approval =
+      (if agency.isSome then FactStatus.established else .undetermined).and
+        (need.and (rules.and approval)) := by
+  cases agency <;>
+    simp [art15SpecialMeasureAuthorized, FactStatus.all, FactStatus.and_established]
+
 @[legal_source] def sourceArt15p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_065", "2018-04-27", 15, "1"⟩
+  provision := ⟨.registered "cn_04_065", "2018-04-27", .ordinary 15, "1"⟩
   quotation := "国家情报工作机构根据工作需要，按照国家有关规定，经过严格的批准手续，可以采取技术侦察措施和身份保护措施。"
 
 @[legal_model] def art15Binding :
@@ -212,8 +247,17 @@ theorem art15_no_strict_approval_negated (agency : Option IntelligenceAgency)
     | some _ => .established
   FactStatus.all [actionStatus, onLawfulMission, followsRegulations, approved, credentialsShown]
 
+/-- 行动未明不能确认权限，任务、依规、批准和证件均为必要条件。 -/
+theorem art16_authorized_status (action : Option Art16Action) (mission rules approval credentials : FactStatus) :
+    art16ActionAuthorized action mission rules approval credentials =
+      (if action.isSome then FactStatus.established else .undetermined).and
+        (mission.and (rules.and
+        (approval.and credentials))) := by
+  cases action <;>
+    simp [art16ActionAuthorized, FactStatus.all, FactStatus.and_established]
+
 @[legal_source] def sourceArt16p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_065", "2018-04-27", 16, "1"⟩
+  provision := ⟨.registered "cn_04_065", "2018-04-27", .ordinary 16, "1"⟩
   quotation := "国家情报工作机构工作人员依法执行任务时，按照国家有关规定，经过批准，出示相应证件，可以进入限制进入的有关区域、场所，可以向有关机关、组织和个人了解、询问有关情况，可以查阅或者调取有关的档案、资料、物品。"
 
 @[legal_model] def art16ActionScope : LegalModel (List Art16Action) :=
@@ -281,6 +325,14 @@ theorem art16_without_credentials_negated (act : Option Art16Action)
     (isAgencyStaff urgentMission credentialsShown : FactStatus) : FactStatus :=
   FactStatus.all [isAgencyStaff, urgentMission, credentialsShown]
 
+/-- 工作人员执行紧急任务并出示证件才满足通行便利条件。 -/
+theorem art17p1_passage_status (staff urgent credentials : FactStatus) :
+    art17p1PassagePriorityEligible staff urgent credentials =
+      if staff = .negated ∨ urgent = .negated ∨ credentials = .negated then .negated
+      else if staff = .established ∧ urgent = .established ∧ credentials = .established
+        then .established else .undetermined := by
+  cases staff <;> cases urgent <;> cases credentials <;> rfl
+
 /-- 第 17 条第 2 款明列可优先使用或者依法征用的四类财产客体。 -/
 @[legal_model, legal_non_action] inductive RequisitionObject where
   /-- 交通工具。 -/
@@ -303,6 +355,14 @@ theorem art16_without_credentials_negated (act : Option Art16Action)
     | some _ => .established
   FactStatus.all [objStatus, isAgencyStaff, workNeed, followsRegulations]
 
+/-- 优先使用或征用须查明对象、人员身份、工作需要和依规情形。 -/
+theorem art17p2_requisition_status (obj : Option RequisitionObject) (staff need rules : FactStatus) :
+    art17p2RequisitionEligible obj staff need rules =
+      (if obj.isSome then FactStatus.established else .undetermined).and
+        (staff.and (need.and rules)) := by
+  cases obj <;>
+    simp [art17p2RequisitionEligible, FactStatus.all, FactStatus.and_established]
+
 /-- 第 17 条第 2 款优先使用或征用涉及的三项法定附随义务结构。 -/
 @[legal_model] structure Art17PostUseObligations where
   /-- 任务完成后应当及时归还或者恢复原状。 -/
@@ -322,11 +382,11 @@ theorem art16_without_credentials_negated (act : Option Art16Action)
     mustCompensateLoss := lossCaused }
 
 @[legal_source] def sourceArt17p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_065", "2018-04-27", 17, "1"⟩
+  provision := ⟨.registered "cn_04_065", "2018-04-27", .ordinary 17, "1"⟩
   quotation := "国家情报工作机构工作人员因执行紧急任务需要，经出示相应证件，可以享受通行便利。"
 
 @[legal_source] def sourceArt17p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_065", "2018-04-27", 17, "2"⟩
+  provision := ⟨.registered "cn_04_065", "2018-04-27", .ordinary 17, "2"⟩
   quotation := "国家情报工作机构工作人员根据工作需要，按照国家有关规定，可以优先使用或者依法征用有关机关、组织和个人的交通工具、通信工具、场地和建筑物，必要时，可以设置相关工作场所和设备、设施，任务完成后应当及时归还或者恢复原状，并依照规定支付相应费用；造成损失的，应当补偿。"
 
 @[legal_model] def art17p1Binding :
@@ -410,8 +470,18 @@ theorem art17p2_loss_triggers_compensation (completed loss : FactStatus) :
     | some _ => .established
   FactStatus.all [reqStatus, tgtStatus, workNeed, followsRegulations]
 
+/-- 提请免检须核实提请和受请机关、工作需要及依规情形。 -/
+theorem art18_request_status (agency : Option IntelligenceAgency) (target : Option InspectionExemptionAgency)
+    (need rules : FactStatus) :
+    art18ExemptionRequestEligible agency target need rules =
+      (if agency.isSome then FactStatus.established else .undetermined).and
+        ((if target.isSome then FactStatus.established else .undetermined).and
+        (need.and rules)) := by
+  cases agency <;> cases target <;>
+    simp [art18ExemptionRequestEligible, FactStatus.all, FactStatus.and_established]
+
 @[legal_source] def sourceArt18p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_065", "2018-04-27", 18, "1"⟩
+  provision := ⟨.registered "cn_04_065", "2018-04-27", .ordinary 18, "1"⟩
   quotation := "国家情报工作机构根据工作需要，按照国家有关规定，可以提请海关、出入境边防检查等机关提供免检等便利。"
 
 @[legal_model] def inspectionExemptionAgencyScope : LegalModel (List InspectionExemptionAgency) :=
@@ -477,15 +547,15 @@ theorem art18_request_iff (req : Option IntelligenceAgency)
   | .personalInfo => false
 
 @[legal_source] def sourceArt19p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_065", "2018-04-27", 19, "1"⟩
+  provision := ⟨.registered "cn_04_065", "2018-04-27", .ordinary 19, "1"⟩
   quotation := "国家情报工作机构及其工作人员应当严格依法办事，不得超越职权、滥用职权，不得侵犯公民和组织的合法权益，不得利用职务便利为自己或者他人谋取私利，不得泄露国家秘密、商业秘密和个人信息。"
 
 @[legal_source] def sourceArt29p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_065", "2018-04-27", 29, "1"⟩
+  provision := ⟨.registered "cn_04_065", "2018-04-27", .ordinary 29, "1"⟩
   quotation := "泄露与国家情报工作有关的国家秘密的，由国家情报工作机构建议相关单位给予处分或者由国家安全机关、公安机关处警告或者十五日以下拘留；构成犯罪的，依法追究刑事责任。"
 
 @[legal_source] def sourceArt7p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_065", "2018-04-27", 7, "1"⟩
+  provision := ⟨.registered "cn_04_065", "2018-04-27", .ordinary 7, "1"⟩
   quotation := "任何组织和公民都应当依法支持、协助和配合国家情报工作，保守所知悉的国家情报工作秘密。"
 
 @[legal_model] def protectedSecretKindScope : LegalModel (List ProtectedSecretKind) :=
@@ -565,12 +635,23 @@ attribute [legal_auxiliary "未建立第12条合作关系而履行一般协助�
     | some _ => .established
   FactStatus.all [roleStatus, targetStatus, causalLinkToWork, personalSafetyThreatened]
 
+/-- 保护义务区分一般协助者与法定人员，并核对受威胁对象、因果关系和人身威胁。 -/
+theorem art23_protection_status (role : Option ProtectionEligibleRole) (target : Option ThreatenedPerson)
+    (cause threat : FactStatus) :
+    art23ProtectionDutyTriggered role target cause threat =
+      let eligible := if role = some .generalAssistingCitizen then FactStatus.negated
+        else if role.isSome then .established else .undetermined
+      eligible.and ((if target.isSome then FactStatus.established else .undetermined).and
+        (cause.and threat)) := by
+  rcases role with _ | (_ | _ | _) <;> cases target <;>
+    simp [art23ProtectionDutyTriggered, FactStatus.all, FactStatus.and_established]
+
 @[legal_source] def sourceArt23p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_065", "2018-04-27", 23, "1"⟩
+  provision := ⟨.registered "cn_04_065", "2018-04-27", .ordinary 23, "1"⟩
   quotation := "国家情报工作机构工作人员因执行任务，或者与国家情报工作机构建立合作关系的人员因协助国家情报工作，其本人或者近亲属人身安全受到威胁时，国家有关部门应当采取必要措施，予以保护、营救。"
 
 @[legal_source] def sourceArt7p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_065", "2018-04-27", 7, "2"⟩
+  provision := ⟨.registered "cn_04_065", "2018-04-27", .ordinary 7, "2"⟩
   quotation := "国家对支持、协助和配合国家情报工作的个人和组织给予保护。"
 
 @[legal_model] def protectionRoleScope : LegalModel (List ProtectionEligibleRole) :=
@@ -653,8 +734,34 @@ theorem art23_general_citizen_outside_literal_scope
   | healthcareSecurity
   deriving DecidableEq, Repr
 
+@[legal_source] def sourceArt24p1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_04_065", "2018-04-27", .ordinary 24, "1"⟩
+  quotation := "对为国家情报工作作出贡献并需要安置的人员，国家给予妥善安置。"
+
+/-- 第 24 条第 1 款：对为国家情报工作作出贡献并需要安置的人员，国家给予妥善安置。 -/
+@[legal_model] def art24p1ResettlementEligible
+    (contributedToIntelWork needsResettlement : FactStatus) : FactStatus :=
+  FactStatus.and contributedToIntelWork needsResettlement
+
+@[legal_model] def art24p1Binding :
+    LegalModel (FactStatus → FactStatus → FactStatus) :=
+  ⟨{ source := sourceArt24p1
+     methods := [.literal]
+     conclusion := "为国家情报工作作出贡献并需要安置的人员触发国家妥善安置义务；两项条件缺证保持未定，任一否定即不触发。"
+     scopeNote := "仅判定第 24 条第 1 款妥善安置义务的法定前提，不替代第 2 款各协助部门具体安置办法。"
+     externalFacts := ["人员是否为国家情报工作作出贡献以及是否存在安置需要。"] },
+   art24p1ResettlementEligible⟩
+
+/-- 第 24 条第 1 款充要与否定保真定理。 -/
+theorem art24p1_resettlement_iff (contributed needs : FactStatus) :
+    (art24p1ResettlementEligible contributed needs = .established ↔
+      contributed = .established ∧ needs = .established) ∧
+    (art24p1ResettlementEligible contributed needs = .negated ↔
+      contributed = .negated ∨ needs = .negated) := by
+  cases contributed <;> cases needs <;> decide
+
 @[legal_source] def sourceArt24p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_065", "2018-04-27", 24, "2"⟩
+  provision := ⟨.registered "cn_04_065", "2018-04-27", .ordinary 24, "2"⟩
   quotation := "公安、民政、财政、卫生、教育、人力资源社会保障、退役军人事务、医疗保障等有关部门以及国有企业事业单位应当协助国家情报工作机构做好安置工作。"
 
 @[legal_model] def resettlementDeptScope2018 : LegalModel (List ResettlementDepartment) :=
@@ -694,17 +801,31 @@ theorem art24p2_2018_departments_count :
     (conductingOrAssistingIntel injuredOrDeceased : FactStatus) : FactStatus :=
   FactStatus.and conductingOrAssistingIntel injuredOrDeceased
 
+/-- 抚恤优待须有情报工作或协助行为及其导致的伤残或死亡。 -/
+theorem art25p1_pension_status (work harm : FactStatus) :
+    art25p1PensionEligible work harm =
+      if work = .negated ∨ harm = .negated then .negated
+      else if work = .established ∧ harm = .established then .established else .undetermined := by
+  cases work <;> cases harm <;> rfl
+
 /-- 第 25 条第 2 款：个人和组织因支持、协助和配合国家情报工作导致财产损失的，按照国家有关规定给予补偿。 -/
 @[legal_model] def art25p2PropertyCompEligible
     (assistingIntel propertyLossCaused : FactStatus) : FactStatus :=
   FactStatus.and assistingIntel propertyLossCaused
 
+/-- 财产补偿同时要求支持协助和由此造成的财产损失。 -/
+theorem art25p2_property_status (assistance loss : FactStatus) :
+    art25p2PropertyCompEligible assistance loss =
+      if assistance = .negated ∨ loss = .negated then .negated
+      else if assistance = .established ∧ loss = .established then .established else .undetermined := by
+  cases assistance <;> cases loss <;> rfl
+
 @[legal_source] def sourceArt25p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_065", "2018-04-27", 25, "1"⟩
+  provision := ⟨.registered "cn_04_065", "2018-04-27", .ordinary 25, "1"⟩
   quotation := "对因开展国家情报工作或者支持、协助和配合国家情报工作导致伤残或者牺牲、死亡的人员，按照国家有关规定给予相应的抚恤优待。"
 
 @[legal_source] def sourceArt25p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_065", "2018-04-27", 25, "2"⟩
+  provision := ⟨.registered "cn_04_065", "2018-04-27", .ordinary 25, "2"⟩
   quotation := "个人和组织因支持、协助和配合国家情报工作导致财产损失的，按照国家有关规定给予补偿。"
 
 @[legal_model] def art25Binding :
@@ -761,6 +882,20 @@ attribute [legal_auxiliary "军队情报机构属第5条国家情报工作机构
     | none => .undetermined
     | some d => FactStatus.ofBool (art28_29DetentionDaysValid d)
   FactStatus.all [authStatus, violation, daysStatus]
+
+/-- 拘留须有权机关、违法事实和一至十五日的期限，机关或日数缺失保留待核分量。 -/
+theorem art28_29_detention_status (auth : Option PenaltyAuthority)
+    (violation : FactStatus) (days : Option Nat) :
+    art28_29DetentionAuthorized auth violation days =
+      let power := if auth = some .militaryIntel then FactStatus.negated
+        else if auth.isSome then .established else .undetermined
+      let duration := days.elim FactStatus.undetermined fun d =>
+        if 1 ≤ d ∧ d ≤ 15 then .established else .negated
+      power.and (violation.and duration) := by
+  rcases auth with _ | (_ | _ | _) <;> rcases days with _ | d <;>
+    simp [art28_29DetentionAuthorized, art28_29HasAdminPenaltyPower,
+      art28_29DetentionDaysValid, FactStatus.all, FactStatus.and_established, FactStatus.ofBool]
+  all_goals split <;> simp_all <;> grind
 
 /-- 第 28–31 条四类法定违法违纪行为分轨。 -/
 @[legal_model, legal_non_action] inductive OffenseTrack where
@@ -821,15 +956,15 @@ attribute [legal_auxiliary "军队情报机构属第5条国家情报工作机构
         criminalLiabilityIfCrime := constitutesCrime }
 
 @[legal_source] def sourceArt28p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_065", "2018-04-27", 28, "1"⟩
+  provision := ⟨.registered "cn_04_065", "2018-04-27", .ordinary 28, "1"⟩
   quotation := "违反本法规定，阻碍国家情报工作机构及其工作人员依法开展情报工作的，由国家情报工作机构建议相关单位给予处分或者由国家安全机关、公安机关处警告或者十五日以下拘留；构成犯罪的，依法追究刑事责任。"
 
 @[legal_source] def sourceArt30p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_065", "2018-04-27", 30, "1"⟩
+  provision := ⟨.registered "cn_04_065", "2018-04-27", .ordinary 30, "1"⟩
   quotation := "冒充国家情报工作机构工作人员或者其他相关人员实施招摇撞骗、诈骗、敲诈勒索等行为的，依照《中华人民共和国治安管理处罚法》的规定处罚；构成犯罪的，依法追究刑事责任。"
 
 @[legal_source] def sourceArt31p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_065", "2018-04-27", 31, "1"⟩
+  provision := ⟨.registered "cn_04_065", "2018-04-27", .ordinary 31, "1"⟩
   quotation := "国家情报工作机构及其工作人员有超越职权、滥用职权，侵犯公民和组织的合法权益，利用职务便利为自己或者他人谋取私利，泄露国家秘密、商业秘密和个人信息等违法违纪行为的，依法给予处分；构成犯罪的，依法追究刑事责任。"
 
 @[legal_model] def penaltyAuthorityScope : LegalModel (List PenaltyAuthority) :=
@@ -1025,5 +1160,451 @@ example : (art17p2PostUseObligations .negated .undetermined).mustCompensateLoss 
   ⟨fun
     | .publicSecurity => some (.organizationType CnLaw.Semantics.OrganizationAuthority.publicSecurityType)
     | .stateSecurity | .militaryIntel => none⟩
+
+/-! ## 七、逐条机器核验投影（第 5、15–19、23–25、28–31 条） -/
+
+/-- 本模块所覆盖全部条文及分句的逐款规范子句索引（第 5、15–19、23–25、28–31 条）。 -/
+@[legal_model, legal_non_action] inductive OperationsNormClause where
+  | art5p1Agencies
+  | art5p1DivisionDuty
+  | art5p1CollectiveDef
+  | art5p2OrganCoop
+  | art15p1SpecialMeasures
+  | art16p1FieldPowers
+  | art17p1PassagePriority
+  | art17p2Requisition
+  | art17p2PostUseDuty
+  | art18p1ExemptionRequest
+  | art19p1LawfulConduct
+  | art19p1NoAbuse
+  | art19p1NoInfringement
+  | art19p1NoSelfDealing
+  | art19p1NoSecretLeak
+  | art23p1PersonalRescue
+  | art24p1StateResettlement
+  | art24p2DeptAssistance
+  | art25p1InjuryPension
+  | art25p2PropertyComp
+  | art28p1ObstructPenalty
+  | art29p1LeakPenalty
+  | art30p1ImpersonatePenalty
+  | art31p1InternalPenalty
+  deriving DecidableEq, Repr
+
+/-- 第 5 条第 1 款主体列举部分（已由上游 `S065.i_6` 抽取为 `who` 字段），不含括号内统称定义。 -/
+@[legal_model] def art5p1AgenciesModel : LegalModel (List OperationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 5) "1"
+    "国家安全机关和公安机关情报机构、军队情报机构（以下统称国家情报工作机构）按照职责分工，相互配合，做好情报工作、开展情报行动。").literalModel
+    "核对第 5 条第 1 款上游记录的主体列举短语。"
+    "仅绑定上游记录 `who` 字段，不含括号内的“以下统称国家情报工作机构”法定简称定义。"
+    [.art5p1Agencies]
+
+@[legal_model] def art5p1AgenciesMap : LegalModel.EnumerationMapping art5p1AgenciesModel :=
+  art5p1AgenciesModel.mapSingleExplicit
+    "国家安全机关和公安机关情报机构、军队情报机构"
+    [.art5p1Agencies]
+
+@[norm_projection] def art5p1AgenciesProjection : LegalModel.EnumerationProjection art5p1AgenciesModel :=
+  art5p1AgenciesMap.subject .duty "按照职责分工，相互配合，做好情报工作、开展情报行动"
+
+/-- 第 5 条第 1 款职责分工与开展情报行动行为部分（已由上游 `S065.i_6` 抽取为 `what` 字段）。 -/
+@[legal_model] def art5p1DutyModel : LegalModel (List OperationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 5) "1"
+    "国家安全机关和公安机关情报机构、军队情报机构（以下统称国家情报工作机构）按照职责分工，相互配合，做好情报工作、开展情报行动。").literalModel
+    "核对第 5 条第 1 款上游记录的分工配合与情报行动义务。"
+    "仅绑定上游记录 `what` 字段，不含括号内的统称定义。"
+    [.art5p1DivisionDuty]
+
+@[legal_model] def art5p1DutyMap : LegalModel.EnumerationMapping art5p1DutyModel :=
+  art5p1DutyModel.mapSingleExplicit
+    "按照职责分工，相互配合，做好情报工作、开展情报行动"
+    [.art5p1DivisionDuty]
+
+@[norm_projection] def art5p1DutyProjection : LegalModel.EnumerationProjection art5p1DutyModel :=
+  art5p1DutyMap.statement .duty "国家安全机关和公安机关情报机构、军队情报机构"
+
+/-- 第 5 条第 1 款括号内法定统称定义（未投影）：上游 `CnLawNational.N.Administrative.S065.i_6`
+未在结构化字段中保留“（以下统称国家情报工作机构）”，故仅作原文词项忠实映射，如实保持第 5 条为部分核验状态。 -/
+@[legal_model] def art5p1CollectiveDefModel : LegalModel (List OperationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 5) "1"
+    "国家安全机关和公安机关情报机构、军队情报机构（以下统称国家情报工作机构）按照职责分工，相互配合，做好情报工作、开展情报行动。").literalModel
+    "保留第 5 条第 1 款括号内“以下统称国家情报工作机构”法定简称原文词项。"
+    "因上游规范记录未在结构化字段中抽取该简称定义，本映射故意不附加 `@[norm_projection]`。"
+    [.art5p1CollectiveDef]
+
+@[legal_model] def art5p1CollectiveDefMap : LegalModel.EnumerationMapping art5p1CollectiveDefModel :=
+  art5p1CollectiveDefModel.mapSingleExplicit "以下统称国家情报工作机构" [.art5p1CollectiveDef]
+
+@[legal_model] def art5p2ClauseModel : LegalModel (List OperationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 5) "2"
+    "各有关国家机关应当根据各自职能和任务分工，与国家情报工作机构密切配合。").literalModel
+    "核对第 5 条第 2 款各有关国家机关密切配合义务。"
+    "仅核对第 5 条第 2 款。"
+    [.art5p2OrganCoop]
+
+@[legal_model] def art5p2ClauseMap : LegalModel.EnumerationMapping art5p2ClauseModel :=
+  art5p2ClauseModel.mapSingleExplicit
+    "各有关国家机关应当根据各自职能和任务分工，与国家情报工作机构密切配合"
+    [.art5p2OrganCoop]
+
+@[norm_projection] def art5p2NormProjection : LegalModel.EnumerationProjection art5p2ClauseModel :=
+  art5p2ClauseMap.statement .duty "各有关国家机关"
+    (decode := art5p2ClauseMap.decodeWrapped "各有关国家机关应当" "")
+
+@[legal_model] def art15p1ClauseModel : LegalModel (List OperationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 15) "1"
+    "国家情报工作机构根据工作需要，按照国家有关规定，经过严格的批准手续，可以采取技术侦察措施和身份保护措施。").literalModel
+    "核对第 15 条采取技术侦察措施和身份保护措施许可。"
+    "仅核对第 15 条第 1 款。"
+    [.art15p1SpecialMeasures]
+
+@[legal_model] def art15p1ClauseMap : LegalModel.EnumerationMapping art15p1ClauseModel :=
+  art15p1ClauseModel.mapSingleExplicit
+    "国家情报工作机构根据工作需要，按照国家有关规定，经过严格的批准手续，可以采取技术侦察措施和身份保护措施"
+    [.art15p1SpecialMeasures]
+
+@[norm_projection] def art15p1NormProjection : LegalModel.EnumerationProjection art15p1ClauseModel :=
+  art15p1ClauseMap.statement .permission "国家情报工作机构"
+    (decode := art15p1ClauseMap.decodeWrapped
+      "国家情报工作机构根据工作需要，按照国家有关规定，经过严格的批准手续，可以" "")
+    (prerequisites := ["根据工作需要", "按照国家有关规定", "经过严格的批准手续"])
+
+@[legal_model] def art16p1ClauseModel : LegalModel (List OperationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 16) "1"
+    "国家情报工作机构工作人员依法执行任务时，按照国家有关规定，经过批准，出示相应证件，可以进入限制进入的有关区域、场所，可以向有关机关、组织和个人了解、询问有关情况，可以查阅或者调取有关的档案、资料、物品。").literalModel
+    "核对第 16 条进入限制区域、了解询问与查阅调取三类现场调查许可。"
+    "仅核对第 16 条第 1 款。"
+    [.art16p1FieldPowers]
+
+@[legal_model] def art16p1ClauseMap : LegalModel.EnumerationMapping art16p1ClauseModel :=
+  art16p1ClauseModel.mapSingleExplicit
+    "国家情报工作机构工作人员依法执行任务时，按照国家有关规定，经过批准，出示相应证件，可以进入限制进入的有关区域、场所，可以向有关机关、组织和个人了解、询问有关情况，可以查阅或者调取有关的档案、资料、物品"
+    [.art16p1FieldPowers]
+
+@[norm_projection] def art16p1NormProjection : LegalModel.EnumerationProjection art16p1ClauseModel :=
+  art16p1ClauseMap.statement .permission "国家情报工作机构工作人员"
+    (decode := art16p1ClauseMap.decodeExact
+      "进入限制进入的有关区域、场所，向有关机关、组织和个人了解、询问有关情况，查阅或者调取有关的档案、资料、物品"
+      "国家情报工作机构工作人员依法执行任务时，按照国家有关规定，经过批准，出示相应证件，可以进入限制进入的有关区域、场所，可以向有关机关、组织和个人了解、询问有关情况，可以查阅或者调取有关的档案、资料、物品")
+    (prerequisites := ["依法执行任务时", "按照国家有关规定", "经过批准", "出示相应证件"])
+
+@[legal_model] def art17p1ClauseModel : LegalModel (List OperationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 17) "1"
+    "国家情报工作机构工作人员因执行紧急任务需要，经出示相应证件，可以享受通行便利。").literalModel
+    "核对第 17 条第 1 款紧急任务出示证件享受通行便利许可。"
+    "仅核对第 17 条第 1 款。"
+    [.art17p1PassagePriority]
+
+@[legal_model] def art17p1ClauseMap : LegalModel.EnumerationMapping art17p1ClauseModel :=
+  art17p1ClauseModel.mapSingleExplicit
+    "国家情报工作机构工作人员因执行紧急任务需要，经出示相应证件，可以享受通行便利"
+    [.art17p1PassagePriority]
+
+@[norm_projection] def art17p1NormProjection : LegalModel.EnumerationProjection art17p1ClauseModel :=
+  art17p1ClauseMap.statement .permission "国家情报工作机构工作人员"
+    (decode := art17p1ClauseMap.decodeWrapped
+      "国家情报工作机构工作人员因执行紧急任务需要，经出示相应证件，可以" "")
+    (prerequisites := ["因执行紧急任务需要", "经出示相应证件"])
+
+@[legal_model] def art17p2RequisitionModel : LegalModel (List OperationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 17) "2"
+    "国家情报工作机构工作人员根据工作需要，按照国家有关规定，可以优先使用或者依法征用有关机关、组织和个人的交通工具、通信工具、场地和建筑物，必要时，可以设置相关工作场所和设备、设施").literalModel
+    "核对第 17 条第 2 款前段优先使用、依法征用与必要时设置工作场所设备设施许可。"
+    "仅核对第 17 条第 2 款前段（对应上游 `S065.i_21` 第一条规范）。"
+    [.art17p2Requisition]
+
+@[legal_model] def art17p2RequisitionMap : LegalModel.EnumerationMapping art17p2RequisitionModel :=
+  art17p2RequisitionModel.mapSingleExplicit
+    "国家情报工作机构工作人员根据工作需要，按照国家有关规定，可以优先使用或者依法征用有关机关、组织和个人的交通工具、通信工具、场地和建筑物，必要时，可以设置相关工作场所和设备、设施"
+    [.art17p2Requisition]
+
+@[norm_projection] def art17p2RequisitionProjection : LegalModel.EnumerationProjection art17p2RequisitionModel :=
+  art17p2RequisitionMap.statement .permission "国家情报工作机构工作人员"
+    (decode := art17p2RequisitionMap.decodeExact
+      "优先使用或者依法征用有关机关、组织和个人的交通工具、通信工具、场地和建筑物，必要时设置相关工作场所和设备、设施"
+      "国家情报工作机构工作人员根据工作需要，按照国家有关规定，可以优先使用或者依法征用有关机关、组织和个人的交通工具、通信工具、场地和建筑物，必要时，可以设置相关工作场所和设备、设施")
+    (prerequisites := ["根据工作需要", "按照国家有关规定"])
+
+/-- 第 17 条第 2 款后段附随义务（未投影）：上游 `CnLawNational.N.Administrative.S065.i_21` 第二条规范
+将分号后“造成损失的，应当补偿”并入 `cond=["任务完成后"]` / `when="任务完成后"` 且未将“造成损失”列为独立前提，
+与本模块 `art17p2_loss_triggers_compensation` 语义冲突；故仅保留原文词项忠实映射而不加 `@[norm_projection]`，
+如实保持第 17 条为部分核验状态并记录上游规范缺陷。 -/
+@[legal_model] def art17p2PostUseModel : LegalModel (List OperationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 17) "2"
+    "任务完成后应当及时归还或者恢复原状，并依照规定支付相应费用；造成损失的，应当补偿。").literalModel
+    "保留第 17 条第 2 款后段归还恢复原状、支付费用与造成损失补偿原文词项。"
+    "因上游规范记录将损失补偿错误归入“任务完成后”条件并遗漏“造成损失”前提，故意不附加 `@[norm_projection]`。"
+    [.art17p2PostUseDuty]
+
+@[legal_model] def art17p2PostUseMap : LegalModel.EnumerationMapping art17p2PostUseModel :=
+  art17p2PostUseModel.mapSingleExplicit
+    "任务完成后应当及时归还或者恢复原状，并依照规定支付相应费用；造成损失的，应当补偿"
+    [.art17p2PostUseDuty]
+
+@[legal_model] def art18p1ClauseModel : LegalModel (List OperationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 18) "1"
+    "国家情报工作机构根据工作需要，按照国家有关规定，可以提请海关、出入境边防检查等机关提供免检等便利。").literalModel
+    "核对第 18 条提请海关、出入境边防检查等机关提供免检等便利许可。"
+    "仅核对第 18 条第 1 款。"
+    [.art18p1ExemptionRequest]
+
+@[legal_model] def art18p1ClauseMap : LegalModel.EnumerationMapping art18p1ClauseModel :=
+  art18p1ClauseModel.mapSingleExplicit
+    "国家情报工作机构根据工作需要，按照国家有关规定，可以提请海关、出入境边防检查等机关提供免检等便利"
+    [.art18p1ExemptionRequest]
+
+@[norm_projection] def art18p1NormProjection : LegalModel.EnumerationProjection art18p1ClauseModel :=
+  art18p1ClauseMap.statement .permission "国家情报工作机构"
+    (decode := art18p1ClauseMap.decodeWrapped
+      "国家情报工作机构根据工作需要，按照国家有关规定，可以" "")
+    (prerequisites := ["根据工作需要", "按照国家有关规定"])
+
+@[legal_model] def art19p1LawfulModel : LegalModel (List OperationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 19) "1"
+    "国家情报工作机构及其工作人员应当严格依法办事").literalModel
+    "核对第 19 条第一分句严格依法办事义务。"
+    "仅核对第 19 条第 1 款第一分句。"
+    [.art19p1LawfulConduct]
+
+@[legal_model] def art19p1LawfulMap : LegalModel.EnumerationMapping art19p1LawfulModel :=
+  art19p1LawfulModel.mapSingleExplicit
+    "国家情报工作机构及其工作人员应当严格依法办事"
+    [.art19p1LawfulConduct]
+
+@[norm_projection] def art19p1LawfulProjection : LegalModel.EnumerationProjection art19p1LawfulModel :=
+  art19p1LawfulMap.statement .duty "国家情报工作机构及其工作人员"
+    (decode := art19p1LawfulMap.decodeWrapped "国家情报工作机构及其工作人员应当" "")
+
+@[legal_model] def art19p1NoAbuseModel : LegalModel (List OperationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 19) "1"
+    "不得超越职权、滥用职权").literalModel
+    "核对第 19 条第二分句禁止超越职权、滥用职权规范。"
+    "仅核对第 19 条第 1 款第二分句。"
+    [.art19p1NoAbuse]
+
+@[legal_model] def art19p1NoAbuseMap : LegalModel.EnumerationMapping art19p1NoAbuseModel :=
+  art19p1NoAbuseModel.mapSingleExplicit "不得超越职权、滥用职权" [.art19p1NoAbuse]
+
+@[norm_projection] def art19p1NoAbuseProjection : LegalModel.EnumerationProjection art19p1NoAbuseModel :=
+  art19p1NoAbuseMap.statement .prohibition "国家情报工作机构及其工作人员"
+    (decode := art19p1NoAbuseMap.decodeWrapped "不得" "")
+
+@[legal_model] def art19p1NoInfringementModel : LegalModel (List OperationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 19) "1"
+    "不得侵犯公民和组织的合法权益").literalModel
+    "核对第 19 条第三分句禁止侵犯公民和组织合法权益规范。"
+    "仅核对第 19 条第 1 款第三分句。"
+    [.art19p1NoInfringement]
+
+@[legal_model] def art19p1NoInfringementMap : LegalModel.EnumerationMapping art19p1NoInfringementModel :=
+  art19p1NoInfringementModel.mapSingleExplicit
+    "不得侵犯公民和组织的合法权益"
+    [.art19p1NoInfringement]
+
+@[norm_projection] def art19p1NoInfringementProjection : LegalModel.EnumerationProjection art19p1NoInfringementModel :=
+  art19p1NoInfringementMap.statement .prohibition "国家情报工作机构及其工作人员"
+    (decode := art19p1NoInfringementMap.decodeWrapped "不得" "")
+
+@[legal_model] def art19p1NoSelfDealingModel : LegalModel (List OperationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 19) "1"
+    "不得利用职务便利为自己或者他人谋取私利").literalModel
+    "核对第 19 条第四分句禁止利用职务便利谋取私利规范。"
+    "仅核对第 19 条第 1 款第四分句。"
+    [.art19p1NoSelfDealing]
+
+@[legal_model] def art19p1NoSelfDealingMap : LegalModel.EnumerationMapping art19p1NoSelfDealingModel :=
+  art19p1NoSelfDealingModel.mapSingleExplicit
+    "不得利用职务便利为自己或者他人谋取私利"
+    [.art19p1NoSelfDealing]
+
+@[norm_projection] def art19p1NoSelfDealingProjection : LegalModel.EnumerationProjection art19p1NoSelfDealingModel :=
+  art19p1NoSelfDealingMap.statement .prohibition "国家情报工作机构及其工作人员"
+    (decode := art19p1NoSelfDealingMap.decodeWrapped "不得" "")
+
+@[legal_model] def art19p1NoSecretLeakModel : LegalModel (List OperationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 19) "1"
+    "不得泄露国家秘密、商业秘密和个人信息。").literalModel
+    "核对第 19 条第五分句禁止泄露国家秘密、商业秘密和个人信息规范。"
+    "仅核对第 19 条第 1 款第五分句。"
+    [.art19p1NoSecretLeak]
+
+@[legal_model] def art19p1NoSecretLeakMap : LegalModel.EnumerationMapping art19p1NoSecretLeakModel :=
+  art19p1NoSecretLeakModel.mapSingleExplicit
+    "不得泄露国家秘密、商业秘密和个人信息"
+    [.art19p1NoSecretLeak]
+
+@[norm_projection] def art19p1NoSecretLeakProjection : LegalModel.EnumerationProjection art19p1NoSecretLeakModel :=
+  art19p1NoSecretLeakMap.statement .prohibition "国家情报工作机构及其工作人员"
+    (decode := art19p1NoSecretLeakMap.decodeWrapped "不得" "")
+
+@[legal_model] def art23p1ClauseModel : LegalModel (List OperationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 23) "1"
+    "国家情报工作机构工作人员因执行任务，或者与国家情报工作机构建立合作关系的人员因协助国家情报工作，其本人或者近亲属人身安全受到威胁时，国家有关部门应当采取必要措施，予以保护、营救。").literalModel
+    "核对第 23 条国家有关部门采取必要措施保护、营救义务。"
+    "仅核对第 23 条第 1 款。"
+    [.art23p1PersonalRescue]
+
+@[legal_model] def art23p1ClauseMap : LegalModel.EnumerationMapping art23p1ClauseModel :=
+  art23p1ClauseModel.mapSingleExplicit
+    "国家情报工作机构工作人员因执行任务，或者与国家情报工作机构建立合作关系的人员因协助国家情报工作，其本人或者近亲属人身安全受到威胁时，国家有关部门应当采取必要措施，予以保护、营救"
+    [.art23p1PersonalRescue]
+
+@[norm_projection] def art23p1NormProjection : LegalModel.EnumerationProjection art23p1ClauseModel :=
+  art23p1ClauseMap.statement .duty "国家有关部门"
+    (decode := art23p1ClauseMap.decodeWrapped
+      "国家情报工作机构工作人员因执行任务，或者与国家情报工作机构建立合作关系的人员因协助国家情报工作，其本人或者近亲属人身安全受到威胁时，国家有关部门应当" "")
+    (prerequisites := ["国家情报工作机构工作人员因执行任务，或者与国家情报工作机构建立合作关系的人员因协助国家情报工作，其本人或者近亲属人身安全受到威胁时"])
+
+@[legal_model] def art24p1ClauseModel : LegalModel (List OperationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 24) "1"
+    "对为国家情报工作作出贡献并需要安置的人员，国家给予妥善安置。").literalModel
+    "核对第 24 条第 1 款国家给予妥善安置义务。"
+    "仅核对第 24 条第 1 款。"
+    [.art24p1StateResettlement]
+
+@[legal_model] def art24p1ClauseMap : LegalModel.EnumerationMapping art24p1ClauseModel :=
+  art24p1ClauseModel.mapSingleExplicit
+    "对为国家情报工作作出贡献并需要安置的人员，国家给予妥善安置"
+    [.art24p1StateResettlement]
+
+@[norm_projection] def art24p1NormProjection : LegalModel.EnumerationProjection art24p1ClauseModel :=
+  art24p1ClauseMap.statement .duty "国家"
+    (decode := art24p1ClauseMap.decodeWrapped "对为国家情报工作作出贡献并需要安置的人员，国家" "")
+    (prerequisites := ["对为国家情报工作作出贡献并需要安置的人员"])
+
+@[legal_model] def art24p2ClauseModel : LegalModel (List OperationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 24) "2"
+    "公安、民政、财政、卫生、教育、人力资源社会保障、退役军人事务、医疗保障等有关部门以及国有企业事业单位应当协助国家情报工作机构做好安置工作。").literalModel
+    "核对第 24 条第 2 款（2018 修正版）有关部门及国有企事业单位协助安置义务。"
+    "仅核对第 24 条第 2 款。"
+    [.art24p2DeptAssistance]
+
+@[legal_model] def art24p2ClauseMap : LegalModel.EnumerationMapping art24p2ClauseModel :=
+  art24p2ClauseModel.mapSingleExplicit
+    "公安、民政、财政、卫生、教育、人力资源社会保障、退役军人事务、医疗保障等有关部门以及国有企业事业单位应当协助国家情报工作机构做好安置工作"
+    [.art24p2DeptAssistance]
+
+@[norm_projection] def art24p2NormProjection : LegalModel.EnumerationProjection art24p2ClauseModel :=
+  art24p2ClauseMap.statement .duty
+    "公安、民政、财政、卫生、教育、人力资源社会保障、退役军人事务、医疗保障等有关部门以及国有企业事业单位"
+    (decode := art24p2ClauseMap.decodeWrapped
+      "公安、民政、财政、卫生、教育、人力资源社会保障、退役军人事务、医疗保障等有关部门以及国有企业事业单位应当" "")
+
+@[legal_model] def art25p1ClauseModel : LegalModel (List OperationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 25) "1"
+    "对因开展国家情报工作或者支持、协助和配合国家情报工作导致伤残或者牺牲、死亡的人员，按照国家有关规定给予相应的抚恤优待。").literalModel
+    "核对第 25 条第 1 款伤残牺牲死亡人员获得抚恤优待权利。"
+    "仅核对第 25 条第 1 款。"
+    [.art25p1InjuryPension]
+
+@[legal_model] def art25p1ClauseMap : LegalModel.EnumerationMapping art25p1ClauseModel :=
+  art25p1ClauseModel.mapSingleExplicit
+    "对因开展国家情报工作或者支持、协助和配合国家情报工作导致伤残或者牺牲、死亡的人员，按照国家有关规定给予相应的抚恤优待"
+    [.art25p1InjuryPension]
+
+@[norm_projection] def art25p1NormProjection : LegalModel.EnumerationProjection art25p1ClauseModel :=
+  art25p1ClauseMap.statement .right
+    "因开展国家情报工作或者支持、协助和配合国家情报工作导致伤残或者牺牲、死亡的人员"
+    (decode := art25p1ClauseMap.decodeExact
+      "按照国家有关规定获得相应的抚恤优待"
+      "对因开展国家情报工作或者支持、协助和配合国家情报工作导致伤残或者牺牲、死亡的人员，按照国家有关规定给予相应的抚恤优待")
+    (prerequisites := ["因开展国家情报工作或者支持、协助和配合国家情报工作导致伤残或者牺牲、死亡"])
+
+@[legal_model] def art25p2ClauseModel : LegalModel (List OperationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 25) "2"
+    "个人和组织因支持、协助和配合国家情报工作导致财产损失的，按照国家有关规定给予补偿。").literalModel
+    "核对第 25 条第 2 款因支持协助配合导致财产损失获得补偿权利。"
+    "仅核对第 25 条第 2 款。"
+    [.art25p2PropertyComp]
+
+@[legal_model] def art25p2ClauseMap : LegalModel.EnumerationMapping art25p2ClauseModel :=
+  art25p2ClauseModel.mapSingleExplicit
+    "个人和组织因支持、协助和配合国家情报工作导致财产损失的，按照国家有关规定给予补偿"
+    [.art25p2PropertyComp]
+
+@[norm_projection] def art25p2NormProjection : LegalModel.EnumerationProjection art25p2ClauseModel :=
+  art25p2ClauseMap.statement .right
+    "因支持、协助和配合国家情报工作导致财产损失的个人和组织"
+    (decode := art25p2ClauseMap.decodeExact
+      "按照国家有关规定获得补偿"
+      "个人和组织因支持、协助和配合国家情报工作导致财产损失的，按照国家有关规定给予补偿")
+    (prerequisites := ["因支持、协助和配合国家情报工作导致财产损失"])
+
+@[legal_model] def art28p1ClauseModel : LegalModel (List OperationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 28) "1"
+    "违反本法规定，阻碍国家情报工作机构及其工作人员依法开展情报工作的，由国家情报工作机构建议相关单位给予处分或者由国家安全机关、公安机关处警告或者十五日以下拘留；构成犯罪的，依法追究刑事责任。").literalModel
+    "核对第 28 条阻碍依法开展情报工作的法律责任规范。"
+    "仅核对第 28 条第 1 款。"
+    [.art28p1ObstructPenalty]
+
+@[legal_model] def art28p1ClauseMap : LegalModel.EnumerationMapping art28p1ClauseModel :=
+  art28p1ClauseModel.mapSingleExplicit
+    "违反本法规定，阻碍国家情报工作机构及其工作人员依法开展情报工作的，由国家情报工作机构建议相关单位给予处分或者由国家安全机关、公安机关处警告或者十五日以下拘留；构成犯罪的，依法追究刑事责任"
+    [.art28p1ObstructPenalty]
+
+@[norm_projection] def art28p1NormProjection : LegalModel.EnumerationProjection art28p1ClauseModel :=
+  art28p1ClauseMap.statement .penalty
+    "违反本法规定，阻碍国家情报工作机构及其工作人员依法开展情报工作的个人或组织"
+    (decode := art28p1ClauseMap.decodeWrapped
+      "违反本法规定，阻碍国家情报工作机构及其工作人员依法开展情报工作的，" "")
+    (prerequisites := ["违反本法规定，阻碍国家情报工作机构及其工作人员依法开展情报工作"])
+    (quantityConstraint := some "十五日以下拘留")
+
+@[legal_model] def art29p1ClauseModel : LegalModel (List OperationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 29) "1"
+    "泄露与国家情报工作有关的国家秘密的，由国家情报工作机构建议相关单位给予处分或者由国家安全机关、公安机关处警告或者十五日以下拘留；构成犯罪的，依法追究刑事责任。").literalModel
+    "核对第 29 条泄露与国家情报工作有关的国家秘密法律责任规范。"
+    "仅核对第 29 条第 1 款。"
+    [.art29p1LeakPenalty]
+
+@[legal_model] def art29p1ClauseMap : LegalModel.EnumerationMapping art29p1ClauseModel :=
+  art29p1ClauseModel.mapSingleExplicit
+    "泄露与国家情报工作有关的国家秘密的，由国家情报工作机构建议相关单位给予处分或者由国家安全机关、公安机关处警告或者十五日以下拘留；构成犯罪的，依法追究刑事责任"
+    [.art29p1LeakPenalty]
+
+@[norm_projection] def art29p1NormProjection : LegalModel.EnumerationProjection art29p1ClauseModel :=
+  art29p1ClauseMap.statement .penalty
+    "泄露与国家情报工作有关的国家秘密的个人或组织"
+    (decode := art29p1ClauseMap.decodeWrapped "泄露与国家情报工作有关的国家秘密的，" "")
+    (prerequisites := ["泄露与国家情报工作有关的国家秘密"])
+    (quantityConstraint := some "十五日以下拘留")
+
+@[legal_model] def art30p1ClauseModel : LegalModel (List OperationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 30) "1"
+    "冒充国家情报工作机构工作人员或者其他相关人员实施招摇撞骗、诈骗、敲诈勒索等行为的，依照《中华人民共和国治安管理处罚法》的规定处罚；构成犯罪的，依法追究刑事责任。").literalModel
+    "核对第 30 条冒充工作人员或相关人员实施欺诈勒索法律责任规范。"
+    "仅核对第 30 条第 1 款。"
+    [.art30p1ImpersonatePenalty]
+
+@[legal_model] def art30p1ClauseMap : LegalModel.EnumerationMapping art30p1ClauseModel :=
+  art30p1ClauseModel.mapSingleExplicit
+    "冒充国家情报工作机构工作人员或者其他相关人员实施招摇撞骗、诈骗、敲诈勒索等行为的，依照《中华人民共和国治安管理处罚法》的规定处罚；构成犯罪的，依法追究刑事责任"
+    [.art30p1ImpersonatePenalty]
+
+@[norm_projection] def art30p1NormProjection : LegalModel.EnumerationProjection art30p1ClauseModel :=
+  art30p1ClauseMap.statement .penalty
+    "冒充国家情报工作机构工作人员或者其他相关人员实施招摇撞骗、诈骗、敲诈勒索等行为的人"
+    (decode := art30p1ClauseMap.decodeWrapped
+      "冒充国家情报工作机构工作人员或者其他相关人员实施招摇撞骗、诈骗、敲诈勒索等行为的，" "")
+    (prerequisites := ["冒充国家情报工作机构工作人员或者其他相关人员实施招摇撞骗、诈骗、敲诈勒索等行为"])
+
+@[legal_model] def art31p1ClauseModel : LegalModel (List OperationsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 31) "1"
+    "国家情报工作机构及其工作人员有超越职权、滥用职权，侵犯公民和组织的合法权益，利用职务便利为自己或者他人谋取私利，泄露国家秘密、商业秘密和个人信息等违法违纪行为的，依法给予处分；构成犯罪的，依法追究刑事责任。").literalModel
+    "核对第 31 条内部违法违纪行为处分及刑事责任规范。"
+    "仅核对第 31 条第 1 款。"
+    [.art31p1InternalPenalty]
+
+@[legal_model] def art31p1ClauseMap : LegalModel.EnumerationMapping art31p1ClauseModel :=
+  art31p1ClauseModel.mapSingleExplicit
+    "国家情报工作机构及其工作人员有超越职权、滥用职权，侵犯公民和组织的合法权益，利用职务便利为自己或者他人谋取私利，泄露国家秘密、商业秘密和个人信息等违法违纪行为的，依法给予处分；构成犯罪的，依法追究刑事责任"
+    [.art31p1InternalPenalty]
+
+@[norm_projection] def art31p1NormProjection : LegalModel.EnumerationProjection art31p1ClauseModel :=
+  art31p1ClauseMap.statement .penalty
+    "有违法违纪行为的国家情报工作机构及其工作人员"
+    (decode := art31p1ClauseMap.decodeWrapped
+      "国家情报工作机构及其工作人员有超越职权、滥用职权，侵犯公民和组织的合法权益，利用职务便利为自己或者他人谋取私利，泄露国家秘密、商业秘密和个人信息等违法违纪行为的，" "")
+    (prerequisites := ["有超越职权、滥用职权，侵犯公民和组织的合法权益，利用职务便利为自己或者他人谋取私利，泄露国家秘密、商业秘密和个人信息等违法违纪行为"])
 
 end CnLaw.Semantics.NationalIntelligence

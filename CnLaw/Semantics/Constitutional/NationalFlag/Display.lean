@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization
 import CnLaw.Semantics.Constitution.StateInstitutions.HistoricalCentralInstitutions
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
@@ -37,7 +38,7 @@ private theorem found {α : Type} (xs : List α) (f : α → FactStatus) :
   deriving DecidableEq
 
 @[legal_model] def landmarks : LegalModel (List Landmark) :=
-  ⟨{ source := .inEdition ⟨"cn_02_018", "2021-01-01"⟩ 5 "1.1"
+  ⟨{ source := .inEdition ⟨"cn_02_018", "2020-10-17"⟩ 5 "1.1"
         "北京天安门广场、新华门"
      methods := [.literal]
      conclusion := "两处各自成立。"
@@ -52,7 +53,7 @@ private theorem found {α : Type} (xs : List α) (f : α → FactStatus) :
   deriving DecidableEq
 
 @[legal_model] def central : LegalModel (List Institution) :=
-  ⟨{ source := .inEdition ⟨"cn_02_018", "2021-01-01"⟩ 5 "1.2"
+  ⟨{ source := .inEdition ⟨"cn_02_018", "2020-10-17"⟩ 5 "1.2"
         "中国共产党中央委员会，全国人民代表大会常务委员会，国务院，中央军事委员会，中国共产党中央纪律检查委员会、国家监察委员会，最高人民法院，最高人民检察院"
      methods := [.literal]
      conclusion := "按各机关所在地独立核定。"
@@ -85,7 +86,7 @@ private theorem found {α : Type} (xs : List α) (f : α → FactStatus) :
   deriving DecidableEq
 
 @[legal_model] def ports : LegalModel (List Port) :=
-  ⟨{ source := .inEdition ⟨"cn_02_018", "2021-01-01"⟩ 5 "1.4"
+  ⟨{ source := .inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 5) "2.4"
         "出境入境的机场、港口、火车站和其他边境口岸"
      methods := [.literal]
      conclusion := "出境入境属性限定口岸组，其他边境口岸仍可纳入。"
@@ -108,14 +109,14 @@ private theorem found {α : Type} (xs : List α) (f : α → FactStatus) :
   borderOrCoastalPost : FactStatus
 
 @[legal_model] def dailyBasis : LegalModel (Site → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_02_018", "2021-01-01"⟩ 5 "1" "下列场所或者机构所在地，应当每日升挂国旗："
+  ⟨{ source := .inEdition ⟨"cn_02_018", "2020-10-17"⟩ 5 "1" "下列场所或者机构所在地，应当每日升挂国旗："
      methods := [.literal]
      supporting := [⟨landmarks.reading.source, .relatedProvision, "指定场所。"⟩,
        ⟨central.reading.source, .relatedProvision, "中央机构所在地。"⟩,
-       ⟨central.reading.source.atPosition 5 "1.2" "中国人民政治协商会议全国委员会", .relatedProvision, "第二项续行。"⟩,
-       ⟨central.reading.source.atPosition 5 "1.3" "外交部", .relatedProvision, "单列的部门。"⟩,
+       ⟨central.reading.source.atPosition (.ordinary 5) "2" "中国人民政治协商会议全国委员会", .relatedProvision, "第二项续行。"⟩,
+       ⟨central.reading.source.atPosition (.ordinary 5) "2.3" "外交部", .relatedProvision, "单列的部门。"⟩,
        ⟨ports.reading.source, .relatedProvision, "口岸组。"⟩,
-       ⟨ports.reading.source.atPosition 5 "1.4" "边防海防哨所", .relatedProvision, "独立场所。"⟩]
+       ⟨ports.reading.source.atPosition (.ordinary 5) "2.4" "边防海防哨所", .relatedProvision, "独立场所。"⟩]
      conclusion := "任一依据成立即有每日升挂的基础义务，无须另查工作日。"
      scopeNote := "不处理天气例外、时刻或其他条文的义务。"
      externalFacts := ["实际场所、机构所在地和出境入境属性。"] },
@@ -144,7 +145,7 @@ theorem airport_or_post (entry post : FactStatus) :
   deriving DecidableEq
 
 @[legal_model] def offices : LegalModel (List Office) :=
-  ⟨{ source := .inEdition ⟨"cn_02_018", "2021-01-01"⟩ 15 "1.1"
+  ⟨{ source := .inEdition ⟨"cn_02_018", "2020-10-17"⟩ 15 "1.1"
         "中华人民共和国主席、全国人民代表大会常务委员会委员长、国务院总理、中央军事委员会主席"
      methods := [.literal]
      conclusion := "按职务核对逝者身份。"
@@ -197,7 +198,7 @@ theorem mourning_grounds (p : Person) :
   deriving DecidableEq
 
 @[legal_model] def incidents : LegalModel (List Incident) :=
-  ⟨{ source := .inEdition ⟨"cn_02_018", "2021-01-01"⟩ 15 "2"
+  ⟨{ source := .inEdition ⟨"cn_02_018", "2020-10-17"⟩ 15 "2"
         "严重自然灾害、突发公共卫生事件以及其他不幸事件"
      methods := [.literal]
      conclusion := "保留其他不幸事件。"
@@ -228,7 +229,7 @@ theorem memorial_or_casualties (m c : FactStatus) (e : Incident → FactStatus) 
   deriving DecidableEq
 
 @[legal_model] def reporters : LegalModel (List Reporter) :=
-  ⟨{ source := .inEdition ⟨"cn_02_018", "2021-01-01"⟩ 15 "3"
+  ⟨{ source := .inEdition ⟨"cn_02_018", "2020-10-17"⟩ 15 "3"
         "国务院有关部门或者省、自治区、直辖市人民政府"
      methods := [.literal]
      conclusion := "省级三类人民政府共用同一报请地位。"
@@ -245,7 +246,7 @@ theorem memorial_or_casualties (m c : FactStatus) (e : Incident → FactStatus) 
     | .department => some (.organizationType Constitution.StateCouncil.councilDepartmentType)⟩
 
 @[legal_model] def decisionMaker : LegalModel (List OrgId) :=
-  ⟨{ source := .inEdition ⟨"cn_02_018", "2021-01-01"⟩ 15 "3"
+  ⟨{ source := .inEdition ⟨"cn_02_018", "2020-10-17"⟩ 15 "3"
         "报国务院决定"
      methods := [.literal]
      conclusion := "报请的决定机关为国务院。"
@@ -293,6 +294,14 @@ theorem approval_iff (c e : FactStatus) (r : Procedure) :
      scopeNote := "不代替第三款决定，分由不同主体决定两事项的证据留待核定。" },
    fun funeralBody decided => funeralBody.or (decided stateCouncilOrgId)⟩
 
+/-- 治丧机构或国务院任一决定即可确定下半旗日期和场所。 -/
+theorem schedule_status (body : FactStatus) (decision : OrgId → FactStatus) :
+    schedule.expected body decision =
+      if body = .established ∨ decision stateCouncilOrgId = .established then .established
+      else if body = .negated ∧ decision stateCouncilOrgId = .negated then .negated else .undetermined := by
+  simp only [schedule]
+  cases body <;> cases decision stateCouncilOrgId <;> decide
+
 theorem schedule_without_approval (r : Procedure) (h : r.approved stateCouncilOrgId = .negated)
     (d : OrgId → FactStatus) (c e : FactStatus) :
     schedule.expected .established d = .established ∧ approval.expected c e r = .negated := by
@@ -307,7 +316,7 @@ theorem schedule_without_approval (r : Procedure) (h : r.approved stateCouncilOr
   deriving DecidableEq
 
 @[legal_model] def objects : LegalModel (List ObjectKind) :=
-  ⟨{ source := .inEdition ⟨"cn_02_018", "2021-01-01"⟩ 16 "1"
+  ⟨{ source := .inEdition ⟨"cn_02_018", "2020-10-17"⟩ 16 "1"
         "遗体、灵柩或者骨灰盒"
      methods := [.literal]
      conclusion := "只查逝者本人的三种对象。"
@@ -364,7 +373,7 @@ theorem fourth_item (martyr other : FactStatus) :
   deriving DecidableEq
 
 @[legal_model] def positions : LegalModel (List Position) :=
-  ⟨{ source := .inEdition ⟨"cn_02_018", "2021-01-01"⟩ 17 "3"
+  ⟨{ source := .inEdition ⟨"cn_02_018", "2020-10-17"⟩ 17 "3"
         "中心、较高或者突出的位置"
      methods := [.literal]
      conclusion := "三种位置择一。"
@@ -385,6 +394,13 @@ theorem fourth_item (martyr other : FactStatus) :
    fun simultaneous atPlace => match simultaneous with
      | .established => anyOf positions.expected atPlace
      | _ => .undetermined⟩
+
+/-- 同时升挂确认后核中心、较高或突出位置，否则不评价该款。 -/
+theorem placement_status (together : FactStatus) (place : Position → FactStatus) :
+    placement.expected together place =
+      if together = .established then FactStatus.any [place .central, place .higher, place .prominent]
+      else .undetermined := by
+  cases together <;> rfl
 
 theorem placement_iff (s : FactStatus) (f : Position → FactStatus) :
     placement.expected s f = .established ↔ s = .established ∧
@@ -448,7 +464,7 @@ example : sequenceCheck.expected .established (some (9,3)) .negated = .negated �
   deriving DecidableEq
 
 @[legal_model] def defects : LegalModel (List Defect) :=
-  ⟨{ source := .inEdition ⟨"cn_02_018", "2021-01-01"⟩ 19 "1"
+  ⟨{ source := .inEdition ⟨"cn_02_018", "2020-10-17"⟩ 19 "1"
         "破损、污损、褪色或者不合规格的国旗"
      methods := [.literal]
      conclusion := "任一状态足够。"
@@ -483,7 +499,7 @@ theorem flag_ban_iff (f : Defect → FactStatus) (i r o : FactStatus) :
   deriving DecidableEq
 
 @[legal_model] def purposes : LegalModel (List Purpose) :=
-  ⟨{ source := .inEdition ⟨"cn_02_018", "2021-01-01"⟩ 20 "1"
+  ⟨{ source := .inEdition ⟨"cn_02_018", "2020-10-17"⟩ 20 "1"
         "商标、授予专利权的外观设计和商业广告"
      methods := [.literal]
      conclusion := "三项分别禁止，广告以商业性为限。"
@@ -524,6 +540,20 @@ theorem use_ban_iff (f : Purpose → FactStatus) (p o : FactStatus) :
      if permit = .established ∧ ban = .established then .undetermined
      else permit.and ban.not⟩
 
+/-- 覆盖许可与丧事禁令同时成立时待核，否则须有许可且排除禁用。 -/
+theorem funeralCheck_status (c : Ceremony) (privateUse other : FactStatus) :
+    funeralCheck.expected c privateUse other =
+      let ban := privateUse.or other
+      match covering.expected c with
+      | .negated => .negated
+      | .established => if ban = .negated then .established else .undetermined
+      | .undetermined => if ban = .established then .negated else .undetermined := by
+  have clear (p o : FactStatus) :
+      forbiddenUse.expected (fun _ => .negated) p o = p.or o := by
+    cases p <;> cases o <;> rfl
+  simp only [funeralCheck, clear]
+  cases covering.expected c <;> cases privateUse.or other <;> decide
+
 theorem funeral_overlap (c : Ceremony) (h : covering.expected c = .established) :
     funeralCheck.expected c .negated .negated = .established ∧
     funeralCheck.expected c .established .negated = .undetermined ∧
@@ -541,7 +571,7 @@ example : covering.expected
   deriving DecidableEq
 
 @[legal_model] def means : LegalModel (List Means) :=
-  ⟨{ source := .inEdition ⟨"cn_02_018", "2021-01-01"⟩ 23 "1"
+  ⟨{ source := .inEdition ⟨"cn_02_018", "2020-10-17"⟩ 23 "1"
         "焚烧、毁损、涂划、玷污、践踏"
      methods := [.literal]
      conclusion := "列举的是行为方式，尚须核侮辱性质。"
@@ -562,7 +592,7 @@ example : covering.expected
      scopeNote := "不据行为类型推定故意。" }, fun _ => [.conduct]⟩
 
 @[legal_model] def detaining : LegalModel (List OrgType) :=
-  ⟨{ source := .inEdition ⟨"cn_02_018", "2021-01-01"⟩ 23 "1"
+  ⟨{ source := .inEdition ⟨"cn_02_018", "2020-10-17"⟩ 23 "1"
         "公安机关"
      methods := [.literal]
      conclusion := "拘留主体限定为公安机关。"
@@ -718,5 +748,574 @@ example :
 
 example : centralRefs.referent .party =
     some (.organization Constitution.HistoricalCentralInstitutions.partyCentralCommittee) := by decide
+
+/-! ## 补全第16条第2款、第17条第1/2/4款、第18条第1款与第19条第2款规则 -/
+
+/-- 第16条第2款：覆盖国旗时不得触及地面，仪式结束后应当收回保存。 -/
+@[legal_model] def coveringHandling :
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 16) "2"
+    "覆盖国旗时，国旗不得触及地面，仪式结束后应当将国旗收回保存。").literalModel
+    "依次核验覆盖国旗时是否避免触地，以及仪式结束后是否收回保存。"
+    "限第16条第2款。"
+    (fun duringCovering touchesGround afterCeremony recoveredAndPreserved =>
+      let noGround := match duringCovering with
+        | .established => touchesGround.not
+        | _ => .undetermined
+      let recoverOk := match duringCovering.and afterCeremony with
+        | .established => recoveredAndPreserved
+        | _ => .undetermined
+      (noGround, recoverOk))
+
+theorem coveringHandling_iff (c g e r : FactStatus) :
+    ((coveringHandling.expected c g e r).1 = .established ↔
+      c = .established ∧ g = .negated) ∧
+    ((coveringHandling.expected c g e r).2 = .established ↔
+      c = .established ∧ e = .established ∧ r = .established) := by
+  have hn (x : FactStatus) : x.not = .established ↔ x = .negated := by cases x <;> decide
+  constructor
+  · cases c <;> simp [coveringHandling, LawSource.SourceText.literalModel, LegalModel.literal, hn]
+  · cases c <;> cases e <;>
+      simp [coveringHandling, LawSource.SourceText.literalModel, LegalModel.literal, FactStatus.and]
+
+/-- 第17条第1款：升挂国旗应当置于显著位置。 -/
+@[legal_model] def prominentDisplay : LegalModel (FactStatus → FactStatus → FactStatus) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 17) "1"
+    "升挂国旗，应当将国旗置于显著的位置。").literalModel
+    "升挂国旗时应当置于显著位置。" "限第17条第1款。"
+    (fun displaying prominent => match displaying with
+      | .established => prominent
+      | _ => .undetermined)
+
+theorem prominentDisplay_iff (d p : FactStatus) :
+    prominentDisplay.expected d p = .established ↔ d = .established ∧ p = .established := by
+  cases d <;> simp [prominentDisplay, LawSource.SourceText.literalModel, LegalModel.literal]
+
+/-- 第17条第2款：列队举持国旗和其他旗帜行进时，国旗应当在其他旗帜之前。 -/
+@[legal_model] def processionPrecedence : LegalModel (FactStatus → FactStatus → FactStatus) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 17) "2"
+    "列队举持国旗和其他旗帜行进时，国旗应当在其他旗帜之前。").literalModel
+    "列队举持国旗和其他旗帜行进时，国旗须位于其他旗帜之前。" "限第17条第2款。"
+    (fun marching inFront => match marching with
+      | .established => inFront
+      | _ => .undetermined)
+
+theorem processionPrecedence_iff (m f : FactStatus) :
+    processionPrecedence.expected m f = .established ↔ m = .established ∧ f = .established := by
+  cases m <;> simp [processionPrecedence, LawSource.SourceText.literalModel, LegalModel.literal]
+
+/-- 第17条第4款：外事活动同时升挂两个以上国家国旗时，按外交部规定或国际惯例升挂。 -/
+@[legal_model] def foreignAffairsMultiFlag :
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 17) "4"
+    "在外事活动中同时升挂两个以上国家的国旗时，应当按照外交部的规定或者国际惯例升挂。").literalModel
+    "外事活动同时升挂两国以上国旗时，须符合外交部规定或国际惯例之一。" "限第17条第4款。"
+    (fun multiFlagForeign mfaRules intlCustom => match multiFlagForeign with
+      | .established => mfaRules.or intlCustom
+      | _ => .undetermined)
+
+theorem foreignAffairsMultiFlag_iff (a r c : FactStatus) :
+    foreignAffairsMultiFlag.expected a r c = .established ↔
+      a = .established ∧ (r = .established ∨ c = .established) := by
+  cases a <;> simp [foreignAffairsMultiFlag, LawSource.SourceText.literalModel, LegalModel.literal, either]
+
+/-- 第18条第1款：直立旗杆升降国旗须徐徐升降、升起至杆顶、降下不落地。 -/
+@[legal_model] structure UprightPoleFacts where
+  uprightPole : FactStatus
+  slowlyOperated : FactStatus
+  raising : FactStatus
+  reachedTop : FactStatus
+  lowering : FactStatus
+  touchedGround : FactStatus
+  deriving DecidableEq, Repr
+
+@[legal_model] def uprightPoleHoistLower :
+    LegalModel (UprightPoleFacts → FactStatus × FactStatus × FactStatus) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 18) "1"
+    "在直立的旗杆上升降国旗，应当徐徐升降。升起时，必须将国旗升至杆顶；降下时，不得使国旗落地。").literalModel
+    "依次核验直立旗杆升降国旗是否徐徐升降、升起时是否升至杆顶以及降下时是否未使国旗落地。"
+    "限第18条第1款。"
+    (fun f =>
+      let slowOk := match f.uprightPole with
+        | .established => f.slowlyOperated
+        | _ => .undetermined
+      let topOk := match f.uprightPole.and f.raising with
+        | .established => f.reachedTop
+        | _ => .undetermined
+      let groundOk := match f.uprightPole.and f.lowering with
+        | .established => f.touchedGround.not
+        | _ => .undetermined
+      (slowOk, topOk, groundOk))
+
+theorem uprightPoleHoistLower_iff (f : UprightPoleFacts) :
+    ((uprightPoleHoistLower.expected f).1 = .established ↔
+      f.uprightPole = .established ∧ f.slowlyOperated = .established) ∧
+    ((uprightPoleHoistLower.expected f).2.1 = .established ↔
+      f.uprightPole = .established ∧ f.raising = .established ∧ f.reachedTop = .established) ∧
+    ((uprightPoleHoistLower.expected f).2.2 = .established ↔
+      f.uprightPole = .established ∧ f.lowering = .established ∧ f.touchedGround = .negated) := by
+  have hn (x : FactStatus) : x.not = .established ↔ x = .negated := by cases x <;> decide
+  rcases f with ⟨u, s, r, t, l, g⟩
+  refine ⟨?_, ?_, ?_⟩
+  · cases u <;> simp [uprightPoleHoistLower, LawSource.SourceText.literalModel, LegalModel.literal]
+  · cases u <;> cases r <;>
+      simp [uprightPoleHoistLower, LawSource.SourceText.literalModel, LegalModel.literal, FactStatus.and]
+  · cases u <;> cases l <;>
+      simp [uprightPoleHoistLower, LawSource.SourceText.literalModel, LegalModel.literal, FactStatus.and, hn]
+
+/-- 第19条第2款：禁止随意丢弃、不合规格国旗按国家规定收回处置及大型群众性活动后主办方收回妥善处置。 -/
+@[legal_model] structure FlagDisposalFacts where
+  casuallyDiscarded : FactStatus
+  defectiveFlag : FactStatus
+  disposedPerStateRules : FactStatus
+  massEventEnded : FactStatus
+  organizerRecoveredOrDisposed : FactStatus
+  deriving DecidableEq, Repr
+
+@[legal_model] def flagDisposalAndRecovery :
+    LegalModel (FlagDisposalFacts → FactStatus × FactStatus × FactStatus) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 19) "2"
+    "不得随意丢弃国旗。破损、污损、褪色或者不合规格的国旗应当按照国家有关规定收回、处置。大型群众性活动结束后，活动主办方应当收回或者妥善处置活动现场使用的国旗。").literalModel
+    "依次核验是否未随意丢弃国旗、破损污损褪色或不合规格国旗是否按国家有关规定收回处置，以及大型群众性活动结束后主办方是否收回或妥善处置现场国旗。"
+    "限第19条第2款。"
+    (fun f =>
+      let noDiscard := f.casuallyDiscarded.not
+      let defectiveOk := match f.defectiveFlag with
+        | .established => f.disposedPerStateRules
+        | _ => .undetermined
+      let massEventOk := match f.massEventEnded with
+        | .established => f.organizerRecoveredOrDisposed
+        | _ => .undetermined
+      (noDiscard, defectiveOk, massEventOk))
+
+theorem flagDisposalAndRecovery_iff (f : FlagDisposalFacts) :
+    ((flagDisposalAndRecovery.expected f).1 = .established ↔ f.casuallyDiscarded = .negated) ∧
+    ((flagDisposalAndRecovery.expected f).2.1 = .established ↔
+      f.defectiveFlag = .established ∧ f.disposedPerStateRules = .established) ∧
+    ((flagDisposalAndRecovery.expected f).2.2 = .established ↔
+      f.massEventEnded = .established ∧ f.organizerRecoveredOrDisposed = .established) := by
+  have hn (x : FactStatus) : x.not = .established ↔ x = .negated := by cases x <;> decide
+  rcases f with ⟨c, d, r, m, o⟩
+  refine ⟨?_, ?_, ?_⟩
+  · simp [flagDisposalAndRecovery, LawSource.SourceText.literalModel, LegalModel.literal, hn]
+  · cases d <;> simp [flagDisposalAndRecovery, LawSource.SourceText.literalModel, LegalModel.literal]
+  · cases m <;> simp [flagDisposalAndRecovery, LawSource.SourceText.literalModel, LegalModel.literal]
+
+/-! ## 逐条机器核验投影（第5、15–20、23条） -/
+
+@[legal_model, legal_non_action] inductive DisplayNormClause where
+  | art5p1DailyLead
+  | art5p2Cppcc
+  | art5p2ForeignMinistry
+  | art5p2EntryExit
+  | art5p2EntryExitPorts
+  | art5p2BorderCoastalPost
+  | art15p1MourningLead
+  | art15p1StateLeaders
+  | art15p1CppccChair
+  | art15p1ChinaContribution
+  | art15p1WorldPeaceContribution
+  | art15p2NationalMemorialOrDisaster
+  | art15p3ApprovalReport
+  | art15p4DateAndVenueDecision
+  | art16p1CoveringLead
+  | art16p1RefArt15Items1To3
+  | art16p1Martyr
+  | art16p1StateDesignatedOther
+  | art16p2NotTouchGround
+  | art16p2RecoverAndPreserve
+  | art17p1ProminentPlace
+  | art17p2ProcessionPrecedence
+  | art17p3SimultaneousPlacement
+  | art17p4ForeignAffairsMultiFlag
+  | art18p1SlowlyHoistLower
+  | art18p1RaiseToTop
+  | art18p1LowerNotTouchGround
+  | art18p2HalfStaffProcedure
+  | art19p1ForbiddenFlagAndWay
+  | art19p2NoCasualDiscard
+  | art19p2DefectiveFlagDisposal
+  | art19p2MassEventRecovery
+  | art20p1ForbiddenPurposes
+  | art23p1CriminalLiability
+  | art23p1LighterDetention
+  deriving DecidableEq, Repr
+
+@[legal_model] def art5p1LeadModel : LegalModel (List DisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 5) "1"
+    "下列场所或者机构所在地，应当每日升挂国旗：").literalModel
+    "核验第5条第1款每日升挂国旗导语。" "仅核对第5条第1款（子项原文另见 `landmarksTerms`、`centralTerms`、`portsTerms` 与 `art5p2ExtraMapping`）。"
+    [.art5p1DailyLead]
+
+@[legal_model] def art5p1LeadMapping : LegalModel.EnumerationMapping art5p1LeadModel :=
+  art5p1LeadModel.mapSingleExplicit "下列场所或者机构所在地，应当每日升挂国旗：" [.art5p1DailyLead]
+
+@[norm_projection] def art5p1LeadProjection : LegalModel.EnumerationProjection art5p1LeadModel :=
+  art5p1LeadMapping.statement .duty
+    "北京天安门广场、新华门；中国共产党中央委员会，全国人民代表大会常务委员会，国务院，中央军事委员会，中国共产党中央纪律检查委员会、国家监察委员会，最高人民法院，最高人民检察院；中国人民政治协商会议全国委员会；外交部；出境入境的机场、港口、火车站和其他边境口岸，边防海防哨所"
+    (decode := art5p1LeadMapping.decodeExact "每日升挂国旗" "下列场所或者机构所在地，应当每日升挂国旗：")
+    (proceduralTiming := some "每日")
+
+/-- 补足第5条段位 `5/2`（全国政协、外交部、出境入境、边防海防哨所）逐字原文映射；上游 `S018.i_8` 将全国政协误标为 `.other` 且作“应当悬挂国旗的机构之一”，保持未投影。 -/
+@[legal_model] def art5p2ExtraModel : LegalModel (List DisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 5) "2"
+    "中国人民政治协商会议全国委员会；\n（三）外交部；\n（四）出境入境的机场、港口、火车站和其他边境口岸，边防海防哨所。").literalModel
+    "逐字映射第5条续行与第三、四项未由前述词项覆盖的部分（因上游 `S018.i_8` 语义失真，保持诚实未投影）。"
+    "仅补足第5条段位 `5/2` 原文映射。"
+    [.art5p2Cppcc, .art5p2ForeignMinistry, .art5p2EntryExit, .art5p2EntryExitPorts, .art5p2BorderCoastalPost]
+
+@[legal_model] def art5p2ExtraMapping : LegalModel.EnumerationMapping art5p2ExtraModel :=
+  art5p2ExtraModel.mapAtoms
+    [("中国人民政治协商会议全国委员会", .art5p2Cppcc),
+     ("外交部", .art5p2ForeignMinistry),
+     ("出境入境的", .art5p2EntryExit),
+     ("机场、港口、火车站和其他边境口岸", .art5p2EntryExitPorts),
+     ("边防海防哨所", .art5p2BorderCoastalPost)]
+
+/-- 第15条第1款上游 `S018.i_30` 截断全部四项且将法定下半旗误标为 `.permission`，保留逐字映射而不强行投影。 -/
+@[legal_model] def art15p1ItemsModel : LegalModel (List DisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 15) "1"
+    "下列人士逝世，下半旗志哀：\n（一）中华人民共和国主席、全国人民代表大会常务委员会委员长、国务院总理、中央军事委员会主席；\n（二）中国人民政治协商会议全国委员会主席；\n（三）对中华人民共和国作出杰出贡献的人；\n（四）对世界和平或者人类进步事业作出杰出贡献的人。").literalModel
+    "逐字映射第15条第1款导语及全部四项（因上游 `S018.i_30` 截断子项且误标 `.permission`，保持诚实未投影）。"
+    "仅绑定第15条第1款。"
+    [.art15p1MourningLead, .art15p1StateLeaders, .art15p1CppccChair, .art15p1ChinaContribution, .art15p1WorldPeaceContribution]
+
+@[legal_model] def art15p1ItemsMapping : LegalModel.EnumerationMapping art15p1ItemsModel :=
+  art15p1ItemsModel.mapAtoms
+    [("下列人士逝世，下半旗志哀：", .art15p1MourningLead),
+     ("中华人民共和国主席、全国人民代表大会常务委员会委员长、国务院总理、中央军事委员会主席", .art15p1StateLeaders),
+     ("中国人民政治协商会议全国委员会主席", .art15p1CppccChair),
+     ("对中华人民共和国作出杰出贡献的人", .art15p1ChinaContribution),
+     ("对世界和平或者人类进步事业作出杰出贡献的人", .art15p1WorldPeaceContribution)]
+
+@[legal_model] def art15p2NormModel : LegalModel (List DisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 15) "2"
+    "举行国家公祭仪式或者发生严重自然灾害、突发公共卫生事件以及其他不幸事件造成特别重大伤亡的，可以在全国范围内下半旗志哀，也可以在部分地区或者特定场所下半旗志哀。").literalModel
+    "核验第15条第2款国家公祭与特别重大伤亡事件下半旗许可。" "仅核对第15条第2款。" [.art15p2NationalMemorialOrDisaster]
+
+@[legal_model] def art15p2NormMapping : LegalModel.EnumerationMapping art15p2NormModel :=
+  art15p2NormModel.mapSingleExplicit
+    "举行国家公祭仪式或者发生严重自然灾害、突发公共卫生事件以及其他不幸事件造成特别重大伤亡的，可以在全国范围内下半旗志哀，也可以在部分地区或者特定场所下半旗志哀"
+    [.art15p2NationalMemorialOrDisaster]
+
+@[norm_projection] def art15p2NormProjection : LegalModel.EnumerationProjection art15p2NormModel :=
+  art15p2NormMapping.statement .permission "国家"
+    (decode := art15p2NormMapping.decodeExact
+      "可以在全国范围内下半旗志哀，也可以在部分地区或者特定场所下半旗志哀"
+      "举行国家公祭仪式或者发生严重自然灾害、突发公共卫生事件以及其他不幸事件造成特别重大伤亡的，可以在全国范围内下半旗志哀，也可以在部分地区或者特定场所下半旗志哀")
+    (prerequisites := ["举行国家公祭仪式或者发生严重自然灾害、突发公共卫生事件以及其他不幸事件造成特别重大伤亡"])
+    (territorialScope := some "全国范围内或部分地区或特定场所")
+    (proceduralTiming := some "举行国家公祭仪式或者发生严重自然灾害、突发公共卫生事件以及其他不幸事件造成特别重大伤亡时")
+
+@[legal_model] def art15p3NormModel : LegalModel (List DisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 15) "3"
+    "依照本条第一款第三项、第四项和第二款的规定下半旗，由国务院有关部门或者省、自治区、直辖市人民政府报国务院决定。").literalModel
+    "核验第15条第3款报国务院决定程序。" "仅核对第15条第3款。" [.art15p3ApprovalReport]
+
+@[legal_model] def art15p3NormMapping : LegalModel.EnumerationMapping art15p3NormModel :=
+  art15p3NormModel.mapSingleExplicit
+    "依照本条第一款第三项、第四项和第二款的规定下半旗，由国务院有关部门或者省、自治区、直辖市人民政府报国务院决定"
+    [.art15p3ApprovalReport]
+
+@[norm_projection] def art15p3NormProjection : LegalModel.EnumerationProjection art15p3NormModel :=
+  art15p3NormMapping.statement .procedure "国务院有关部门或者省、自治区、直辖市人民政府"
+    (decode := art15p3NormMapping.decodeExact
+      "报国务院决定下半旗"
+      "依照本条第一款第三项、第四项和第二款的规定下半旗，由国务院有关部门或者省、自治区、直辖市人民政府报国务院决定")
+    (prerequisites := ["依照本条第一款第三项、第四项和第二款的规定下半旗"])
+    (proceduralTiming := some "依照本条第一款第三项、第四项和第二款的规定下半旗时")
+
+@[legal_model] def art15p4NormModel : LegalModel (List DisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 15) "4"
+    "依照本条规定下半旗的日期和场所，由国家成立的治丧机构或者国务院决定。").literalModel
+    "核验第15条第4款下半旗日期和场所决定权。" "仅核对第15条第4款。" [.art15p4DateAndVenueDecision]
+
+@[legal_model] def art15p4NormMapping : LegalModel.EnumerationMapping art15p4NormModel :=
+  art15p4NormModel.mapSingleExplicit
+    "依照本条规定下半旗的日期和场所，由国家成立的治丧机构或者国务院决定" [.art15p4DateAndVenueDecision]
+
+@[norm_projection] def art15p4NormProjection : LegalModel.EnumerationProjection art15p4NormModel :=
+  art15p4NormMapping.statement .authority "国家成立的治丧机构或者国务院"
+    (decode := art15p4NormMapping.decodeExact
+      "决定下半旗的日期和场所"
+      "依照本条规定下半旗的日期和场所，由国家成立的治丧机构或者国务院决定")
+    (prerequisites := ["依照本条规定下半旗"])
+    (proceduralTiming := some "依照本条规定下半旗时")
+
+/-- 第16条第1款上游 `S018.i_34` 截断三项人员名单且将主体归为“国家”，保留逐字映射而不强行投影。 -/
+@[legal_model] def art16p1ItemsModel : LegalModel (List DisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 16) "1"
+    "下列人士逝世，举行哀悼仪式时，其遗体、灵柩或者骨灰盒可以覆盖国旗：\n（一）本法第十五条第一款第一项至第三项规定的人士；\n（二）烈士；\n（三）国家规定的其他人士。").literalModel
+    "逐字映射第16条第1款导语及全部三项（因上游 `S018.i_34` 截断子项且主体失准，保持诚实未投影）。"
+    "仅绑定第16条第1款。"
+    [.art16p1CoveringLead, .art16p1RefArt15Items1To3, .art16p1Martyr, .art16p1StateDesignatedOther]
+
+@[legal_model] def art16p1ItemsMapping : LegalModel.EnumerationMapping art16p1ItemsModel :=
+  art16p1ItemsModel.mapAtoms
+    [("下列人士逝世，举行哀悼仪式时，其遗体、灵柩或者骨灰盒可以覆盖国旗：", .art16p1CoveringLead),
+     ("本法第十五条第一款第一项至第三项规定的人士", .art16p1RefArt15Items1To3),
+     ("烈士", .art16p1Martyr),
+     ("国家规定的其他人士", .art16p1StateDesignatedOther)]
+
+@[legal_model] def art16p2BanModel : LegalModel (List DisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 16) "2"
+    "覆盖国旗时，国旗不得触及地面，仪式结束后应当将国旗收回保存。").literalModel
+    "核验第16条第2款覆盖国旗时不得触及地面禁令。" "仅核对第16条第2款前段禁令。" [.art16p2NotTouchGround]
+
+@[legal_model] def art16p2BanMapping : LegalModel.EnumerationMapping art16p2BanModel :=
+  art16p2BanModel.mapSingleExplicit "覆盖国旗时，国旗不得触及地面" [.art16p2NotTouchGround]
+
+@[norm_projection] def art16p2BanProjection : LegalModel.EnumerationProjection art16p2BanModel :=
+  art16p2BanMapping.statement .prohibition "覆盖国旗的单位或个人"
+    (decode := art16p2BanMapping.decodeExact "国旗不得触及地面" "覆盖国旗时，国旗不得触及地面")
+    (prerequisites := ["覆盖国旗时"])
+    (proceduralTiming := some "覆盖国旗时")
+
+@[legal_model] def art16p2RecoverModel : LegalModel (List DisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 16) "2"
+    "仪式结束后应当将国旗收回保存。").literalModel
+    "核验第16条第2款仪式结束后收回保存国旗义务。" "仅核对第16条第2款后段义务。" [.art16p2RecoverAndPreserve]
+
+@[legal_model] def art16p2RecoverMapping : LegalModel.EnumerationMapping art16p2RecoverModel :=
+  art16p2RecoverModel.mapSingleExplicit "仪式结束后应当将国旗收回保存" [.art16p2RecoverAndPreserve]
+
+@[norm_projection] def art16p2RecoverProjection : LegalModel.EnumerationProjection art16p2RecoverModel :=
+  art16p2RecoverMapping.statement .duty "覆盖国旗的单位或个人"
+    (decode := art16p2RecoverMapping.decodeExact "仪式结束后应当将国旗收回保存" "仪式结束后应当将国旗收回保存")
+    (prerequisites := ["覆盖国旗时"])
+    (proceduralTiming := some "仪式结束后")
+
+@[legal_model] def art17p1NormModel : LegalModel (List DisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 17) "1"
+    "升挂国旗，应当将国旗置于显著的位置。").literalModel
+    "核验第17条第1款显著位置义务。" "仅核对第17条第1款。" [.art17p1ProminentPlace]
+
+@[legal_model] def art17p1NormMapping : LegalModel.EnumerationMapping art17p1NormModel :=
+  art17p1NormModel.mapSingleExplicit "升挂国旗，应当将国旗置于显著的位置" [.art17p1ProminentPlace]
+
+@[norm_projection] def art17p1NormProjection : LegalModel.EnumerationProjection art17p1NormModel :=
+  art17p1NormMapping.statement .duty "升挂国旗的单位"
+    (decode := art17p1NormMapping.decodeExact "应当将国旗置于显著的位置" "升挂国旗，应当将国旗置于显著的位置")
+    (prerequisites := ["升挂国旗"])
+    (proceduralTiming := some "升挂国旗时")
+
+@[legal_model] def art17p2NormModel : LegalModel (List DisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 17) "2"
+    "列队举持国旗和其他旗帜行进时，国旗应当在其他旗帜之前。").literalModel
+    "核验第17条第2款列队行进国旗在前义务。" "仅核对第17条第2款。" [.art17p2ProcessionPrecedence]
+
+@[legal_model] def art17p2NormMapping : LegalModel.EnumerationMapping art17p2NormModel :=
+  art17p2NormModel.mapSingleExplicit "列队举持国旗和其他旗帜行进时，国旗应当在其他旗帜之前" [.art17p2ProcessionPrecedence]
+
+@[norm_projection] def art17p2NormProjection : LegalModel.EnumerationProjection art17p2NormModel :=
+  art17p2NormMapping.statement .duty "列队举持国旗和其他旗帜行进的单位"
+    (decode := art17p2NormMapping.decodeExact
+      "国旗应当在其他旗帜之前" "列队举持国旗和其他旗帜行进时，国旗应当在其他旗帜之前")
+    (prerequisites := ["列队举持国旗和其他旗帜行进"])
+    (proceduralTiming := some "列队举持国旗和其他旗帜行进时")
+
+@[legal_model] def art17p3NormModel : LegalModel (List DisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 17) "3"
+    "国旗与其他旗帜同时升挂时，应当将国旗置于中心、较高或者突出的位置。").literalModel
+    "核验第17条第3款同时升挂位置优先义务。" "仅核对第17条第3款。" [.art17p3SimultaneousPlacement]
+
+@[legal_model] def art17p3NormMapping : LegalModel.EnumerationMapping art17p3NormModel :=
+  art17p3NormModel.mapSingleExplicit
+    "国旗与其他旗帜同时升挂时，应当将国旗置于中心、较高或者突出的位置" [.art17p3SimultaneousPlacement]
+
+@[norm_projection] def art17p3NormProjection : LegalModel.EnumerationProjection art17p3NormModel :=
+  art17p3NormMapping.statement .duty "升挂国旗的单位"
+    (decode := art17p3NormMapping.decodeExact
+      "应当将国旗置于中心、较高或者突出的位置"
+      "国旗与其他旗帜同时升挂时，应当将国旗置于中心、较高或者突出的位置")
+    (prerequisites := ["国旗与其他旗帜同时升挂"])
+    (proceduralTiming := some "国旗与其他旗帜同时升挂时")
+
+@[legal_model] def art17p4NormModel : LegalModel (List DisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 17) "4"
+    "在外事活动中同时升挂两个以上国家的国旗时，应当按照外交部的规定或者国际惯例升挂。").literalModel
+    "核验第17条第4款外事活动多国国旗升挂义务。" "仅核对第17条第4款。" [.art17p4ForeignAffairsMultiFlag]
+
+@[legal_model] def art17p4NormMapping : LegalModel.EnumerationMapping art17p4NormModel :=
+  art17p4NormModel.mapSingleExplicit
+    "在外事活动中同时升挂两个以上国家的国旗时，应当按照外交部的规定或者国际惯例升挂" [.art17p4ForeignAffairsMultiFlag]
+
+@[norm_projection] def art17p4NormProjection : LegalModel.EnumerationProjection art17p4NormModel :=
+  art17p4NormMapping.statement .duty "外事活动主办单位"
+    (decode := art17p4NormMapping.decodeExact
+      "应当按照外交部的规定或者国际惯例升挂国旗"
+      "在外事活动中同时升挂两个以上国家的国旗时，应当按照外交部的规定或者国际惯例升挂")
+    (prerequisites := ["在外事活动中同时升挂两个以上国家的国旗"])
+    (proceduralTiming := some "外事活动中同时升挂两个以上国家的国旗时")
+
+@[legal_model] def art18p1Rec0Model : LegalModel (List DisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 18) "1"
+    "在直立的旗杆上升降国旗，应当徐徐升降。").literalModel
+    "核验第18条第1款徐徐升降义务。" "仅核对第18条第1款首句。" [.art18p1SlowlyHoistLower]
+
+@[legal_model] def art18p1Rec0Mapping : LegalModel.EnumerationMapping art18p1Rec0Model :=
+  art18p1Rec0Model.mapSingleExplicit "在直立的旗杆上升降国旗，应当徐徐升降" [.art18p1SlowlyHoistLower]
+
+@[norm_projection] def art18p1Rec0Projection : LegalModel.EnumerationProjection art18p1Rec0Model :=
+  art18p1Rec0Mapping.statement .duty "升降国旗的单位"
+    (decode := art18p1Rec0Mapping.decodeExact "应当徐徐升降国旗" "在直立的旗杆上升降国旗，应当徐徐升降")
+    (prerequisites := ["在直立的旗杆上升降国旗"])
+    (proceduralTiming := some "在直立的旗杆上升降国旗时")
+
+@[legal_model] def art18p1Rec1Model : LegalModel (List DisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 18) "1"
+    "升起时，必须将国旗升至杆顶；").literalModel
+    "核验第18条第1款升起至杆顶义务。" "仅核对第18条第1款升起分句。" [.art18p1RaiseToTop]
+
+@[legal_model] def art18p1Rec1Mapping : LegalModel.EnumerationMapping art18p1Rec1Model :=
+  art18p1Rec1Model.mapSingleExplicit "升起时，必须将国旗升至杆顶" [.art18p1RaiseToTop]
+
+@[norm_projection] def art18p1Rec1Projection : LegalModel.EnumerationProjection art18p1Rec1Model :=
+  art18p1Rec1Mapping.statement .duty "升国旗的单位"
+    (decode := art18p1Rec1Mapping.decodeExact "升起时，必须将国旗升至杆顶" "升起时，必须将国旗升至杆顶")
+    (prerequisites := ["在直立的旗杆上升国旗"])
+    (proceduralTiming := some "升起时")
+
+@[legal_model] def art18p1Rec2Model : LegalModel (List DisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 18) "1"
+    "降下时，不得使国旗落地。").literalModel
+    "核验第18条第1款降下不得落地禁令。" "仅核对第18条第1款降下分句。" [.art18p1LowerNotTouchGround]
+
+@[legal_model] def art18p1Rec2Mapping : LegalModel.EnumerationMapping art18p1Rec2Model :=
+  art18p1Rec2Model.mapSingleExplicit "降下时，不得使国旗落地" [.art18p1LowerNotTouchGround]
+
+@[norm_projection] def art18p1Rec2Projection : LegalModel.EnumerationProjection art18p1Rec2Model :=
+  art18p1Rec2Mapping.statement .prohibition "降国旗的单位"
+    (decode := art18p1Rec2Mapping.decodeExact "降下时，不得使国旗落地" "降下时，不得使国旗落地")
+    (prerequisites := ["在直立的旗杆上降国旗"])
+    (proceduralTiming := some "降下时")
+
+@[legal_model] def art18p2NormModel : LegalModel (List DisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 18) "2"
+    "下半旗时，应当先将国旗升至杆顶，然后降至旗顶与杆顶之间的距离为旗杆全长的三分之一处；降下时，应当先将国旗升至杆顶，然后再降下。").literalModel
+    "核验第18条第2款下半旗操作程序与三分之一距离标准。" "仅核对第18条第2款。" [.art18p2HalfStaffProcedure]
+
+@[legal_model] def art18p2NormMapping : LegalModel.EnumerationMapping art18p2NormModel :=
+  art18p2NormModel.mapSingleExplicit
+    "下半旗时，应当先将国旗升至杆顶，然后降至旗顶与杆顶之间的距离为旗杆全长的三分之一处；降下时，应当先将国旗升至杆顶，然后再降下"
+    [.art18p2HalfStaffProcedure]
+
+@[norm_projection] def art18p2NormProjection : LegalModel.EnumerationProjection art18p2NormModel :=
+  art18p2NormMapping.statement .procedure "下半旗的单位"
+    (decode := art18p2NormMapping.decodeExact
+      "下半旗时，应当先将国旗升至杆顶，然后降至旗顶与杆顶之间的距离为旗杆全长的三分之一处；降下时，应当先将国旗升至杆顶，然后再降下"
+      "下半旗时，应当先将国旗升至杆顶，然后降至旗顶与杆顶之间的距离为旗杆全长的三分之一处；降下时，应当先将国旗升至杆顶，然后再降下")
+    (prerequisites := ["下半旗"])
+    (proceduralTiming := some "下半旗时")
+    (quantityConstraint := some "旗顶与杆顶之间的距离为旗杆全长的三分之一")
+
+@[legal_model] def art19p1NormModel : LegalModel (List DisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 19) "1"
+    "不得升挂或者使用破损、污损、褪色或者不合规格的国旗，不得倒挂、倒插或者以其他有损国旗尊严的方式升挂、使用国旗。").literalModel
+    "核验第19条第1款禁用国旗与有损尊严方式禁令。" "仅核对第19条第1款。" [.art19p1ForbiddenFlagAndWay]
+
+@[legal_model] def art19p1NormMapping : LegalModel.EnumerationMapping art19p1NormModel :=
+  art19p1NormModel.mapSingleExplicit
+    "不得升挂或者使用破损、污损、褪色或者不合规格的国旗，不得倒挂、倒插或者以其他有损国旗尊严的方式升挂、使用国旗"
+    [.art19p1ForbiddenFlagAndWay]
+
+@[norm_projection] def art19p1NormProjection : LegalModel.EnumerationProjection art19p1NormModel :=
+  art19p1NormMapping.statement .prohibition "任何单位和个人"
+    (decode := art19p1NormMapping.decodeExact
+      "不得升挂或者使用破损、污损、褪色或者不合规格的国旗，不得倒挂、倒插或者以其他有损国旗尊严的方式升挂、使用国旗"
+      "不得升挂或者使用破损、污损、褪色或者不合规格的国旗，不得倒挂、倒插或者以其他有损国旗尊严的方式升挂、使用国旗")
+
+@[legal_model] def art19p2Rec0Model : LegalModel (List DisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 19) "2"
+    "不得随意丢弃国旗。").literalModel
+    "核验第19条第2款不得随意丢弃国旗禁令。" "仅核对第19条第2款首句。" [.art19p2NoCasualDiscard]
+
+@[legal_model] def art19p2Rec0Mapping : LegalModel.EnumerationMapping art19p2Rec0Model :=
+  art19p2Rec0Model.mapSingleExplicit "不得随意丢弃国旗" [.art19p2NoCasualDiscard]
+
+@[norm_projection] def art19p2Rec0Projection : LegalModel.EnumerationProjection art19p2Rec0Model :=
+  art19p2Rec0Mapping.statement .prohibition "任何单位和个人"
+    (decode := art19p2Rec0Mapping.decodeExact "不得随意丢弃国旗" "不得随意丢弃国旗")
+
+@[legal_model] def art19p2Rec1Model : LegalModel (List DisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 19) "2"
+    "破损、污损、褪色或者不合规格的国旗应当按照国家有关规定收回、处置。").literalModel
+    "核验第19条第2款不合规格国旗收回处置义务。" "仅核对第19条第2款次句。" [.art19p2DefectiveFlagDisposal]
+
+@[legal_model] def art19p2Rec1Mapping : LegalModel.EnumerationMapping art19p2Rec1Model :=
+  art19p2Rec1Model.mapSingleExplicit
+    "破损、污损、褪色或者不合规格的国旗应当按照国家有关规定收回、处置" [.art19p2DefectiveFlagDisposal]
+
+@[norm_projection] def art19p2Rec1Projection : LegalModel.EnumerationProjection art19p2Rec1Model :=
+  art19p2Rec1Mapping.statement .duty "有关单位和个人"
+    (decode := art19p2Rec1Mapping.decodeExact
+      "破损、污损、褪色或者不合规格的国旗应当按照国家有关规定收回、处置"
+      "破损、污损、褪色或者不合规格的国旗应当按照国家有关规定收回、处置")
+    (prerequisites := ["国旗破损、污损、褪色或者不合规格"])
+
+@[legal_model] def art19p2Rec2Model : LegalModel (List DisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 19) "2"
+    "大型群众性活动结束后，活动主办方应当收回或者妥善处置活动现场使用的国旗。").literalModel
+    "核验第19条第2款大型群众性活动后主办方收回或妥善处置义务。" "仅核对第19条第2款末句。" [.art19p2MassEventRecovery]
+
+@[legal_model] def art19p2Rec2Mapping : LegalModel.EnumerationMapping art19p2Rec2Model :=
+  art19p2Rec2Model.mapSingleExplicit
+    "大型群众性活动结束后，活动主办方应当收回或者妥善处置活动现场使用的国旗" [.art19p2MassEventRecovery]
+
+@[norm_projection] def art19p2Rec2Projection : LegalModel.EnumerationProjection art19p2Rec2Model :=
+  art19p2Rec2Mapping.statement .duty "大型群众性活动主办方"
+    (decode := art19p2Rec2Mapping.decodeExact
+      "活动结束后，应当收回或者妥善处置活动现场使用的国旗"
+      "大型群众性活动结束后，活动主办方应当收回或者妥善处置活动现场使用的国旗")
+    (prerequisites := ["大型群众性活动结束后"])
+    (proceduralTiming := some "大型群众性活动结束后")
+
+@[legal_model] def art20p1NormModel : LegalModel (List DisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 20) "1"
+    "国旗及其图案不得用作商标、授予专利权的外观设计和商业广告，不得用于私人丧事活动等不适宜的情形。").literalModel
+    "核验第20条国旗及其图案禁用用途。" "仅核对第20条第1款。" [.art20p1ForbiddenPurposes]
+
+@[legal_model] def art20p1NormMapping : LegalModel.EnumerationMapping art20p1NormModel :=
+  art20p1NormModel.mapSingleExplicit
+    "国旗及其图案不得用作商标、授予专利权的外观设计和商业广告，不得用于私人丧事活动等不适宜的情形"
+    [.art20p1ForbiddenPurposes]
+
+@[norm_projection] def art20p1NormProjection : LegalModel.EnumerationProjection art20p1NormModel :=
+  art20p1NormMapping.statement .prohibition "任何单位和个人"
+    (decode := art20p1NormMapping.decodeExact
+      "国旗及其图案不得用作商标、授予专利权的外观设计和商业广告，不得用于私人丧事活动等不适宜的情形"
+      "国旗及其图案不得用作商标、授予专利权的外观设计和商业广告，不得用于私人丧事活动等不适宜的情形")
+
+@[legal_model] def art23p1Rec0Model : LegalModel (List DisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 23) "1"
+    "在公共场合故意以焚烧、毁损、涂划、玷污、践踏等方式侮辱中华人民共和国国旗的，依法追究刑事责任；").literalModel
+    "核验第23条故意侮辱国旗追究刑事责任条款。" "仅核对第23条前分句。" [.art23p1CriminalLiability]
+
+@[legal_model] def art23p1Rec0Mapping : LegalModel.EnumerationMapping art23p1Rec0Model :=
+  art23p1Rec0Model.mapSingleExplicit
+    "在公共场合故意以焚烧、毁损、涂划、玷污、践踏等方式侮辱中华人民共和国国旗的，依法追究刑事责任"
+    [.art23p1CriminalLiability]
+
+@[norm_projection] def art23p1Rec0Projection : LegalModel.EnumerationProjection art23p1Rec0Model :=
+  art23p1Rec0Mapping.statement .penalty "在公共场合故意侮辱国旗的行为人"
+    (decode := art23p1Rec0Mapping.decodeExact
+      "依法追究刑事责任"
+      "在公共场合故意以焚烧、毁损、涂划、玷污、践踏等方式侮辱中华人民共和国国旗的，依法追究刑事责任")
+    (prerequisites := ["在公共场合故意以焚烧、毁损、涂划、玷污、践踏等方式侮辱中华人民共和国国旗"])
+
+@[legal_model] def art23p1Rec1Model : LegalModel (List DisplayNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2020-10-17"⟩ (.ordinary 23) "1"
+    "情节较轻的，由公安机关处以十五日以下拘留。").literalModel
+    "核验第23条情节较轻拘留罚则。" "仅核对第23条后分句。" [.art23p1LighterDetention]
+
+@[legal_model] def art23p1Rec1Mapping : LegalModel.EnumerationMapping art23p1Rec1Model :=
+  art23p1Rec1Model.mapSingleExplicit "情节较轻的，由公安机关处以十五日以下拘留" [.art23p1LighterDetention]
+
+@[norm_projection] def art23p1Rec1Projection : LegalModel.EnumerationProjection art23p1Rec1Model :=
+  art23p1Rec1Mapping.statement .penalty "情节较轻的侮辱国旗行为人"
+    (decode := art23p1Rec1Mapping.decodeExact
+      "由公安机关处以十五日以下拘留" "情节较轻的，由公安机关处以十五日以下拘留")
+    (prerequisites := ["在公共场合故意以焚烧、毁损、涂划、玷污、践踏等方式侮辱中华人民共和国国旗", "情节较轻"])
+    (quantityConstraint := some "十五日以下拘留")
 
 end CnLaw.Semantics.NationalFlag.Display

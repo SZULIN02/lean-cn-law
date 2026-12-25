@@ -41,6 +41,22 @@ attribute [legal_auxiliary "旁系血亲事实尚未核定的输入状态，非�
   | .unknown => .undetermined
   | .counted n => if n < 2 then .undetermined else .ofBool (decide (n ≤ 3))
 
+/-- 无旁系血亲关系或超过三代时排除该项，二至三代计入，关系未知或代数不足二时待核。 -/
+theorem withinThree_status (c : Collateral) :
+    withinThree c =
+      match c with
+      | .absent => .negated
+      | .unknown => .undetermined
+      | .counted n => if n < 2 then .undetermined
+                      else if n = 2 ∨ n = 3 then .established else .negated := by
+  cases c with
+  | absent | unknown => rfl
+  | counted n =>
+    simp only [withinThree, FactStatus.ofBool]
+    split
+    · rfl
+    split <;> simp_all <;> omega
+
 /-- 各类关系可以并存，任何一类成立即足够。 -/
 @[legal_model] structure Kin where
   spouse : FactStatus

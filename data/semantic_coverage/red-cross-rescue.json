@@ -69,6 +69,12 @@
     "law_id": "cn_06_009",
     "article": "15",
     "module": "CnLaw.Semantics.Social.RedCrossSociety.Rescue",
+    "theorem": "CnLaw.Semantics.Social.RedCrossSociety.Rescue.military_use_status"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "15",
+    "module": "CnLaw.Semantics.Social.RedCrossSociety.Rescue",
     "theorem": "CnLaw.Semantics.Social.RedCrossSociety.Rescue.military_scope"
   },
   {
@@ -88,6 +94,12 @@
     "article": "27",
     "module": "CnLaw.Semantics.Social.RedCrossSociety.Rescue",
     "theorem": "CnLaw.Semantics.Social.RedCrossSociety.Rescue.outside_actor"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "27",
+    "module": "CnLaw.Semantics.Social.RedCrossSociety.Rescue",
+    "theorem": "CnLaw.Semantics.Social.RedCrossSociety.Rescue.grounds_status"
   },
   {
     "law_id": "cn_06_009",

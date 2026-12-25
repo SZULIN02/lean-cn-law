@@ -15,6 +15,12 @@
     "law_id": "cn_06_006",
     "article": "27",
     "module": "CnLaw.Semantics.Social.UnionParticipation.CollectiveRights",
+    "theorem": "CnLaw.Semantics.UnionParticipation.CollectiveRights.participation_status"
+  },
+  {
+    "law_id": "cn_06_006",
+    "article": "27",
+    "module": "CnLaw.Semantics.Social.UnionParticipation.CollectiveRights",
     "theorem": "CnLaw.Semantics.UnionParticipation.CollectiveRights.inquiry_without_mandatory_participation"
   },
   {
@@ -22,6 +28,12 @@
     "article": "28",
     "module": "CnLaw.Semantics.Social.UnionParticipation.CollectiveRights",
     "theorem": "CnLaw.Semantics.UnionParticipation.CollectiveRights.resolution_iff"
+  },
+  {
+    "law_id": "cn_06_006",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.UnionParticipation.CollectiveRights",
+    "theorem": "CnLaw.Semantics.UnionParticipation.CollectiveRights.stoppage_status"
   },
   {
     "law_id": "cn_06_006",

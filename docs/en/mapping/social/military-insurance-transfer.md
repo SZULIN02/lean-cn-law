@@ -6,7 +6,7 @@ The [Military Insurance Law of the PRC](https://www.nhsa.gov.cn/art/2012/4/27/ar
 
 | Article | Test and consequence | Theorems |
 | --- | --- | --- |
-| 13 | Discharge and participation in basic pension insurance trigger the general state subsidy rule. The clause does not restrict coverage to employee plans. | `discharge_grant_iff` |
+| 13 | Discharge and participation in basic pension insurance trigger the general state subsidy rule. The clause does not restrict coverage to employee plans. | `discharge_grant_iff`, `pension_grant_status` |
 | 15 | Prior basic pension participation triggers joint handling. Completion requires both the local social insurance agency and the military logistics finance office. | `enlistment_pension_complete` |
 | 22 | Pre-enlistment basic medical coverage is checked separately. A missing step by either office leaves the duty in place. | `enlistment_medical_independent` |
 | 25(1) | An accompanying spouse without employment who joins the scheme owes pension and medical premiums. Payment is checked separately. Unverified participation leaves both duties open. | `spouse_premium_both` |

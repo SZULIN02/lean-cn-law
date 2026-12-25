@@ -45,6 +45,12 @@
     "law_id": "cn_05_038",
     "article": "34",
     "module": "CnLaw.Semantics.Economic.AgriProductQuality.SafetyControls",
+    "theorem": "CnLaw.Semantics.AgriProductQuality.SafetyControls.productionTest_status"
+  },
+  {
+    "law_id": "cn_05_038",
+    "article": "34",
+    "module": "CnLaw.Semantics.Economic.AgriProductQuality.SafetyControls",
     "theorem": "CnLaw.Semantics.AgriProductQuality.SafetyControls.failed_response"
   },
   {
@@ -52,6 +58,12 @@
     "article": "37",
     "module": "CnLaw.Semantics.Economic.AgriProductQuality.SafetyControls",
     "theorem": "CnLaw.Semantics.AgriProductQuality.SafetyControls.sampling_iff"
+  },
+  {
+    "law_id": "cn_05_038",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.AgriProductQuality.SafetyControls",
+    "theorem": "CnLaw.Semantics.AgriProductQuality.SafetyControls.market_status"
   },
   {
     "law_id": "cn_05_038",
@@ -99,6 +111,12 @@
     "law_id": "cn_05_038",
     "article": "51",
     "module": "CnLaw.Semantics.Economic.AgriProductQuality.SafetyControls",
+    "theorem": "CnLaw.Semantics.AgriProductQuality.SafetyControls.application_status"
+  },
+  {
+    "law_id": "cn_05_038",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.AgriProductQuality.SafetyControls",
     "theorem": "CnLaw.Semantics.AgriProductQuality.SafetyControls.unresolved_application"
   },
   {
@@ -112,6 +130,12 @@
     "article": "51",
     "module": "CnLaw.Semantics.Economic.AgriProductQuality.SafetyControls",
     "theorem": "CnLaw.Semantics.AgriProductQuality.SafetyControls.retest_bar"
+  },
+  {
+    "law_id": "cn_05_038",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.AgriProductQuality.SafetyControls",
+    "theorem": "CnLaw.Semantics.AgriProductQuality.SafetyControls.retest_status"
   },
   {
     "law_id": "cn_05_038",

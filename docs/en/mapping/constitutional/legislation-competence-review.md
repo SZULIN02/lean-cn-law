@@ -6,14 +6,14 @@ Module `CnLaw.Semantics.Constitutional.Legislation.CompetenceReview`, namespace 
 
 | Provision | Conditions and limits | Proofs |
 | --- | --- | --- |
-| 11(1.5) | Deprivation of political rights suffices. A compulsory measure or penalty must restrict personal liberty to qualify under this item. | `liberty_iff` |
-| 12 | Items 4 and 5 of Article 11 preclude delegation. Other reserved matters pass only if no law has been enacted and both judicial-system and further exclusions have been ruled out. Arbitration is not automatically classified as judicial. | `liberty_blocks_delegation`, `remaining_subject` |
+| 11(1.5) | Deprivation of political rights suffices. A compulsory measure or penalty must restrict personal liberty to qualify under this item. | `liberty_iff`, `liberty_status` |
+| 12 | Items 4 and 5 of Article 11 preclude delegation. Other reserved matters pass only if no law has been enacted and both judicial-system and further exclusions have been ruled out. Arbitration is not automatically classified as judicial. For a reserved matter with no exclusion, eligibility remains open if enactment is unverified. | `liberty_blocks_delegation`, `remaining_subject`, `delegation_status` |
 | 13(2) | The fifth anniversary meets the ceiling. Later expiry depends on evidence of a different provision in the decision. Missing evidence then leaves the test open, as do invalid or reversed dates. | `five_year_edges`, `invalid_term` |
 | 13(3) | Count back 6 calendar months from expiry. Inclusive and strict readings differ only on that day. Invalid dates or failed subtraction leave the test open. | `report_difference`, `missing_report_date`, `no_window` |
 | 81(1) | Urban and rural development and management, ecological conservation, historical and cultural preservation and grassroots governance are listed. A specific statutory rule controls. An incomplete search, or unresolved classification without further evidence where no override exists, leaves scope open. | `listed_and_override`, `scope_evidence` |
 | 82(2–3) | A city divided into districts must also show local conditions and need, absence of reservation, and no national law or administrative regulation already made. Enactment closes this route even before commencement. | `city_first_iff`, `no_city_shortcut` |
 | 104 | For past facts the bar remains if either a special provision or its purpose of better protecting the rights and interests of citizens, legal persons and other organizations is absent. One confirmed and one unknown leaves it open. Removing the bar alone does not decide application. | `past_bar_iff`, `incomplete_exception` |
-| 105(1–2) | The newer general and older special rules must conflict on the same matter and application must remain undecidable. The NPC Standing Committee adjudicates between laws, the State Council between administrative regulations. Missing evidence does not establish inability to decide. | `referral_iff`, `missing_priority` |
+| 105(1–2) | The newer general and older special rules must conflict on the same matter and application must remain undecidable. The NPC Standing Committee adjudicates between laws, the State Council between administrative regulations. Missing evidence does not establish inability to decide. | `referral_iff`, `missing_priority`, `trigger_status` |
 
 ### Can a short delegation leave time to report?
 

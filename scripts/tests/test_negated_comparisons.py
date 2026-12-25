@@ -120,6 +120,24 @@ class NegatedComparisonsTest(unittest.TestCase):
             with self.subTest(quote=quote):
                 self.assertEqual(matches(quote), [(0, len(quote), op, quote, DAY)])
 
+    def test_expiry_event_does_not_start_an_elapsed_duration(self):
+        # Administrative Licensing Law art. 50, Exit and Entry Administration
+        # Law arts. 29/32, Maritime Law art. 51 (national corpus editions).
+        for text in ("有效期届满三十日前", "停留期限届满七日前",
+                     "有效期限届满三十日前", "期限届满六十日内",
+                     "有效期届 满三十日前", "有效期届　满三十日前",
+                     "有效期届\n满三十日前"):
+            with self.subTest(text=text):
+                self.assertEqual(matches(text), [])
+        # An independently stated duration or suffix limit must still survive.
+        lead = "有效期届满三十日前，"
+        for quote, op in (("满十日", ">="), ("已满十日", ">="),
+                          ("未满十日", "<"), ("十日以内", "<=")):
+            with self.subTest(quote=quote):
+                text = lead + quote
+                self.assertEqual(matches(text), [(len(lead), len(text), op, quote, DAY)])
+        self.assertEqual(matches("届满十日以内"), [(2, 6, "<=", "十日以内", DAY)])
+
     def test_parse_at_selected_span(self):
         for prefix, positive in (("不", "满十日"), ("未", "满十日"),
                                  ("未", "达到十日")):

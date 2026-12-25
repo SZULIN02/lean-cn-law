@@ -1,22 +1,23 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 
 /-!
 # 车辆购置税的摩托车排量门槛、一次征收与申报登记
-《中华人民共和国车辆购置税法》2018-12-29 通过，2019-07-01 施行。
+《中华人民共和国车辆购置税法》2018-12-29 通过（固定版别 `2018-12-29`），2019-07-01 施行。
 https://fgk.chinatax.gov.cn/zcfgk/c100009/c5193038/content.html
 -/
 
 namespace CnLaw.Semantics.Economic.Taxation.VehicleAcquisitionFiling
-open CnLaw CnLaw.Organization
+open CnLaw CnLaw.Organization CnLaw.LawSource
 
 /-- 排量以毫升的正分数表示，缺证或分数不合法均留待核实。 -/
 @[legal_model] def motorcycle :
     LegalModel (FactStatus → FactStatus → Option (Nat × Nat) → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_05_054", "2019-07-01", 1, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_05_054", "2018-12-29", .ordinary 1, "1"⟩,
        "在中华人民共和国境内购置汽车、有轨电车、汽车挂车、排气量超过一百五十毫升的摩托车（以下统称应税车辆）的单位和个人，为车辆购置税的纳税人，应当依照本法规定缴纳车辆购置税。"⟩
      methods := [.literal]
-     supporting := [⟨⟨⟨.registered "cn_05_054", "2019-07-01", 2, "1"⟩,
+     supporting := [⟨⟨⟨.registered "cn_05_054", "2018-12-29", .ordinary 2, "1"⟩,
        "本法所称购置，是指以购买、进口、自产、受赠、获奖或者其他方式取得并自用应税车辆的行为。"⟩, .relatedProvision, "购置须取得并自用。"⟩]
      conclusion := "境内取得并自用的摩托车，仅排气量严格超过一百五十毫升才进入第一条。"
      scopeNote := "限确认为摩托车的车辆。身份口径，另查已征与减免。"
@@ -51,7 +52,7 @@ theorem invalid_scale (n : Nat) :
   simp [motorcycle, FactStatus.established_and]
 
 @[legal_model] def repeatBar : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_05_054", "2019-07-01", 3, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_05_054", "2018-12-29", .ordinary 3, "1"⟩,
        "车辆购置税实行一次性征收。购置已征车辆购置税的车辆，不再征收车辆购置税。"⟩
      methods := [.literal]
      conclusion := "本次购置的同一车辆已有征税事实的，不再征收。"
@@ -70,7 +71,7 @@ theorem history_unverified :
 
 /-- 对一个候选主管税务机关核实地点。两个地点可能重合。 -/
 @[legal_model] def filingOffice : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_05_054", "2019-07-01", 11, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_05_054", "2018-12-29", .ordinary 11, "1"⟩,
        "纳税人购置应税车辆，应当向车辆登记地的主管税务机关申报缴纳车辆购置税；购置不需要办理车辆登记的应税车辆的，应当向纳税人所在地的主管税务机关申报缴纳车辆购置税。"⟩
      methods := [.literal]
      conclusion := "需登记的看车辆登记地，无须登记的看纳税人所在地。"
@@ -95,7 +96,7 @@ theorem residence_only :
   exact ⟨rfl, rfl, rfl⟩
 
 @[legal_source] def timingSource : LawSource.SourceText :=
-  ⟨⟨.registered "cn_05_054", "2019-07-01", 12, "1"⟩,
+  ⟨⟨.registered "cn_05_054", "2018-12-29", .ordinary 12, "1"⟩,
     "车辆购置税的纳税义务发生时间为纳税人购置应税车辆的当日。纳税人应当自纳税义务发生之日起六十日内申报缴纳车辆购置税。"⟩
 
 /-- 输入为自购置当日起经核定已经过的期间日数，同日为零。 -/
@@ -134,7 +135,7 @@ theorem missing_evidence :
   decide
 
 @[legal_model] def registrationOrder : LegalModel (Option Ordering → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_05_054", "2019-07-01", 13, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_05_054", "2018-12-29", .ordinary 13, "1"⟩,
        "纳税人应当在向公安机关交通管理部门办理车辆注册登记前，缴纳车辆购置税。"⟩
      methods := [.literal]
      conclusion := "办理注册登记前须完成缴税，同一时刻不满足在先要求。"
@@ -162,5 +163,122 @@ theorem deadlines_independent :
     (timely.expected (some 20) (some 61) = .negated ∧
       registrationOrder.expected (some .lt) = .established) := by
   decide
+
+/-! ## 逐条原文—规则机器核验投影（第1、3、11、12、13条第1款） -/
+
+/-- 第1、3、11、12、13条第1款逐句规范条目枚举。 -/
+@[legal_model, legal_non_action] inductive VehicleAcquisitionNormClause where
+  | art1TaxpayerAndScope
+  | art3SingleCollectionBar
+  | art11FilingOffice
+  | art12TaxPointSentence
+  | art12SixtyDayDeadline
+  | art13p1PayBeforeRegistration
+  deriving DecidableEq, Repr
+
+@[legal_model] def art1p1ClauseModel : LegalModel (List VehicleAcquisitionNormClause) :=
+  motorcycle.withExpected [.art1TaxpayerAndScope]
+
+@[legal_model] def art1p1ClauseMapping : LegalModel.EnumerationMapping art1p1ClauseModel :=
+  art1p1ClauseModel.mapSingleExplicit
+    "在中华人民共和国境内购置汽车、有轨电车、汽车挂车、排气量超过一百五十毫升的摩托车（以下统称应税车辆）的单位和个人，为车辆购置税的纳税人，应当依照本法规定缴纳车辆购置税"
+    [.art1TaxpayerAndScope]
+
+@[norm_projection] def art1p1ClauseProjection :
+    LegalModel.EnumerationProjection art1p1ClauseModel :=
+  art1p1ClauseMapping.statement .duty "在中华人民共和国境内购置应税车辆的单位和个人"
+    (decode := art1p1ClauseMapping.decodeExact
+      "缴纳车辆购置税"
+      "在中华人民共和国境内购置汽车、有轨电车、汽车挂车、排气量超过一百五十毫升的摩托车（以下统称应税车辆）的单位和个人，为车辆购置税的纳税人，应当依照本法规定缴纳车辆购置税")
+    (prerequisites := ["在中华人民共和国境内购置汽车、有轨电车、汽车挂车、排气量超过一百五十毫升的摩托车"])
+    (territorialScope := some "中华人民共和国境内")
+    (wrongActors := ["税务机关"])
+
+@[legal_model] def art3p1ClauseModel : LegalModel (List VehicleAcquisitionNormClause) :=
+  repeatBar.withExpected [.art3SingleCollectionBar]
+
+@[legal_model] def art3p1ClauseMapping : LegalModel.EnumerationMapping art3p1ClauseModel :=
+  art3p1ClauseModel.mapSingleExplicit
+    "车辆购置税实行一次性征收。购置已征车辆购置税的车辆，不再征收车辆购置税"
+    [.art3SingleCollectionBar]
+
+@[norm_projection] def art3p1ClauseProjection :
+    LegalModel.EnumerationProjection art3p1ClauseModel :=
+  art3p1ClauseMapping.statement .procedure "税务机关"
+    (decode := art3p1ClauseMapping.decodeExact
+      "车辆购置税实行一次性征收；购置已征车辆购置税的车辆不再征收"
+      "车辆购置税实行一次性征收。购置已征车辆购置税的车辆，不再征收车辆购置税")
+    (prerequisites := ["购置已征车辆购置税的车辆"])
+    (territorialScope := some "车辆购置税征收")
+    (wrongActors := ["纳税人"])
+
+@[legal_model] def art11p1ClauseModel : LegalModel (List VehicleAcquisitionNormClause) :=
+  filingOffice.withExpected [.art11FilingOffice]
+
+@[legal_model] def art11p1ClauseMapping : LegalModel.EnumerationMapping art11p1ClauseModel :=
+  art11p1ClauseModel.mapSingleExplicit
+    "纳税人购置应税车辆，应当向车辆登记地的主管税务机关申报缴纳车辆购置税；购置不需要办理车辆登记的应税车辆的，应当向纳税人所在地的主管税务机关申报缴纳车辆购置税"
+    [.art11FilingOffice]
+
+@[norm_projection] def art11p1ClauseProjection :
+    LegalModel.EnumerationProjection art11p1ClauseModel :=
+  art11p1ClauseMapping.statement .duty "纳税人"
+    (decode := art11p1ClauseMapping.decodeExact
+      "向车辆登记地的主管税务机关申报缴纳车辆购置税；购置不需要办理车辆登记的应税车辆的，向纳税人所在地的主管税务机关申报缴纳车辆购置税"
+      "纳税人购置应税车辆，应当向车辆登记地的主管税务机关申报缴纳车辆购置税；购置不需要办理车辆登记的应税车辆的，应当向纳税人所在地的主管税务机关申报缴纳车辆购置税")
+    (prerequisites := ["购置应税车辆"])
+    (wrongActors := ["税务机关"])
+
+/-- 第12条第1句（纳税义务发生时间）逐字映射：上游规范快照 `S054.i_12` 仅抽取第2句60日申报期限而未抽取本句，
+故本句仅保留逐字文本映射，不伪造 `@[norm_projection]`（如实维持 `partial` 上限）。 -/
+@[legal_model] def art12p1TaxPointModel : LegalModel (List VehicleAcquisitionNormClause) :=
+  (SourceText.inEdition ⟨"cn_05_054", "2018-12-29"⟩ (.ordinary 12) "1"
+    "车辆购置税的纳税义务发生时间为纳税人购置应税车辆的当日。").literalModel
+    "车辆购置税的纳税义务发生时间为纳税人购置应税车辆的当日。"
+    "上游规范快照未单独抽取本句，保留逐字映射以显性呈现抽取缺口。"
+    [.art12TaxPointSentence]
+
+@[legal_model] def art12p1TaxPointMapping : LegalModel.EnumerationMapping art12p1TaxPointModel :=
+  art12p1TaxPointModel.mapSingleExplicit
+    "车辆购置税的纳税义务发生时间为纳税人购置应税车辆的当日"
+    [.art12TaxPointSentence]
+
+@[legal_model] def art12p1DeadlineModel : LegalModel (List VehicleAcquisitionNormClause) :=
+  (SourceText.inEdition ⟨"cn_05_054", "2018-12-29"⟩ (.ordinary 12) "1"
+    "纳税人应当自纳税义务发生之日起六十日内申报缴纳车辆购置税。").literalModel
+    "纳税人应当自纳税义务发生之日起六十日内申报缴纳车辆购置税。"
+    "与上游规范快照第12条60日申报缴纳期限记录逐字对齐。"
+    [.art12SixtyDayDeadline]
+
+@[legal_model] def art12p1DeadlineMapping : LegalModel.EnumerationMapping art12p1DeadlineModel :=
+  art12p1DeadlineModel.mapSingleExplicit
+    "纳税人应当自纳税义务发生之日起六十日内申报缴纳车辆购置税"
+    [.art12SixtyDayDeadline]
+
+@[norm_projection] def art12p1DeadlineProjection :
+    LegalModel.EnumerationProjection art12p1DeadlineModel :=
+  art12p1DeadlineMapping.statement .duty "纳税人"
+    (decode := art12p1DeadlineMapping.decodeWrapped "纳税人应当")
+    (proceduralTiming := some "自纳税义务发生之日起六十日内")
+    (quantityConstraint := some "六十日")
+    (wrongActors := ["税务机关"])
+
+@[legal_model] def art13p1ClauseModel : LegalModel (List VehicleAcquisitionNormClause) :=
+  registrationOrder.withExpected [.art13p1PayBeforeRegistration]
+
+@[legal_model] def art13p1ClauseMapping : LegalModel.EnumerationMapping art13p1ClauseModel :=
+  art13p1ClauseModel.mapSingleExplicit
+    "纳税人应当在向公安机关交通管理部门办理车辆注册登记前，缴纳车辆购置税"
+    [.art13p1PayBeforeRegistration]
+
+@[norm_projection] def art13p1ClauseProjection :
+    LegalModel.EnumerationProjection art13p1ClauseModel :=
+  art13p1ClauseMapping.statement .duty "纳税人"
+    (decode := art13p1ClauseMapping.decodeExact
+      "缴纳车辆购置税"
+      "纳税人应当在向公安机关交通管理部门办理车辆注册登记前，缴纳车辆购置税")
+    (prerequisites := ["在向公安机关交通管理部门办理车辆注册登记前"])
+    (proceduralTiming := some "办理车辆注册登记前")
+    (wrongActors := ["公安机关交通管理部门"])
 
 end CnLaw.Semantics.Economic.Taxation.VehicleAcquisitionFiling

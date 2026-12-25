@@ -65,6 +65,17 @@ private theorem either (a b : FactStatus) :
   | .unidentifiedSuspect => (c.scene.or c.suspected).and c.unknownIdentity
   | .goods => c.possibleStolenGoods
 
+/-- 逐项核对四种根据，现场作案嫌疑也可与身份不明共同满足第三项。 -/
+theorem basis_status (c : Inquiry) (ground : Ground) :
+    basis c ground =
+      match ground with
+      | .accused => c.accused
+      | .scene => c.scene
+      | .unidentifiedSuspect => c.unknownIdentity.and (c.scene.or c.suspected)
+      | .goods => c.possibleStolenGoods := by
+  cases ground <;> simp [basis]
+  cases c.unknownIdentity <;> cases (c.scene.or c.suspected) <;> rfl
+
 /-- 依次输出当场盘查、带至、继续盘问的法定条件。 -/
 @[legal_model] def inquiry : LegalModel (Inquiry → FactStatus × FactStatus × FactStatus) :=
   ⟨{ source := grounds.reading.source.atPosition 9 "1"
@@ -353,6 +364,16 @@ theorem emergency_iff (p o i u : FactStatus) :
      if mistaken = negated ∧ rejected = established then (undetermined, undetermined, undetermined)
      else (mistaken, mistaken, mistaken.and rejected)⟩
 
+/-- 分别核对提意见、不得中止改变和未获采纳后服从，记录矛盾时三项待核。 -/
+theorem objection_status (mistaken rejected : FactStatus) :
+    objection.expected mistaken rejected =
+      match mistaken, rejected with
+      | .negated, .established => (.undetermined, .undetermined, .undetermined)
+      | .established, _ => (.established, .established, rejected)
+      | .negated, _ => (.negated, .negated, .negated)
+      | .undetermined, _ => (.undetermined, .undetermined, undetermined.and rejected) := by
+  cases mistaken <;> cases rejected <;> rfl
+
 theorem objection_limits (m r : FactStatus) :
     objection.expected m r = (established, established, established) ↔
       m = established ∧ r = established := by
@@ -438,6 +459,16 @@ theorem measure_iff (p v n : FactStatus) :
      if police = established ∧ ¬(decision = negated ∧ approval = established) then
        (discipline.expected police v n).and (decision.and approval)
      else undetermined⟩
+
+/-- 警察身份已确认且决定批准记录无冲突时，执行须兼具违纪、必要性、决定与批准。 -/
+theorem inspection_status (police violation necessary decision approval : FactStatus) :
+    inspection.expected police violation necessary decision approval =
+      if police ≠ established ∨ (decision = negated ∧ approval = established) then undetermined
+      else FactStatus.all [violation, necessary, decision, approval] := by
+  by_cases h : police = established
+  · subst police
+    cases violation <;> cases necessary <;> cases decision <;> cases approval <;> rfl
+  · simp [inspection, h]
 
 theorem inspection_iff (p v n d a : FactStatus) :
     inspection.expected p v n d a = established ↔

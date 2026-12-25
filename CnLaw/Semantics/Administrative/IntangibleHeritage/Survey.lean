@@ -89,6 +89,12 @@ theorem heritage_record_requirements (r : SurveyRecord) :
      externalFacts := ["其他有关部门已取得该件、已汇交文化主管部门、接收方与取得方同级。"] },
    fun acquired sentToCulture sameLevel => withinScope acquired (sentToCulture.and sameLevel)⟩
 
+/-- 确认取得汇交材料后，接收方须是同级文化主管部门。 -/
+theorem delivery_status (acquired culture sameLevel : FactStatus) :
+    delivery.expected acquired culture sameLevel =
+      if acquired = .established then FactStatus.all [culture, sameLevel] else .undetermined := by
+  simp [delivery, withinScope, FactStatus.all, FactStatus.and_established]
+
 theorem heritage_transfer_recipient (a c l : FactStatus) :
     delivery.expected a c l = established ↔
       a = established ∧ c = established ∧ l = established := by

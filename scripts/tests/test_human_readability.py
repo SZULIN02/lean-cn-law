@@ -425,7 +425,8 @@ class HumanReadabilityGuardTests(unittest.TestCase):
             "- **工程与自动化**：通过",
             "- **治理与协作**：通过",
             "- **高影响基建**：通过",
-            "**流程改进建议**",
+            "**非阻塞后继增强**",
+            "**仓库自进化建议**",
         ):
             self.assertIn(expected, sec1, f"Missing Chinese review label {expected!r} in protocol.md Section 1")
         for forbidden in ("**Scope**:", "**High-Impact**:", "**Micro-RSI**", "- **S**:", "- **K**:", "- **E**:", "- **W**:", "- **G**:"):

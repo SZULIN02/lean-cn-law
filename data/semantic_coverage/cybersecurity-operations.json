@@ -57,6 +57,12 @@
     "law_id": "cn_05_048",
     "article": "27",
     "module": "CnLaw.Semantics.Economic.Cybersecurity.Operations",
+    "theorem": "CnLaw.Semantics.Cybersecurity.Operations.response_status"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.Operations",
     "theorem": "CnLaw.Semantics.Cybersecurity.Operations.inconsistent_activation"
   },
   {
@@ -64,6 +70,12 @@
     "article": "36",
     "module": "CnLaw.Semantics.Economic.Cybersecurity.Operations",
     "theorem": "CnLaw.Semantics.Cybersecurity.Operations.cumulative"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.Operations",
+    "theorem": "CnLaw.Semantics.Cybersecurity.Operations.layers_status"
   },
   {
     "law_id": "cn_05_048",
@@ -94,6 +106,12 @@
     "article": "40",
     "module": "CnLaw.Semantics.Economic.Cybersecurity.Operations",
     "theorem": "CnLaw.Semantics.Cybersecurity.Operations.annual_count"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.Operations",
+    "theorem": "CnLaw.Semantics.Cybersecurity.Operations.annual_status"
   },
   {
     "law_id": "cn_05_048",

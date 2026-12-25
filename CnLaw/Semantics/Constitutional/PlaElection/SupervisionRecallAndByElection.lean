@@ -9,7 +9,7 @@ import CnLaw.Semantics.Constitutional.PlaElection.NominationAndVoting
 # 《中国人民解放军选举全国人民代表大会和县级以上地方各级人民代表大会代表的办法》监督、罢免、辞职、补选与附则（第 32–40 条）
 
 - **正式法名**：《中国人民解放军选举全国人民代表大会和县级以上地方各级人民代表大会代表的办法》（全国目录编号 `cn_02_029`）。
-- **版本与施行**：1981 年通过，1996 年修订，2012 年第一次修正，2021 年 4 月 29 日第十三届全国人民代表大会常务委员会第二十八次会议第二次修正，自 `2021-04-30` 起施行。
+- **版本与施行**：1981 年通过，1996 年修订，2012 年第一次修正，2021 年 4 月 29 日第十三届全国人民代表大会常务委员会第二十八次会议第二次修正（权威版别键 `2021-04-29`），自 `2021-04-30` 起施行。
 - **已建模条款**：第七章与第八章全部九条（第 32–40 条），与同目录 `OrgAndFranchise`（第 1–17 条）、
   `NominationAndVoting`（第 18、20–31 条）及既有 `CnLaw.Findings.NationalZ3Discoveries`（第 19 条）
   共同实现全法 40/40 条号登记。
@@ -37,7 +37,7 @@ open CnLaw.Semantics.Constitutional.PlaElection.NominationAndVoting
   FactStatus.and isOriginalVoterOrElectoralUnit electedByThisBody
 
 @[legal_model] def art32Binding : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 32, "1"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 32) "1"
     "人民解放军选出的全国和县级以上地方各级人民代表大会代表，受选民和原选举单位的监督。选民或者选举单位都有权罢免自己选出的代表。").literalModel
     "监督权与罢免权归属于选出该代表的原选民或原选举单位，非原选举主体无权直接行使罢免。"
     "具体罢免提出与表决程序分别由第 33–36 条规制。"
@@ -77,18 +77,18 @@ theorem art32_recall_standing_iff (o e : FactStatus) :
      f.defenseRightProtected, f.distributedToDistrictVoters, f.presidedByBrigadeOrRegimentEc]
 
 @[legal_model] def art33Binding : LegalModel (Art33DirectRecallFacts → FactStatus) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 33, "1"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 33) "1"
     "对于县级人民代表大会代表，原选区选民十人以上联名，可以向旅、团级选举委员会书面提出罢免要求。").literalModel
     "罢免县级代表须满足原选区十人以上联名、向旅团级选举委员会书面提出、写明罢免理由、保障代表在军人大会或书面申辩权、由旅团级选举委员会印发原选区选民并主持表决全部六项要件。"
     "九人以下联名不满足法定提出门槛。"
     art33DirectRecallProcedureValid
     (methods := [.literal, .systematic])
     (supporting :=
-      [⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 33, "2"⟩ "罢免要求应当写明罢免理由。被提出罢免的代表有权在军人大会上提出申辩意见，也可以书面提出申辩意见。",
+      [⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 33) "2" "罢免要求应当写明罢免理由。被提出罢免的代表有权在军人大会上提出申辩意见，也可以书面提出申辩意见。",
         .relatedProvision, "第 33 条第 2 款罢免理由与代表口头/书面申辩权。"⟩,
-       ⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 33, "3"⟩ "旅、团级选举委员会应当将罢免要求和被提出罢免的代表的书面申辩意见印发原选区选民。",
+       ⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 33) "3" "旅、团级选举委员会应当将罢免要求和被提出罢免的代表的书面申辩意见印发原选区选民。",
         .relatedProvision, "第 33 条第 3 款印发选民义务。"⟩,
-       ⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 33, "4"⟩ "表决罢免要求，由旅、团级选举委员会主持。",
+       ⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 33) "4" "表决罢免要求，由旅、团级选举委员会主持。",
         .relatedProvision, "第 33 条第 4 款旅团级选举委员会主持表决。"⟩])
 
 theorem art33_petitioner_threshold_9_vs_10 (f : Art33DirectRecallFacts) :
@@ -165,14 +165,14 @@ theorem art33_petitioner_threshold_9_vs_10 (f : Art33DirectRecallFacts) :
      f.defenseRightProtected, f.deliberatedBeforeVote]
 
 @[legal_model] def art34Binding : LegalModel (Art34IndirectRecallFacts → FactStatus) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 34, "1"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 34) "1"
     "军人代表大会举行会议时，团级以上单位的选举委员会可以提出对由该级军人代表大会选出的人民代表大会代表的罢免案。罢免案应当写明罢免理由。").literalModel
     "间接选举代表的罢免案须在军人代表大会举行会议期间由团级以上选举委员会提出、写明理由、保障代表口头或书面申辩权并经会议审议后表决。"
     "闭会期间本条未授权选举委员会替代大会直接表决罢免（对照第 37 条第 2 款辞职与第 38 条第 4 款补选的应急例外）。"
     art34IndirectRecallProcedureValid
     (methods := [.literal, .systematic])
     (supporting :=
-      [⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 34, "2"⟩ "军人代表大会举行会议时，被提出罢免的代表有权在会议上提出申辩意见，或者书面提出申辩意见。罢免案经会议审议后予以表决。",
+      [⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 34) "2" "军人代表大会举行会议时，被提出罢免的代表有权在会议上提出申辩意见，或者书面提出申辩意见。罢免案经会议审议后予以表决。",
         .relatedProvision, "第 34 条第 2 款申辩权与审议后表决。"⟩])
 
 theorem art34_indirect_recall_requires_session (f : Art34IndirectRecallFacts) :
@@ -196,7 +196,7 @@ theorem art34_indirect_recall_requires_session (f : Art34IndirectRecallFacts) :
   usedSecretBallot
 
 @[legal_model] def art35Binding : LegalModel (FactStatus → FactStatus) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 35, "1"⟩ "罢免代表采用无记名投票的表决方式。").literalModel
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 35) "1" "罢免代表采用无记名投票的表决方式。").literalModel
     "无论直接选举抑或间接选举产生的代表，罢免表决均必须采用无记名投票方式。"
     "举手或记名表决不符合第 35 条强制性程序规范。"
     art35SecretBallotCompliant
@@ -220,15 +220,15 @@ theorem art35_secret_ballot_required (s : FactStatus) :
 
 @[legal_model] def art36Binding :
     LegalModel ((Tally → Option VoteOutcome) × (FactStatus → FactStatus → FactStatus)) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 36, "1"⟩ "罢免县级人民代表大会代表，须经原选区过半数的选民通过。").literalModel
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 36) "1" "罢免县级人民代表大会代表，须经原选区过半数的选民通过。").literalModel
     "县级代表罢免须经原选区全体选民过半数通过，军人代表大会选出代表罢免须经该级全体代表过半数通过，且罢免决议须同时报送同级人大常委会和军队上一级选举委员会双重备案。"
     "县级代表当选（第 29 条第 1 款，参投选民过半数）与罢免（第 36 条第 1 款，全体选民过半数）存在显性分母不对称。"
     (art36EvaluateRecallVote, art36DualFilingCompliant)
     (methods := [.literal, .systematic])
     (supporting :=
-      [⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 36, "2"⟩ "罢免由军人代表大会选出的人民代表大会代表，由各该级军人代表大会过半数的代表通过。",
+      [⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 36) "2" "罢免由军人代表大会选出的人民代表大会代表，由各该级军人代表大会过半数的代表通过。",
         .relatedProvision, "第 36 条第 2 款间接选举代表罢免全体代表过半数门槛。"⟩,
-       ⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 36, "3"⟩ "罢免的决议，须报送同级人民代表大会常务委员会和军队上一级选举委员会备案。",
+       ⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 36) "3" "罢免的决议，须报送同级人民代表大会常务委员会和军队上一级选举委员会备案。",
         .relatedProvision, "第 36 条第 3 款同级人大常委会与军队上一级选举委员会双重备案。"⟩])
 
 /-- 第 29 条第 1 款 vs 第 36 条全称刻画与分母不对称定理：
@@ -262,7 +262,7 @@ theorem art29_vs_art36_county_election_vs_recall_asymmetry (t : Tally) (f1 f2 : 
   deriving DecidableEq, Repr
 
 @[legal_model] def art37RecipientsModel : LegalModel (List Art37ResignationRecipient) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 37, "1"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 37) "1"
     "人民解放军选出的设区的市、自治州、省、自治区、直辖市和全国人民代表大会代表，可以向原选举单位的选举委员会书面提出辞职。人民解放军选出的县级人民代表大会代表，可以向原选区的选举委员会或者军人委员会书面提出辞职。接受辞职，须经军人代表大会或者军人大会全体人员的过半数通过，并报送各该级人民代表大会常务委员会和军队上一级选举委员会备案。").literalModel
     "第 37 条第 1 款区分两类辞职受理机关：设区的市及以上和全国人大代表向原选举单位的选举委员会书面提出；县级人大代表向原选区的选举委员会或者军人委员会书面提出。"
     "乡级人大代表不在本办法适用范围内。"
@@ -321,7 +321,7 @@ theorem art29_vs_art36_county_election_vs_recall_asymmetry (t : Tally) (f1 f2 : 
 @[legal_model] def art37Binding :
     LegalModel ((CongressLevel → Option Art37ResignationRecipient) ×
       (Art37ResignationFacts → FactStatus)) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 37, "1"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 37) "1"
     "人民解放军选出的设区的市、自治州、省、自治区、直辖市和全国人民代表大会代表，可以向原选举单位的选举委员会书面提出辞职。人民解放军选出的县级人民代表大会代表，可以向原选区的选举委员会或者军人委员会书面提出辞职。接受辞职，须经军人代表大会或者军人大会全体人员的过半数通过，并报送各该级人民代表大会常务委员会和军队上一级选举委员会备案。").literalModel
     "第一分量按层级指明书面辞职法定受理机关；第二分量判定辞职接受与双重备案合规：县级代表由军人大会全体选民过半数表决且独立于军人代表大会能否召开，不适用第 37 条第 2 款委员会应急代受；设区的市及以上和全国人大代表在无法召开军人代表大会时可适用委员会代受并须及时通报及双重备案。"
     "应急例外下仍须及时通报原大会代表并完成双重备案；是否无法召开军人代表大会采用三值 FactStatus。"
@@ -329,7 +329,7 @@ theorem art29_vs_art36_county_election_vs_recall_asymmetry (t : Tally) (f1 f2 : 
     (methods := [.literal, .systematic])
     (supporting :=
       [art37RecipientsModel.asRelatedSupport "第 37 条第 1 款两类书面辞职法定受理机关。",
-       ⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 37, "2"⟩
+       ⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 37) "2"
         "因执行任务等原因无法召开军人代表大会的，团级以上单位的选举委员会可以接受各该级选出的设区的市、自治州、省、自治区、直辖市和全国人民代表大会代表辞职。选举委员会接受人民代表大会代表辞职后，应当及时通报选举产生该代表的军人代表大会的代表，并报送各该级人民代表大会常务委员会和军队上一级选举委员会备案。",
         .relatedProvision, "第 37 条第 2 款无法召开军人代表大会时的应急辞职接受规则。"⟩])
 
@@ -551,7 +551,7 @@ theorem art37_emergency_bypass_excludes_county_level (f : Art37ResignationFacts)
     LegalModel ((CongressLevel → FactStatus → FactStatus → FactStatus) ×
       (CongressLevel → FactStatus → FactStatus) × (Nat → Nat → Bool) ×
       (Art38EmergencyByElectionFacts → FactStatus)) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 38, "3"⟩
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 38) "3"
     "补选代表时，代表候选人的名额可以多于应选代表的名额，也可以同应选代表的名额相等。").literalModel
     "整合第 38 条四款：（1）普通补选主体资格（须存在任期内出缺并由原选区或原选举单位办理，无关选区或选举单位否定）；（2）县级以上地方代表调离本行政区域资格自行终止；（3）补选允许等额（`candidates = seats`）或差额（`candidates > seats`）；（4）无法召开军人代表大会时设区的市及以上与全国人大代表可由本级选举委员会补选。"
     "第 38 条第 3 款显性放宽第 19 条第 1 款换届强制差额要求；第 38 条第 4 款排除县级系结合第 15–16 条军人大会 vs 军人代表大会架构作体系解释。"
@@ -559,11 +559,11 @@ theorem art37_emergency_bypass_excludes_county_level (f : Art37ResignationFacts)
      art38ByElectionCandidateCountValid, art38EmergencyCommitteeByElectionAllowed)
     (methods := [.literal, .systematic])
     (supporting :=
-      [⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 38, "1"⟩ "代表在任期内因故出缺，由原选区或者原选举单位补选。",
+      [⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 38) "1" "代表在任期内因故出缺，由原选区或者原选举单位补选。",
         .relatedProvision, "第 38 条第 1 款原选区或原选举单位补选原则。"⟩,
-       ⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 38, "2"⟩ "人民解放军选出的县级以上地方各级人民代表大会代表，在任期内调离本行政区域的，其代表资格自行终止，缺额另行补选。",
+       ⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 38) "2" "人民解放军选出的县级以上地方各级人民代表大会代表，在任期内调离本行政区域的，其代表资格自行终止，缺额另行补选。",
         .relatedProvision, "第 38 条第 2 款地方代表调离本行政区域资格自行终止。"⟩,
-       ⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 38, "4"⟩ "因执行任务等原因无法召开军人代表大会的，可以由本级选举委员会进行补选。",
+       ⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 38) "4" "因执行任务等原因无法召开军人代表大会的，可以由本级选举委员会进行补选。",
         .relatedProvision, "第 38 条第 4 款无法召开大会时由本级选举委员会补选。"⟩])
 
 /-- 第 38 条全称边界与三值保真定理：
@@ -605,7 +605,7 @@ attribute [legal_auxiliary "地方非军费预算用于对照第 39 条人民解
   ElectionFundingSource.nonMilitaryLocalBudget
 
 @[legal_model] def art39FundingModel : LegalModel (List ElectionFundingSource) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 39, "1"⟩ "人民解放军的选举经费，由军费开支。").literalModel
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 39) "1" "人民解放军的选举经费，由军费开支。").literalModel
     "第 39 条规定人民解放军选举经费统一由军费开支。"
     "不转嫁地方财政一般预算负担。"
     [.militaryExpenditure]
@@ -632,13 +632,13 @@ theorem art39_funding_source_iff (s : ElectionFundingSource) :
   deriving DecidableEq, Repr
 
 @[legal_model] def art40ArmedForcesModel : LegalModel (List ArmedForceScope) :=
-  (SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 40, "1"⟩ "人民武装警察部队选举全国人民代表大会和县级以上地方各级人民代表大会代表，适用本办法。").literalModel
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 40) "1" "人民武装警察部队选举全国人民代表大会和县级以上地方各级人民代表大会代表，适用本办法。").literalModel
     "第 40 条将本办法的完整适用范围延伸至人民武装警察部队选举全国人大和县级以上地方各级人大代表，与第 2 条人民解放军共同构成适用本办法的两大武装力量主体。"
     "乡级人大代表选举仍不在适用层级内。"
     [.peoplesLiberationArmy, .peoplesArmedPoliceForce]
     (methods := [.literal, .systematic])
     (supporting :=
-      [⟨SourceText.mk ⟨.registered "cn_02_029", "2021-04-30", .ordinary 2, "1"⟩ "人民解放军军人和参加军队选举的其他人员依照本办法选举全国人民代表大会和县级以上地方各级人民代表大会代表。",
+      [⟨SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 2) "1" "人民解放军军人和参加军队选举的其他人员依照本办法选举全国人民代表大会和县级以上地方各级人民代表大会代表。",
         .relatedProvision, "第 2 条人民解放军主体范围。"⟩])
 
 @[legal_model] def art40ArmedForcesMapping : EnumerationMapping art40ArmedForcesModel :=
@@ -659,5 +659,424 @@ theorem art39_funding_source_iff (s : ElectionFundingSource) :
 theorem art40_pap_covered_for_county_and_above (force : ArmedForceScope) (lvl : CongressLevel) :
     art40PlaMeasuresApply force lvl = true ↔ lvl ≠ .townshipLevel := by
   cases force <;> cases lvl <;> decide
+
+
+/-! ## 第 32–40 条逐条原文—规则机器核验映射与投影 -/
+
+/-- 本模块覆盖条款的逐字规范分句枚举（用于逐条原文—规则机器核验）。 -/
+@[legal_model, legal_non_action] inductive SupervisionRecallNormClause where
+  | art32p1s1
+  | art32p1s2
+  | art33p1
+  | art33p2s1
+  | art33p2s2
+  | art33p3
+  | art33p4
+  | art34p1s1
+  | art34p1s2
+  | art34p2s1
+  | art34p2s2
+  | art35p1
+  | art36p1
+  | art36p2
+  | art36p3
+  | art37p1s1
+  | art37p1s2
+  | art37p1s3
+  | art37p2s1
+  | art37p2s2
+  | art38p1
+  | art38p2
+  | art38p3
+  | art38p4
+  | art39p1
+  | art40p1
+  deriving DecidableEq, Repr
+
+/-- 第 32 条第 1 款前句逐字词项映射（上游抽取整句遗漏，属上游覆盖上限）。 -/
+@[legal_model] def art32p1s1Model : LegalModel (List SupervisionRecallNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 32) "1"
+    "人民解放军选出的全国和县级以上地方各级人民代表大会代表，受选民和原选举单位的监督。").literalModel
+    "第 32 条第 1 款前句确立人民解放军选出的人大代表受选民和原选举单位监督。"
+    "上游抽取整句遗漏，仅作逐字词项映射。"
+    [.art32p1s1]
+
+@[legal_model] def art32p1s1Mapping : EnumerationMapping art32p1s1Model :=
+  art32p1s1Model.mapSingleExplicit "人民解放军选出的全国和县级以上地方各级人民代表大会代表，受选民和原选举单位的监督" [.art32p1s1]
+
+@[legal_model] def art32p1s2Model : LegalModel (List SupervisionRecallNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 32) "1"
+    "选民或者选举单位都有权罢免自己选出的代表。").literalModel
+    "第 32 条第 1 款后句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 32 条第 1 款后句单条规范。"
+    [.art32p1s2]
+
+@[legal_model] def art32p1s2Mapping : EnumerationMapping art32p1s2Model :=
+  art32p1s2Model.mapSingleExplicit "选民或者选举单位都有权罢免自己选出的代表" [.art32p1s2]
+
+@[norm_projection] def art32p1s2Projection : EnumerationProjection art32p1s2Model :=
+  art32p1s2Mapping.statement .right "选民或者选举单位"
+    (decode := art32p1s2Mapping.decodeWrapped "选民或者选举单位都有权" "")
+
+@[legal_model] def art33p1Model : LegalModel (List SupervisionRecallNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 33) "1"
+    "对于县级人民代表大会代表，原选区选民十人以上联名，可以向旅、团级选举委员会书面提出罢免要求。").literalModel
+    "第 33 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 33 条第 1 款单条规范。"
+    [.art33p1]
+
+@[legal_model] def art33p1Mapping : EnumerationMapping art33p1Model :=
+  art33p1Model.mapSingleExplicit "对于县级人民代表大会代表，原选区选民十人以上联名，可以向旅、团级选举委员会书面提出罢免要求" [.art33p1]
+
+@[norm_projection] def art33p1Projection : EnumerationProjection art33p1Model :=
+  art33p1Mapping.statement .right "原选区选民十人以上联名"
+    (decode := art33p1Mapping.decodeWrapped "对于县级人民代表大会代表，原选区选民十人以上联名，可以" "")
+    (prerequisites := ["对于县级人民代表大会代表"])
+    (quantityConstraint := some "十人以上")
+
+@[legal_model] def art33p2s1Model : LegalModel (List SupervisionRecallNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 33) "2"
+    "罢免要求应当写明罢免理由。").literalModel
+    "第 33 条第 2 款第 1 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 33 条第 2 款第 1 句单条规范。"
+    [.art33p2s1]
+
+@[legal_model] def art33p2s1Mapping : EnumerationMapping art33p2s1Model :=
+  art33p2s1Model.mapSingleExplicit "罢免要求应当写明罢免理由" [.art33p2s1]
+
+@[norm_projection] def art33p2s1Projection : EnumerationProjection art33p2s1Model :=
+  art33p2s1Mapping.statement .duty "提出罢免要求的选民"
+
+@[legal_model] def art33p2s2Model : LegalModel (List SupervisionRecallNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 33) "2"
+    "被提出罢免的代表有权在军人大会上提出申辩意见，也可以书面提出申辩意见。").literalModel
+    "第 33 条第 2 款第 2 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 33 条第 2 款第 2 句单条规范。"
+    [.art33p2s2]
+
+@[legal_model] def art33p2s2Mapping : EnumerationMapping art33p2s2Model :=
+  art33p2s2Model.mapSingleExplicit "被提出罢免的代表有权在军人大会上提出申辩意见，也可以书面提出申辩意见" [.art33p2s2]
+
+@[norm_projection] def art33p2s2Projection : EnumerationProjection art33p2s2Model :=
+  art33p2s2Mapping.statement .right "被提出罢免的代表"
+    (decode := art33p2s2Mapping.decodeWrapped "被提出罢免的代表有权" "")
+
+@[legal_model] def art33p3Model : LegalModel (List SupervisionRecallNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 33) "3"
+    "旅、团级选举委员会应当将罢免要求和被提出罢免的代表的书面申辩意见印发原选区选民。").literalModel
+    "第 33 条第 3 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 33 条第 3 款单条规范。"
+    [.art33p3]
+
+@[legal_model] def art33p3Mapping : EnumerationMapping art33p3Model :=
+  art33p3Model.mapSingleExplicit "旅、团级选举委员会应当将罢免要求和被提出罢免的代表的书面申辩意见印发原选区选民" [.art33p3]
+
+@[norm_projection] def art33p3Projection : EnumerationProjection art33p3Model :=
+  art33p3Mapping.statement .duty "旅、团级选举委员会"
+    (decode := art33p3Mapping.decodeWrapped "旅、团级选举委员会应当" "")
+
+@[legal_model] def art33p4Model : LegalModel (List SupervisionRecallNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 33) "4"
+    "表决罢免要求，由旅、团级选举委员会主持。").literalModel
+    "第 33 条第 4 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 33 条第 4 款单条规范。"
+    [.art33p4]
+
+@[legal_model] def art33p4Mapping : EnumerationMapping art33p4Model :=
+  art33p4Model.mapSingleExplicit "表决罢免要求，由旅、团级选举委员会主持" [.art33p4]
+
+@[norm_projection] def art33p4Projection : EnumerationProjection art33p4Model :=
+  art33p4Mapping.statement .procedure "旅、团级选举委员会"
+    (decode := art33p4Mapping.decodeExact
+      "主持表决罢免要求"
+      "表决罢免要求，由旅、团级选举委员会主持")
+
+@[legal_model] def art34p1s1Model : LegalModel (List SupervisionRecallNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 34) "1"
+    "军人代表大会举行会议时，团级以上单位的选举委员会可以提出对由该级军人代表大会选出的人民代表大会代表的罢免案。").literalModel
+    "第 34 条第 1 款第 1 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 34 条第 1 款第 1 句单条规范。"
+    [.art34p1s1]
+
+@[legal_model] def art34p1s1Mapping : EnumerationMapping art34p1s1Model :=
+  art34p1s1Model.mapSingleExplicit "军人代表大会举行会议时，团级以上单位的选举委员会可以提出对由该级军人代表大会选出的人民代表大会代表的罢免案" [.art34p1s1]
+
+@[norm_projection] def art34p1s1Projection : EnumerationProjection art34p1s1Model :=
+  art34p1s1Mapping.statement .authority "团级以上单位的选举委员会"
+    (decode := art34p1s1Mapping.decodeWrapped "军人代表大会举行会议时，团级以上单位的选举委员会可以" "")
+    (prerequisites := ["军人代表大会举行会议时"])
+    (proceduralTiming := some "军人代表大会举行会议时")
+
+@[legal_model] def art34p1s2Model : LegalModel (List SupervisionRecallNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 34) "1"
+    "罢免案应当写明罢免理由。").literalModel
+    "第 34 条第 1 款第 2 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 34 条第 1 款第 2 句单条规范。"
+    [.art34p1s2]
+
+@[legal_model] def art34p1s2Mapping : EnumerationMapping art34p1s2Model :=
+  art34p1s2Model.mapSingleExplicit "罢免案应当写明罢免理由" [.art34p1s2]
+
+@[norm_projection] def art34p1s2Projection : EnumerationProjection art34p1s2Model :=
+  art34p1s2Mapping.statement .duty "提出罢免案的单位"
+
+@[legal_model] def art34p2s1Model : LegalModel (List SupervisionRecallNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 34) "2"
+    "军人代表大会举行会议时，被提出罢免的代表有权在会议上提出申辩意见，或者书面提出申辩意见。").literalModel
+    "第 34 条第 2 款第 1 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 34 条第 2 款第 1 句单条规范。"
+    [.art34p2s1]
+
+@[legal_model] def art34p2s1Mapping : EnumerationMapping art34p2s1Model :=
+  art34p2s1Model.mapSingleExplicit "军人代表大会举行会议时，被提出罢免的代表有权在会议上提出申辩意见，或者书面提出申辩意见" [.art34p2s1]
+
+@[norm_projection] def art34p2s1Projection : EnumerationProjection art34p2s1Model :=
+  art34p2s1Mapping.statement .right "被提出罢免的代表"
+    (decode := art34p2s1Mapping.decodeWrapped "军人代表大会举行会议时，被提出罢免的代表有权" "")
+    (prerequisites := ["军人代表大会举行会议时"])
+    (proceduralTiming := some "军人代表大会举行会议时")
+
+@[legal_model] def art34p2s2Model : LegalModel (List SupervisionRecallNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 34) "2"
+    "罢免案经会议审议后予以表决。").literalModel
+    "第 34 条第 2 款第 2 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 34 条第 2 款第 2 句单条规范。"
+    [.art34p2s2]
+
+@[legal_model] def art34p2s2Mapping : EnumerationMapping art34p2s2Model :=
+  art34p2s2Model.mapSingleExplicit "罢免案经会议审议后予以表决" [.art34p2s2]
+
+@[norm_projection] def art34p2s2Projection : EnumerationProjection art34p2s2Model :=
+  art34p2s2Mapping.statement .procedure "军人代表大会"
+
+@[legal_model] def art35p1Model : LegalModel (List SupervisionRecallNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 35) "1"
+    "罢免代表采用无记名投票的表决方式。").literalModel
+    "第 35 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 35 条第 1 款单条规范。"
+    [.art35p1]
+
+@[legal_model] def art35p1Mapping : EnumerationMapping art35p1Model :=
+  art35p1Model.mapSingleExplicit "罢免代表采用无记名投票的表决方式" [.art35p1]
+
+@[norm_projection] def art35p1Projection : EnumerationProjection art35p1Model :=
+  art35p1Mapping.statement .procedure "表决罢免代表"
+    (decode := art35p1Mapping.decodeWrapped "罢免代表" "")
+
+@[legal_model] def art36p1Model : LegalModel (List SupervisionRecallNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 36) "1"
+    "罢免县级人民代表大会代表，须经原选区过半数的选民通过。").literalModel
+    "第 36 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 36 条第 1 款单条规范。"
+    [.art36p1]
+
+@[legal_model] def art36p1Mapping : EnumerationMapping art36p1Model :=
+  art36p1Model.mapSingleExplicit "罢免县级人民代表大会代表，须经原选区过半数的选民通过" [.art36p1]
+
+@[norm_projection] def art36p1Projection : EnumerationProjection art36p1Model :=
+  art36p1Mapping.statement .procedure "原选区选民"
+    (prerequisites := ["罢免县级人民代表大会代表"])
+    (quantityConstraint := some "过半数")
+
+@[legal_model] def art36p2Model : LegalModel (List SupervisionRecallNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 36) "2"
+    "罢免由军人代表大会选出的人民代表大会代表，由各该级军人代表大会过半数的代表通过。").literalModel
+    "第 36 条第 2 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 36 条第 2 款单条规范。"
+    [.art36p2]
+
+@[legal_model] def art36p2Mapping : EnumerationMapping art36p2Model :=
+  art36p2Model.mapSingleExplicit "罢免由军人代表大会选出的人民代表大会代表，由各该级军人代表大会过半数的代表通过" [.art36p2]
+
+@[norm_projection] def art36p2Projection : EnumerationProjection art36p2Model :=
+  art36p2Mapping.statement .procedure "军人代表大会代表"
+    (prerequisites := ["罢免由军人代表大会选出的人民代表大会代表"])
+    (quantityConstraint := some "过半数")
+
+@[legal_model] def art36p3Model : LegalModel (List SupervisionRecallNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 36) "3"
+    "罢免的决议，须报送同级人民代表大会常务委员会和军队上一级选举委员会备案。").literalModel
+    "第 36 条第 3 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 36 条第 3 款单条规范。"
+    [.art36p3]
+
+@[legal_model] def art36p3Mapping : EnumerationMapping art36p3Model :=
+  art36p3Model.mapSingleExplicit "罢免的决议，须报送同级人民代表大会常务委员会和军队上一级选举委员会备案" [.art36p3]
+
+@[norm_projection] def art36p3Projection : EnumerationProjection art36p3Model :=
+  art36p3Mapping.statement .procedure "罢免决议机关"
+
+@[legal_model] def art37p1s1Model : LegalModel (List SupervisionRecallNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 37) "1"
+    "人民解放军选出的设区的市、自治州、省、自治区、直辖市和全国人民代表大会代表，可以向原选举单位的选举委员会书面提出辞职。").literalModel
+    "第 37 条第 1 款第 1 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 37 条第 1 款第 1 句单条规范。"
+    [.art37p1s1]
+
+@[legal_model] def art37p1s1Mapping : EnumerationMapping art37p1s1Model :=
+  art37p1s1Model.mapSingleExplicit "人民解放军选出的设区的市、自治州、省、自治区、直辖市和全国人民代表大会代表，可以向原选举单位的选举委员会书面提出辞职" [.art37p1s1]
+
+@[norm_projection] def art37p1s1Projection : EnumerationProjection art37p1s1Model :=
+  art37p1s1Mapping.statement .permission "人民解放军选出的设区的市、自治州、省、自治区、直辖市和全国人民代表大会代表"
+    (decode := art37p1s1Mapping.decodeWrapped "人民解放军选出的设区的市、自治州、省、自治区、直辖市和全国人民代表大会代表，可以" "")
+
+@[legal_model] def art37p1s2Model : LegalModel (List SupervisionRecallNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 37) "1"
+    "人民解放军选出的县级人民代表大会代表，可以向原选区的选举委员会或者军人委员会书面提出辞职。").literalModel
+    "第 37 条第 1 款第 2 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 37 条第 1 款第 2 句单条规范。"
+    [.art37p1s2]
+
+@[legal_model] def art37p1s2Mapping : EnumerationMapping art37p1s2Model :=
+  art37p1s2Model.mapSingleExplicit "人民解放军选出的县级人民代表大会代表，可以向原选区的选举委员会或者军人委员会书面提出辞职" [.art37p1s2]
+
+@[norm_projection] def art37p1s2Projection : EnumerationProjection art37p1s2Model :=
+  art37p1s2Mapping.statement .permission "人民解放军选出的县级人民代表大会代表"
+    (decode := art37p1s2Mapping.decodeWrapped "人民解放军选出的县级人民代表大会代表，可以" "")
+
+@[legal_model] def art37p1s3Model : LegalModel (List SupervisionRecallNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 37) "1"
+    "接受辞职，须经军人代表大会或者军人大会全体人员的过半数通过，并报送各该级人民代表大会常务委员会和军队上一级选举委员会备案。").literalModel
+    "第 37 条第 1 款第 3 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 37 条第 1 款第 3 句单条规范。"
+    [.art37p1s3]
+
+@[legal_model] def art37p1s3Mapping : EnumerationMapping art37p1s3Model :=
+  art37p1s3Model.mapSingleExplicit "接受辞职，须经军人代表大会或者军人大会全体人员的过半数通过，并报送各该级人民代表大会常务委员会和军队上一级选举委员会备案" [.art37p1s3]
+
+@[norm_projection] def art37p1s3Projection : EnumerationProjection art37p1s3Model :=
+  art37p1s3Mapping.statement .procedure "军人代表大会或者军人大会"
+    (decode := art37p1s3Mapping.decodeExact
+      "接受辞职须经全体人员的过半数通过，并报送各该级人民代表大会常务委员会和军队上一级选举委员会备案"
+      "接受辞职，须经军人代表大会或者军人大会全体人员的过半数通过，并报送各该级人民代表大会常务委员会和军队上一级选举委员会备案")
+    (prerequisites := ["代表提出辞职"])
+    (quantityConstraint := some "过半数")
+
+@[legal_model] def art37p2s1Model : LegalModel (List SupervisionRecallNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 37) "2"
+    "因执行任务等原因无法召开军人代表大会的，团级以上单位的选举委员会可以接受各该级选出的设区的市、自治州、省、自治区、直辖市和全国人民代表大会代表辞职。").literalModel
+    "第 37 条第 2 款第 1 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 37 条第 2 款第 1 句单条规范。"
+    [.art37p2s1]
+
+@[legal_model] def art37p2s1Mapping : EnumerationMapping art37p2s1Model :=
+  art37p2s1Model.mapSingleExplicit "因执行任务等原因无法召开军人代表大会的，团级以上单位的选举委员会可以接受各该级选出的设区的市、自治州、省、自治区、直辖市和全国人民代表大会代表辞职" [.art37p2s1]
+
+@[norm_projection] def art37p2s1Projection : EnumerationProjection art37p2s1Model :=
+  art37p2s1Mapping.statement .authority "团级以上单位的选举委员会"
+    (decode := art37p2s1Mapping.decodeWrapped "因执行任务等原因无法召开军人代表大会的，团级以上单位的选举委员会可以" "")
+    (prerequisites := ["因执行任务等原因无法召开军人代表大会"])
+
+@[legal_model] def art37p2s2Model : LegalModel (List SupervisionRecallNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 37) "2"
+    "选举委员会接受人民代表大会代表辞职后，应当及时通报选举产生该代表的军人代表大会的代表，并报送各该级人民代表大会常务委员会和军队上一级选举委员会备案。").literalModel
+    "第 37 条第 2 款第 2 句规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 37 条第 2 款第 2 句单条规范。"
+    [.art37p2s2]
+
+@[legal_model] def art37p2s2Mapping : EnumerationMapping art37p2s2Model :=
+  art37p2s2Model.mapSingleExplicit "选举委员会接受人民代表大会代表辞职后，应当及时通报选举产生该代表的军人代表大会的代表，并报送各该级人民代表大会常务委员会和军队上一级选举委员会备案" [.art37p2s2]
+
+@[norm_projection] def art37p2s2Projection : EnumerationProjection art37p2s2Model :=
+  art37p2s2Mapping.statement .duty "选举委员会"
+    (decode := art37p2s2Mapping.decodeWrapped "选举委员会接受人民代表大会代表辞职后，应当" "")
+    (prerequisites := ["选举委员会接受人民代表大会代表辞职后"])
+    (proceduralTiming := some "及时")
+
+@[legal_model] def art38p1Model : LegalModel (List SupervisionRecallNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 38) "1"
+    "代表在任期内因故出缺，由原选区或者原选举单位补选。").literalModel
+    "第 38 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 38 条第 1 款单条规范。"
+    [.art38p1]
+
+@[legal_model] def art38p1Mapping : EnumerationMapping art38p1Model :=
+  art38p1Model.mapSingleExplicit "代表在任期内因故出缺，由原选区或者原选举单位补选" [.art38p1]
+
+@[norm_projection] def art38p1Projection : EnumerationProjection art38p1Model :=
+  art38p1Mapping.statement .procedure "原选区或者原选举单位"
+    (decode := art38p1Mapping.decodeExact
+      "补选代表"
+      "代表在任期内因故出缺，由原选区或者原选举单位补选")
+    (prerequisites := ["代表在任期内因故出缺"])
+
+@[legal_model] def art38p2Model : LegalModel (List SupervisionRecallNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 38) "2"
+    "人民解放军选出的县级以上地方各级人民代表大会代表，在任期内调离本行政区域的，其代表资格自行终止，缺额另行补选。").literalModel
+    "第 38 条第 2 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 38 条第 2 款单条规范。"
+    [.art38p2]
+
+@[legal_model] def art38p2Mapping : EnumerationMapping art38p2Model :=
+  art38p2Model.mapSingleExplicit "人民解放军选出的县级以上地方各级人民代表大会代表，在任期内调离本行政区域的，其代表资格自行终止，缺额另行补选" [.art38p2]
+
+@[norm_projection] def art38p2Projection : EnumerationProjection art38p2Model :=
+  art38p2Mapping.statement .effect "人民解放军选出的县级以上地方各级人民代表大会代表"
+    (decode := art38p2Mapping.decodeWrapped "人民解放军选出的县级以上地方各级人民代表大会代表，在任期内调离本行政区域的，其" "")
+    (prerequisites := ["在任期内调离本行政区域"])
+    (proceduralTiming := some "任期内")
+
+@[legal_model] def art38p3Model : LegalModel (List SupervisionRecallNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 38) "3"
+    "补选代表时，代表候选人的名额可以多于应选代表的名额，也可以同应选代表的名额相等。").literalModel
+    "第 38 条第 3 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 38 条第 3 款单条规范。"
+    [.art38p3]
+
+@[legal_model] def art38p3Mapping : EnumerationMapping art38p3Model :=
+  art38p3Model.mapSingleExplicit "补选代表时，代表候选人的名额可以多于应选代表的名额，也可以同应选代表的名额相等" [.art38p3]
+
+@[norm_projection] def art38p3Projection : EnumerationProjection art38p3Model :=
+  art38p3Mapping.statement .permission "补选代表时的选举组织"
+    (decode := art38p3Mapping.decodeWrapped "补选代表时，" "")
+    (prerequisites := ["补选代表时"])
+
+@[legal_model] def art38p4Model : LegalModel (List SupervisionRecallNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 38) "4"
+    "因执行任务等原因无法召开军人代表大会的，可以由本级选举委员会进行补选。").literalModel
+    "第 38 条第 4 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 38 条第 4 款单条规范。"
+    [.art38p4]
+
+@[legal_model] def art38p4Mapping : EnumerationMapping art38p4Model :=
+  art38p4Model.mapSingleExplicit "因执行任务等原因无法召开军人代表大会的，可以由本级选举委员会进行补选" [.art38p4]
+
+@[norm_projection] def art38p4Projection : EnumerationProjection art38p4Model :=
+  art38p4Mapping.statement .authority "本级选举委员会"
+    (decode := art38p4Mapping.decodeWrapped "因执行任务等原因无法召开军人代表大会的，可以由本级选举委员会" "")
+    (prerequisites := ["因执行任务等原因无法召开军人代表大会"])
+
+@[legal_model] def art39p1Model : LegalModel (List SupervisionRecallNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 39) "1"
+    "人民解放军的选举经费，由军费开支。").literalModel
+    "第 39 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 39 条第 1 款单条规范。"
+    [.art39p1]
+
+@[legal_model] def art39p1Mapping : EnumerationMapping art39p1Model :=
+  art39p1Model.mapSingleExplicit "人民解放军的选举经费，由军费开支" [.art39p1]
+
+@[norm_projection] def art39p1Projection : EnumerationProjection art39p1Model :=
+  art39p1Mapping.statement .other "人民解放军"
+    (decode := art39p1Mapping.decodeExact
+      "选举经费由军费开支"
+      "人民解放军的选举经费，由军费开支")
+
+@[legal_model] def art40p1Model : LegalModel (List SupervisionRecallNormClause) :=
+  (SourceText.inEdition ⟨"cn_02_029", "2021-04-29"⟩ (.ordinary 40) "1"
+    "人民武装警察部队选举全国人民代表大会和县级以上地方各级人民代表大会代表，适用本办法。").literalModel
+    "第 40 条第 1 款规范文本的逐字法源绑定与语义对照。"
+    "对应《解放军选举人大代表办法》第 40 条第 1 款单条规范。"
+    [.art40p1]
+
+@[legal_model] def art40p1Mapping : EnumerationMapping art40p1Model :=
+  art40p1Model.mapSingleExplicit "人民武装警察部队选举全国人民代表大会和县级以上地方各级人民代表大会代表，适用本办法" [.art40p1]
+
+@[norm_projection] def art40p1Projection : EnumerationProjection art40p1Model :=
+  art40p1Mapping.statement .purpose "人民武装警察部队"
+    (decode := art40p1Mapping.decodeExact
+      "选举全国人民代表大会和县级以上地方各级人民代表大会代表适用本办法"
+      "人民武装警察部队选举全国人民代表大会和县级以上地方各级人民代表大会代表，适用本办法")
+    (territorialScope := some "人民武装警察部队选举全国人民代表大会和县级以上地方各级人民代表大会代表")
 
 end CnLaw.Semantics.Constitutional.PlaElection.SupervisionRecallAndByElection

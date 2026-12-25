@@ -343,6 +343,58 @@ class RepoInfraTests(unittest.TestCase):
                         self.assertEqual(len(errors), 1)
                         self.assertIn(rel, errors[0])
 
+    def test_all_python_scripts_stay_python_310_syntax_compatible(self) -> None:
+        import ast
+        import io
+        import tokenize
+
+        fstring_start = getattr(tokenize, "FSTRING_START", None)
+        fstring_end = getattr(tokenize, "FSTRING_END", None)
+
+        def _find_pep701_fstring_hazards(source: str, label: str) -> list[str]:
+            issues: list[str] = []
+            try:
+                ast.parse(source, filename=label, feature_version=(3, 10))
+            except SyntaxError as exc:
+                issues.append(f"{label}:{exc.lineno}: {exc.msg}")
+                return issues
+            if fstring_start is None or fstring_end is None:
+                return issues
+            stack: list[dict[str, object]] = []
+            for tok in tokenize.generate_tokens(io.StringIO(source).readline):
+                if tok.type == fstring_start:
+                    quote = tok.string.lstrip("fFrRbBuU")
+                    stack.append({"quote": quote, "expr": 0})
+                elif tok.type == fstring_end and stack:
+                    stack.pop()
+                elif stack:
+                    top = stack[-1]
+                    if tok.type == tokenize.OP and tok.string == "{":
+                        top["expr"] = int(top["expr"]) + 1
+                    elif tok.type == tokenize.OP and tok.string == "}" and int(top["expr"]) > 0:
+                        top["expr"] = int(top["expr"]) - 1
+                    elif int(top["expr"]) > 0:
+                        if "\\" in tok.string or tok.type == tokenize.COMMENT:
+                            issues.append(
+                                f"{label}:{tok.start[0]}: PEP-701 f-string backslash/comment incompatible with Python 3.10 ({tok.string!r})"
+                            )
+                        elif tok.type == tokenize.STRING and str(top["quote"]) in tok.string:
+                            issues.append(
+                                f"{label}:{tok.start[0]}: PEP-701 nested identical f-string quote incompatible with Python 3.10 ({tok.string!r})"
+                            )
+            return issues
+
+        # Negative controls (only exercised on Python 3.12+ where FSTRING_START exists):
+        if fstring_start is not None:
+            self.assertTrue(_find_pep701_fstring_hazards('x = f"{re.sub(r\'\\s+\', \' \', s)}"\n', "<neg-backslash>"))
+            self.assertTrue(_find_pep701_fstring_hazards('x = f"{d["k"]}"\n', "<neg-quote>"))
+
+        all_issues: list[str] = []
+        for py in sorted((ROOT / "scripts").rglob("*.py")):
+            rel = py.relative_to(ROOT).as_posix()
+            all_issues.extend(_find_pep701_fstring_hazards(py.read_text(encoding="utf-8"), rel))
+        self.assertEqual(all_issues, [])
+
 
 if __name__ == "__main__":
     unittest.main()

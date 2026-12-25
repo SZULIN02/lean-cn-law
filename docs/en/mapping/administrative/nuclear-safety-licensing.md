@@ -2,7 +2,7 @@
 
 The [Nuclear Safety Law of the People's Republic of China](https://www.mee.gov.cn/ywgz/fgbz/fl/202110/t20211028_958223.shtml) (`cn_04_066`) was adopted on 2017-09-01 and took effect on 2018-01-01 under Article 94. The [NPC list of laws in force](https://www.npc.gov.cn/c2/c30834/202603/P020260316580245162685.pdf) lists the 2017 text as administrative law entry 66. On 2026-12-17 the provisions below on the ministry website matched the pinned mirror `lexifina/china-law@8cfb75cf/法律/核安全法`.
 
-Module `CnLaw.Semantics.Administrative.NuclearSafety.Licensing` checks one proceeding for one facility. Filings go to the State Council department responsible for nuclear safety oversight. Facts may be established, negated or undetermined. Unresolved conflicting evidence remains undetermined. The model withholds assessment unless the relevant role and context are established. A negated requirement defeats a conjunction. One unknown with all others established leaves it undetermined.
+Module `CnLaw.Semantics.Administrative.NuclearSafety.Licensing`, namespace `CnLaw.Semantics.NuclearSafety.Licensing` checks one proceeding for one facility. Filings go to the State Council department responsible for nuclear safety oversight. Facts may be established, negated or undetermined. Unresolved conflicting evidence remains undetermined. The model withholds assessment unless the relevant role and context are established. A negated requirement defeats a conjunction. One unknown with all others established leaves it undetermined.
 
 | Provision | Conditions and result | Proofs |
 | --- | --- | --- |
@@ -11,6 +11,10 @@ Module `CnLaw.Semantics.Administrative.NuclearSafety.Licensing` checks one proce
 | 25 and 30(1) | Before construction or decommissioning the operator must apply and supply the corresponding form, report, environmental impact assessment documents, quality assurance documents and other materials required by laws or administrative regulations. Evidence of the preliminary safety analysis report for construction does not establish submission of the safety analysis report for decommissioning. | `construction_iff`, `retirement_iff`, `reports_separate`, `other_documents`, `filing_scope` |
 | 29 | Once operation ends, safe management and safety throughout shutdown must accompany retention of essential functions, technical personnel and records needed for decommissioning. All may be present without a decommissioning application. | `shutdown_iff`, `preservation_without_application` |
 | 33 | When organizing a safety review the regulator must engage a technical support body without an interest in the applicant. An unknown interest leaves compliance undecided. On the actual engagement reading, even a conflicted appointee remains responsible for the truth and accuracy of its conclusions. | `independent_appraisal`, `responsibility_survives` |
+
+| Article | Three-valued result | Theorem |
+| --- | --- | --- |
+| Art. 22 | Separate the duty to seek approval from failure to file | `change_status` |
 
 An external assessment determines other relevant factors and required documents. Confirmed absence of applicable items satisfies that category. Evidence is stage-specific. The report comparison holds the other requirements fixed. Proper submission, technical findings and interests require external verification. The model does not decide licence validity, factual accuracy or sanctions.
 

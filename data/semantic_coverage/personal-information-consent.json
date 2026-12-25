@@ -7,6 +7,12 @@
   },
   {
     "law_id": "cn_05_064",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ConsentSafeguards",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ConsentSafeguards.quality_status"
+  },
+  {
+    "law_id": "cn_05_064",
     "article": "15",
     "module": "CnLaw.Semantics.Economic.PersonalInformation.ConsentSafeguards",
     "theorem": "CnLaw.Semantics.PersonalInformation.ConsentSafeguards.channel_gap"
@@ -16,6 +22,12 @@
     "article": "15",
     "module": "CnLaw.Semantics.Economic.PersonalInformation.ConsentSafeguards",
     "theorem": "CnLaw.Semantics.PersonalInformation.ConsentSafeguards.prior_effect_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ConsentSafeguards",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ConsentSafeguards.withdrawal_status"
   },
   {
     "law_id": "cn_05_064",
@@ -49,6 +61,12 @@
   },
   {
     "law_id": "cn_05_064",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ConsentSafeguards",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ConsentSafeguards.sensitive_safeguards_status"
+  },
+  {
+    "law_id": "cn_05_064",
     "article": "29",
     "module": "CnLaw.Semantics.Economic.PersonalInformation.ConsentSafeguards",
     "theorem": "CnLaw.Semantics.PersonalInformation.ConsentSafeguards.separate_gap_iff"
@@ -61,6 +79,12 @@
   },
   {
     "law_id": "cn_05_064",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ConsentSafeguards",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ConsentSafeguards.form_gaps_status"
+  },
+  {
+    "law_id": "cn_05_064",
     "article": "30",
     "module": "CnLaw.Semantics.Economic.PersonalInformation.ConsentSafeguards",
     "theorem": "CnLaw.Semantics.PersonalInformation.ConsentSafeguards.notice_gap_iff"
@@ -70,6 +94,12 @@
     "article": "30",
     "module": "CnLaw.Semantics.Economic.PersonalInformation.ConsentSafeguards",
     "theorem": "CnLaw.Semantics.PersonalInformation.ConsentSafeguards.exempt_notice"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ConsentSafeguards",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ConsentSafeguards.additional_notice_status"
   },
   {
     "law_id": "cn_05_064",

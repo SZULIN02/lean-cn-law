@@ -13,9 +13,9 @@
 | 60(1–3) | 省级政府审查批准收费期限。还贷看偿债原则，投资经营看收回投资并有合理回报及交通主管部门与投资者约定。转让期限由出让、受让双方约定，另核国务院规定的年限。 | `term_requirements` |
 | 条例 14 | 按现时性质比较任意期限。一般地区还贷、经营性上限分别为15、25年，国家确定的中西部为20、30年。地区未核且两套结果不同则未定。 | `term_edges`, `known_region_term_status`, `regional_limits` |
 | 条例 21 | 按转让前性质，政府还贷公路可申请延长至多5年，经营性不得延长。只核申请幅度，获批与否另查。 | `extension_edges`, `transfer_extension_status` |
-| 61(1) | 第59条第1款第1项公路转让，自签约起30个工作日内备案。国道报国务院交通主管部门，其余报省级政府。29、30日均在限内，31日超期，未核计入日数则未定。 | `filing_iff`, `filing_edges`, `filing_without_approval` |
-| 64(1) | 一般由省级政府审查批准。跨省级区域由有关省级政府协商，确认协商不成才由国务院交通主管部门决定。协商结果未核时，即使有部级决定仍未定。 | `station_paths`, `negotiation_pending` |
-| 65(1–2) | 有偿转让合同期满由出让方收回收费权。依法投资建成并经营的约定经营期满，由国家无偿收回公路，交有关交通主管部门管理。 | `recovery_triggers`, `stop_with_unknown_contract` |
+| 61(1) | 第59条第1款第1项公路转让，自签约起30个工作日内备案。国道报国务院交通主管部门，其余报省级政府。29、30日均在限内，31日超期，未核计入日数则未定。 | `filing_iff`, `filing_edges`, `filing_without_approval`, `filing_status`, `filing_and_oldApproval_status` |
+| 64(1) | 一般由省级政府审查批准。跨省级区域由有关省级政府协商，确认协商不成才由国务院交通主管部门决定。协商结果未核时，即使有部级决定仍未定。 | `station_paths`, `negotiation_pending`, `station_status` |
+| 65(1–2) | 有偿转让合同期满由出让方收回收费权。依法投资建成并经营的约定经营期满，由国家无偿收回公路，交有关交通主管部门管理。 | `recovery_triggers`, `stop_with_unknown_contract`, `stop_and_recovery_status` |
 | 条例 37(1–2) | 收费期届满必须停收。政府还贷公路提前还清贷款和有偿集资款也须停收。合同期限未核不妨碍认定收费期届满须停收。 | `stop_iff` |
 
 [《收费公路权益转让办法》](https://xxgk.mot.gov.cn/jigou/cwsjs/202006/t20200623_3310190.html)依第50条自2008-10-01施行。第26条第1款仍有审批文字。[交通运输部备案通知](https://xxgk.mot.gov.cn/2020/jigou/cwsjs/202006/P020200623620947068085.pdf#page=1)说明审批改为备案。即使未获旧文要求的批准，及时向相应机关备案仍可满足修法后的要求。对照不判断合同效力。

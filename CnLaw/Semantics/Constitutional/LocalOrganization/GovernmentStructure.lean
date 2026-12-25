@@ -221,6 +221,13 @@ theorem head_evidence_missing (u : Constitution.LocalOrgans.Unit) (x : Option St
        (forums.expected.map decided).foldr FactStatus.or .negated
      else .undetermined⟩
 
+/-- 县级以上地方政府重大问题由常务会议或全体会议讨论决定，层级或重大性未确认时待核。 -/
+theorem majorDecision_status (l m : FactStatus) (d : Meeting → FactStatus) :
+    majorDecision.expected l m d =
+      if l ≠ .established ∨ m ≠ .established then .undetermined else (d .executive).or (d .plenary) := by
+  simp [majorDecision, forums, FactStatus.or_negated]
+  grind
+
 theorem major_decision_meeting_iff (l m e p : FactStatus) :
     majorDecision.expected l m (fun | .executive => e | .plenary => p) = .established ↔
       (l = .established ∧ m = .established) ∧ (e = .established ∨ p = .established) := by

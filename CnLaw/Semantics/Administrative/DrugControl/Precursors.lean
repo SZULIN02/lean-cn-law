@@ -178,6 +178,18 @@ example : (response.expected localGovernmentType .established .established
        (if ordered = .negated ∧ refusal = .established then .undetermined
         else trigger.and (ordered.and refusal)))⟩
 
+/-- 对警戒人员分别判断责令离开和强行带离，未责令却记为拒绝时带离条件待核。 -/
+theorem removal_status (guard zone intrusion ordered refusal : FactStatus) :
+    removal.expected guard zone intrusion ordered refusal =
+      if guard = .established then
+        (zone.and intrusion,
+          if ordered = .negated ∧ refusal = .established then .undetermined
+          else FactStatus.all [zone, intrusion, ordered, refusal])
+      else (.undetermined, .undetermined) := by
+  have assoc (a b c : FactStatus) : (a.and b).and c = a.and (b.and c) := by
+    cases a <;> cases b <;> cases c <;> decide
+  cases guard <;> simp [removal, withinScope, FactStatus.all, FactStatus.and_established, assoc]
+
 theorem removal_iff (z i o r : FactStatus) :
     (removal.expected .established z i o r).2 = .established ↔
       (z = .established ∧ i = .established) ∧ o = .established ∧ r = .established := by
@@ -265,6 +277,16 @@ theorem distinct_activities (a : Activity) :
      externalFacts := ["案发单位身份，三类物质被盗、被抢、丢失或其他流入非法渠道事件，三项履行情况。"] },
    fun unit event control police authority =>
      withinScope (unit.and event) ((control.and police).and authority)⟩
+
+/-- 确认案发单位和事件后，控制、报警及向主管部门报告缺一即未完整履行。 -/
+theorem incident_status (unit event control police authority : FactStatus) :
+    incident.expected unit event control police authority =
+      if unit = .established ∧ event = .established then
+        FactStatus.all [control, police, authority]
+      else .undetermined := by
+  have h : (control.and police).and authority = FactStatus.all [control, police, authority] := by
+    cases control <;> cases police <;> cases authority <;> decide
+  cases unit <;> cases event <;> simp only [incident, h] <;> rfl
 
 theorem incident_compliance (c p a : FactStatus) :
     incident.expected .established .established c p a = .established ↔

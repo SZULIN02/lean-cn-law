@@ -48,6 +48,19 @@ private def noDecrease : Option (Nat × Nat) → FactStatus
      externalFacts := ["因特殊情况需要调整、已重新确定、调整前后用地面积。"] },
    fun need reassigned areas => (need.and reassigned.not, noDecrease areas)⟩
 
+/-- 应调整而未另定用地的缺项与面积是否减少分别判断。 -/
+theorem land_status (need reassigned : FactStatus) (areas : Option (Nat × Nat)) :
+    land.expected need reassigned areas =
+      ((need.not.or reassigned).not,
+       match areas with
+       | none => .undetermined
+       | some (old, current) => if old ≤ current then .established else .negated) := by
+  have h : need.and reassigned.not = (need.not.or reassigned).not := by
+    cases need <;> cases reassigned <;> rfl
+  rcases areas with _ | ⟨old, current⟩
+  · simp [land, h, noDecrease]
+  by_cases le : old ≤ current <;> simp [land, h, noDecrease, le, FactStatus.ofBool]
+
 theorem land_limits (n : Nat) (need r : FactStatus) :
     (land.expected need r (some (n+1, n))).2 = .negated ∧
     (land.expected need r (some (n, n))).2 = .established ∧
@@ -70,6 +83,13 @@ theorem area_cannot_replace_redesignation (n m : Nat) (h : n ≤ m) :
      externalFacts := ["侵占、挪用、商业经营及经营与公共文化服务的关联。"] },
    fun occupied diverted business related =>
      (occupied.or diverted).or (business.and related.not)⟩
+
+/-- 侵占、挪用或无关商业经营任一成立即触发禁令。 -/
+theorem misuse_status (occupied diverted business related : FactStatus) :
+    misuse.expected occupied diverted business related =
+      FactStatus.any [occupied, diverted, business.and related.not] := by
+  simp only [misuse, FactStatus.any, FactStatus.or_negated]
+  cases occupied <;> cases diverted <;> cases business.and related.not <;> rfl
 
 theorem business_distinction (r : FactStatus) :
     misuse.expected .negated .negated .established r = r.not ∧
@@ -224,6 +244,14 @@ theorem catalogue_scope (c : Catalogue) (h : c.competent ≠ .established) :
      (p.improvedProjects.and p.enrichedContent).and
        ((p.enabledFree.or p.enabledConcession).and p.supportedActivities)
    else .undetermined⟩
+
+/-- 公益性单位须完善项目、丰富内容、提供免费或优惠条件并支持活动。 -/
+theorem provision_check_status (p : ProvisionFacts) :
+    provisionCheck.expected p =
+      if p.publicInterestUnit ≠ .established then .undetermined
+      else FactStatus.all [p.improvedProjects.and p.enrichedContent,
+        FactStatus.any [p.enabledFree, p.enabledConcession], p.supportedActivities] := by
+  simp [provisionCheck, FactStatus.all, FactStatus.and_established, FactStatus.any, FactStatus.or_negated, ite_not]
 
 theorem provision_iff (p : ProvisionFacts) :
     provisionCheck.expected p = .established ↔ p.publicInterestUnit = .established ∧

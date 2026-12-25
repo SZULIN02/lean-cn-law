@@ -171,6 +171,12 @@ theorem repair_day (a p c : FactStatus) :
      let continues := active.and caused
      (continues, continues.and clearance)⟩
 
+/-- 期内修理改造致净吨位变化时执照继续有效，另有出入境手续才触发举证。 -/
+theorem continuation_status (active caused clearance : FactStatus) :
+    continuation.expected active caused clearance =
+      (FactStatus.all [active, caused], FactStatus.all [active, caused, clearance]) := by
+  cases active <;> cases caused <;> cases clearance <;> rfl
+
 theorem proof_at_clearance (a n c : FactStatus) :
     (continuation.expected a n c).2 = .established ↔
       (a = .established ∧ n = .established) ∧ c = .established := by
@@ -404,6 +410,12 @@ theorem licenseRenewal_may31_cases :
      scopeNote := "仅第10条第1款第（二）项路径，与第（一）项的客货限制相互独立。"
      externalFacts := ["当日处于执照期限内、是否被军队征用、是否被武装警察部队征用。"] },
    fun active military armedPolice => active.and (military.or armedPolice)⟩
+
+/-- 期限内军队或武警任一征用即触发延长，期外不触发。 -/
+theorem requisition_extension_status (active military armedPolice : FactStatus) :
+    requisitionExtension.expected active military armedPolice =
+      (active.and military).or (active.and armedPolice) := by
+  cases active <;> cases military <;> cases armedPolice <;> rfl
 
 theorem requisitionExtension_iff (a m p : FactStatus) :
     requisitionExtension.expected a m p = .established ↔

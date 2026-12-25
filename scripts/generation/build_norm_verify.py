@@ -378,7 +378,9 @@ def _build_law_token_map(sources: dict[str, dict], root: Path | None = None) -> 
                 token_map.setdefault(cid, set()).add(lid)
                 token_map.setdefault(f"editionRef_{cid}", set()).add(lid)
     if manifest_path.is_file():
-        for entry in json.loads(manifest_path.read_text(encoding="utf-8")).get("corpora", ()):
+        from corpus_manifest import load_corpus_manifest
+
+        for entry in load_corpus_manifest(resolved_root).get("corpora", ()):
             cid = entry.get("id")
             title = entry.get("title_zh")
             if cid and title and title in title_to_laws:
@@ -676,7 +678,9 @@ def attach_reviewed_law_aliases(sources: dict[str, dict], *, corpora=None, index
 
     root = ROOT if root is None else Path(root)
     if corpora is None:
-        corpora = json.loads((root / "corpus/manifest.json").read_text(encoding="utf-8"))["corpora"]
+        from corpus_manifest import load_corpus_manifest
+
+        corpora = load_corpus_manifest(root)["corpora"]
     if links is None:
         links = json.loads((root / "corpus/catalog/sources.json").read_text(encoding="utf-8")).get("law_identity_links", [])
     index = load_national_index(root) if index is None else index
@@ -773,7 +777,12 @@ def _derive_shard_edition(law: str, complete_text: dict | None, root: Path) -> s
     if isinstance(complete_text, dict) and complete_text.get("manifest"):
         manifest_path = (root / complete_text["manifest"]).resolve()
         if manifest_path.is_file():
-            raw = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if complete_text["manifest"] == "corpus/manifest.json":
+                from corpus_manifest import load_corpus_manifest
+
+                raw = load_corpus_manifest(root)
+            else:
+                raw = json.loads(manifest_path.read_text(encoding="utf-8"))
             if "corpus_id" in complete_text or "corpus_ids" in complete_text:
                 ids = ([complete_text["corpus_id"]] if "corpus_id" in complete_text
                        else list(complete_text.get("corpus_ids") or ()))
@@ -1005,6 +1014,8 @@ def _complete_source_articles_inline(source: dict, root: Path) -> list:
         return []
     if not isinstance(text, dict) or not isinstance(text.get("manifest"), str):
         raise ValueError("Invalid complete_text registration")
+    # Resolved manifests, article filenames and verified byte keys must share one root.
+    root = root.resolve()
     corpus_root = (root / "corpus").resolve()
     manifest = (root / text["manifest"]).resolve()
     if not manifest.is_relative_to(corpus_root) or not manifest.is_file():
@@ -1037,14 +1048,14 @@ def _complete_source_articles_inline(source: dict, root: Path) -> list:
                 "sha256": row.get("sha256") or article_directory_digest(pins),
                 "files_sha256": pins,
             }
-            read_verified_corpus(root, entry)
+            verified_bytes = read_verified_corpus(root, entry)
             import statute_catalog
             files = [p for p in target.iterdir() if p.is_file()]
             inst = statute_catalog.read_instrument(root, target, files)
             expected_body_sha = row.get("body_sha256") or source["sha256"]
             if inst["sha256"] != expected_body_sha or inst["sha256"] != source["sha256"]:
                 raise ValueError(f"Complete source body digest mismatch: {target}")
-            return parse_china_law_dir(source["law"], target, target.relative_to(root))
+            return parse_china_law_dir(source["law"], target, root, verified_bytes=verified_bytes)
         raw_bytes = target.read_bytes()
         if hashlib.sha256(raw_bytes).hexdigest() != row.get("body_sha256"):
             raise ValueError(f"Complete source digest mismatch: {target}")
@@ -1059,7 +1070,11 @@ def _complete_source_articles_inline(source: dict, root: Path) -> list:
             raise ValueError("Invalid corpus_id(s) in complete_text")
         if len(ids) != len(set(ids)):
             raise ValueError("Duplicate corpus_ids in complete_text")
-        corpora = {c["id"]: c for c in json.loads(manifest.read_text(encoding="utf-8")).get("corpora", ())}
+        from corpus_manifest import load_corpus_manifest
+
+        raw = (load_corpus_manifest(root) if text["manifest"] == "corpus/manifest.json"
+               else json.loads(manifest.read_text(encoding="utf-8")))
+        corpora = {c["id"]: c for c in raw.get("corpora", ())}
         index_by_law = {m["law_id"]: m for m in load_national_index(root)}
         meta = index_by_law.get(source["law"])
         if meta is None:
@@ -1093,7 +1108,7 @@ def _complete_source_articles_inline(source: dict, root: Path) -> list:
                     inst = statute_catalog.read_instrument(root, local_path, files)
                     if inst["sha256"] != meta["sha256"] or inst["sha256"] != source["sha256"]:
                         raise ValueError(f"per_article_dir body digest mismatch for {cid}")
-                parsed = parse_china_law_dir(source["law"], local_path, Path(entry["local_file"]))
+                parsed = parse_china_law_dir(source["law"], local_path, root, verified_bytes=verified_bytes)
             else:
                 raw_bytes = verified_bytes[entry["local_file"]]
                 parsed = parse_single_markdown(source["law"], local_path, entry["local_file"], source_bytes=raw_bytes)
@@ -2381,6 +2396,179 @@ def conclusions_fresh(path: Path, root=ROOT) -> bool:
             and report.get("inputFingerprint") == conclusions_input_fingerprint(root))
 
 
+_HEX40_RE = re.compile(r"^[0-9a-f]{40}$")
+_HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _validate_conclusions_payload(data: object) -> tuple[str | None, str | None]:
+    """Validate full discovered article conclusions schema; return (revision, None) or (None, reason)."""
+    if not isinstance(data, dict):
+        return None, "candidate conclusions payload is not a JSON object"
+    if type(data.get("schema")) is not int or data["schema"] != 1:
+        return None, f"unsupported conclusions schema: {data.get('schema')!r}"
+    if data.get("selection") != "discovered":
+        return None, f"unsupported conclusions selection: {data.get('selection')!r}"
+    revision = data.get("revision")
+    if not isinstance(revision, str) or not _HEX40_RE.fullmatch(revision):
+        return None, f"invalid candidate revision: {revision!r}"
+    fingerprint = data.get("inputFingerprint")
+    if not isinstance(fingerprint, str) or not _HEX64_RE.fullmatch(fingerprint):
+        return None, "invalid candidate inputFingerprint"
+    summary = data.get("summary")
+    if not isinstance(summary, dict):
+        return None, "missing or invalid conclusions summary object"
+    for field in ("covered", "total", "observedConclusions"):
+        value = summary.get(field)
+        if type(value) is not int or value < 0:
+            return None, f"invalid summary.{field}: {value!r}"
+    articles = data.get("articles")
+    if not isinstance(articles, list):
+        return None, "missing or invalid conclusions articles collection"
+    for row in articles:
+        if (not isinstance(row, dict)
+                or not all(isinstance(row.get(key), str) and row[key] for key in ("law", "edition", "status"))
+                or type(row.get("article")) not in (int, str) or type(row.get("suffix")) is not int
+                or not isinstance(row.get("owners"), list)
+                or not all(isinstance(owner, str) and owner for owner in row["owners"])):
+            return None, "invalid article identity or owners in conclusions"
+    # Match sync_registry.read_normverify_article_snapshot before replacing
+    # the last usable report. A successful carry must be consumable downstream.
+    if summary["covered"] > min(summary["total"], len(articles)) or summary["observedConclusions"] != len(articles):
+        return None, "invalid NormVerify article conclusion totals"
+    return revision, None
+
+
+def _git_commit_exists(rev: str, root: Path) -> bool:
+    try:
+        proc = subprocess.run(
+            ["git", "cat-file", "-e", f"{rev}^{{commit}}"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return False
+    return proc.returncode == 0
+
+
+def _git_is_ancestor(ancestor: str, descendant: str, root: Path) -> bool:
+    try:
+        proc = subprocess.run(
+            ["git", "merge-base", "--is-ancestor", ancestor, descendant],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return False
+    return proc.returncode == 0
+
+
+def carry_forward_conclusions(
+    candidate_path: Path,
+    target_path: Path | None = None,
+    root: Path | None = None,
+) -> tuple[bool, str]:
+    """Safely carry forward a strictly fresher discovered conclusions snapshot onto target_path.
+
+    Enforces schema validity and strict Git ancestry monotonicity
+    (`main_rev < candidate_rev <= HEAD`), writing atomically via os.replace and
+    failing closed (leaving target_path untouched) on any validation or history miss.
+    """
+    resolved_root = ROOT if root is None else Path(root)
+    candidate = Path(candidate_path)
+    target = (
+        resolved_root / "reports/norm_verify_article_conclusions.json"
+        if target_path is None
+        else Path(target_path)
+    )
+
+    if candidate.is_symlink() or not candidate.is_file():
+        return False, f"candidate file missing or not a regular file: {candidate}"
+    try:
+        raw_bytes = candidate.read_bytes()
+    except OSError as exc:
+        return False, f"failed to read candidate file: {exc}"
+    if raw_bytes.startswith(b"\xef\xbb\xbf"):
+        return False, "candidate file has unexpected UTF-8 BOM"
+    try:
+        raw_text = raw_bytes.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        return False, f"candidate file is not valid UTF-8: {exc}"
+    normalized_text = raw_text.replace("\r\n", "\n")
+    if "\r" in normalized_text:
+        return False, "candidate file contains unsupported CR line endings"
+    try:
+        payload = json.loads(normalized_text)
+    except json.JSONDecodeError as exc:
+        return False, f"candidate file is malformed JSON: {exc}"
+
+    candidate_rev, err = _validate_conclusions_payload(payload)
+    if err or candidate_rev is None:
+        return False, err or "invalid candidate payload"
+
+    if not _git_commit_exists(candidate_rev, resolved_root):
+        return False, f"candidate revision {candidate_rev[:10]} not present in local git history"
+    if not _git_is_ancestor(candidate_rev, "HEAD", resolved_root):
+        return False, f"candidate revision {candidate_rev[:10]} is not an ancestor of HEAD"
+
+    if target.is_symlink():
+        return False, f"refusing to write through symlink target: {target}"
+
+    main_rev: str | None = None
+    if target.exists():
+        if not target.is_file():
+            return False, f"target path is not a regular file: {target}"
+        try:
+            existing = json.loads(target.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            return False, f"existing target conclusions unreadable ({exc}); failing closed"
+        if not isinstance(existing, dict):
+            return False, "existing target conclusions is not a JSON object; failing closed"
+        raw_main_rev = existing.get("revision")
+        if not isinstance(raw_main_rev, str) or not _HEX40_RE.fullmatch(raw_main_rev):
+            return False, "existing target conclusions lacks a valid 40-char revision; failing closed"
+        main_rev = raw_main_rev
+        if candidate_rev == main_rev:
+            return False, f"candidate revision {candidate_rev[:10]} matches current conclusions (no-op)"
+        if not _git_commit_exists(main_rev, resolved_root):
+            return False, f"existing target revision {main_rev[:10]} not present in local git history"
+        if not _git_is_ancestor(main_rev, candidate_rev, resolved_root):
+            return (
+                False,
+                f"existing target revision {main_rev[:10]} is not a strict ancestor of candidate {candidate_rev[:10]}",
+            )
+
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            newline="\n",
+            dir=target.parent,
+            prefix=".norm_verify_conclusions_",
+            suffix=".tmp",
+            delete=False,
+        ) as fh:
+            tmp_path = Path(fh.name)
+            fh.write(normalized_text)
+            fh.flush()
+        os.replace(tmp_path, target)
+    except OSError as exc:
+        if tmp_path is not None:
+            try:
+                tmp_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+        return False, f"failed to atomically replace target conclusions: {exc}"
+
+    prev_label = main_rev[:10] if main_rev else "missing"
+    return True, f"carried forward fresher conclusions ({prev_label} -> {candidate_rev[:10]})"
+
+
 def summarize_article_conclusions(conclusions: list[dict], catalog: list[dict], root=ROOT) -> dict:
     """Count only exact, current, numbered articles from the same national
     catalog. Never count historical editions, partial or undiscovered articles."""
@@ -2744,15 +2932,6 @@ def report_article_coverage(
         verdict = full_article_conclusion(units,[r for r in mappings if r["key"][:4] == key],row["records"],
                                           [r for r in verified_mappings if r["key"][:4] == key],
                                           [r for r in intro_mappings if r["key"][:4] == key])
-        for finding in verdict.get("normExtractionReview", []):
-            if finding["category"] != "normExtractionOmissionCandidate":
-                continue
-            finding_id = "norm-extraction-review:" + hashlib.sha256(
-                json.dumps([key,finding["path"],finding["sourceTerm"]],ensure_ascii=False).encode()).hexdigest()
-            target = {"provision":{"law":{"registered":key[0]},"edition":key[1],
-                "article":{"base":key[2],"extension":key[3]},"paragraph":finding["path"]},
-                "revision":revision,"subject":{"verificationFinding":{"findingId":finding_id,"relatedReadingId":None}}}
-            print("REVIEW NORM EXTRACTION " + json.dumps({"reviewTarget":target,**finding},ensure_ascii=False))
         verdict = scoped_deferral_verdict(verdict, units, [
             (binding, approval) for binding, approval in approved.values()
             if [binding[k] for k in ("law","edition","article","suffix")] == key])
@@ -2773,6 +2952,19 @@ def report_article_coverage(
     )
     if len(conclusions) != count:
         raise ValueError("Incomplete machine conclusion output")
+    # Emit each review from the merged report, including cache hits. The
+    # target belongs to this run's revision even when the law is unchanged.
+    for conclusion in conclusions:
+        key = list(article_key(conclusion))
+        for finding in conclusion.get("normExtractionReview", []):
+            if finding["category"] != "normExtractionOmissionCandidate":
+                continue
+            finding_id = "norm-extraction-review:" + hashlib.sha256(
+                json.dumps([key,finding["path"],finding["sourceTerm"]],ensure_ascii=False).encode()).hexdigest()
+            target = {"provision":{"law":{"registered":key[0]},"edition":key[1],
+                "article":{"base":key[2],"extension":key[3]},"paragraph":finding["path"]},
+                "revision":revision,"subject":{"verificationFinding":{"findingId":finding_id,"relatedReadingId":None}}}
+            print("REVIEW NORM EXTRACTION " + json.dumps({"reviewTarget":target,**finding},ensure_ascii=False))
     if conclusions_output:
         payload = {
             "schema": 1,
@@ -3189,6 +3381,11 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--require-complete-base", help="require complete article coverage when source and readable Norm are available")
     parser.add_argument("--coverage-base", help="with --report, list actual extracted-record coverage for changed primary articles")
     parser.add_argument("--conclusions-fresh", help="check existing full conclusion artifact input fingerprint without compiling Lean")
+    parser.add_argument(
+        "--carry-forward-conclusions",
+        metavar="CANDIDATE",
+        help="safely carry forward a strictly fresher discovered conclusions snapshot without compiling Lean",
+    )
     parser.add_argument("--conclusions-output", help="with --report, write machine-derived conservative article conclusions")
     parser.add_argument("--report", action="store_true", help="advisory-only discovery across ordinary Semantics; do not generate files")
     parser.add_argument("--prune", action="store_true", help="remove obsolete files owned by this generator")
@@ -3199,11 +3396,26 @@ def main(argv: list[str] | None = None) -> None:
 
     args = parser.parse_args(argv)
     check_mode = bool(args.check or args.check_topic)
-    if args.conclusions_fresh:
-        if any((args.report, check_mode, args.prune, args.sync_aggregate, args.print_affected_generated,
-                args.deferrals_base, args.required_base, args.require_complete_base, args.coverage_base, args.conclusions_output)):
+    if args.conclusions_fresh is not None:
+        if not args.conclusions_fresh.strip():
+            parser.error("--conclusions-fresh requires a non-empty file path")
+        if any((args.carry_forward_conclusions is not None, args.report, check_mode, args.prune, args.sync_aggregate,
+                args.print_affected_generated is not None, args.deferrals_base is not None,
+                args.required_base is not None, args.require_complete_base is not None,
+                args.coverage_base is not None, args.conclusions_output is not None)):
             parser.error("--conclusions-fresh is a standalone metadata check")
         raise SystemExit(0 if conclusions_fresh(Path(args.conclusions_fresh)) else 1)
+    if args.carry_forward_conclusions is not None:
+        if not args.carry_forward_conclusions.strip():
+            parser.error("--carry-forward-conclusions requires a non-empty file path")
+        if any((args.conclusions_fresh is not None, args.report, check_mode, args.prune, args.sync_aggregate,
+                args.print_affected_generated is not None, args.deferrals_base is not None,
+                args.required_base is not None, args.require_complete_base is not None,
+                args.coverage_base is not None, args.conclusions_output is not None)):
+            parser.error("--carry-forward-conclusions is a standalone metadata helper mode")
+        _, message = carry_forward_conclusions(Path(args.carry_forward_conclusions))
+        print(f"NormVerify conclusions carry-forward: {message}")
+        return
     if args.conclusions_output and not args.report:
         parser.error("--conclusions-output requires --report")
     if args.coverage_base and not args.report:

@@ -124,5 +124,11 @@
     "article": "40",
     "module": "CnLaw.Semantics.Constitutional.VillageGovernance.Decisions",
     "theorem": "CnLaw.Semantics.VillageGovernance.village_exit_unknown"
+  },
+  {
+    "law_id": "cn_02_033",
+    "article": "35",
+    "module": "CnLaw.Semantics.Constitutional.VillageGovernance.Decisions",
+    "theorem": "CnLaw.Semantics.VillageGovernance.publication_status"
   }
 ]

@@ -25,6 +25,12 @@
   },
   {
     "law_id": "cn_04_023",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PeoplePolice.Powers",
+    "theorem": "CnLaw.Semantics.PeoplePolice.Powers.basis_status"
+  },
+  {
+    "law_id": "cn_04_023",
     "article": "13",
     "module": "CnLaw.Semantics.Administrative.PeoplePolice.Powers",
     "theorem": "CnLaw.Semantics.PeoplePolice.Powers.passage_iff"
@@ -55,6 +61,12 @@
   },
   {
     "law_id": "cn_04_023",
+    "article": "32",
+    "module": "CnLaw.Semantics.Administrative.PeoplePolice.Powers",
+    "theorem": "CnLaw.Semantics.PeoplePolice.Powers.objection_status"
+  },
+  {
+    "law_id": "cn_04_023",
     "article": "33",
     "module": "CnLaw.Semantics.Administrative.PeoplePolice.Powers",
     "theorem": "CnLaw.Semantics.PeoplePolice.Powers.refusal_report_iff"
@@ -70,5 +82,11 @@
     "article": "48",
     "module": "CnLaw.Semantics.Administrative.PeoplePolice.Powers",
     "theorem": "CnLaw.Semantics.PeoplePolice.Powers.measure_iff"
+  },
+  {
+    "law_id": "cn_04_023",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.PeoplePolice.Powers",
+    "theorem": "CnLaw.Semantics.PeoplePolice.Powers.inspection_status"
   }
 ]

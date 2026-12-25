@@ -85,6 +85,12 @@
   },
   {
     "law_id": "cn_09_004",
+    "article": "82",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.ForeignReview",
+    "theorem": "CnLaw.Semantics.Arbitration.ForeignReview.filing_status"
+  },
+  {
+    "law_id": "cn_09_004",
     "article": "83",
     "module": "CnLaw.Semantics.Procedural.Arbitration.ForeignReview",
     "theorem": "CnLaw.Semantics.Arbitration.ForeignReview.grounds_iff"

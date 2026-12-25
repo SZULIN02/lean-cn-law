@@ -16,7 +16,9 @@ Runs:
 from __future__ import annotations
 
 import argparse
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+import contextlib
 import json
 import os
 import pathlib
@@ -24,6 +26,7 @@ import re
 import shlex
 import subprocess
 import sys
+import tempfile
 import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -138,8 +141,9 @@ def strip_lean_comments_and_strings(text: str) -> str:
 
 def verify_corpus_checksums() -> None:
     from corpus_checksums import read_verified_corpus
+    from corpus_manifest import load_corpus_manifest
 
-    manifest = json.loads((ROOT / "corpus" / "manifest.json").read_text(encoding="utf-8"))
+    manifest = load_corpus_manifest(ROOT)
     corpora = manifest.get("corpora", [])
     texts = corpora + manifest.get("historical_editions", [])
     verified_directories = {}
@@ -226,17 +230,29 @@ def read_active_audit_declarations(audit_path: pathlib.Path) -> set[str]:
     return set(result)
 
 
+@contextlib.contextmanager
+def inventory_request_file(payload: object) -> Iterator[str]:
+    """Write a JSON request payload to a temp file and yield its Lean string literal path."""
+    with tempfile.TemporaryDirectory(prefix="cnlaw-inventory-req-") as tmp:
+        req_path = pathlib.Path(tmp) / "request.json"
+        req_path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8", newline="\n")
+        yield json.dumps(lean_file_path(req_path), ensure_ascii=False)
+
+
 def collect_native_theorems(
     modules: list[str], replays: list[pathlib.Path] | None = None,
 ) -> tuple[list[str], dict[str, set[str]], set[str]]:
-    module_names = "#[" + ", ".join(f"`{module}" for module in modules) + "]"
-    root_literal = json.dumps(lean_file_path(ROOT), ensure_ascii=False)
-    audit_literal = json.dumps(lean_file_path(ROOT / "CnLaw" / "AxiomAudit.lean"), ensure_ascii=False)
-    replay_paths = ", ".join(json.dumps(lean_file_path(p), ensure_ascii=False) for p in replays or [])
-    result = run_native_inventory_query(
-        f"run_cmd CnLawAudit.collectInventory {root_literal} {module_names} {audit_literal} #[{replay_paths}]",
-        modules,
-    )
+    payload = {
+        "root": lean_file_path(ROOT),
+        "modules": modules,
+        "audit": lean_file_path(ROOT / "CnLaw" / "AxiomAudit.lean"),
+        "replays": [lean_file_path(p) for p in (replays or [])],
+    }
+    with inventory_request_file(payload) as req_literal:
+        result = run_native_inventory_query(
+            f"run_cmd CnLawAudit.collectInventoryFile {req_literal}",
+            modules,
+        )
     if not isinstance(result, dict) or not isinstance(result.get("theorems"), list):
         raise RuntimeError("Native Lean inventory returned invalid theorem records.")
     by_file: dict[str, set[str]] = {module.replace(".", "/") + ".lean": set() for module in modules}
@@ -528,29 +544,29 @@ def verify_normverify_axiom_audit(root: pathlib.Path = ROOT) -> None:
     public_theorems: set[str] = set()
     for batch in inventory_batches:
         batch_set = set(batch)
-        mod_array = "#[" + ", ".join(f"`{m}" for m in batch) + "]"
-        query = (
-            "run_cmd do\n"
-            "  let env ← Lean.getEnv\n"
-            f"  let targets : Array Lean.Name := {mod_array}\n"
-            "  for mod in targets do\n"
-            "    unless env.header.moduleNames.contains mod do\n"
-            "      Lean.throwError \"NormVerify module was not imported: {mod}\"\n"
-            "  let mut entries : Array Lean.Json := #[]\n"
-            "  for (name, ci) in env.constants.toList do\n"
-            "    if let some idx := env.getModuleIdxFor? name then\n"
-            "      let mod := env.header.moduleNames[idx.toNat]!\n"
-            "      if targets.contains mod then\n"
-            "        if (match ci with | .axiomInfo _ => true | _ => false) then\n"
-            "          Lean.throwError \"Custom axiom forbidden in NormVerify module {mod}: {name}\"\n"
-            "        if ci.isTheorem && !Lean.isPrivateName name && !env.isProjectionFn name then\n"
-            "          if (← Lean.findDeclarationRangesCore? name).isSome then\n"
-            "            entries := entries.push <| Lean.Json.mkObj [\n"
-            "              (\"name\", Lean.toJson name.toString),\n"
-            "              (\"module\", Lean.toJson mod.toString)]\n"
-            "  liftIO <| IO.println <| Lean.Json.compress <| Lean.Json.mkObj [(\"theorems\", Lean.toJson entries)]"
-        )
-        result = run_native_inventory_query(query, batch)
+        with inventory_request_file(batch) as batch_literal:
+            query = (
+                "run_cmd do\n"
+                "  let env ← Lean.getEnv\n"
+                f"  let targets ← liftIO <| CnLawAudit.readModuleNamesFile {batch_literal}\n"
+                "  for mod in targets do\n"
+                "    unless env.header.moduleNames.contains mod do\n"
+                "      Lean.throwError \"NormVerify module was not imported: {mod}\"\n"
+                "  let mut entries : Array Lean.Json := #[]\n"
+                "  for (name, ci) in env.constants.toList do\n"
+                "    if let some idx := env.getModuleIdxFor? name then\n"
+                "      let mod := env.header.moduleNames[idx.toNat]!\n"
+                "      if targets.contains mod then\n"
+                "        if (match ci with | .axiomInfo _ => true | _ => false) then\n"
+                "          Lean.throwError \"Custom axiom forbidden in NormVerify module {mod}: {name}\"\n"
+                "        if ci.isTheorem && !Lean.isPrivateName name && !env.isProjectionFn name then\n"
+                "          if (← Lean.findDeclarationRangesCore? name).isSome then\n"
+                "            entries := entries.push <| Lean.Json.mkObj [\n"
+                "              (\"name\", Lean.toJson name.toString),\n"
+                "              (\"module\", Lean.toJson mod.toString)]\n"
+                "  liftIO <| IO.println <| Lean.Json.compress <| Lean.Json.mkObj [(\"theorems\", Lean.toJson entries)]"
+            )
+            result = run_native_inventory_query(query, batch)
         if not isinstance(result, dict) or not isinstance(result.get("theorems"), list):
             raise RuntimeError("Native Lean inventory returned invalid NormVerify theorem records.")
         for record in result["theorems"]:
@@ -625,6 +641,21 @@ def verify_generated_examples() -> None:
     print("Verified all four retirement appendices against the Lean retirement formulas.")
 
 
+def verify_live_skeleton_proofs() -> None:
+    """Verify freshly merged SkeletonProofs in Lean when sharded corpus PRs leave global SkeletonProofs.lean at base."""
+    import build_skeleton
+
+    built = build_skeleton.build_all_outputs(ROOT)
+    skel_path = ROOT / "CnLaw" / "Generated" / "SkeletonProofs.lean"
+    expected = build_skeleton._normalize_output_text(built["outputs"][skel_path])
+    current = skel_path.read_text(encoding="utf-8").replace("\r\n", "\n") if skel_path.is_file() else ""
+    if current == expected:
+        return
+    print("Global SkeletonProofs.lean differs from live merged manifest; verifying fresh SkeletonProofs in Lean kernel...")
+    run_cmd(lean_cmd("lake env lean --stdin"), input_text=expected, display_output=False)
+    print("Verified live merged SkeletonProofs in Lean 4 kernel.")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Unified end-to-end verification suite for lean-cn-law.")
     parser.add_argument(
@@ -649,7 +680,10 @@ def main(argv: list[str] | None = None) -> int:
         run_cmd([sys.executable, "-m", "unittest", "discover", "-s", "scripts/tests"])
     else:
         print("scripts/tests delegated to required isolated CI regression workers.")
-    run_cmd([sys.executable, "scripts/build_skeleton.py", "--check"])
+    if args.strict_audit_manifest:
+        run_cmd([sys.executable, "scripts/build_skeleton.py", "--check"])
+    else:
+        run_cmd([sys.executable, "scripts/build_skeleton.py", "--check-topic"])
     run_cmd([sys.executable, "scripts/sync_contributors.py", "--check"])
     run_cmd([sys.executable, "-m", "unittest", "discover", "-s", "scripts", "-p", "test_*.py"])
     from draft_replay import render as render_draft, replay as replay_draft
@@ -666,6 +700,7 @@ def main(argv: list[str] | None = None) -> int:
     check_no_sorry_or_custom_axiom(replays)
     modules = project_lean_modules()
     build_project_modules(modules)
+    verify_live_skeleton_proofs()
     # Keep local verification sequential. The CI examples use stdin, no
     # output modules, and none depend on the inventory helper's Lake target.
     if args.external_regressions:

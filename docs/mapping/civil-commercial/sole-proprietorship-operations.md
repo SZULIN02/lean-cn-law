@@ -8,10 +8,10 @@
 
 | 条款 | 改变哪些事实会改变结果 | 定理 |
 |---|---|---|
-| 第13条第2款 | 投资人尚未领取企业执照时以企业名义经营，触发禁令。投资人身份未确认时未决。 | `investor_prelicence_iff` · `prelicence_actor_unconfirmed` |
+| 第13条第2款 | 投资人尚未领取企业执照时以企业名义经营，触发禁令。投资人身份未确认时未决。已用企业名义经营但领照情况未明时待核。 | `investor_prelicence_iff` · `pre_licence_status` · `prelicence_actor_unconfirmed` |
 | 第14条第1款 | 投资人或其委托的代理人向分支所在地登记机关申请并领照，手续才齐备。两种资格均未确认时未决。 | `branch_steps_iff` · `branch_applicant_unconfirmed` |
-| 第14条第2款 | 核准登记后须向隶属企业的登记机关报送登记情况。核准未确认时不判断备案履行。 | `branch_filing_sequence` · `branch_filing_without_approval` |
-| 第14条第3款 | 已查明是该分支机构的民事责任，由设立它的企业承担。即使备案报错机关，这一归属仍成立。 | `branch_bearer_basis` · `branch_misdirected_filing` |
+| 第14条第2款 | 核准登记后须向隶属企业的登记机关报送登记情况。核准未确认时不判断备案履行。登记后已报送但受报机关未明时，履行情况待核。 | `branch_filing_sequence` · `branch_filing_status` · `branch_filing_without_approval` |
+| 第14条第3款 | 已查明是该分支机构的民事责任，由设立它的企业承担。即使备案报错机关，这一归属仍成立。设立企业身份未确认时，责任归属待核。 | `branch_bearer_basis` · `branch_bearer_status` · `branch_misdirected_filing` |
 | 第21条 | 依法设帐和核算缺一不可。至少一项未定且无一项被否定时，整体未定。 | `proprietor_accounts_complete` · `proprietor_accounts_pending` |
 | 第22条 | 确认招用后并核依法签约、劳动安全、按时和足额发薪。招用未确认时未决。 | `proprietor_employee_complete` · `proprietor_hiring_unconfirmed` |
 | 第22条 | 即使合同和安全均已核实，迟付或少付任一项就足以否定全部履行。 | `proprietor_pay_deficiency` |

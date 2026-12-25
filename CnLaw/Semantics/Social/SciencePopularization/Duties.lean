@@ -114,6 +114,13 @@ theorem capacity_only_for_setting (q : Institution → FactStatus)
      externalFacts := ["科技人员身份与老年资格。"] },
    fun scientist senior => scientist.and senior⟩
 
+/-- 科普鼓励对象须兼具老年资格与科技人员身份，任一排除即不属此项。 -/
+theorem encouragement_status (scientist senior : FactStatus) :
+    encouragement.expected scientist senior =
+      if scientist = .negated ∨ senior = .negated then .negated
+      else if scientist = .established then senior else .undetermined := by
+  cases scientist <;> cases senior <;> rfl
+
 theorem participation_iff (q : Participant → FactStatus) (j s : FactStatus) :
     participation.expected q j s = .established ↔
       (q .scientist = .established ∨ q .teacher = .established) ∧ j = .established ∧ s = .established := by
@@ -232,6 +239,15 @@ theorem distinct_evidence (c d : FactStatus) (hc : c ≠ .established) :
      | [.established, _] | [_, .established] => listed
      | _ => .undetermined⟩
 
+/-- 只有中央和地方身份恰有一项确认时才核对该政府的本级预算列支。 -/
+theorem budget_status (q : Government → FactStatus) (listed : FactStatus) :
+    budget.expected q listed =
+      if (q .central = .established ∧ q .local ≠ .established) ∨
+          (q .local = .established ∧ q .central ≠ .established) then listed
+      else .undetermined := by
+  simp only [budget, governments, List.map]
+  cases q .central <;> cases q .local <;> rfl
+
 @[legal_model] def department : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_06_017", "2024-12-25"⟩ 44 "2"
        "各级人民政府有关部门应当根据需要安排经费支持科普工作。"
@@ -240,6 +256,14 @@ theorem distinct_evidence (c d : FactStatus) (hc : c ≠ .established) :
      scopeNote := "不以部门安排替代政府列入本级预算。"
      externalFacts := ["有关部门资格、经费需要、是否已安排。"] },
    fun relevant need arranged => withinScope relevant (need.and arranged.not)⟩
+
+/-- 政府有关部门有经费需要却未安排才确认遗漏，部门身份未核准时待核。 -/
+theorem department_status (relevant need arranged : FactStatus) :
+    department.expected relevant need arranged =
+      if relevant ≠ .established then .undetermined
+      else if need = .negated ∨ arranged = .established then .negated
+      else if need = .established then arranged.not else .undetermined := by
+  cases relevant <;> cases need <;> cases arranged <;> rfl
 
 theorem funding_separate (listed : FactStatus) (n a : FactStatus) :
     budget.expected (fun g => match g with
@@ -262,6 +286,13 @@ theorem conflicting_levels (l : FactStatus) :
      externalFacts := ["是否属于科普场馆或设施建设、是否符合规划、是否为科普场馆、是否受财政性资金资助。"] },
    fun construction planned isVenue funded =>
      (construction.and planned, isVenue.and funded)⟩
+
+/-- 政府支持建设须符合规划，运营绩效评估另查场馆身份和财政资助。 -/
+theorem assessment_status (construction planned venue funded : FactStatus) :
+    assessment.expected construction planned venue funded =
+      (if planned = .negated then .negated else construction.and planned,
+       if funded = .negated then .negated else venue.and funded) := by
+  cases planned <;> cases funded <;> simp [assessment, FactStatus.and_negated]
 
 @[legal_model, legal_non_action] inductive YouthRate where
   | free
@@ -294,6 +325,20 @@ theorem conflicting_levels (l : FactStatus) :
       withinScope built (match changed, unauthorized with
        | .negated, .established => .undetermined
        | _, _ => changed.and unauthorized))⟩
+
+/-- 政府投资场馆须配员、常年开放并给青少年免费或优惠，未改用却认定擅自时另项待核。 -/
+theorem venue_status (built staff yearRound : FactStatus)
+    (price : YouthRate → FactStatus) (changed unauthorized : FactStatus) :
+    venue.expected built staff yearRound price changed unauthorized =
+      if built = .established then
+        (staff.and (yearRound.and ((price .free).or (price .preferential))),
+         if changed = .negated ∧ unauthorized = .established then .undetermined
+         else unauthorized.and changed)
+      else (.undetermined, .undetermined) := by
+  simp only [venue, withinScope, rates, List.foldr, FactStatus.or_negated]
+  split
+  · cases changed <;> cases unauthorized <;> rfl
+  · rfl
 
 @[legal_model] def subsidy : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_06_017", "2024-12-25"⟩ 46 "2"

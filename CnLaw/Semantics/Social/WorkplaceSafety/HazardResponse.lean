@@ -24,6 +24,15 @@ open CnLaw CnLaw.Organization
    fun manager found canHandle =>
      if manager = .established then found.and canHandle.not else .undetermined⟩
 
+/-- 管理人员发现问题且不能处理才须内部报告，身份未确认时待核。 -/
+theorem internal_report_status (manager found canHandle : FactStatus) :
+    internalReport.expected manager found canHandle =
+      if manager ≠ .established then .undetermined
+      else if found = .negated ∨ canHandle = .established then .negated
+      else if found = .established ∧ canHandle = .negated then .established
+      else .undetermined := by
+  cases manager <;> cases found <;> cases canHandle <;> decide
+
 /-- 已依前款报告作为独立程序事实，不能从负有报告义务推知。 -/
 @[legal_model] def escalation :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
@@ -36,6 +45,16 @@ open CnLaw CnLaw.Organization
      externalFacts := ["管理人员身份、检查发现重大隐患、依前款报告、负责人是否及时处理。"] },
    fun manager major reported timely =>
      if manager = .established then (major.and reported).and timely.not else .undetermined⟩
+
+/-- 管理人员就重大隐患内部报告后，负责人未及时处理才可向主管部门报告。 -/
+theorem escalation_status (manager major reported timely : FactStatus) :
+    escalation.expected manager major reported timely =
+      match manager with
+      | .established => .all [major, reported, timely.not]
+      | _ => .undetermined := by
+  have assoc (x y z : FactStatus) : (x.and y).and z = x.and (y.and z) := by
+    cases x <;> cases y <;> cases z <;> decide
+  cases manager <;> simp [escalation, FactStatus.all, FactStatus.and_established, assoc]
 
 theorem escalation_iff (m h r t : FactStatus) :
     escalation.expected m h r t = .established ↔
@@ -64,6 +83,17 @@ theorem duty_without_report (t : FactStatus) :
      externalFacts := ["从业人员身份、发现法定紧急情况、撤离前措施要求是否满足。"] },
    fun worker danger prior =>
      if worker = .established then (danger, danger.and prior) else (.undetermined, .undetermined)⟩
+
+/-- 从业人员遇直接危险可停工，撤离另核事先应急措施，身份未确认时两项待核。 -/
+theorem escape_status (worker danger prior : FactStatus) :
+    escape.expected worker danger prior =
+      match worker, danger with
+      | .established, .established => (.established, prior)
+      | .established, .negated => (.negated, .negated)
+      | .established, .undetermined =>
+        (.undetermined, if prior = .negated then .negated else .undetermined)
+      | _, _ => (.undetermined, .undetermined) := by
+  cases worker <;> cases danger <;> cases prior <;> decide
 
 theorem stop_and_leave (d p : FactStatus) :
     (escape.expected .established d p).1 = d ∧
@@ -120,6 +150,15 @@ theorem inconsistent_cause (d : FactStatus) :
      if worker = .established then (duty, duty.and (site.or head))
      else (.undetermined, .undetermined)⟩
 
+/-- 从业人员发现隐患或其他不安全因素须报告，立即报告现场管理人员或负责人任一方即可。 -/
+theorem worker_report_status (worker hazard other site head : FactStatus) :
+    workerReport.expected worker hazard other site head =
+      match worker with
+      | .established =>
+        (.any [hazard, other], .all [.any [hazard, other], .any [site, head]])
+      | _ => (.undetermined, .undetermined) := by
+  cases worker <;> simp [workerReport, FactStatus.any, FactStatus.or_negated, FactStatus.all, FactStatus.and_established]
+
 theorem immediate_routes (h o s b : FactStatus) :
     (workerReport.expected .established h o s b).2 = .established ↔
       (h = .established ∨ o = .established) ∧ (s = .established ∨ b = .established) := by
@@ -158,6 +197,15 @@ theorem dispatched_duties (h o : FactStatus) :
    fun competent major safe =>
      if competent = .established then major.and safe.not else .undetermined⟩
 
+/-- 主管部门对无法保证安全的重大隐患须责令撤人并暂停，权限未确认时待核。 -/
+theorem orders_status (competent major safe : FactStatus) :
+    orders.expected competent major safe =
+      if competent ≠ .established then .undetermined
+      else if major = .negated ∨ safe = .established then .negated
+      else if major = .established ∧ safe = .negated then .established
+      else .undetermined := by
+  cases competent <;> cases major <;> cases safe <;> decide
+
 @[legal_model] def resumption : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_06_016", "2021-09-01"⟩ 65 "1.3"
         "重大事故隐患排除后，经审查同意，方可恢复生产经营和使用；"
@@ -170,6 +218,16 @@ theorem dispatched_duties (h o : FactStatus) :
        if removed = .negated ∧ approved = .established then .undetermined
        else removed.and approved
      else .undetermined⟩
+
+/-- 复工须排除隐患并获审查同意，尚未排除却已同意时保留待核。 -/
+theorem resumption_status (covered removed approved : FactStatus) :
+    resumption.expected covered removed approved =
+      match covered, removed, approved with
+      | .established, .established, .established => .established
+      | .established, .negated, .established => .undetermined
+      | .established, .negated, _ | .established, _, .negated => .negated
+      | _, _, _ => .undetermined := by
+  cases covered <;> cases removed <;> cases approved <;> decide
 
 theorem unsafe_major (m s : FactStatus) :
     orders.expected .established m s = .established ↔
@@ -207,6 +265,19 @@ theorem recovery_review (r a : FactStatus) :
        let allowed := (e.refused.and e.realRisk).and (e.safe.and e.chiefApproval)
        (allowed, allowed.and e.writtenToSupplier)
      else (.undetermined, .undetermined)⟩
+
+/-- 主管权限及合法决定确认后，停电措施须拒不执行、现实危险、安全和批准，通知另核书面形式。 -/
+theorem power_status (e : Enforcement) :
+    power.expected e =
+      if e.competent ≠ .established ∨ e.lawfulOrder ≠ .established then
+        (.undetermined, .undetermined)
+      else
+        (.all [e.refused, e.realRisk, e.safe, e.chiefApproval],
+         .all [e.refused, e.realRisk, e.safe, e.chiefApproval, e.writtenToSupplier]) := by
+  have assoc (x y z : FactStatus) : (x.and y).and z = x.and (y.and z) := by
+    cases x <;> cases y <;> cases z <;> decide
+  simp [power, FactStatus.all, FactStatus.and_established, assoc]
+  split <;> split <;> simp_all
 
 theorem power_iff (e : Enforcement) :
     (power.expected e).1 = .established ↔

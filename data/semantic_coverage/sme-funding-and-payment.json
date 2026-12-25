@@ -13,6 +13,12 @@
   },
   {
     "law_id": "cn_05_033",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.SMESupport.FundingAndPayment",
+    "theorem": "CnLaw.Semantics.Economic.SMESupport.FundingAndPayment.localBudget_status"
+  },
+  {
+    "law_id": "cn_05_033",
     "article": "10",
     "module": "CnLaw.Semantics.Economic.SMESupport.FundingAndPayment",
     "theorem": "CnLaw.Semantics.Economic.SMESupport.FundingAndPayment.permission_despite_omission"
@@ -33,6 +39,12 @@
     "law_id": "cn_05_033",
     "article": "16",
     "module": "CnLaw.Semantics.Economic.SMESupport.FundingAndPayment",
+    "theorem": "CnLaw.Semantics.Economic.SMESupport.FundingAndPayment.policyService_status"
+  },
+  {
+    "law_id": "cn_05_033",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.SMESupport.FundingAndPayment",
     "theorem": "CnLaw.Semantics.Economic.SMESupport.FundingAndPayment.service_actor"
   },
   {
@@ -40,6 +52,12 @@
     "article": "20",
     "module": "CnLaw.Semantics.Economic.SMESupport.FundingAndPayment",
     "theorem": "CnLaw.Semantics.Economic.SMESupport.FundingAndPayment.confirmation_missed"
+  },
+  {
+    "law_id": "cn_05_033",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.SMESupport.FundingAndPayment",
+    "theorem": "CnLaw.Semantics.Economic.SMESupport.FundingAndPayment.confirmation_status"
   },
   {
     "law_id": "cn_05_033",

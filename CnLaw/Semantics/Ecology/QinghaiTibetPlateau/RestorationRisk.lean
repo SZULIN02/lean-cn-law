@@ -70,6 +70,12 @@ open CnLaw CnLaw.Organization
    fun river zone acts conforms =>
      river.and (zone.and (((acts .sand).or (acts .ore)).and conforms.not))⟩
 
+/-- 江河源头自然保护地内，采砂或采矿不符合管控要求即落入禁令。 -/
+theorem sourceBan_status (r z : FactStatus) (a : Extraction → FactStatus) (c : FactStatus) :
+    sourceBan.expected r z a c =
+      FactStatus.all [r, z, (a .sand).or (a .ore), c.not] := by
+  simp [sourceBan, FactStatus.all, FactStatus.and_established]
+
 /-- 明列江河仍需查区位，符合管控只排除本句禁令。 -/
 theorem plateau_river_limits (r : River) (a : Extraction → FactStatus) (z c : FactStatus) :
     r ∈ rivers.expected ∧
@@ -214,6 +220,14 @@ theorem plateau_control_not_plan (z : FactStatus) :
    fun responsible surveyed warned h =>
      if responsible = .established then (surveyed h).and (warned h) else .undetermined⟩
 
+/-- 只对已确认的责任主体核查同一灾种的调查评价和监测预警是否齐备。 -/
+theorem hazardReview_status (b : FactStatus) (s w : Hazard → FactStatus) (h : Hazard) :
+    hazardReview.expected b s w h =
+      match b with
+      | .established => FactStatus.all [w h, s h]
+      | _ => .undetermined := by
+  cases b <;> cases hs : s h <;> cases hw : w h <;> simp [hazardReview, hs, hw] <;> rfl
+
 theorem plateau_hazard_pair (b : FactStatus) (s w : Hazard → FactStatus) (h : Hazard) :
     hazardReview.expected b s w h = .established ↔
       b = .established ∧ s h = .established ∧ w h = .established := by
@@ -279,6 +293,15 @@ theorem plateau_geology_pending (e t : FactStatus) :
      (duty, if duty.and builder = .established then
        plan.and ((done .baseline).and ((done .construction).and (done .operation)))
      else .undetermined)⟩
+
+/-- 重大工程可能造成影响即触发监测义务，确认建设单位后核查方案及开工前、施工和运营三个阶段。 -/
+theorem lifeCycle_status (m p b plan : FactStatus) (done : Stage → FactStatus) :
+    lifeCycle.expected m p b plan done =
+      (FactStatus.all [m, p],
+       if m = .established ∧ p = .established ∧ b = .established then
+         FactStatus.all [plan, done .baseline, done .construction, done .operation]
+       else .undetermined) := by
+  simp [lifeCycle, FactStatus.all, FactStatus.and_established, FactStatus.and_eq_established_iff, and_assoc]
 
 /-- 先按重大工程和影响可能性判断触发，主体、方案和监测记录只用于回查履行。 -/
 theorem plateau_monitoring_trigger (major possible builder plan : FactStatus)

@@ -52,6 +52,7 @@ class CodeownersPolicyTests(unittest.TestCase):
             {
                 "/CnLaw/Kernel/": ["@lean-cn-law/kernel-and-ci"],
                 "/scripts/": ["@lean-cn-law/kernel-and-ci"],
+                "/scripts/norm_verify_registrations/*.json": [],
                 "/.agents/skills/": ["@lean-cn-law/governance"],
                 "/site/": ["@lean-cn-law/site-and-docs"],
                 "/site/assets/wechat-group-qr.png": ["@lean-cn-law/site-and-docs", "@crazywoola"],
@@ -79,7 +80,13 @@ class CodeownersPolicyTests(unittest.TestCase):
             "/site/assets/wechat-group-qr.png",
             "/site/wechat/uplocal/qrcode.png",
         }
+        unowned_overrides = {
+            "/scripts/norm_verify_registrations/*.json",
+        }
         for pattern, owners in self.rules:
+            if not owners:
+                self.assertIn(pattern, unowned_overrides, f"Unexpected unowned rule on {pattern}")
+                continue
             for owner in owners:
                 if "/" in owner:
                     self.assertIn(owner, gate_teams, f"Unexpected team {owner} on {pattern}")
@@ -89,6 +96,10 @@ class CodeownersPolicyTests(unittest.TestCase):
 
     def test_override_routes_follow_parent_rules(self) -> None:
         patterns = [pattern for pattern, _ in self.rules]
+        self.assertGreater(
+            patterns.index("/scripts/norm_verify_registrations/*.json"),
+            patterns.index("/scripts/"),
+        )
         for route in ("/.github/workflows/", "/.github/actions/"):
             self.assertGreater(patterns.index(route), patterns.index("/.github/"))
         for image in ("/site/assets/wechat-group-qr.png", "/site/wechat/uplocal/qrcode.png"):
@@ -168,10 +179,10 @@ class IssueAndPrTriageLogicTests(unittest.TestCase):
                 "### 涉及的官方成文法条文与版本 / Official Statutory Text & Edition\n\n"
                 "测试条文\n"
             )
-            added = rsi.classify_issue("[漏洞线索] 示例", body, ["defect-lead"])
+            added = rsi.classify_issue("[漏洞线索] 示例", body, [rsi.KIND_DEFECT])
             self.assertIn(expected_dept, added, f"Failed mapping for {option}")
-            self.assertIn(rsi.TRACK_CROSS, added)
             self.assertIn(rsi.LABEL_LEGAL_REVIEW, added)
+            self.assertFalse(any(lbl in rsi.KIND_LABELS for lbl in added))
 
     def test_issue_legal_review_infers_dept_from_path_without_false_positive(self) -> None:
         body = (
@@ -180,10 +191,9 @@ class IssueAndPrTriageLogicTests(unittest.TestCase):
             "### 详细法学说明与权威依据 / Doctrinal Analysis & Authoritative Sources\n\n"
             "相关行政法规已有规定。\n"
         )
-        added = rsi.classify_issue("[法学复核] 税法条款核对", body, ["legal-review"])
+        added = rsi.classify_issue("[法学复核] 税法条款核对", body, [rsi.KIND_LEGAL_REVIEW])
         self.assertIn("dept:economic", added)
         self.assertNotIn("dept:administrative", added)
-        self.assertIn(rsi.TRACK_LEGAL, added)
         self.assertIn(rsi.LABEL_LEGAL_REVIEW, added)
 
     def test_live_issue_template_headings_and_dropdowns_match_triage(self) -> None:
@@ -198,10 +208,9 @@ class IssueAndPrTriageLogicTests(unittest.TestCase):
             f"### {analysis_heading}\n\n"
             "另参《行政处罚法》相关条款。\n"
         )
-        added = rsi.classify_issue("[法学复核] 公司法条款核对", body, ["legal-review"])
+        added = rsi.classify_issue("[法学复核] 公司法条款核对", body, [rsi.KIND_LEGAL_REVIEW])
         self.assertIn("dept:civil-commercial", added)
         self.assertNotIn("dept:administrative", added)
-        self.assertIn(rsi.TRACK_LEGAL, added)
         self.assertIn(rsi.LABEL_LEGAL_REVIEW, added)
 
         statute_tpl = (ROOT / ".github/ISSUE_TEMPLATE/statute_track.yml").read_text(encoding="utf-8")
@@ -234,8 +243,8 @@ class IssueAndPrTriageLogicTests(unittest.TestCase):
             for field in ("title_zh", "short_title"):
                 target = f"《{law[field]}》"
                 with self.subTest(target=target, field=field):
-                    added = rsi.classify_issue("[法学复核] 示例", heading + target, ["legal-review"])
-                    self.assertEqual(added, [expected, rsi.LABEL_LEGAL_REVIEW, rsi.TRACK_LEGAL])
+                    added = rsi.classify_issue("[法学复核] 示例", heading + target, [rsi.KIND_LEGAL_REVIEW])
+                    self.assertEqual(added, [expected, rsi.LABEL_LEGAL_REVIEW])
 
     def test_statute_names_do_not_hide_other_references(self) -> None:
         self.assertEqual(rsi.infer_department_from_text("社会保险法第十条"), ["dept:social"])
@@ -243,7 +252,7 @@ class IssueAndPrTriageLogicTests(unittest.TestCase):
         for text in ("《社会保险法》与《保险法》", "《社会保险法》与合同编"):
             with self.subTest(text=text):
                 self.assertEqual(rsi.infer_department_from_text(text), ["dept:civil-commercial", "dept:social"])
-                added = rsi.classify_issue("[法学复核] 示例", text, ["legal-review"])
+                added = rsi.classify_issue("[法学复核] 示例", text, [rsi.KIND_LEGAL_REVIEW])
                 self.assertFalse(any(label.startswith("dept:") for label in added))
         self.assertEqual(rsi.infer_department_from_text("减刑法定条件"), [])
 
@@ -251,21 +260,47 @@ class IssueAndPrTriageLogicTests(unittest.TestCase):
         target = "《社会保险法》 CnLaw/Semantics/Economic/Taxation/Basic.lean"
         self.assertEqual(rsi.infer_department_from_text(target), ["dept:economic"])
         body = "### 所属法律部门 / Legal Department\n\n刑法（Criminal）\n\n### 涉及的官方成文法\n\n《社会保险法》"
-        added = rsi.classify_issue("[漏洞线索] 示例", body, ["defect-lead"])
+        added = rsi.classify_issue("[漏洞线索] 示例", body, [rsi.KIND_DEFECT])
         self.assertEqual([label for label in added if label.startswith("dept:")], ["dept:criminal"])
-        added = rsi.classify_issue("[法学复核] 示例", "《社会保险法》", ["legal-review", "dept:economic"])
+        added = rsi.classify_issue("[法学复核] 示例", "《社会保险法》", [rsi.KIND_LEGAL_REVIEW, "dept:economic"])
         self.assertFalse(any(label.startswith("dept:") for label in added))
 
-    def test_issue_architecture_routes_to_lean_engineering(self) -> None:
-        added = rsi.classify_issue("[技术故障] lake build timeout", "### 受影响子系统\n\nCI", ["bug", "architecture"])
-        self.assertEqual(added, [rsi.TRACK_LEAN])
+    def test_issue_architecture_and_radar_routing(self) -> None:
+        # Bug report opened without template labels gets kind:bug; template labels are preserved cleanly.
+        self.assertEqual(
+            rsi.classify_issue("[技术故障] lake build timeout", "### 受影响子系统\n\nCI", []),
+            [rsi.KIND_BUG],
+        )
+        self.assertEqual(
+            rsi.classify_issue("[技术故障] lake build timeout", "### 受影响子系统\n\nCI", [rsi.KIND_BUG, rsi.KIND_INFRA]),
+            [],
+        )
+        # Engineering/meta issue citing an example statute only in body must not get a bogus dept:* label.
+        self.assertEqual(
+            rsi.classify_issue("[工程跟踪] 门户指标升级", "例如《民法典》第100条展示。", []),
+            [rsi.KIND_INFRA],
+        )
+        # [RSI Radar] and [Agent Queue] never acquire bogus dept:* or needs-decision from quoted PR titles or AGENTS.md mentions.
+        self.assertEqual(
+            rsi.classify_issue("[RSI Radar] 仓库全景自进化总台", "涉及《刑法》示例与 AGENTS.md 讨论。", []),
+            [rsi.KIND_INFRA],
+        )
+        self.assertEqual(
+            rsi.classify_issue("[Agent Queue] 仓库自进化任务池", "涉及《刑法》示例与 AGENTS.md 讨论。", []),
+            [rsi.KIND_INFRA],
+        )
+        # Good-first-review umbrella legal review index issues are not auto-escalated to needs-legal-review.
+        self.assertEqual(
+            rsi.classify_issue("[法学复核认领] 刑法", "分部门线索总帖", [rsi.KIND_LEGAL_REVIEW, "dept:criminal", rsi.LABEL_GOOD_FIRST_REVIEW]),
+            [],
+        )
 
     def test_issue_non_destructive_respects_manual_labels(self) -> None:
         body = "### 所属法律部门 / Legal Department\n\n刑法（Criminal）\n"
         added = rsi.classify_issue(
             "[漏洞线索] 刑民交叉",
             body,
-            ["defect-lead", "dept:civil-commercial", rsi.TRACK_LEGAL, rsi.LABEL_LEGAL_REVIEW],
+            [rsi.KIND_DEFECT, "dept:civil-commercial", rsi.LABEL_LEGAL_REVIEW],
         )
         self.assertEqual(added, [])
 
@@ -276,14 +311,28 @@ class IssueAndPrTriageLogicTests(unittest.TestCase):
             "### 涉及的官方成文法条文与版本 / Official Statutory Text & Edition\n\n"
             "《中华人民共和国刑法》与行政规范交叉情形。\n"
         )
-        added = rsi.classify_issue("[漏洞线索] 跨部门衔接", body, ["defect-lead"])
+        added = rsi.classify_issue("[漏洞线索] 跨部门衔接", body, [rsi.KIND_DEFECT])
         self.assertFalse(any(lbl.startswith("dept:") for lbl in added))
-        self.assertIn(rsi.TRACK_CROSS, added)
         self.assertIn(rsi.LABEL_LEGAL_REVIEW, added)
 
     def test_issue_wechat_qr_ignored(self) -> None:
         added = rsi.classify_issue("社区微信群二维码失效，请更新", "二维码已失效", [])
         self.assertEqual(added, [])
+
+    def test_canonical_19_label_specs_complete_and_orthogonal(self) -> None:
+        names = [spec["name"] for spec in rsi.REPO_LABEL_SPECS]
+        self.assertEqual(len(names), 19)
+        self.assertEqual(len(set(names)), 19)
+        expected = (
+            set(rsi.BLOCKING_LABELS)
+            | {rsi.LABEL_HIGH_IMPACT, rsi.LABEL_GOOD_FIRST_REVIEW}
+            | set(rsi.DEPT_LABELS)
+            | set(rsi.KIND_LABELS)
+        )
+        self.assertEqual(set(names), expected)
+        for spec in rsi.REPO_LABEL_SPECS:
+            self.assertRegex(spec["color"], r"^[0-9A-Fa-f]{6}$")
+            self.assertTrue(spec["description"].strip())
 
     def test_pr_constitution_semantics_path(self) -> None:
         for path in (
@@ -291,7 +340,7 @@ class IssueAndPrTriageLogicTests(unittest.TestCase):
             "CnLaw/Semantics/Constitutional/Organization/Authority.lean",
         ):
             with self.subTest(path=path):
-                self.assertEqual(rsi.classify_pr([path], []), ["dept:constitutional", rsi.TRACK_CROSS])
+                self.assertEqual(rsi.classify_pr([path], []), ["dept:constitutional", rsi.KIND_FORMALIZATION])
 
     def test_pr_constitution_generated_path(self) -> None:
         for path in (
@@ -299,9 +348,9 @@ class IssueAndPrTriageLogicTests(unittest.TestCase):
             "CnLaw/Generated/Constitutional/NormVerify.lean",
         ):
             with self.subTest(path=path):
-                self.assertEqual(rsi.classify_pr([path], []), ["dept:constitutional", rsi.TRACK_LEAN])
+                self.assertEqual(rsi.classify_pr([path], []), ["dept:constitutional", rsi.KIND_INFRA])
 
-    def test_pr_classification_departments_tracks_and_escalations(self) -> None:
+    def test_pr_classification_departments_kinds_high_impact_and_escalations(self) -> None:
         # Pure economic semantics PR
         added_econ = rsi.classify_pr(
             [
@@ -311,51 +360,54 @@ class IssueAndPrTriageLogicTests(unittest.TestCase):
             ],
             [],
         )
-        self.assertEqual(added_econ, ["dept:economic", rsi.TRACK_CROSS])
+        self.assertEqual(added_econ, ["dept:economic", rsi.KIND_FORMALIZATION])
         self.assertNotIn(rsi.LABEL_LEGAL_REVIEW, added_econ)
+        self.assertNotIn(rsi.LABEL_HIGH_IMPACT, added_econ)
 
-        # Backfilling existing evidence still needs cross-disciplinary review.
-        self.assertEqual(rsi.classify_pr(["data/semantic_coverage/duties.json"], []), [rsi.TRACK_CROSS])
+        # Backfilling semantic coverage evidence maps to kind:formalization.
+        self.assertEqual(rsi.classify_pr(["data/semantic_coverage/duties.json"], []), [rsi.KIND_FORMALIZATION])
 
-        # Pure kernel/tooling PR
+        # Pure kernel/tooling PR triggers high-impact + kind:infra.
         added_eng = rsi.classify_pr(
             ["CnLaw/Kernel/TimePeriod.lean", "scripts/repo_rsi_digest.py"],
             [],
         )
-        self.assertEqual(added_eng, [rsi.TRACK_LEAN])
+        self.assertEqual(added_eng, [rsi.LABEL_HIGH_IMPACT, rsi.KIND_INFRA])
 
-        # High-signal finding PR triggers needs-legal-review
+        # Routine non-high-impact script PR gets kind:infra without high-impact.
+        self.assertEqual(rsi.classify_pr(["scripts/repo_rsi_digest.py"], []), [rsi.KIND_INFRA])
+
+        # High-signal finding PR triggers kind:defect + needs-legal-review
         added_finding = rsi.classify_pr(
             ["CnLaw/Findings/CriminalCliff.lean", "docs/amendment-proposals.md"],
             [],
         )
-        self.assertIn(rsi.TRACK_CROSS, added_finding)
-        self.assertIn(rsi.LABEL_LEGAL_REVIEW, added_finding)
+        self.assertEqual(added_finding, [rsi.KIND_DEFECT, rsi.LABEL_LEGAL_REVIEW])
 
-        # Sharded defect_findings PR triggers dept:* + needs-legal-review + track:cross-disciplinary
+        # Sharded defect_findings PR triggers dept:* + kind:defect + needs-legal-review
         added_shard_finding = rsi.classify_pr(
             ["data/defect_findings/cn_05_001_price.json"],
             [],
         )
         self.assertEqual(
             added_shard_finding,
-            ["dept:economic", rsi.LABEL_LEGAL_REVIEW, rsi.TRACK_CROSS],
+            ["dept:economic", rsi.KIND_DEFECT, rsi.LABEL_LEGAL_REVIEW],
         )
 
-        # Sharded registrations, corpus/national, and semantic_coverage route cn_01..cn_09 to dept:*
-        for shard_path, expected_dept, expected_track in (
-            ("scripts/norm_verify_registrations/cn_01_001.json", "dept:constitutional", rsi.TRACK_LEAN),
-            ("corpus/national/cn_02_035/source.json", "dept:constitutional", rsi.TRACK_CROSS),
-            ("scripts/norm_verify_registrations/cn_03_007.json", "dept:civil-commercial", rsi.TRACK_LEAN),
-            ("corpus/national/cn_04_026/source.json", "dept:administrative", rsi.TRACK_CROSS),
-            ("data/semantic_coverage/cn_05_002_anti_monopoly.json", "dept:economic", rsi.TRACK_CROSS),
-            ("scripts/norm_verify_registrations/cn_06_018.json", "dept:social", rsi.TRACK_LEAN),
-            ("data/semantic_coverage/cn_07_001_env.json", "dept:ecological", rsi.TRACK_CROSS),
-            ("corpus/national/cn_08_001/source.json", "dept:criminal", rsi.TRACK_CROSS),
-            ("scripts/norm_verify_registrations/cn_09_007.json", "dept:procedural", rsi.TRACK_LEAN),
+        # Sharded registrations, corpus/national, and semantic_coverage route cn_01..cn_09 cleanly
+        for shard_path, expected_dept, expected_kind in (
+            ("scripts/norm_verify_registrations/cn_01_001.json", "dept:constitutional", rsi.KIND_FORMALIZATION),
+            ("corpus/national/cn_02_035/source.json", "dept:constitutional", rsi.KIND_CORPUS),
+            ("scripts/norm_verify_registrations/cn_03_007.json", "dept:civil-commercial", rsi.KIND_FORMALIZATION),
+            ("corpus/national/cn_04_026/source.json", "dept:administrative", rsi.KIND_CORPUS),
+            ("data/semantic_coverage/cn_05_002_anti_monopoly.json", "dept:economic", rsi.KIND_FORMALIZATION),
+            ("scripts/norm_verify_registrations/cn_06_018.json", "dept:social", rsi.KIND_FORMALIZATION),
+            ("data/semantic_coverage/cn_07_001_env.json", "dept:ecological", rsi.KIND_FORMALIZATION),
+            ("corpus/national/cn_08_001/source.json", "dept:criminal", rsi.KIND_CORPUS),
+            ("scripts/norm_verify_registrations/cn_09_007.json", "dept:procedural", rsi.KIND_FORMALIZATION),
         ):
             with self.subTest(shard_path=shard_path):
-                self.assertEqual(rsi.classify_pr([shard_path], []), [expected_dept, expected_track])
+                self.assertEqual(rsi.classify_pr([shard_path], []), [expected_dept, expected_kind])
 
         # Pure doctrinal report review PR
         added_report = rsi.classify_pr(
@@ -364,23 +416,27 @@ class IssueAndPrTriageLogicTests(unittest.TestCase):
         )
         self.assertEqual(
             added_report,
-            ["dept:administrative", rsi.LABEL_LEGAL_REVIEW, rsi.TRACK_LEGAL],
+            ["dept:administrative", rsi.KIND_LEGAL_REVIEW, rsi.LABEL_LEGAL_REVIEW],
         )
 
-        # Constitutional edit triggers needs-owner-decision — standalone dot-directory regression tests
+        # Constitutional edit triggers needs-decision; workflow/skill/kernel edits trigger high-impact
         self.assertEqual(
             rsi.classify_pr([".github/CODEOWNERS"], []),
-            [rsi.LABEL_OWNER_DECISION, rsi.TRACK_LEAN],
+            [rsi.KIND_INFRA, rsi.LABEL_DECISION],
         )
         self.assertEqual(
             rsi.classify_pr(["./.github/workflows/triage-and-label.yml"], []),
-            [rsi.TRACK_LEAN],
+            [rsi.LABEL_HIGH_IMPACT, rsi.KIND_INFRA],
+        )
+        self.assertEqual(
+            rsi.classify_pr([".agents/skills/lean-cn-law-pr-review/SKILL.md"], []),
+            [rsi.LABEL_HIGH_IMPACT, rsi.KIND_INFRA],
         )
         added_const = rsi.classify_pr([".github/CODEOWNERS", "AGENTS.md"], [])
-        self.assertIn(rsi.LABEL_OWNER_DECISION, added_const)
+        self.assertIn(rsi.LABEL_DECISION, added_const)
 
         # Shared / cross-department does not assign single dept; bot PRs skipped
-        self.assertEqual(rsi.classify_pr(["CnLaw/Semantics/Shared/Money.lean"], []), [rsi.TRACK_LEAN])
+        self.assertEqual(rsi.classify_pr(["CnLaw/Semantics/Shared/Money.lean"], []), [rsi.KIND_INFRA])
         self.assertEqual(rsi.classify_pr(["README.md"], [], head_ref="bot/sync-status"), [])
 
         # Repo-wide sweep touching >3 departments avoids noisy 8-dept flooding
@@ -393,7 +449,7 @@ class IssueAndPrTriageLogicTests(unittest.TestCase):
             ],
             [],
         )
-        self.assertEqual(wide_added, [rsi.TRACK_CROSS])
+        self.assertEqual(wide_added, [rsi.KIND_FORMALIZATION])
 
 
 class RSIComparisonTests(unittest.TestCase):
@@ -604,7 +660,13 @@ class RSIDigestTests(unittest.TestCase):
         self.assertEqual(rsi.review_stage(pr), "Re-review updated head")
         pr["approved_head"] = True
         self.assertEqual(rsi.review_stage(pr), "Recheck before merge")
-        for label, stage in [("legal-review", "Legal review"), ("needs-owner-decision", "Owner decision")]:
+        for label, stage in [
+            ("needs-legal-review", "Legal review"),
+            ("legal-review", "Legal review"),
+            ("needs-decision", "Owner decision"),
+            ("needs-owner-decision", "Owner decision"),
+            ("kind:legal-review", "Recheck before merge"),
+        ]:
             self.assertEqual(rsi.review_stage(dict(pr, labels=[label])), stage)
         self.assertEqual(rsi.review_stage(dict(pr, mergeable=False)), "Conflict after approval")
         self.assertEqual(rsi.review_stage(dict(pr, draft=True)), "Draft")
@@ -1161,23 +1223,23 @@ class RSIBacklogTriageTests(unittest.TestCase):
         self.assertIn("### Ready PR Concentration by Author", md)
         self.assertIn("| `@alice` | 13 | 76.5% |", md)
 
-    def test_default_repo_loads_checked_in_semantics_transition_manifest(self) -> None:
-        now = datetime(2026, 12, 17, 0, 0, 0, tzinfo=timezone.utc)
-        # #1070 is grandfathered in scripts/verification/semantics_conformance_transition.json (expires 2026-12-20);
+    def test_default_repo_loads_checked_in_active_transition_manifests(self) -> None:
+        now = datetime(2026, 12, 25, 0, 0, 0, tzinfo=timezone.utc)
+        # #2066 is grandfathered in scripts/verification/normverify_transition.json (expires 2026-12-28);
         # #1856 is explicitly in excluded_negative_controls.
         snap_default = {
             "repo": rsi.DEFAULT_REPO,
-            "generated_at": "2026-12-17T00:00:00Z",
+            "generated_at": "2026-12-25T00:00:00Z",
             "open_prs": [
-                {"number": 1070, "draft": False, "author": "alice", "mergeable": "MERGEABLE", "labels": []},
+                {"number": 2066, "draft": False, "author": "alice", "mergeable": "MERGEABLE", "labels": []},
                 {"number": 1856, "draft": False, "author": "alice", "mergeable": "MERGEABLE", "labels": []},
             ],
         }
         m_default = rsi.compute_rsi_metrics(snap_default, now=now)
-        self.assertEqual(m_default.backlog_triage["stale_conflicting_or_expiring"], [1070])
+        self.assertEqual(m_default.backlog_triage["stale_conflicting_or_expiring"], [2066])
         self.assertEqual(len(m_default.expiring_transition_prs), 1)
-        self.assertEqual(m_default.expiring_transition_prs[0]["window"], "semantics_conformance_transition")
-        self.assertEqual(m_default.expiring_transition_prs[0]["expires_on"], "2026-12-20")
+        self.assertEqual(m_default.expiring_transition_prs[0]["window"], "normverify_transition")
+        self.assertEqual(m_default.expiring_transition_prs[0]["expires_on"], "2026-12-28")
         self.assertEqual(m_default.expiring_transition_prs[0]["days_remaining"], 3)
 
         # Unrelated repositories must not inherit lean-cn-law's checked-in PR numbers.
@@ -1785,8 +1847,10 @@ class RSIBacklogTriageTests(unittest.TestCase):
                 self.assertEqual(candidates({**complete, "comments_complete": False}), [])
                 self.assertEqual(candidates({**complete, "body": "明晚我来改"}), [])
                 self.assertEqual(candidates({**complete, "body": "<!-- 明晚我来改 -->"}), [600])
+                self.assertEqual(candidates({**complete, "labels": ["needs-decision"]}), [])
                 self.assertEqual(candidates({**complete, "labels": ["needs-owner-decision"]}), [])
                 self.assertEqual(candidates({**complete, "labels": ["do-not-merge"]}), [])
+                self.assertEqual(candidates({**complete, "labels": ["kind:legal-review"]}), [600])
                 self.assertEqual(candidates({**blocker, "comments": {"pageInfo": {"hasPreviousPage": False}}}), [])
         # Author comment at exact 6h (06:00:00Z) is still within <= 6h active window, so NOT eligible
         self.assertEqual(
@@ -2309,13 +2373,14 @@ class RSIBacklogTriageTests(unittest.TestCase):
 
     def test_all_three_checked_in_transition_manifests_load_and_trigger_7_day_expiry_warning(self) -> None:
         root = Path(__file__).resolve().parents[2]
+        self.assertFalse((root / "scripts/verification/semantics_conformance_transition.json").exists())
         registered = {rel for _, rel in rsi.TRANSITION_WINDOW_FILES}
         self.assertEqual(
             registered,
             {
-                "scripts/verification/semantics_conformance_transition.json",
                 "scripts/verification/normverify_transition.json",
                 "scripts/verification/complete_text_transition.json",
+                "scripts/verification/anti_bypass_transition.json",
             },
         )
 
@@ -2323,7 +2388,7 @@ class RSIBacklogTriageTests(unittest.TestCase):
         by_name = {w["name"]: w for w in windows}
         self.assertEqual(
             set(by_name),
-            {"semantics_conformance_transition", "normverify_transition", "complete_text_transition"},
+            {"normverify_transition", "complete_text_transition", "anti_bypass_transition"},
         )
         self.assertEqual(by_name["complete_text_transition"]["expires_on"], "2026-12-28")
         self.assertEqual(len(by_name["complete_text_transition"]["prs"]), 22)
@@ -2331,24 +2396,21 @@ class RSIBacklogTriageTests(unittest.TestCase):
             self.assertNotIn(neg_ctrl, by_name["complete_text_transition"]["prs"])
 
         open_prs = [
-            {"number": 1806, "draft": False, "author": "a", "mergeable": "MERGEABLE", "labels": []},
             {"number": 2066, "draft": False, "author": "b", "mergeable": "MERGEABLE", "labels": []},
             {"number": 2663, "draft": False, "author": "c", "mergeable": "MERGEABLE", "labels": []},
+            {"number": 2533, "draft": False, "author": "g", "mergeable": "MERGEABLE", "labels": []},
             {"number": 1856, "draft": False, "author": "d", "mergeable": "MERGEABLE", "labels": []},
             {"number": 2074, "draft": False, "author": "e", "mergeable": "MERGEABLE", "labels": []},
             {"number": 2348, "draft": False, "author": "f", "mergeable": "MERGEABLE", "labels": []},
         ]
-        # On 2026-12-20: semantics_conformance_transition has 0 days left (warns); 2026-12-28 windows have 8 days (>7d, no warn)
+        # On 2026-12-20: all three active 2026-12-28 windows have 8 days left (>7d, no warn).
         m_dec20 = rsi.compute_rsi_metrics(
             {"repo": rsi.DEFAULT_REPO, "generated_at": "2026-12-20T12:00:00Z", "open_prs": open_prs},
             now=datetime(2026, 12, 20, 12, 0, tzinfo=timezone.utc),
         )
-        self.assertEqual(
-            [(row["number"], row["window"], row["days_remaining"]) for row in m_dec20.expiring_transition_prs],
-            [(1806, "semantics_conformance_transition", 0)],
-        )
+        self.assertEqual(m_dec20.expiring_transition_prs, [])
 
-        # On 2026-12-21: semantics_conformance_transition is -1d (expired, still warns); both 2026-12-28 windows enter 7-day warning!
+        # On 2026-12-21: all three active 2026-12-28 windows enter the 7-day warning window.
         m_dec21 = rsi.compute_rsi_metrics(
             {"repo": rsi.DEFAULT_REPO, "generated_at": "2026-12-21T12:00:00Z", "open_prs": open_prs},
             now=datetime(2026, 12, 21, 12, 0, tzinfo=timezone.utc),
@@ -2356,8 +2418,8 @@ class RSIBacklogTriageTests(unittest.TestCase):
         self.assertEqual(
             [(row["number"], row["window"], row["days_remaining"]) for row in m_dec21.expiring_transition_prs],
             [
-                (1806, "semantics_conformance_transition", -1),
                 (2066, "normverify_transition", 7),
+                (2533, "anti_bypass_transition", 7),
                 (2663, "complete_text_transition", 7),
             ],
         )
@@ -2520,6 +2582,51 @@ class RSIGitHubRetryAndBotFilterTests(unittest.TestCase):
         }
         return head, node
 
+    def test_review_queue_ignores_rollups_without_the_current_commit(self) -> None:
+        head, _ = self._review_node()
+        for result in ("SUCCESS", "ACTION_REQUIRED", "MISSING"):
+            for pr_oid, commit_oid in (
+                (head, head), (head, "d" * 40), (head, None), (head, head[:7]), (head[:7], head[:7]),
+            ):
+                with self.subTest(result=result, pr_oid=pr_oid, commit_oid=commit_oid):
+                    _, node = self._review_node()
+                    node.update(headRefOid=pr_oid, isCrossRepository=True)
+                    commit = node["commits"]["nodes"][0]["commit"]
+                    if commit_oid is None:
+                        commit.pop("oid")
+                    else:
+                        commit["oid"] = commit_oid
+                    if result == "MISSING":
+                        commit["statusCheckRollup"] = None
+                    elif result == "ACTION_REQUIRED":
+                        rollup = commit["statusCheckRollup"]
+                        rollup["state"] = "FAILURE"
+                        rollup["contexts"]["nodes"][0]["conclusion"] = result
+                    meta = rsi._review_metadata(node)
+                    current = pr_oid == commit_oid == head
+                    green = current and result == "SUCCESS"
+                    self.assertEqual(meta["checks_detail"], result if current else "UNKNOWN")
+                    self.assertEqual(meta["checks"], "SUCCESS" if green else "RECHECK")
+                    self.assertEqual(rsi.review_stage(meta), "Independent review" if green else "Check CI")
+                    self.assertEqual("head_revised_at" in meta, current)
+                    buckets, _, _ = rsi.classify_backlog_triage(
+                        [{"number": 700, "draft": False, **meta}],
+                        ref_now=datetime(2026, 12, 16, tzinfo=timezone.utc),
+                    )
+                    self.assertEqual(buckets["external_fork_awaiting_ci"], [700] if current and not green else [])
+
+    def test_approval_without_a_full_head_oid_is_historical_only(self) -> None:
+        for oid in (None, "c" * 7, "c" * 40):
+            with self.subTest(oid=oid):
+                _, node = self._review_node(opinions=[{
+                    "state": "APPROVED", "author": {"__typename": "User", "login": "reviewer"},
+                    "commit": {"oid": oid},
+                }])
+                node["headRefOid"] = oid
+                meta = rsi._review_metadata(node)
+                self.assertTrue(meta["approval_seen"])
+                self.assertEqual(meta["approved_head"], oid == "c" * 40)
+
     def test_required_failure_needs_unambiguous_current_head_checks(self) -> None:
         for case in ("failure", "timeout", "queued", "running", "missing", "unknown",
                      "duplicate", "truncated", "optional", "stale", "pending", "approval"):
@@ -2555,6 +2662,8 @@ class RSIGitHubRetryAndBotFilterTests(unittest.TestCase):
                 meta = rsi._review_metadata(node)
                 self.assertEqual(meta["checks"], "RECHECK")
                 expected = "FAILURE" if case in ("failure", "timeout") else "OTHER"
+                if case == "stale":
+                    expected = "UNKNOWN"
                 self.assertEqual(meta["checks_detail"], "ACTION_REQUIRED" if case == "approval" else expected)
 
     def test_ignored_bot_reviews_are_excluded_from_human_review_statistics(self) -> None:

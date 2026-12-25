@@ -121,6 +121,24 @@ def _init_mini_repo(root: Path) -> None:
     _git(root, "commit", "-qm", "baseline")
 
 
+
+from contextlib import contextmanager
+
+
+@contextmanager
+def _expected_negative_control(label: str):
+    """Mark intentional failing E2E output in verify logs as a negative control."""
+    print(
+        f"[verify negative control] BEGIN {label}: expected failure output follows; "
+        "this is an intentional gate self-test, not a live verification failure.",
+        flush=True,
+    )
+    try:
+        yield
+    finally:
+        print(f"[verify negative control] END {label}", flush=True)
+
+
 class VerificationCoverageClassificationTests(unittest.TestCase):
     def setUp(self) -> None:
         tmp = tempfile.TemporaryDirectory()
@@ -239,6 +257,24 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
         self.assertIn("CnLawNormVerify/AxiomAudit.lean", plan4.exemptions)
         self.assertIn("Tests/Semantics/CreditorRevocationDeadline.lean", plan4.exemptions)
         self.assertIn("docs/research/interpretation-impact/v1/Audit.lean", plan4.exemptions)
+
+    def test_dirty_checkout_reports_isolation_without_claiming_negative_control(self) -> None:
+        from contextlib import redirect_stdout
+        from io import StringIO
+
+        snap = verify_coverage.git_tree_snapshot("HEAD", self.root)
+        original = (self.root / "CnLaw.lean").read_bytes()
+        (self.root / "CnLaw.lean").write_text("-- dirty\n", encoding="utf-8")
+        output = StringIO()
+        with redirect_stdout(output), verify_coverage.isolated_commit_workspace(snap, self.root) as work:
+            self.assertNotEqual(work, self.root)
+            self.assertEqual((work / "CnLaw.lean").read_bytes(), original)
+        log = output.getvalue()
+        self.assertIn("[isolated fixed-tree]", log)
+        self.assertIn(snap.commit_sha[:10], log)
+        self.assertIn("1 working-tree difference", log)
+        self.assertNotIn("negative-control", log)
+        self.assertNotIn("self-check", log)
 
     def test_classification_reads_fixed_git_blob_not_dirty_worktree(self) -> None:
         advisory = self.root / "CnLaw/Generated/CivilCommercial/NormVerify.lean"
@@ -399,13 +435,30 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
         # the same suites separately with Lake, here we inspect the commands.
         from unittest.mock import patch
 
+        from semantic_mutation_check import direct_imports
+
+        def emulate_lean_index(cmd, **kwargs):
+            # This command-count test mocks Lean. Supply the side file requested
+            # by the real runner, using one import from the contract under test.
+            if cmd[:4] != ["lake", "env", "lean", "-i"]:
+                return
+            source = (Path(kwargs["cwd"]) / cmd[-1]).read_text(encoding="utf-8")
+            name = min(m for m in direct_imports(source) if m.startswith("CnLaw.Semantics."))
+            key = json.dumps({"c": {"m": name, "n": "example"}})
+            index = {
+                "directImports": [[name, False, False, False]],
+                "references": {key: {"usages": [[1, 0, 1, 7, "_example"]]}},
+            }
+            with Path(cmd[4]).open("x", encoding="utf-8") as output:
+                json.dump(index, output)
+
         by_runner = _semantic_runner_contracts(ROOT)
         self.assertTrue(by_runner)
         for runner, contracts in by_runner.items():
             with self.subTest(runner=runner):
                 suite = unittest.TestLoader().discover(str(ROOT / "scripts/tests"), pattern=Path(runner).name)
                 result = unittest.TestResult()
-                with patch.object(subprocess, "run") as run:
+                with patch.object(subprocess, "run", side_effect=emulate_lean_index) as run:
                     suite.run(result)
                 self.assertTrue(result.wasSuccessful(), result.errors + result.failures)
                 self.assertFalse(result.skipped)
@@ -838,8 +891,9 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "produced 0 cases"):
             verify_coverage.verify_default_unit_test_discovery(plan, self.root)
         selection = verify_coverage.select_explicit_e2e_tests(plan, changed_paths=paths)
-        with self.assertRaisesRegex(RuntimeError, "Explicit E2E test failed"):
-            verify_coverage.run_explicit_e2e_tests(plan, selection, self.root)
+        with _expected_negative_control("ReviewE2E stale bytecode"):
+            with self.assertRaisesRegex(RuntimeError, "Explicit E2E test failed"):
+                verify_coverage.run_explicit_e2e_tests(plan, selection, self.root)
 
     def test_e2e_dirty_dependency_is_isolated_and_cannot_forge_pass(self) -> None:
         from unittest.mock import patch
@@ -874,8 +928,9 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
         # 2) CLI main() materializes an isolated checkout of committed HEAD, so the broken
         #    committed review_impact.py still runs and fails despite the dirty working tree fix.
         with patch.object(verify_coverage, "ROOT", self.root):
-            with self.assertRaisesRegex(RuntimeError, r"Explicit E2E test failed[\s\S]*review_declarations_e2e\.py"):
-                verify_coverage.main(["--ref", "HEAD", "--base", base_before, "--run-triggered"])
+            with _expected_negative_control("DepCheckE2E isolated fixed tree"):
+                with self.assertRaisesRegex(RuntimeError, r"Explicit E2E test failed[\s\S]*review_declarations_e2e\.py"):
+                    verify_coverage.main(["--ref", "HEAD", "--base", base_before, "--run-triggered"])
 
     def test_explicit_e2e_runner_blocks_skipped_cases_and_dirty_worktree(self) -> None:
         base = _git(self.root, "rev-parse", "HEAD").strip()

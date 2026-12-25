@@ -55,6 +55,14 @@ theorem central_both (a b : FactStatus) :
        (.established, allocated.and appropriate)
      else (.undetermined, .undetermined)⟩
 
+/-- 县级以上地方政府须安排专项资金，履行还要符合实际，主体层级未确认时两项待核。 -/
+theorem localBudget_status (actor : OrgType) (county allocated appropriate : FactStatus) :
+    localBudget.expected actor county allocated appropriate =
+      if actor = localGovernmentType ∧ county = .established then
+        (.established, FactStatus.all [allocated, appropriate])
+      else (.undetermined, .undetermined) := by
+  simp [localBudget, localBodies, FactStatus.all, FactStatus.and_established]
+
 theorem local_performance (a b : FactStatus) :
     (localBudget.expected localGovernmentType .established a b).2 = .established ↔
       a = .established ∧ b = .established := by
@@ -98,6 +106,14 @@ theorem local_scope (o : OrgType) (c a b : FactStatus)
        (.established, served.and varied)
      else (.undetermined, .undetermined)⟩
 
+/-- 国家政策性金融机构在业务范围内须以多种形式提供服务，任一履行条件不明且无否定时待核。 -/
+theorem policyService_status (institution withinScope served varied : FactStatus) :
+    policyService.expected institution withinScope served varied =
+      if institution = .established ∧ withinScope = .established then
+        (.established, FactStatus.all [varied, served])
+      else (.undetermined, .undetermined) := by
+  cases institution <;> cases withinScope <;> cases served <;> cases varied <;> rfl
+
 theorem service_requirements (w s v : FactStatus) :
     (policyService.expected .established w s v).2 = .established ↔
       w = .established ∧ s = .established ∧ v = .established := by
@@ -120,6 +136,13 @@ theorem service_actor (i w s v : FactStatus) (h : i ≠ .established ∨ w ≠ .
      if sme = .established ∧ payer = .established then
        (application, application.and timely.not)
      else (.undetermined, .undetermined)⟩
+
+/-- 中小企业与付款方对应关系确认后申请即触发确认义务，未及时确认才记为欠缺。 -/
+theorem confirmation_status (sme payer application timely : FactStatus) :
+    confirmation.expected sme payer application timely =
+      if sme ≠ .established ∨ payer ≠ .established then (.undetermined, .undetermined)
+      else (application, FactStatus.all [timely.not, application]) := by
+  cases sme <;> cases payer <;> cases application <;> cases timely <;> rfl
 
 theorem confirmation_missed (s p a t : FactStatus) :
     (confirmation.expected s p a t).2 = .established ↔

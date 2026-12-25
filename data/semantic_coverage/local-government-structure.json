@@ -67,6 +67,12 @@
   },
   {
     "law_id": "cn_02_001",
+    "article": "78",
+    "module": "CnLaw.Semantics.Constitutional.LocalOrganization.GovernmentStructure",
+    "theorem": "CnLaw.Semantics.LocalOrganization.GovernmentStructure.majorDecision_status"
+  },
+  {
+    "law_id": "cn_02_001",
     "article": "79",
     "module": "CnLaw.Semantics.Constitutional.LocalOrganization.GovernmentStructure",
     "theorem": "CnLaw.Semantics.LocalOrganization.GovernmentStructure.department_change_requirements"

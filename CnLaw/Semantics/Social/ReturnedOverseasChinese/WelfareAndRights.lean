@@ -895,4 +895,452 @@ example :
      (.ordinary 10, "1"), (.ordinary 12, "1"), (.ordinary 14, "1"), (.ordinary 14, "2"),
      (.ordinary 16, "1"), (.ordinary 17, "1"), (.ordinary 21, "1"), (.ordinary 22, "1")] := rfl
 
+/-! ## 逐条机器核验投影（第1、3、4、5、8、9、10、12、14、16、17、21、22条） -/
+
+@[legal_model, legal_non_action] inductive WelfareAndRightsNormClause where
+  | art1p1Purpose
+  | art1p1ConstitutionalBasis
+  | art3p1CitizenRightsDuties
+  | art3p1NoDiscrimination
+  | art3p2StateCare
+  | art3p2RulemakingDelegation
+  | art4p1CoordinationDuty
+  | art5p1ResettlementDuty
+  | art8p1FederationDuty
+  | art9p1EnterpriseSupport
+  | art9p1NoLandEncroachment
+  | art9p2SchoolsAndClinics
+  | art9p2StateAssistance
+  | art10p1SocialSecurityProtect
+  | art10p1SocialInsuranceContrib
+  | art10p2LocalGovRelief
+  | art12p1GovPublicWelfareSupport
+  | art12p1LawfulRightsProtected
+  | art12p2ImportTaxRelief
+  | art14p1EmploymentCare
+  | art14p2AdmissionPreference
+  | art16p1AcceptOverseasGift
+  | art16p2InheritOverseasEstate
+  | art16p3DisposeOverseasProperty
+  | art17p1OverseasCommunication
+  | art21p1ExitFacilitation
+  | art22p1OverseasInterestProtection
+  deriving DecidableEq, Repr
+
+@[legal_model] def art1p1Model : LegalModel (List WelfareAndRightsNormClause) :=
+  art1Purpose.reading.source.literalModel
+    "为了保护归侨、侨眷的合法的权利和利益，制定本法（上游结构化字段未收载“根据宪法”，该依据另作无投影原文字符映射）。"
+    "仅核对第1条第1款已被上游 N 抽取的立法目的。"
+    [.art1p1Purpose]
+
+@[legal_model] def art1p1Mapping : EnumerationMapping art1p1Model :=
+  art1p1Model.mapSingleExplicit
+    "为了保护归侨、侨眷的合法的权利和利益"
+    [.art1p1Purpose]
+
+@[norm_projection] def art1p1Projection : EnumerationProjection art1p1Model :=
+  art1p1Mapping.statement .purpose "国家"
+    (decode := art1p1Mapping.decodeWrapped "为了")
+
+/-- 第1条第1款“根据宪法，制定本法”在上游 N 结构化字段中缺失，保留逐字原文映射而不伪造投影。 -/
+@[legal_model] def art1p1ConstBasisModel : LegalModel (List WelfareAndRightsNormClause) :=
+  art1Purpose.reading.source.literalModel
+    "本法根据宪法制定。"
+    "仅作第1条第1款“根据宪法，制定本法”逐字映射；上游结构化抽取未收载该宪法依据，不伪造投影。"
+    [.art1p1ConstitutionalBasis]
+
+@[legal_model] def art1p1ConstBasisMapping : EnumerationMapping art1p1ConstBasisModel :=
+  art1p1ConstBasisModel.mapSingleExplicit
+    "根据宪法，制定本法"
+    [.art1p1ConstitutionalBasis]
+
+@[legal_model] def art3p1RightModel : LegalModel (List WelfareAndRightsNormClause) :=
+  art3EqualityAndCare.reading.source.literalModel
+    "归侨、侨眷享有宪法和法律规定的公民的权利，并履行宪法和法律规定的公民的义务。"
+    "仅核对第3条第1款前句公民权利义务。"
+    [.art3p1CitizenRightsDuties]
+
+@[legal_model] def art3p1RightMapping : EnumerationMapping art3p1RightModel :=
+  art3p1RightModel.mapSingleExplicit
+    "归侨、侨眷享有宪法和法律规定的公民的权利，并履行宪法和法律规定的公民的义务"
+    [.art3p1CitizenRightsDuties]
+
+@[norm_projection] def art3p1RightProjection : EnumerationProjection art3p1RightModel :=
+  art3p1RightMapping.statement .right "归侨、侨眷"
+    (decode := art3p1RightMapping.decodeWrapped "归侨、侨眷")
+
+@[legal_model] def art3p1NoDiscrimModel : LegalModel (List WelfareAndRightsNormClause) :=
+  (art1Purpose.reading.source.atPosition (.ordinary 3) "1"
+    "任何组织或者个人不得歧视。").literalModel
+    "任何组织或者个人不得歧视归侨、侨眷。"
+    "仅核对第3条第1款后句不得歧视禁令。"
+    [.art3p1NoDiscrimination]
+
+@[legal_model] def art3p1NoDiscrimMapping : EnumerationMapping art3p1NoDiscrimModel :=
+  art3p1NoDiscrimModel.mapSingleExplicit
+    "任何组织或者个人不得歧视"
+    [.art3p1NoDiscrimination]
+
+@[norm_projection] def art3p1NoDiscrimProjection : EnumerationProjection art3p1NoDiscrimModel :=
+  art3p1NoDiscrimMapping.statement .prohibition "任何组织或者个人"
+    (decode := art3p1NoDiscrimMapping.decodeExact
+      "不得歧视归侨、侨眷"
+      "任何组织或者个人不得歧视")
+
+@[legal_model] def art3p2CareModel : LegalModel (List WelfareAndRightsNormClause) :=
+  art3Rulemakers.reading.source.literalModel
+    "国家根据实际情况和归侨、侨眷的特点，给予适当照顾。"
+    "仅核对第3条第2款前句国家适当照顾义务；后句办法制定授权上游未单列规范，另作原文字符映射。"
+    [.art3p2StateCare]
+
+@[legal_model] def art3p2CareMapping : EnumerationMapping art3p2CareModel :=
+  art3p2CareModel.mapSingleExplicit
+    "国家根据实际情况和归侨、侨眷的特点，给予适当照顾"
+    [.art3p2StateCare]
+
+@[norm_projection] def art3p2CareProjection : EnumerationProjection art3p2CareModel :=
+  art3p2CareMapping.statement .duty "国家"
+    (decode := art3p2CareMapping.decodeWrapped "国家")
+
+/-- 第3条第2款后句办法制定授权在上游 N 结构化字段中缺失，仅保留逐字原文映射不伪造投影。 -/
+@[legal_model] def art3p2DelegationModel : LegalModel (List WelfareAndRightsNormClause) :=
+  art3Rulemakers.reading.source.literalModel
+    "适当照顾的具体办法由国务院或者国务院有关主管部门规定。"
+    "仅作第3条第2款后句逐字映射；上游结构化抽取未单列该授权句，不伪造投影。"
+    [.art3p2RulemakingDelegation]
+
+@[legal_model] def art3p2DelegationMapping : EnumerationMapping art3p2DelegationModel :=
+  art3p2DelegationModel.mapSingleExplicit
+    "具体办法由国务院或者国务院有关主管部门规定"
+    [.art3p2RulemakingDelegation]
+
+@[legal_model] def art4p1CoordModel : LegalModel (List WelfareAndRightsNormClause) :=
+  art4Coordinators.reading.source.literalModel
+    "县级以上各级人民政府及其负责侨务工作的机构组织协调有关部门做好保护归侨、侨眷的合法权益的工作。"
+    "仅核对第4条第1款组织协调职责。"
+    [.art4p1CoordinationDuty]
+
+@[legal_model] def art4p1CoordMapping : EnumerationMapping art4p1CoordModel :=
+  art4p1CoordModel.mapSingleExplicit
+    "县级以上各级人民政府及其负责侨务工作的机构，组织协调有关部门做好保护归侨、侨眷的合法权益的工作"
+    [.art4p1CoordinationDuty]
+
+@[norm_projection] def art4p1CoordProjection : EnumerationProjection art4p1CoordModel :=
+  art4p1CoordMapping.statement .duty "县级以上各级人民政府及其负责侨务工作的机构"
+    (decode := art4p1CoordMapping.decodeWrapped "县级以上各级人民政府及其负责侨务工作的机构，")
+
+@[legal_model] def art5p1ResettleModel : LegalModel (List WelfareAndRightsNormClause) :=
+  art5Resettlement.reading.source.literalModel
+    "国家对回国定居的华侨给予安置。"
+    "仅核对第5条第1款国家安置义务。"
+    [.art5p1ResettlementDuty]
+
+@[legal_model] def art5p1ResettleMapping : EnumerationMapping art5p1ResettleModel :=
+  art5p1ResettleModel.mapSingleExplicit
+    "国家对回国定居的华侨给予安置"
+    [.art5p1ResettlementDuty]
+
+@[norm_projection] def art5p1ResettleProjection : EnumerationProjection art5p1ResettleModel :=
+  art5p1ResettleMapping.statement .duty "国家"
+    (decode := art5p1ResettleMapping.decodeWrapped "国家")
+
+@[legal_model] def art8p1FedModel : LegalModel (List WelfareAndRightsNormClause) :=
+  federationLevels.reading.source.literalModel
+    "中华全国归国华侨联合会和地方归国华侨联合会代表归侨、侨眷的利益，依法维护归侨、侨眷的合法权益。"
+    "仅核对第8条第1款侨联代表与维权职责。"
+    [.art8p1FederationDuty]
+
+@[legal_model] def art8p1FedMapping : EnumerationMapping art8p1FedModel :=
+  art8p1FedModel.mapSingleExplicit
+    "中华全国归国华侨联合会和地方归国华侨联合会代表归侨、侨眷的利益，依法维护归侨、侨眷的合法权益"
+    [.art8p1FederationDuty]
+
+@[norm_projection] def art8p1FedProjection : EnumerationProjection art8p1FedModel :=
+  art8p1FedMapping.statement .duty "中华全国归国华侨联合会和地方归国华侨联合会"
+    (decode := art8p1FedMapping.decodeWrapped "中华全国归国华侨联合会和地方归国华侨联合会")
+
+@[legal_model] def art9p1SupportModel : LegalModel (List WelfareAndRightsNormClause) :=
+  resettlementEnterpriseKinds.reading.source.literalModel
+    "国家对安置归侨的农场、林场等企业给予扶持。"
+    "仅核对第9条第1款前句国家扶持义务。"
+    [.art9p1EnterpriseSupport]
+
+@[legal_model] def art9p1SupportMapping : EnumerationMapping art9p1SupportModel :=
+  art9p1SupportModel.mapSingleExplicit
+    "国家对安置归侨的农场、林场等企业给予扶持"
+    [.art9p1EnterpriseSupport]
+
+@[norm_projection] def art9p1SupportProjection : EnumerationProjection art9p1SupportModel :=
+  art9p1SupportMapping.statement .duty "国家"
+    (decode := art9p1SupportMapping.decodeWrapped "国家")
+
+@[legal_model] def art9p1NoEncroachModel : LegalModel (List WelfareAndRightsNormClause) :=
+  (art1Purpose.reading.source.atPosition (.ordinary 9) "1"
+    "任何组织或者个人不得侵占其合法使用的土地，不得侵犯其合法权益。").literalModel
+    "任何组织或者个人不得侵占安置归侨的农场、林场等企业合法使用的土地，不得侵犯其合法权益。"
+    "仅核对第9条第1款后句不得侵占土地与侵犯合法权益禁令。"
+    [.art9p1NoLandEncroachment]
+
+@[legal_model] def art9p1NoEncroachMapping : EnumerationMapping art9p1NoEncroachModel :=
+  art9p1NoEncroachModel.mapSingleExplicit
+    "任何组织或者个人不得侵占其合法使用的土地，不得侵犯其合法权益"
+    [.art9p1NoLandEncroachment]
+
+@[norm_projection] def art9p1NoEncroachProjection : EnumerationProjection art9p1NoEncroachModel :=
+  art9p1NoEncroachMapping.statement .prohibition "任何组织或者个人"
+    (decode := art9p1NoEncroachMapping.decodeExact
+      "不得侵占安置归侨的农场、林场等企业合法使用的土地，不得侵犯其合法权益"
+      "任何组织或者个人不得侵占其合法使用的土地，不得侵犯其合法权益")
+
+@[legal_model] def art9p2FacilityModel : LegalModel (List WelfareAndRightsNormClause) :=
+  art9SupportAspects.reading.source.literalModel
+    "在安置归侨的农场、林场等企业所在的地方，可以根据需要合理设置学校和医疗保健机构。"
+    "仅核对第9条第2款前句设置学校和医疗保健机构许可。"
+    [.art9p2SchoolsAndClinics]
+
+@[legal_model] def art9p2FacilityMapping : EnumerationMapping art9p2FacilityModel :=
+  art9p2FacilityModel.mapSingleExplicit
+    "在安置归侨的农场、林场等企业所在的地方，可以根据需要合理设置学校和医疗保健机构"
+    [.art9p2SchoolsAndClinics]
+
+@[norm_projection] def art9p2FacilityProjection : EnumerationProjection art9p2FacilityModel :=
+  art9p2FacilityMapping.statement .permission "安置归侨的农场、林场等企业所在的地方"
+    (decode := art9p2FacilityMapping.decodeWrapped "在安置归侨的农场、林场等企业所在的地方，")
+
+@[legal_model] def art9p2AssistModel : LegalModel (List WelfareAndRightsNormClause) :=
+  (art1Purpose.reading.source.atPosition (.ordinary 9) "2"
+    "国家在人员、设备、经费等方面给予扶助。").literalModel
+    "国家在人员、设备、经费等方面给予扶助。"
+    "仅核对第9条第2款后句国家扶助义务。"
+    [.art9p2StateAssistance]
+
+@[legal_model] def art9p2AssistMapping : EnumerationMapping art9p2AssistModel :=
+  art9p2AssistModel.mapSingleExplicit
+    "国家在人员、设备、经费等方面给予扶助"
+    [.art9p2StateAssistance]
+
+@[norm_projection] def art9p2AssistProjection : EnumerationProjection art9p2AssistModel :=
+  art9p2AssistMapping.statement .duty "国家"
+    (decode := art9p2AssistMapping.decodeWrapped "国家")
+
+@[legal_model] def art10p1ProtectModel : LegalModel (List WelfareAndRightsNormClause) :=
+  (art1Purpose.reading.source.atPosition (.ordinary 10) "1"
+    "国家依法维护归侨、侨眷职工的社会保障权益。").literalModel
+    "国家依法维护归侨、侨眷职工的社会保障权益。"
+    "仅核对第10条第1款第1句国家社会保障维护义务。"
+    [.art10p1SocialSecurityProtect]
+
+@[legal_model] def art10p1ProtectMapping : EnumerationMapping art10p1ProtectModel :=
+  art10p1ProtectModel.mapSingleExplicit
+    "国家依法维护归侨、侨眷职工的社会保障权益"
+    [.art10p1SocialSecurityProtect]
+
+@[norm_projection] def art10p1ProtectProjection : EnumerationProjection art10p1ProtectModel :=
+  art10p1ProtectMapping.statement .duty "国家"
+    (decode := art10p1ProtectMapping.decodeWrapped "国家")
+
+@[legal_model] def art10p1ContribModel : LegalModel (List WelfareAndRightsNormClause) :=
+  (art1Purpose.reading.source.atPosition (.ordinary 10) "1"
+    "用人单位及归侨、侨眷职工应当依法参加当地的社会保险，缴纳社会保险费用。").literalModel
+    "用人单位及归侨、侨眷职工应当依法参加当地的社会保险，缴纳社会保险费用。"
+    "仅核对第10条第1款第2句参保缴费义务。"
+    [.art10p1SocialInsuranceContrib]
+
+@[legal_model] def art10p1ContribMapping : EnumerationMapping art10p1ContribModel :=
+  art10p1ContribModel.mapSingleExplicit
+    "用人单位及归侨、侨眷职工应当依法参加当地的社会保险，缴纳社会保险费用"
+    [.art10p1SocialInsuranceContrib]
+
+@[norm_projection] def art10p1ContribProjection : EnumerationProjection art10p1ContribModel :=
+  art10p1ContribMapping.statement .duty "用人单位及归侨、侨眷职工"
+    (decode := art10p1ContribMapping.decodeWrapped "用人单位及归侨、侨眷职工")
+
+@[legal_model] def art10p2ReliefModel : LegalModel (List WelfareAndRightsNormClause) :=
+  (art1Purpose.reading.source.atPosition (.ordinary 10) "2"
+    "对丧失劳动能力又无经济来源或者生活确有困难的归侨、侨眷，当地人民政府应当给予救济。").literalModel
+    "对丧失劳动能力又无经济来源或者生活确有困难的归侨、侨眷，当地人民政府应当给予救济。"
+    "仅核对第10条第2款当地人民政府救济义务。"
+    [.art10p2LocalGovRelief]
+
+@[legal_model] def art10p2ReliefMapping : EnumerationMapping art10p2ReliefModel :=
+  art10p2ReliefModel.mapSingleExplicit
+    "对丧失劳动能力又无经济来源或者生活确有困难的归侨、侨眷，当地人民政府应当给予救济"
+    [.art10p2LocalGovRelief]
+
+@[norm_projection] def art10p2ReliefProjection : EnumerationProjection art10p2ReliefModel :=
+  art10p2ReliefMapping.statement .duty "当地人民政府"
+    (decode := art10p2ReliefMapping.decodeExact
+      "对丧失劳动能力又无经济来源或者生活确有困难的归侨、侨眷给予救济"
+      "对丧失劳动能力又无经济来源或者生活确有困难的归侨、侨眷，当地人民政府应当给予救济")
+    (prerequisites := ["丧失劳动能力又无经济来源或者生活确有困难"])
+
+@[legal_model] def art12p1SupportModel : LegalModel (List WelfareAndRightsNormClause) :=
+  art12PublicWelfareAndTax.reading.source.literalModel
+    "归侨、侨眷在国内兴办公益事业，各级人民政府应当给予支持。"
+    "仅核对第12条第1款前句各级人民政府支持义务；末句“其合法权益受法律保护”上游结构化字段未单列，另作原文字符映射。"
+    [.art12p1GovPublicWelfareSupport]
+
+@[legal_model] def art12p1SupportMapping : EnumerationMapping art12p1SupportModel :=
+  art12p1SupportModel.mapSingleExplicit
+    "归侨、侨眷在国内兴办公益事业，各级人民政府应当给予支持"
+    [.art12p1GovPublicWelfareSupport]
+
+@[norm_projection] def art12p1SupportProjection : EnumerationProjection art12p1SupportModel :=
+  art12p1SupportMapping.statement .duty "各级人民政府"
+    (decode := art12p1SupportMapping.decodeExact
+      "对归侨、侨眷在国内兴办公益事业给予支持"
+      "归侨、侨眷在国内兴办公益事业，各级人民政府应当给予支持")
+
+/-- 第12条第1款末句“其合法权益受法律保护”在上游 N 结构化字段中缺失，仅保留逐字原文映射不伪造投影。 -/
+@[legal_model] def art12p1RightsModel : LegalModel (List WelfareAndRightsNormClause) :=
+  art12PublicWelfareAndTax.reading.source.literalModel
+    "归侨、侨眷在国内兴办公益事业的合法权益受法律保护。"
+    "仅作第12条第1款末句逐字映射；上游结构化抽取未单列该权利句，不伪造投影。"
+    [.art12p1LawfulRightsProtected]
+
+@[legal_model] def art12p1RightsMapping : EnumerationMapping art12p1RightsModel :=
+  art12p1RightsModel.mapSingleExplicit
+    "其合法权益受法律保护"
+    [.art12p1LawfulRightsProtected]
+
+@[legal_model] def art12p2TaxModel : LegalModel (List WelfareAndRightsNormClause) :=
+  (art1Purpose.reading.source.atPosition (.ordinary 12) "2"
+    "归侨、侨眷境外亲友捐赠的物资用于国内公益事业的，依照法律、行政法规的规定减征或者免征关税和进口环节的增值税。").literalModel
+    "归侨、侨眷境外亲友捐赠用于国内公益事业的物资依法减免关税和进口环节增值税。"
+    "仅核对第12条第2款进口税费减免。"
+    [.art12p2ImportTaxRelief]
+
+@[legal_model] def art12p2TaxMapping : EnumerationMapping art12p2TaxModel :=
+  art12p2TaxModel.mapSingleExplicit
+    "归侨、侨眷境外亲友捐赠的物资用于国内公益事业的，依照法律、行政法规的规定减征或者免征关税和进口环节的增值税"
+    [.art12p2ImportTaxRelief]
+
+@[norm_projection] def art12p2TaxProjection : EnumerationProjection art12p2TaxModel :=
+  art12p2TaxMapping.statement .exemption "归侨、侨眷境外亲友捐赠的物资"
+    (decode := art12p2TaxMapping.decodeWrapped "归侨、侨眷境外亲友捐赠的物资")
+    (prerequisites := ["用于国内公益事业"])
+
+@[legal_model] def art14p1EmployModel : LegalModel (List WelfareAndRightsNormClause) :=
+  art14EmploymentAndEducation.reading.source.literalModel
+    "各级人民政府应当对归侨、侨眷就业给予照顾，提供必要的指导和服务。"
+    "仅核对第14条第1款就业照顾义务。"
+    [.art14p1EmploymentCare]
+
+@[legal_model] def art14p1EmployMapping : EnumerationMapping art14p1EmployModel :=
+  art14p1EmployModel.mapSingleExplicit
+    "各级人民政府应当对归侨、侨眷就业给予照顾，提供必要的指导和服务"
+    [.art14p1EmploymentCare]
+
+@[norm_projection] def art14p1EmployProjection : EnumerationProjection art14p1EmployModel :=
+  art14p1EmployMapping.statement .duty "各级人民政府"
+    (decode := art14p1EmployMapping.decodeWrapped "各级人民政府应当")
+
+/-- 第14条第2款上游 N 结构化记录（`i_22[0]`）遗漏法定限定语“按照国家有关规定”，
+不伪造 `@[norm_projection]`，仅保留逐字原文映射以维持诚实 `partial` 状态。 -/
+@[legal_model] def art14p2AdmissionModel : LegalModel (List WelfareAndRightsNormClause) :=
+  art14AdmissionGroups.reading.source.literalModel
+    "归侨学生、归侨子女和华侨在国内的子女升学，按照国家有关规定给予照顾。"
+    "仅作第14条第2款逐字原文映射；上游结构化记录遗漏“按照国家有关规定”限定语，不伪造投影。"
+    [.art14p2AdmissionPreference]
+
+@[legal_model] def art14p2AdmissionMapping : EnumerationMapping art14p2AdmissionModel :=
+  art14p2AdmissionModel.mapSingleExplicit
+    "归侨学生、归侨子女和华侨在国内的子女升学，按照国家有关规定给予照顾"
+    [.art14p2AdmissionPreference]
+
+@[legal_model] def art16p1GiftModel : LegalModel (List WelfareAndRightsNormClause) :=
+  art16CrossBorderProperty.reading.source.literalModel
+    "归侨、侨眷有权接受境外亲友的遗赠或者赠与。"
+    "仅核对第16条第1款接受遗赠赠与权利。"
+    [.art16p1AcceptOverseasGift]
+
+@[legal_model] def art16p1GiftMapping : EnumerationMapping art16p1GiftModel :=
+  art16p1GiftModel.mapSingleExplicit
+    "归侨、侨眷有权接受境外亲友的遗赠或者赠与"
+    [.art16p1AcceptOverseasGift]
+
+@[norm_projection] def art16p1GiftProjection : EnumerationProjection art16p1GiftModel :=
+  art16p1GiftMapping.statement .right "归侨、侨眷"
+    (decode := art16p1GiftMapping.decodeWrapped "归侨、侨眷有权")
+
+@[legal_model] def art16p2InheritModel : LegalModel (List WelfareAndRightsNormClause) :=
+  (art1Purpose.reading.source.atPosition (.ordinary 16) "2"
+    "归侨、侨眷继承境外遗产的权益受法律保护。").literalModel
+    "归侨、侨眷继承境外遗产的权益受法律保护。"
+    "仅核对第16条第2款继承境外遗产权益。"
+    [.art16p2InheritOverseasEstate]
+
+@[legal_model] def art16p2InheritMapping : EnumerationMapping art16p2InheritModel :=
+  art16p2InheritModel.mapSingleExplicit
+    "归侨、侨眷继承境外遗产的权益受法律保护"
+    [.art16p2InheritOverseasEstate]
+
+@[norm_projection] def art16p2InheritProjection : EnumerationProjection art16p2InheritModel :=
+  art16p2InheritMapping.statement .right "归侨、侨眷"
+    (decode := art16p2InheritMapping.decodeWrapped "归侨、侨眷")
+
+@[legal_model] def art16p3DisposeModel : LegalModel (List WelfareAndRightsNormClause) :=
+  (art1Purpose.reading.source.atPosition (.ordinary 16) "3"
+    "归侨、侨眷有权处分其在境外的财产。").literalModel
+    "归侨、侨眷有权处分其在境外的财产。"
+    "仅核对第16条第3款处分境外财产权利。"
+    [.art16p3DisposeOverseasProperty]
+
+@[legal_model] def art16p3DisposeMapping : EnumerationMapping art16p3DisposeModel :=
+  art16p3DisposeModel.mapSingleExplicit
+    "归侨、侨眷有权处分其在境外的财产"
+    [.art16p3DisposeOverseasProperty]
+
+@[norm_projection] def art16p3DisposeProjection : EnumerationProjection art16p3DisposeModel :=
+  art16p3DisposeMapping.statement .right "归侨、侨眷"
+    (decode := art16p3DisposeMapping.decodeWrapped "归侨、侨眷有权")
+
+@[legal_model] def art17p1CommModel : LegalModel (List WelfareAndRightsNormClause) :=
+  art17Communication.reading.source.literalModel
+    "归侨、侨眷与境外亲友的往来和通讯受法律保护。"
+    "仅核对第17条第1款往来通讯受保护权利。"
+    [.art17p1OverseasCommunication]
+
+@[legal_model] def art17p1CommMapping : EnumerationMapping art17p1CommModel :=
+  art17p1CommModel.mapSingleExplicit
+    "归侨、侨眷与境外亲友的往来和通讯受法律保护"
+    [.art17p1OverseasCommunication]
+
+@[norm_projection] def art17p1CommProjection : EnumerationProjection art17p1CommModel :=
+  art17p1CommMapping.statement .right "归侨、侨眷"
+    (decode := art17p1CommMapping.decodeWrapped "归侨、侨眷")
+
+@[legal_model] def art21p1FacilModel : LegalModel (List WelfareAndRightsNormClause) :=
+  art21ExitPurposes.reading.source.literalModel
+    "归侨、侨眷申请自费出境学习、讲学或者因经商出境的，其所在单位和有关部门应当提供便利。"
+    "仅核对第21条第1款提供便利义务。"
+    [.art21p1ExitFacilitation]
+
+@[legal_model] def art21p1FacilMapping : EnumerationMapping art21p1FacilModel :=
+  art21p1FacilModel.mapSingleExplicit
+    "归侨、侨眷申请自费出境学习、讲学的，或者因经商出境的，其所在单位和有关部门应当提供便利"
+    [.art21p1ExitFacilitation]
+
+@[norm_projection] def art21p1FacilProjection : EnumerationProjection art21p1FacilModel :=
+  art21p1FacilMapping.statement .duty "所在单位和有关部门"
+    (decode := art21p1FacilMapping.decodeWrapped
+      "归侨、侨眷申请自费出境学习、讲学的，或者因经商出境的，其所在单位和有关部门应当")
+    (prerequisites := ["归侨、侨眷申请自费出境学习、讲学的，或者因经商出境的"])
+
+@[legal_model] def art22p1OverseasModel : LegalModel (List WelfareAndRightsNormClause) :=
+  art22InternationalBases.reading.source.literalModel
+    "国家对归侨、侨眷在境外的正当权益，根据中华人民共和国缔结或者参加的国际条约或者国际惯例给予保护。"
+    "仅核对第22条第1款境外正当权益保护义务。"
+    [.art22p1OverseasInterestProtection]
+
+@[legal_model] def art22p1OverseasMapping : EnumerationMapping art22p1OverseasModel :=
+  art22p1OverseasModel.mapSingleExplicit
+    "国家对归侨、侨眷在境外的正当权益，根据中华人民共和国缔结或者参加的国际条约或者国际惯例，给予保护"
+    [.art22p1OverseasInterestProtection]
+
+@[norm_projection] def art22p1OverseasProjection : EnumerationProjection art22p1OverseasModel :=
+  art22p1OverseasMapping.statement .duty "国家"
+    (decode := art22p1OverseasMapping.decodeWrapped "国家对归侨、侨眷在境外的正当权益，")
+    (prerequisites := ["归侨、侨眷在境外的正当权益"])
+
 end CnLaw.Semantics.Social.ReturnedOverseasChinese.WelfareAndRights

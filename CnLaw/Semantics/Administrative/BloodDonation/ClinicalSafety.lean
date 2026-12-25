@@ -47,6 +47,14 @@ theorem encouraged_iff (age : Option Nat) (h : FactStatus) :
      externalFacts := ["必要检查完成、未收费、身体符合献血条件。"] },
    fun checked free fit => (checked.and free, fit.not)⟩
 
+/-- 免费检查是否落实与身体条件不符的后果独立判断。 -/
+theorem screening_status (checked free fit : FactStatus) :
+    screening.expected checked free fit =
+      (if checked = .negated ∨ free = .negated then .negated
+       else if checked = .established ∧ free = .established then .established
+       else .undetermined, fit.not) := by
+  cases checked <;> cases free <;> rfl
+
 theorem screening_triggers (c f h : FactStatus) :
     ((screening.expected c f h).1 = .established ↔ c = .established ∧ f = .established) ∧
     ((screening.expected c f h).2 = .established ↔ h = .negated) := by
@@ -143,6 +151,17 @@ example :
     | none => (.undetermined, .undetermined)
     | some none => (.established, .established)
     | some (some passed) => (.negated, passed.not)⟩
+
+/-- 记录缺失时两项待核，确认未检则禁供，已检时按合格结论判断。 -/
+theorem supply_status (record : Option (Option FactStatus)) :
+    supply.expected record =
+      (match record with
+       | none => .undetermined
+       | some test => .ofBool test.isNone,
+       match record with
+       | none => .undetermined
+       | some test => (test.getD .negated).not) := by
+  rcases record with _ | (_ | passed) <;> rfl
 
 theorem supply_bar (r : Option (Option FactStatus)) :
     ((supply.expected r).2 = .established ↔ r = some none ∨ r = some (some .negated)) ∧

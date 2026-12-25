@@ -24,11 +24,15 @@ RESIDUAL = "其他导致权利人不能行使请求权的障碍"
 
 
 def parse_diagnostic_span(text: str, start: int, end: int) -> Token | None:
-    """Do not propose a bound from a span that clips an adjacent negation."""
+    """Reject spans clipped inside a negation or an expiry marker."""
     if not 0 <= start < end <= len(text):
         return None
     # This is a conservative selection check, not a scope parser.
     if text[:start].rstrip().endswith(("不", "未", "不得", "不能", "无须", "无需")):
+        return None
+    # parse_at intentionally sees only the selected span. A caller can
+    # select 满三十日 inside 届满三十日前 even if whole-text scans cannot.
+    if text[start] == "满" and text[:start].rstrip().endswith("届"):
         return None
     return parse_at(text, start, end)
 

@@ -20,3 +20,18 @@ Articles 34–36 and 47 of the Audit Law. Match one authority, audited entity, r
 | [Art. 47](../../../../CnLaw/Semantics/Economic/Audit/MaterialRequests.lean#L165) | The audit authority must order correction for refusal or delay in responding to a lawful request, provision of false or incomplete records, or refusal or obstruction of an authorized check. | `CnLaw.Semantics.Economic.Audit.MaterialRequests.correction_iff` |
 | [Art. 47](../../../../CnLaw/Semantics/Economic/Audit/MaterialRequests.lean#L172) | Refusal of a barred duplicate request alone fails the correction test. | `CnLaw.Semantics.Economic.Audit.MaterialRequests.refused_repeat` |
 | [Art. 47](../../../../CnLaw/Semantics/Economic/Audit/MaterialRequests.lean#L177) | Separately established obstruction of a lawful inspection suffices without a refusal to provide records. | `CnLaw.Semantics.Economic.Audit.MaterialRequests.obstruction_independent` |
+
+### Must the entity still cooperate when the records suffice?
+
+Module `CnLaw.Semantics.Economic.AssetAppraisalAndAudit.AuditMaterialRequests`, namespace `CnLaw.Semantics.Economic.AssetAppraisalAndAudit.AuditMaterialRequests`.
+
+[Articles 34–36 and 47 of the Audit Law](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_d75487af344b4412ad0ea78ebef7b543.html) reflect the amendment of 23 October 2021, [effective 1 January 2022](https://www.spp.gov.cn/spp/zdgz/202110/t20211023_533214.shtml). The parties, record and other conditions above remain fixed.
+
+Suppose the authority obtains sufficient accounts through the statutory channels. Analysis still calls for an explanation of a discrepancy with actual holdings. The entity must cooperate. Declining to resend the accounts alone cannot establish obstruction. If the supplied records are accurate and complete and obstruction is unresolved, correction remains unresolved. Independently established falsity suffices even when obstruction remains open.
+
+| Article and proof | Limits of the result | Theorem |
+| --- | --- | --- |
+| [Arts. 34–36 and 47](../../../../CnLaw/Semantics/Economic/AssetAppraisalAndAudit/AuditMaterialRequests.lean#L24) | Once the authority obtains sufficient records through the specified channels and seeks them again, refusal or delay on that request drops out. Falsity, incompleteness and unlawful refusal or obstruction of inspection, investigation or verification remain alternatives under three-valued logic. Cooperation and system inspection retain their own conditions. | `CnLaw.Semantics.Economic.AssetAppraisalAndAudit.AuditMaterialRequests.barred_request_effects` |
+| [Arts. 35 and 47](../../../../CnLaw/Semantics/Economic/AssetAppraisalAndAudit/AuditMaterialRequests.lean#L39) | For financial or accounting records already obtained through those channels and requested again, confirming previously unresolved sufficiency changes correction from unresolved to excluded exactly when refusal or delay remains possible or established and every independent ground is excluded. | `CnLaw.Semantics.Economic.AssetAppraisalAndAudit.AuditMaterialRequests.sufficiency_decisive_iff` |
+
+Nine projections compare quotations and extracted fields. Article 34 distinguishes the authority’s power, prohibited responses, the head’s responsibility and the entity’s cooperation duty. Article 35 separates access from actual acquisition and sufficiency. In Article 36 the power quotation includes the final prohibition, also recorded separately. The ongoing audit condition appears in the text. Only the wording is compared for records and asset inspections. Article 47 separates initial measures from liability for refusal to correct. The computation covers correction orders alone. The projections leave criticism, warnings and authority for subsequent liability open.

@@ -102,6 +102,12 @@ attribute [legal_auxiliary "网络类别尚未核定的认识状态，不默认�
   | .military => .undetermined
   | .unresolved => .undetermined
 
+/-- 涉密网络叠加保密法，一般网络否定，军事或类别未明时待核。 -/
+theorem requires_secrecy_law_too_status (c : NetworkCategory) :
+    requiresSecrecyLawToo c =
+      if c = .stateSecret then .established else if c = .general then .negated else .undetermined := by
+  cases c <;> decide
+
 @[legal_model] def scopeModel : LegalModel (NetworkCategory → FactStatus) :=
   ⟨{ source := art79Source
      methods := [.literal, .systematic]
@@ -202,6 +208,15 @@ theorem military_excluded :
 @[legal_model] def art25SupplyCleared (kind : ListedProductKind) (inCatalogue certifiedQualified inspectedCompliant : FactStatus) : FactStatus :=
   let _ := kind
   inCatalogue.and (art25ClearanceMet certifiedQualified inspectedCompliant)
+
+/-- 目录内产品认证或检测任一路达标即满足准入，目录明确不符或两路均失败才否定。 -/
+theorem art25_supply_cleared_status (k : ListedProductKind) (listed cert test : FactStatus) :
+    (art25SupplyCleared k listed cert test = .established ↔
+      listed = .established ∧ (cert = .established ∨ test = .established)) ∧
+    (art25SupplyCleared k listed cert test = .negated ↔
+      listed = .negated ∨ (cert = .negated ∧ test = .negated)) := by
+  simp [art25SupplyCleared, art25ClearanceMet, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff, FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff]
 
 @[legal_model] def art25ClearanceModel : LegalModel (FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := art25Source
@@ -315,6 +330,15 @@ theorem art25_supplyCleared_iff (kind : ListedProductKind) (inCat cert insp : Fa
     FactStatus :=
   let breach := inCatalogue.and (soldOrProvided.and (art25ClearanceMet certifiedQualified inspectedCompliant).not)
   breach.and specialLawOtherwise.not
+
+/-- 目录内销售或提供须两路均未通过且无特别规定才适用本条罚则。 -/
+theorem art63_applicable_status (listed sold cert test special : FactStatus) :
+    art63Applicable listed sold cert test special =
+      FactStatus.all [listed, sold, cert.not, test.not, special.not] := by
+  rw [FactStatus.eq_iff_established_and_negated]
+  simp [art63Applicable, art25ClearanceMet, FactStatus.all, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff, FactStatus.not_eq_established_iff, FactStatus.not_eq_negated_iff,
+    FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff, and_assoc, or_assoc]
 
 /-- 第63条各项措施触发判断：前3项随本条适用即触发，后4项另须“情节严重”成立。 -/
 @[legal_model] def art63MeasureTriggered
@@ -587,10 +611,25 @@ attribute [legal_auxiliary "国家安全审查结果尚未核定的认识状态�
   | .passed => .negated
   | .unknown => .undetermined
 
+/-- 审查通过排除审查缺失，未审和未通过均确认缺失，结果未知则待核。 -/
+theorem review_deficient_status (r : SecurityReviewOutcome) :
+    reviewDeficient r =
+      if r = .passed then .negated else if r = .unknown then .undetermined else .established := by
+  cases r <;> decide
+
 /-- 第37条国家安全审查义务触发条件：落入本法范围、主体为关基运营者、实施采购网络产品和服务、且可能影响国家安全。 -/
 @[legal_model] def art37ReviewRequired
     (cat : NetworkCategory) (isCiiOperator procuring mayAffectNatSec : FactStatus) : FactStatus :=
   FactStatus.all [subjectToCybersecurityLaw cat, isCiiOperator, procuring, mayAffectNatSec]
+
+/-- 审查义务以本法适用、关基运营、采购及可能影响国家安全为共同条件，一般和涉密网络适用本法，军事网络除外。 -/
+theorem art37_review_required_status (c : NetworkCategory) (op buy risk : FactStatus) :
+    art37ReviewRequired c op buy risk =
+      let covered : FactStatus :=
+        if c = .general ∨ c = .stateSecret then .established
+        else if c = .military then .negated else .undetermined
+      covered.and (op.and (buy.and risk)) := by
+  cases c <;> simp [art37ReviewRequired, subjectToCybersecurityLaw, FactStatus.all, FactStatus.and_established]
 
 /-- 违反第37条审查义务：第37条审查义务触发，且审查结果为未经安全审查或安全审查未通过。 -/
 @[legal_model] def art37DutyBreached
@@ -598,11 +637,28 @@ attribute [legal_auxiliary "国家安全审查结果尚未核定的认识状态�
     (review : SecurityReviewOutcome) : FactStatus :=
   (art37ReviewRequired cat isCiiOperator procuring mayAffectNatSec).and (reviewDeficient review)
 
+/-- 审查义务成立且审查缺失才构成采购环节违反。 -/
+theorem art37_duty_breached_status (c : NetworkCategory) (op buy risk : FactStatus) (r : SecurityReviewOutcome) :
+    art37DutyBreached c op buy risk r =
+      FactStatus.all [subjectToCybersecurityLaw c, op, buy, risk, reviewDeficient r] := by
+  rw [FactStatus.eq_iff_established_and_negated]
+  simp [art37DutyBreached, art37ReviewRequired, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff, and_assoc, or_assoc]
+
 /-- 第67条处罚触发条件：在违反第37条规定的基础上，实际“使用”了未经安全审查或者安全审查未通过的网络产品或者服务。 -/
 @[legal_model] def art67PenaltyTriggered
     (cat : NetworkCategory) (isCiiOperator procuring mayAffectNatSec used : FactStatus)
     (review : SecurityReviewOutcome) : FactStatus :=
   (art37DutyBreached cat isCiiOperator procuring mayAffectNatSec review).and used
+
+/-- 采购违反之外还须实际使用才触发使用罚则。 -/
+theorem art67_penalty_triggered_status (c : NetworkCategory) (op buy risk : FactStatus) (used : FactStatus)
+    (r : SecurityReviewOutcome) :
+    art67PenaltyTriggered c op buy risk used r =
+      FactStatus.all [art37ReviewRequired c op buy risk, reviewDeficient r, used] := by
+  have assoc (a b d : FactStatus) : (a.and b).and d = a.and (b.and d) := by
+    cases a <;> cases b <;> cases d <;> decide
+  simp [art67PenaltyTriggered, art37DutyBreached, FactStatus.all, FactStatus.and_established, assoc]
 
 /-- 第67条单位罚款幅度：采购金额一倍以上十倍以下（单位：人民币分）。 -/
 @[legal_model] def art67EntityFineBand (procurementAmountFen : Nat) : FineBand :=
@@ -760,6 +816,12 @@ theorem art67_positive_procurement_positive_fine {amountFen fineFen : Nat}
     (violationEstablished adminPenaltyCircumstance : FactStatus)
     (_ : AdministrativePenaltyAdjustment) : FactStatus :=
   violationEstablished.and adminPenaltyCircumstance
+
+/-- 违法和法定调整情形均成立才转致，任一否定则排除转致。 -/
+theorem art73_referral_applies_status (v g : FactStatus) (a : AdministrativePenaltyAdjustment) :
+    (art73ReferralApplies v g a = .established ↔ v = .established ∧ g = .established) ∧
+    (art73ReferralApplies v g a = .negated ↔ v = .negated ∨ g = .negated) := by
+  simp [art73ReferralApplies, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 @[legal_model] def art73ReferralModel :
     LegalModel (FactStatus → FactStatus → AdministrativePenaltyAdjustment → FactStatus) :=

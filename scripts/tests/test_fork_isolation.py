@@ -110,7 +110,7 @@ class ForkIsolationTests(unittest.TestCase):
         self.assertIn("github.event.pull_request.number ||", concurrency)
         self.assertIn("needs.resolve.outputs.scope ||", concurrency)
         self.assertIn("format('dispatch-{0}', github.run_id)", concurrency)
-        self.assertIn("queue: max", concurrency)
+        self.assertNotRegex(concurrency, r"(?m)^[ \t]*queue:")
         self.assertIn("cancel-in-progress: false", concurrency)
         self.assertNotIn("github.event.pull_request.head", concurrency)
         job = job[:conc_start] + job[conc_end:]
@@ -181,7 +181,8 @@ class ForkIsolationTests(unittest.TestCase):
                  "github.run_id ||"),
                 (self.governance, check_governance, "needs.resolve.outputs.scope ||",
                  "github.run_id ||"),
-                (self.governance, check_governance, "queue: max", "queue: single"),
+                (self.governance, check_governance, "cancel-in-progress: false",
+                 "queue: max\n      cancel-in-progress: false"),
                 (self.governance, check_governance, "permissions: {}", "permissions: write-all"),
                 (self.governance, check_governance, "needs: resolve", "needs: other"),
             ])

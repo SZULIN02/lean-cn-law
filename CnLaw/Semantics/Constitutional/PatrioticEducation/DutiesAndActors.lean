@@ -7,7 +7,7 @@ import CnLaw.Semantics.Constitutional.PatrioticEducation.ProhibitionsAndLiabilit
 /-!
 # 《中华人民共和国爱国主义教育法》职责任务建模（第11至23条）
 
-全国目录编号 `cn_02_053`，2023年10月24日通过，2024年1月1日起施行（版别日 `2024-01-01`）。
+全国目录编号 `cn_02_053`，2023年10月24日通过（权威版别日 `2023-10-24`），2024年1月1日起施行。
 引文逐字核对自固定镜像 `lexifina/china-law@8cfb75cf/法律/爱国主义教育法`。
 
 ## 已建模条款与阅读导航
@@ -60,21 +60,21 @@ private theorem and_negated_iff (a b : FactStatus) :
 /-- 本法各条涉及的行政层级全集映射：中央（第11条）、地方各级（第12条）、县级以上（第12条第2款）、基层（第20条）。 -/
 @[legal_model] def adminTierListModel : LegalModel (List AdminTier) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 12, "2"⟩, "县级以上地方人民政府教育行政部门应当加强对学校爱国主义教育的组织、协调、指导和监督。县级以上地方文化和旅游、新闻出版、广播电视、电影、网信、文物等部门和其他有关部门应当在各自职责范围内，开展爱国主义教育工作。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 12, "2"⟩, "县级以上地方人民政府教育行政部门应当加强对学校爱国主义教育的组织、协调、指导和监督。县级以上地方文化和旅游、新闻出版、广播电视、电影、网信、文物等部门和其他有关部门应当在各自职责范围内，开展爱国主义教育工作。"⟩
     "整合第11、12、20条中的中央、省级、市级、县级、基层（乡级）五级行政层级用于精确划定各条职权边界。"
     "市级、省级与县级共同构成“县级以上地方”；乡级属第20条“基层人民政府”层级，不落入“县级以上”。"
     [.central, .provincial, .municipal, .county, .township]
     (supporting := [
-      .related ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 11, "1"⟩, "中央爱国主义教育主管部门负责全国爱国主义教育工作的指导、监督和统筹协调。"⟩ "中央层级。",
-      .related ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 20, "1"⟩, "基层人民政府和基层群众性自治组织应当把爱国主义教育融入社会主义精神文明建设活动，在市民公约、村规民约中体现爱国主义精神，鼓励和支持开展以爱国主义为主题的群众性文化、体育等活动。"⟩ "基层（乡级）层级。",
-      .related ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 24, "1"⟩, "中央和省级爱国主义教育主管部门应当加强对爱国主义教育工作的统筹，指导推动有关部门和单位创新爱国主义教育方式，充分利用各类爱国主义教育资源和平台载体，推进爱国主义教育有效实施。"⟩ "省级层级。"
+      .related ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 11, "1"⟩, "中央爱国主义教育主管部门负责全国爱国主义教育工作的指导、监督和统筹协调。"⟩ "中央层级。",
+      .related ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 20, "1"⟩, "基层人民政府和基层群众性自治组织应当把爱国主义教育融入社会主义精神文明建设活动，在市民公约、村规民约中体现爱国主义精神，鼓励和支持开展以爱国主义为主题的群众性文化、体育等活动。"⟩ "基层（乡级）层级。",
+      .related ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 24, "1"⟩, "中央和省级爱国主义教育主管部门应当加强对爱国主义教育工作的统筹，指导推动有关部门和单位创新爱国主义教育方式，充分利用各类爱国主义教育资源和平台载体，推进爱国主义教育有效实施。"⟩ "省级层级。"
     ])
 
 @[legal_model] def adminTierMapping : LegalModel.EnumerationMapping adminTierListModel :=
   adminTierListModel.mapEntries
     [("中央", [.central]),
      ("省级", [.provincial]),
-     ("县级以上地方", [.municipal, .county]),
+     ("县级以上地方人民政府", [.municipal, .county]),
      ("基层人民政府", [.township])]
 
 @[legal_auxiliary "判断给定行政层级是否属于“县级以上地方”（省级、市级、县级，不含中央与乡级）"]
@@ -109,14 +109,14 @@ theorem admin_tier_county_thresholds (t : AdminTier) :
 /-- 第11条规则：返回 `(第1款中央主管部门全国统筹履职, 第2款中央国家机关各部门职责范围内组织开展)`。 -/
 @[legal_model] def art11CentralDutyModel : LegalModel (Art11CentralFacts → FactStatus × FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 11, "1"⟩, "中央爱国主义教育主管部门负责全国爱国主义教育工作的指导、监督和统筹协调。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 11, "1"⟩, "中央爱国主义教育主管部门负责全国爱国主义教育工作的指导、监督和统筹协调。"⟩
     "第1款赋予中央爱国主义教育主管部门全国统筹职能；第2款要求中央和国家机关各部门严格在各自职责范围内组织开展。"
     "中央国家机关部门超出各自职责范围不触发第11条第2款职权，亦不得越权履职。"
     (fun f =>
       (f.isCentralCompetentDept.and f.providesGuidanceSupervisionCoordination,
        FactStatus.all [f.isCentralStateOrganDept, f.withinStatutoryRemit, f.organizesEducation]))
     (supporting := [
-      .related ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 11, "2"⟩, "中央和国家机关各部门在各自职责范围内，组织开展爱国主义教育工作。"⟩ "第11条第2款限定于各自职责范围内。"
+      .related ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 11, "2"⟩, "中央和国家机关各部门在各自职责范围内，组织开展爱国主义教育工作。"⟩ "第11条第2款限定于各自职责范围内。"
     ])
     (externalFacts := ["主体是否属中央主管部门或中央国家机关部门、是否在各自职责范围内及履职事实。"])
 
@@ -156,7 +156,7 @@ theorem art11_central_remit_boundary (f : Art11CentralFacts) :
 /-- 第12条第2款明列六类部门加开放兜底清单。 -/
 @[legal_model] def art12LocalSectorListModel : LegalModel (List LocalSectorDept) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 12, "2"⟩, "县级以上地方人民政府教育行政部门应当加强对学校爱国主义教育的组织、协调、指导和监督。县级以上地方文化和旅游、新闻出版、广播电视、电影、网信、文物等部门和其他有关部门应当在各自职责范围内，开展爱国主义教育工作。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 12, "2"⟩, "县级以上地方人民政府教育行政部门应当加强对学校爱国主义教育的组织、协调、指导和监督。县级以上地方文化和旅游、新闻出版、广播电视、电影、网信、文物等部门和其他有关部门应当在各自职责范围内，开展爱国主义教育工作。"⟩
     "第12条第2款单列县级以上教育行政部门负责学校工作，并明列六类行业部门及“其他有关部门”在各自职责范围内开展工作。"
     "注意与第38条八类执法部门对照：第12条第2款明列名单未单独列出“退役军人事务”部门，实务中可通过“其他有关部门”衔接。"
     [.cultureTourism, .pressPublication, .radioTelevision, .film,
@@ -200,7 +200,7 @@ theorem art11_central_remit_boundary (f : Art11CentralFacts) :
 /-- 第12条规则：区分地方主管部门、县级以上教育与行业部门（乡级不落入县级以上）及军队武警双依据。 -/
 @[legal_model] def art12LocalAndMilitaryModel : LegalModel (Art12LocalAndMilitaryFacts → Art12Outcome) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 12, "1"⟩, "地方爱国主义教育主管部门负责本地区爱国主义教育工作的指导、监督和统筹协调。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 12, "1"⟩, "地方爱国主义教育主管部门负责本地区爱国主义教育工作的指导、监督和统筹协调。"⟩
     "第12条分三款规定地方主管部门、县级以上地方教育与行业部门及解放军武警部队的职责与双规范依据。"
     "第2款严格限于县级以上地方人民政府部门；第3款军队武警须同时遵循本法与中央军委有关规定并面向社会。"
     (fun f =>
@@ -213,8 +213,8 @@ theorem art11_central_remit_boundary (f : Art11CentralFacts) :
         militaryDualBasisDuty :=
           FactStatus.all [f.isPlaOrPap, f.followsThisLaw, f.followsCmcRegulations, f.usesOwnResourcesForSociety] })
     (supporting := [
-      .related ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 12, "2"⟩, "县级以上地方人民政府教育行政部门应当加强对学校爱国主义教育的组织、协调、指导和监督。县级以上地方文化和旅游、新闻出版、广播电视、电影、网信、文物等部门和其他有关部门应当在各自职责范围内，开展爱国主义教育工作。"⟩ "第2款县级以上地方部门边界。",
-      .related ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 12, "3"⟩, "中国人民解放军、中国人民武装警察部队依照本法和中央军事委员会的有关规定开展爱国主义教育工作，并充分利用自身资源面向社会开展爱国主义教育。"⟩ "第3款军队武警双依据。"
+      .related ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 12, "2"⟩, "县级以上地方人民政府教育行政部门应当加强对学校爱国主义教育的组织、协调、指导和监督。县级以上地方文化和旅游、新闻出版、广播电视、电影、网信、文物等部门和其他有关部门应当在各自职责范围内，开展爱国主义教育工作。"⟩ "第2款县级以上地方部门边界。",
+      .related ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 12, "3"⟩, "中国人民解放军、中国人民武装警察部队依照本法和中央军事委员会的有关规定开展爱国主义教育工作，并充分利用自身资源面向社会开展爱国主义教育。"⟩ "第3款军队武警双依据。"
     ])
     (externalFacts := ["行政层级、部门类别、法定职责边界以及军队武警遵循本法与中央军委规定的事实。"])
 
@@ -312,7 +312,7 @@ theorem art12_county_threshold_and_military_dual_basis (f : Art12LocalAndMilitar
 /-- 第13条群团组织清单（十一类明列 + 其他群团组织）。 -/
 @[legal_model] def art13MassOrgListModel : LegalModel (List MassOrganizationKind) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 13, "1"⟩, "工会、共产主义青年团、妇女联合会、工商业联合会、文学艺术界联合会、作家协会、科学技术协会、归国华侨联合会、台湾同胞联谊会、残疾人联合会、青年联合会和其他群团组织，应当发挥各自优势，面向所联系的领域和群体开展爱国主义教育。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 13, "1"⟩, "工会、共产主义青年团、妇女联合会、工商业联合会、文学艺术界联合会、作家协会、科学技术协会、归国华侨联合会、台湾同胞联谊会、残疾人联合会、青年联合会和其他群团组织，应当发挥各自优势，面向所联系的领域和群体开展爱国主义教育。"⟩
     "第13条明列十一类群团组织并开放包含其他群团组织，要求发挥各自优势、面向所联系的领域和群体开展工作。"
     "其他群团组织须另经核定具备群团组织属性，且各类群团组织均以“面向所联系的领域和群体”为实施路径。"
     [.tradeUnion, .communistYouthLeague, .womensFederation, .federationOfIndustryAndCommerce,
@@ -400,7 +400,7 @@ theorem art13_mass_org_target_required (f : Art13MassOrgFacts) :
 /-- 第14条规则：国家采取多种形式开展法治宣传教育、国家安全和国防教育，增强公民意识并引导自觉履行维护国家统一团结和安全荣誉利益义务。 -/
 @[legal_model] def art14EducationModel : LegalModel (Art14RuleOfLawSecurityFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 14, "1"⟩, "国家采取多种形式开展法治宣传教育、国家安全和国防教育，增强公民的法治意识、国家安全和国防观念，引导公民自觉履行维护国家统一和民族团结，维护国家安全、荣誉和利益的义务。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 14, "1"⟩, "国家采取多种形式开展法治宣传教育、国家安全和国防教育，增强公民的法治意识、国家安全和国防观念，引导公民自觉履行维护国家统一和民族团结，维护国家安全、荣誉和利益的义务。"⟩
     "第14条将法治宣传教育、国家安全和国防教育与增强意识、引导履行宪法义务贯通为四要素合取。"
     "不替代国家安全法、国防教育法、法治宣传教育法的具体实施条款。"
     (fun f => FactStatus.all
@@ -435,12 +435,12 @@ theorem art14_rule_of_law_security_iff (f : Art14RuleOfLawSecurityFacts) :
 /-- 第15条第2款明列两类教育主体清单。 -/
 @[legal_model] def art15ActorListModel : LegalModel (List EducationActorKind) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 15, "2"⟩, "各级各类学校和其他教育机构应当按照国家规定建立爱国主义教育相关课程联动机制，针对各年龄段学生特点，确定爱国主义教育的重点内容，采取丰富适宜的教学方式，增强爱国主义教育的针对性、系统性和亲和力、感染力。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 15, "2"⟩, "各级各类学校和其他教育机构应当按照国家规定建立爱国主义教育相关课程联动机制，针对各年龄段学生特点，确定爱国主义教育的重点内容，采取丰富适宜的教学方式，增强爱国主义教育的针对性、系统性和亲和力、感染力。"⟩
     "第15条第2款适用主体为各级各类学校和其他教育机构；对照第1款则仅明列各级各类学校。"
     "其他教育机构受第2款课程联动与分龄教学约束，但不直接落入第1款学校思想政治理论课专有义务。"
     [.school, .otherEducationalInstitution]
     (supporting := [
-      .related ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 15, "1"⟩, "国家将爱国主义教育纳入国民教育体系。各级各类学校应当将爱国主义教育贯穿学校教育全过程，办好、讲好思想政治理论课，并将爱国主义教育内容融入各类学科和教材中。"⟩ "第15条第1款仅点名各级各类学校。"
+      .related ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 15, "1"⟩, "国家将爱国主义教育纳入国民教育体系。各级各类学校应当将爱国主义教育贯穿学校教育全过程，办好、讲好思想政治理论课，并将爱国主义教育内容融入各类学科和教材中。"⟩ "第15条第1款仅点名各级各类学校。"
     ])
 
 @[legal_model] def art15ActorMapping : LegalModel.EnumerationMapping art15ActorListModel :=
@@ -526,7 +526,7 @@ theorem art15_school_vs_other_institution (f : Art15EducationFacts) :
 /-- 第16条规则：各级各类学校须将课堂与课外实践体验结合，融入校园文化与主题活动，并组织参观基地与校外实践。 -/
 @[legal_model] def art16SchoolPracticeModel : LegalModel (Art16PracticeFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 16, "1"⟩, "各级各类学校应当将课堂教学与课外实践和体验相结合，把爱国主义教育内容融入校园文化建设和学校各类主题活动，组织学生参观爱国主义教育基地等场馆设施，参加爱国主义教育校外实践活动。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 16, "1"⟩, "各级各类学校应当将课堂教学与课外实践和体验相结合，把爱国主义教育内容融入校园文化建设和学校各类主题活动，组织学生参观爱国主义教育基地等场馆设施，参加爱国主义教育校外实践活动。"⟩
     "第16条明确学校须将课堂教学、校园文化、基地参观与校外实践有机结合，四项要素合取。"
     "“爱国主义教育基地等场馆设施”含开放列举，具体开放保障另见第26、34条。"
     (fun f => FactStatus.all
@@ -563,7 +563,7 @@ theorem art16_school_practice_iff (f : Art16PracticeFacts) :
 /-- 第17条规则：未成年人的父母或者其他监护人应当融入家庭教育、支持配合学校、引导鼓励未成年人参加社会活动。 -/
 @[legal_model] def art17GuardianDutyModel : LegalModel (Art17GuardianFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 17, "1"⟩, "未成年人的父母或者其他监护人应当把热爱祖国融入家庭教育，支持、配合学校开展爱国主义教育教学活动，引导、鼓励未成年人参加爱国主义教育社会活动。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 17, "1"⟩, "未成年人的父母或者其他监护人应当把热爱祖国融入家庭教育，支持、配合学校开展爱国主义教育教学活动，引导、鼓励未成年人参加爱国主义教育社会活动。"⟩
     "第17条对未成年人父母或其他监护人确立家庭融入、家校配合与社会实践引导三项职责。"
     "监护人系自然人而非“部门、单位”，本法未在第39条对其设定行政或政务处分，相关家庭教育指导另由家庭教育促进法衔接。"
     (fun f => FactStatus.all
@@ -599,7 +599,7 @@ theorem art17_guardian_duty_iff (f : Art17GuardianFacts) :
 /-- 第18条规则：国家机关应当加强对公职人员的爱国主义教育，发挥其在忠于国家、维护统一团结与国家安全荣誉利益方面的模范带头作用。 -/
 @[legal_model] def art18PublicOfficialModel : LegalModel (Art18PublicOfficialFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 18, "1"⟩, "国家机关应当加强对公职人员的爱国主义教育，发挥公职人员在忠于国家、为国奉献，维护国家统一、促进民族团结，维护国家安全、荣誉和利益方面的模范带头作用。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 18, "1"⟩, "国家机关应当加强对公职人员的爱国主义教育，发挥公职人员在忠于国家、为国奉献，维护国家统一、促进民族团结，维护国家安全、荣誉和利益方面的模范带头作用。"⟩
     "第18条要求国家机关面向公职人员加强教育并发挥模范带头作用。"
     "非国家机关不适用第18条，企事业单位与社会团体分别见第19、21条。"
     (fun f => FactStatus.all [f.isStateOrgan, f.strengthensOfficialEducation, f.promotesExemplaryRole])
@@ -634,7 +634,7 @@ theorem art18_public_official_iff (f : Art18PublicOfficialFacts) :
 /-- 第19条第2款明列事业单位行业清单。 -/
 @[legal_model] def art19SectorListModel : LegalModel (List SpecializedInstitutionSector) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 19, "2"⟩, "教育、科技、文化、卫生、体育等事业单位应当大力弘扬科学家精神和专业精神，宣传和培育知识分子、专业技术人员、运动员等胸怀祖国、服务人民、为国争光的爱国情感和爱国行为。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 19, "2"⟩, "教育、科技、文化、卫生、体育等事业单位应当大力弘扬科学家精神和专业精神，宣传和培育知识分子、专业技术人员、运动员等胸怀祖国、服务人民、为国争光的爱国情感和爱国行为。"⟩
     "第19条第2款明列教育、科技、文化、卫生、体育五类事业单位并保留“等事业单位”开放项，增设弘扬科学家精神与专业精神要求。"
     "普通企业仅受第1款约束，不触发第2款专业事业单位增强要求。"
     [.education, .scienceTech, .culture, .health, .sports, .otherSpecializedInstitution]
@@ -662,7 +662,7 @@ theorem art18_public_official_iff (f : Art18PublicOfficialFacts) :
 @[legal_model] def art19EnterpriseInstitutionModel :
     LegalModel (Art19UnitFacts → FactStatus × FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 19, "1"⟩, "企业事业单位应当将爱国主义教育列入本单位教育计划，大力弘扬劳模精神、劳动精神、工匠精神，结合经营管理、业务培训、文化体育等活动，开展爱国主义教育。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 19, "1"⟩, "企业事业单位应当将爱国主义教育列入本单位教育计划，大力弘扬劳模精神、劳动精神、工匠精神，结合经营管理、业务培训、文化体育等活动，开展爱国主义教育。"⟩
     "第19条分两层：第1款面向全部企事业单位，要求列入计划、弘扬三种精神并结合经营管理/业务培训/文化体育等活动开展教育；第2款对教育、科技、文化、卫生、体育等事业单位要求弘扬科学家精神和专业精神并宣传培育相关人员爱国情感和爱国行为。"
     "两款独立核验：普通企业不落入第2款，但不免除第1款全部三项履职行为；仅列计划未开展活动或仅弘扬精神未宣传培育均不构成完整履职。"
     (fun f =>
@@ -731,7 +731,7 @@ theorem art19_two_tier_unit_boundary (f : Art19UnitFacts) :
 
 @[legal_model] def art20ActorListModel : LegalModel (List GrassrootsActorKind) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 20, "1"⟩, "基层人民政府和基层群众性自治组织应当把爱国主义教育融入社会主义精神文明建设活动，在市民公约、村规民约中体现爱国主义精神，鼓励和支持开展以爱国主义为主题的群众性文化、体育等活动。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 20, "1"⟩, "基层人民政府和基层群众性自治组织应当把爱国主义教育融入社会主义精神文明建设活动，在市民公约、村规民约中体现爱国主义精神，鼓励和支持开展以爱国主义为主题的群众性文化、体育等活动。"⟩
     "第20条明列基层人民政府与基层群众性自治组织两类基层主体。"
     "两类主体分别对应乡级人民政府及居民委员会、村民委员会。"
     [.grassrootsGovernment, .grassrootsAutonomousOrg]
@@ -799,7 +799,7 @@ theorem art20_grassroots_iff (f : Art20GrassrootsFacts) :
 /-- 第21条规则：行业协会商会等社会团体应将爱国主义精神体现在团体章程和行业规范中，结合行业特点开展教育，培育会员爱国热情和社会担当并发挥公众人物示范作用。 -/
 @[legal_model] def art21SocialGroupModel : LegalModel (Art21SocialGroupFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 21, "1"⟩, "行业协会商会等社会团体应当把爱国主义精神体现在团体章程、行业规范中，根据本团体本行业特点开展爱国主义教育，培育会员的爱国热情和社会担当，发挥会员中公众人物和有社会影响力人士的示范作用。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 21, "1"⟩, "行业协会商会等社会团体应当把爱国主义精神体现在团体章程、行业规范中，根据本团体本行业特点开展爱国主义教育，培育会员的爱国热情和社会担当，发挥会员中公众人物和有社会影响力人士的示范作用。"⟩
     "第21条规定行业协会商会等社会团体在章程规范融入、行业特色教育、培育会员爱国热情与社会担当以及公众人物示范四方面的职责。"
     "团体章程与行业规范须依法依章程程序修改，不替代社会团体登记管理条例。"
     (fun f => FactStatus.all
@@ -839,7 +839,7 @@ theorem art21_social_group_iff (f : Art21SocialGroupFacts) :
 
 @[legal_model] def art22EntityListModel : LegalModel (List ReligiousEntityKind) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 22, "1"⟩, "国家鼓励和支持宗教团体、宗教院校、宗教活动场所开展爱国主义教育，增强宗教教职人员和信教群众的国家意识、公民意识、法治意识和爱国情感，引导宗教与社会主义社会相适应。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 22, "1"⟩, "国家鼓励和支持宗教团体、宗教院校、宗教活动场所开展爱国主义教育，增强宗教教职人员和信教群众的国家意识、公民意识、法治意识和爱国情感，引导宗教与社会主义社会相适应。"⟩
     "第22条明列宗教团体、宗教院校、宗教活动场所三类主体，且采用“国家鼓励和支持”的倡导支持规范模态，而非“应当”强制义务模态。"
     "不得将“国家鼓励和支持”误读为直接触发第39条强制处分的法定义务。"
     [.religiousGroup, .religiousSchool, .religiousVenue]
@@ -902,13 +902,13 @@ theorem art22_encouragement_vs_mandatory_duty (f : Art22ReligiousFacts) :
 
 @[legal_model] def art23CohortListModel : LegalModel (List CompatriotCohort) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 23, "1"⟩, "国家采取措施开展历史文化教育和“一国两制”实践教育，增强香港特别行政区同胞、澳门特别行政区同胞的爱国精神，自觉维护国家主权、统一和领土完整。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 23, "1"⟩, "国家采取措施开展历史文化教育和“一国两制”实践教育，增强香港特别行政区同胞、澳门特别行政区同胞的爱国精神，自觉维护国家主权、统一和领土完整。"⟩
     "第23条分三款分别面向香港澳门特别行政区同胞、包括台湾同胞在内的全中国人民及海外侨胞作出制度安排。"
     "三款各自规定针对性教育内容与权益保护服务措施，互不替代。"
     [.hongKongMacao, .taiwanAndAllChinese, .overseasChinese]
     (supporting := [
-      .related ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 23, "2"⟩, "国家加强对推进祖国统一方针政策的宣传教育，增强包括台湾同胞在内的全中国人民对完成祖国统一大业神圣职责的认识，依法保护台湾同胞的权利和利益，坚决反对“台独”分裂行径，维护中华民族的根本利益。"⟩ "第23条第2款台湾同胞与祖国统一宣传教育及权益保护。",
-      .related ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 23, "3"⟩, "国家加强与海外侨胞的交流，做好权益保障和服务工作，增进海外侨胞爱国情怀，弘扬爱国传统。"⟩ "第23条第3款海外侨胞交流与权益保障服务。"
+      .related ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 23, "2"⟩, "国家加强对推进祖国统一方针政策的宣传教育，增强包括台湾同胞在内的全中国人民对完成祖国统一大业神圣职责的认识，依法保护台湾同胞的权利和利益，坚决反对“台独”分裂行径，维护中华民族的根本利益。"⟩ "第23条第2款台湾同胞与祖国统一宣传教育及权益保护。",
+      .related ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 23, "3"⟩, "国家加强与海外侨胞的交流，做好权益保障和服务工作，增进海外侨胞爱国情怀，弘扬爱国传统。"⟩ "第23条第3款海外侨胞交流与权益保障服务。"
     ])
 
 @[legal_model] def art23CohortMapping : LegalModel.EnumerationMapping art23CohortListModel :=
@@ -989,7 +989,7 @@ theorem art23_compatriot_routing_iff (f : Art23CompatriotFacts) :
 @[legal_model] def art17VsArt39BoundaryModel :
     LegalModel (GuardianVsUnitDisciplineCase → Art17VsArt39Outcome) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 17, "1"⟩, "未成年人的父母或者其他监护人应当把热爱祖国融入家庭教育，支持、配合学校开展爱国主义教育教学活动，引导、鼓励未成年人参加爱国主义教育社会活动。"⟩
+    ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 17, "1"⟩, "未成年人的父母或者其他监护人应当把热爱祖国融入家庭教育，支持、配合学校开展爱国主义教育教学活动，引导、鼓励未成年人参加爱国主义教育社会活动。"⟩
     "第17条对未成年人父母或其他监护人设明文“应当”职责；第39条以“负有爱国主义教育职责的部门、单位不依法履职”为前提，对其中“负有责任的领导人员和直接责任人员”依法给予处分。仅以自然人监护人身份未履行第17条（无部门、单位失职或非责任人员角色）不触发第39条处分；若同一自然人兼任失职单位的领导人员或直接责任人员，其自然人监护人身份不排除第39条。"
     "仅以监护人身份时的不处分边界待法学复核定性为立法有意留白（`constructiveLeave`）；另《家庭教育促进法》第48条的批评教育、劝诫制止和家庭教育指导另有各自法定触发条件，不自动由本法第17条推导。"
     (fun c =>
@@ -999,7 +999,7 @@ theorem art23_compatriot_routing_iff (f : Art23CompatriotFacts) :
             c.unitBearsStatutoryDuty c.unitFailedToPerform c.personRoleInUnit })
     (methods := [.literal, .systematic])
     (supporting := [
-      .related ⟨⟨.registered "cn_02_053", "2024-01-01", .ordinary 39, "1"⟩, "负有爱国主义教育职责的部门、单位不依法履行爱国主义教育职责的，对负有责任的领导人员和直接责任人员，依法给予处分。"⟩ "第39条以负有职责的部门、单位不依法履职为前提，受处分者为其中负有责任的领导人员和直接责任人员。"
+      .related ⟨⟨.registered "cn_02_053", "2023-10-24", .ordinary 39, "1"⟩, "负有爱国主义教育职责的部门、单位不依法履行爱国主义教育职责的，对负有责任的领导人员和直接责任人员，依法给予处分。"⟩ "第39条以负有职责的部门、单位不依法履职为前提，受处分者为其中负有责任的领导人员和直接责任人员。"
     ])
     (externalFacts := [
       "自然人监护身份与第17条家庭教育履职事实",
@@ -1052,5 +1052,393 @@ theorem art17_guardian_outside_art39_unit_scope (c : GuardianVsUnitDisciplineCas
     exact (ProhibitionsAndLiability.art39_exclusion_boundaries
       c.unitBearsStatutoryDuty c.unitFailedToPerform c.personRoleInUnit).1 |> fun h => by
         simpa [art17VsArt39BoundaryModel, LegalModel.literal, hstaff] using h
+
+/-! ## 逐条机器核验投影（第11至23条）
+
+本节在既有三态职责规则与全称定理之上，按权威版别 `2023-10-24` 补充第11至23条的原文逐字词项映射与
+`@[norm_projection]` 结构化对照投影。
+- 第11条第1款与第12条第1款：上游抽取对“负责……”法定职责句赋予了 `.power`（`authority`）模态而无“可以/有权”等授权词，存在模态忠实度风险，故保留完整原文词项映射而不构造 `@[norm_projection]`。
+- 第12条第2款前句：上游抽取在 `scope` 字段补入了法条原文未出现的“本行政区域”，故仅保留原文忠实映射而不伪造非原文地域限定投影；同款后句与第3款作完整结构化核验。
+- 第13条：上游抽取引文截断了十二类群团组织主语清单，本节补齐完整主语原文映射并对截取句作结构化投影核验。
+-/
+
+/-- 第11至23条 NormVerify 逐条结构化法源要素枚举（限定于《爱国主义教育法》第二章职责任务）。 -/
+@[legal_model, legal_non_action] inductive DutiesAndActorsNormClause where
+  | art11p1CentralCompetentDept
+  | art11p2CentralOrgansRemit
+  | art12p1LocalCompetentDept
+  | art12p2CountyEducationDept
+  | art12p2CountySectorDepts
+  | art12p3MilitaryAndArmedPolice
+  | art13p1MassOrgSubjectList
+  | art13p1MassOrgDuty
+  | art14p1LawSecurityDefenseEdu
+  | art15p1StateNationalSystem
+  | art15p1SchoolCivicsAndTextbooks
+  | art15p2CourseLinkageAndAgeMethods
+  | art16p1SchoolPracticeAndVisits
+  | art17p1GuardianFamilyEducation
+  | art18p1StateOrganPublicOfficials
+  | art19p1EnterpriseInstitutionPlan
+  | art19p2SpecializedInstitutionSpirit
+  | art20p1GrassrootsOrganizations
+  | art21p1SocialGroupsAndAssociations
+  | art22p1ReligiousEntitiesSupport
+  | art23p1HongKongMacaoEducation
+  | art23p2TaiwanReunificationEducation
+  | art23p3OverseasChineseExchange
+  deriving DecidableEq, Repr
+
+/-! ### 第11条（第1款原文忠实映射，第2款结构化核验） -/
+
+@[legal_model] def art11p1Model : LegalModel (List DutiesAndActorsNormClause) :=
+  art11CentralDutyModel.reading.source.literalModel
+    "第11条第1款规定中央爱国主义教育主管部门负责全国指导、监督和统筹协调。"
+    "上游抽取对“负责”法定职责赋予 `.power` 模态，仅保留原文忠实映射而不伪造授权投影。"
+    [.art11p1CentralCompetentDept]
+
+@[legal_model] def art11p1Mapping : LegalModel.EnumerationMapping art11p1Model :=
+  art11p1Model.mapSingleExplicit
+    "中央爱国主义教育主管部门负责全国爱国主义教育工作的指导、监督和统筹协调"
+    [.art11p1CentralCompetentDept]
+
+@[legal_model] def art11p2Model : LegalModel (List DutiesAndActorsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_053", "2023-10-24"⟩ (.ordinary 11) "2"
+    "中央和国家机关各部门在各自职责范围内，组织开展爱国主义教育工作。").literalModel
+    "第11条第2款规定中央和国家机关各部门在各自职责范围内组织开展工作。"
+    "仅核对第11条第2款及法定职责范围限定。"
+    [.art11p2CentralOrgansRemit]
+
+@[legal_model] def art11p2Mapping : LegalModel.EnumerationMapping art11p2Model :=
+  art11p2Model.mapSingleExplicit
+    "中央和国家机关各部门在各自职责范围内，组织开展爱国主义教育工作"
+    [.art11p2CentralOrgansRemit]
+
+@[norm_projection] def art11p2Projection : LegalModel.EnumerationProjection art11p2Model :=
+  art11p2Mapping.statement .duty "中央和国家机关各部门"
+    (decode := art11p2Mapping.decodeWrapped "中央和国家机关各部门" "")
+    (territorialScope := some "各自职责范围内")
+
+/-! ### 第12条（第1款与第2款前句原文忠实映射，第2款后句与第3款结构化核验） -/
+
+@[legal_model] def art12p1Model : LegalModel (List DutiesAndActorsNormClause) :=
+  art12LocalAndMilitaryModel.reading.source.literalModel
+    "第12条第1款规定地方爱国主义教育主管部门负责本地区指导、监督和统筹协调。"
+    "上游抽取对“负责”法定职责赋予 `.power` 模态，仅保留原文忠实映射而不伪造授权投影。"
+    [.art12p1LocalCompetentDept]
+
+@[legal_model] def art12p1Mapping : LegalModel.EnumerationMapping art12p1Model :=
+  art12p1Model.mapSingleExplicit
+    "地方爱国主义教育主管部门负责本地区爱国主义教育工作的指导、监督和统筹协调"
+    [.art12p1LocalCompetentDept]
+
+@[legal_model] def art12p2EduModel : LegalModel (List DutiesAndActorsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_053", "2023-10-24"⟩ (.ordinary 12) "2"
+    "县级以上地方人民政府教育行政部门应当加强对学校爱国主义教育的组织、协调、指导和监督。").literalModel
+    "第12条第2款前句规定县级以上地方教育行政部门对学校爱国主义教育的组织协调指导监督职责。"
+    "上游抽取在 `scope` 字段补入了原文未出现的“本行政区域”，仅保留原文忠实映射而不伪造非原文地域限定投影。"
+    [.art12p2CountyEducationDept]
+
+@[legal_model] def art12p2EduMapping : LegalModel.EnumerationMapping art12p2EduModel :=
+  art12p2EduModel.mapSingleExplicit
+    "县级以上地方人民政府教育行政部门应当加强对学校爱国主义教育的组织、协调、指导和监督"
+    [.art12p2CountyEducationDept]
+
+@[legal_model] def art12p2SectorModel : LegalModel (List DutiesAndActorsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_053", "2023-10-24"⟩ (.ordinary 12) "2"
+    "县级以上地方文化和旅游、新闻出版、广播电视、电影、网信、文物等部门和其他有关部门应当在各自职责范围内，开展爱国主义教育工作。").literalModel
+    "第12条第2款后句规定县级以上地方行业部门及其他有关部门在各自职责范围内开展工作。"
+    "仅核对第12条第2款后句及法定职责范围限定。"
+    [.art12p2CountySectorDepts]
+
+@[legal_model] def art12p2SectorMapping : LegalModel.EnumerationMapping art12p2SectorModel :=
+  art12p2SectorModel.mapSingleExplicit
+    "县级以上地方文化和旅游、新闻出版、广播电视、电影、网信、文物等部门和其他有关部门应当在各自职责范围内，开展爱国主义教育工作"
+    [.art12p2CountySectorDepts]
+
+@[norm_projection] def art12p2SectorProjection :
+    LegalModel.EnumerationProjection art12p2SectorModel :=
+  art12p2SectorMapping.statement .duty
+    "县级以上地方文化和旅游、新闻出版、广播电视、电影、网信、文物等部门和其他有关部门"
+    (decode := art12p2SectorMapping.decodeWrapped
+      "县级以上地方文化和旅游、新闻出版、广播电视、电影、网信、文物等部门和其他有关部门" "")
+    (territorialScope := some "各自职责范围内")
+
+@[legal_model] def art12p3Model : LegalModel (List DutiesAndActorsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_053", "2023-10-24"⟩ (.ordinary 12) "3"
+    "中国人民解放军、中国人民武装警察部队依照本法和中央军事委员会的有关规定开展爱国主义教育工作，并充分利用自身资源面向社会开展爱国主义教育。").literalModel
+    "第12条第3款规定解放军和武警部队双依据开展工作并面向社会开展爱国主义教育。"
+    "仅核对第12条第3款完整陈述。"
+    [.art12p3MilitaryAndArmedPolice]
+
+@[legal_model] def art12p3Mapping : LegalModel.EnumerationMapping art12p3Model :=
+  art12p3Model.mapSingleExplicit
+    "中国人民解放军、中国人民武装警察部队依照本法和中央军事委员会的有关规定开展爱国主义教育工作，并充分利用自身资源面向社会开展爱国主义教育"
+    [.art12p3MilitaryAndArmedPolice]
+
+@[norm_projection] def art12p3Projection : LegalModel.EnumerationProjection art12p3Model :=
+  art12p3Mapping.statement .duty "中国人民解放军、中国人民武装警察部队"
+    (decode := art12p3Mapping.decodeWrapped "中国人民解放军、中国人民武装警察部队" "")
+
+/-! ### 第13条（完整主语清单原文映射 + 行为句结构化核验） -/
+
+@[legal_model] def art13p1SubjectModel : LegalModel (List DutiesAndActorsNormClause) :=
+  art13MassOrgListModel.reading.source.literalModel
+    "第13条主语段完整列举十一类群团组织及其他群团组织。"
+    "上游抽取引文截断了主语清单，补齐连词“和”在内的全部主语实质字符映射。"
+    [.art13p1MassOrgSubjectList]
+
+@[legal_model] def art13p1SubjectMapping : LegalModel.EnumerationMapping art13p1SubjectModel :=
+  art13p1SubjectModel.mapSingleExplicit
+    "工会、共产主义青年团、妇女联合会、工商业联合会、文学艺术界联合会、作家协会、科学技术协会、归国华侨联合会、台湾同胞联谊会、残疾人联合会、青年联合会和其他群团组织"
+    [.art13p1MassOrgSubjectList]
+
+@[legal_model] def art13p1DutyModel : LegalModel (List DutiesAndActorsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_053", "2023-10-24"⟩ (.ordinary 13) "1"
+    "应当发挥各自优势，面向所联系的领域和群体开展爱国主义教育。").literalModel
+    "第13条规定群团组织应当发挥各自优势、面向所联系的领域和群体开展爱国主义教育。"
+    "对应上游抽取记录的逐字截取行为句与群团组织主体。"
+    [.art13p1MassOrgDuty]
+
+@[legal_model] def art13p1DutyMapping : LegalModel.EnumerationMapping art13p1DutyModel :=
+  art13p1DutyModel.mapSingleExplicit
+    "应当发挥各自优势，面向所联系的领域和群体开展爱国主义教育"
+    [.art13p1MassOrgDuty]
+
+@[norm_projection] def art13p1DutyProjection : LegalModel.EnumerationProjection art13p1DutyModel :=
+  art13p1DutyMapping.statement .duty
+    "工会、共产主义青年团、妇女联合会、工商业联合会、文学艺术界联合会、作家协会、科学技术协会、归国华侨联合会、台湾同胞联谊会、残疾人联合会、青年联合会和其他群团组织"
+    (decode := art13p1DutyMapping.decodeWrapped "应当" "")
+
+/-! ### 第14至23条投影 -/
+
+@[legal_model] def art14p1Model : LegalModel (List DutiesAndActorsNormClause) :=
+  art14EducationModel.reading.source.literalModel
+    "第14条规定国家开展法治宣传、国家安全和国防教育并引导履行维护国家统一与安全等义务。"
+    "仅核对第14条第1款完整陈述。"
+    [.art14p1LawSecurityDefenseEdu]
+
+@[legal_model] def art14p1Mapping : LegalModel.EnumerationMapping art14p1Model :=
+  art14p1Model.mapSingleExplicit
+    "国家采取多种形式开展法治宣传教育、国家安全和国防教育，增强公民的法治意识、国家安全和国防观念，引导公民自觉履行维护国家统一和民族团结，维护国家安全、荣誉和利益的义务"
+    [.art14p1LawSecurityDefenseEdu]
+
+@[norm_projection] def art14p1Projection : LegalModel.EnumerationProjection art14p1Model :=
+  art14p1Mapping.statement .duty "国家"
+    (decode := art14p1Mapping.decodeWrapped "国家" "")
+
+@[legal_model] def art15p1StateModel : LegalModel (List DutiesAndActorsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_053", "2023-10-24"⟩ (.ordinary 15) "1"
+    "国家将爱国主义教育纳入国民教育体系。").literalModel
+    "第15条第1款前句规定国家将爱国主义教育纳入国民教育体系。"
+    "仅核对第15条第1款前句。"
+    [.art15p1StateNationalSystem]
+
+@[legal_model] def art15p1StateMapping : LegalModel.EnumerationMapping art15p1StateModel :=
+  art15p1StateModel.mapSingleExplicit "国家将爱国主义教育纳入国民教育体系" [.art15p1StateNationalSystem]
+
+@[norm_projection] def art15p1StateProjection :
+    LegalModel.EnumerationProjection art15p1StateModel :=
+  art15p1StateMapping.statement .duty "国家"
+    (decode := art15p1StateMapping.decodeWrapped "国家" "")
+
+@[legal_model] def art15p1SchoolModel : LegalModel (List DutiesAndActorsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_053", "2023-10-24"⟩ (.ordinary 15) "1"
+    "各级各类学校应当将爱国主义教育贯穿学校教育全过程，办好、讲好思想政治理论课，并将爱国主义教育内容融入各类学科和教材中。").literalModel
+    "第15条第1款后句规定各级各类学校全过程贯穿、思政课与学科教材融入义务。"
+    "仅核对第15条第1款后句。"
+    [.art15p1SchoolCivicsAndTextbooks]
+
+@[legal_model] def art15p1SchoolMapping : LegalModel.EnumerationMapping art15p1SchoolModel :=
+  art15p1SchoolModel.mapSingleExplicit
+    "各级各类学校应当将爱国主义教育贯穿学校教育全过程，办好、讲好思想政治理论课，并将爱国主义教育内容融入各类学科和教材中"
+    [.art15p1SchoolCivicsAndTextbooks]
+
+@[norm_projection] def art15p1SchoolProjection :
+    LegalModel.EnumerationProjection art15p1SchoolModel :=
+  art15p1SchoolMapping.statement .duty "各级各类学校"
+    (decode := art15p1SchoolMapping.decodeWrapped "各级各类学校应当" "")
+
+@[legal_model] def art15p2Model : LegalModel (List DutiesAndActorsNormClause) :=
+  art15ActorListModel.reading.source.literalModel
+    "第15条第2款规定各级各类学校和其他教育机构建立课程联动机制与分龄教学义务。"
+    "仅核对第15条第2款完整陈述。"
+    [.art15p2CourseLinkageAndAgeMethods]
+
+@[legal_model] def art15p2Mapping : LegalModel.EnumerationMapping art15p2Model :=
+  art15p2Model.mapSingleExplicit
+    "各级各类学校和其他教育机构应当按照国家规定建立爱国主义教育相关课程联动机制，针对各年龄段学生特点，确定爱国主义教育的重点内容，采取丰富适宜的教学方式，增强爱国主义教育的针对性、系统性和亲和力、感染力"
+    [.art15p2CourseLinkageAndAgeMethods]
+
+@[norm_projection] def art15p2Projection : LegalModel.EnumerationProjection art15p2Model :=
+  art15p2Mapping.statement .duty "各级各类学校和其他教育机构"
+    (decode := art15p2Mapping.decodeWrapped "各级各类学校和其他教育机构应当" "")
+
+@[legal_model] def art16p1Model : LegalModel (List DutiesAndActorsNormClause) :=
+  art16SchoolPracticeModel.reading.source.literalModel
+    "第16条规定各级各类学校课堂教学与课外实践结合、校园文化融入及基地参观实践。"
+    "仅核对第16条第1款完整陈述。"
+    [.art16p1SchoolPracticeAndVisits]
+
+@[legal_model] def art16p1Mapping : LegalModel.EnumerationMapping art16p1Model :=
+  art16p1Model.mapSingleExplicit
+    "各级各类学校应当将课堂教学与课外实践和体验相结合，把爱国主义教育内容融入校园文化建设和学校各类主题活动，组织学生参观爱国主义教育基地等场馆设施，参加爱国主义教育校外实践活动"
+    [.art16p1SchoolPracticeAndVisits]
+
+@[norm_projection] def art16p1Projection : LegalModel.EnumerationProjection art16p1Model :=
+  art16p1Mapping.statement .duty "各级各类学校"
+    (decode := art16p1Mapping.decodeWrapped "各级各类学校应当" "")
+
+@[legal_model] def art17p1Model : LegalModel (List DutiesAndActorsNormClause) :=
+  art17GuardianDutyModel.reading.source.literalModel
+    "第17条规定未成年人的父母或者其他监护人家庭教育融入、家校配合及社会活动引导职责。"
+    "仅核对第17条第1款完整陈述。"
+    [.art17p1GuardianFamilyEducation]
+
+@[legal_model] def art17p1Mapping : LegalModel.EnumerationMapping art17p1Model :=
+  art17p1Model.mapSingleExplicit
+    "未成年人的父母或者其他监护人应当把热爱祖国融入家庭教育，支持、配合学校开展爱国主义教育教学活动，引导、鼓励未成年人参加爱国主义教育社会活动"
+    [.art17p1GuardianFamilyEducation]
+
+@[norm_projection] def art17p1Projection : LegalModel.EnumerationProjection art17p1Model :=
+  art17p1Mapping.statement .duty "未成年人的父母或者其他监护人"
+    (decode := art17p1Mapping.decodeWrapped "未成年人的父母或者其他监护人应当" "")
+
+@[legal_model] def art18p1Model : LegalModel (List DutiesAndActorsNormClause) :=
+  art18PublicOfficialModel.reading.source.literalModel
+    "第18条规定国家机关加强公职人员爱国主义教育并发挥模范带头作用。"
+    "仅核对第18条第1款完整陈述。"
+    [.art18p1StateOrganPublicOfficials]
+
+@[legal_model] def art18p1Mapping : LegalModel.EnumerationMapping art18p1Model :=
+  art18p1Model.mapSingleExplicit
+    "国家机关应当加强对公职人员的爱国主义教育，发挥公职人员在忠于国家、为国奉献，维护国家统一、促进民族团结，维护国家安全、荣誉和利益方面的模范带头作用"
+    [.art18p1StateOrganPublicOfficials]
+
+@[norm_projection] def art18p1Projection : LegalModel.EnumerationProjection art18p1Model :=
+  art18p1Mapping.statement .duty "国家机关"
+    (decode := art18p1Mapping.decodeWrapped "国家机关应当" "")
+
+@[legal_model] def art19p1Model : LegalModel (List DutiesAndActorsNormClause) :=
+  art19EnterpriseInstitutionModel.reading.source.literalModel
+    "第19条第1款规定企业事业单位列入教育计划、弘扬三种精神并结合单位活动开展教育。"
+    "仅核对第19条第1款完整陈述。"
+    [.art19p1EnterpriseInstitutionPlan]
+
+@[legal_model] def art19p1Mapping : LegalModel.EnumerationMapping art19p1Model :=
+  art19p1Model.mapSingleExplicit
+    "企业事业单位应当将爱国主义教育列入本单位教育计划，大力弘扬劳模精神、劳动精神、工匠精神，结合经营管理、业务培训、文化体育等活动，开展爱国主义教育"
+    [.art19p1EnterpriseInstitutionPlan]
+
+@[norm_projection] def art19p1Projection : LegalModel.EnumerationProjection art19p1Model :=
+  art19p1Mapping.statement .duty "企业事业单位"
+    (decode := art19p1Mapping.decodeWrapped "企业事业单位应当" "")
+
+@[legal_model] def art19p2Model : LegalModel (List DutiesAndActorsNormClause) :=
+  art19SectorListModel.reading.source.literalModel
+    "第19条第2款规定教育、科技、文化、卫生、体育等事业单位弘扬科学家精神和专业精神并宣传培育爱国情感和行为。"
+    "仅核对第19条第2款完整陈述。"
+    [.art19p2SpecializedInstitutionSpirit]
+
+@[legal_model] def art19p2Mapping : LegalModel.EnumerationMapping art19p2Model :=
+  art19p2Model.mapSingleExplicit
+    "教育、科技、文化、卫生、体育等事业单位应当大力弘扬科学家精神和专业精神，宣传和培育知识分子、专业技术人员、运动员等胸怀祖国、服务人民、为国争光的爱国情感和爱国行为"
+    [.art19p2SpecializedInstitutionSpirit]
+
+@[norm_projection] def art19p2Projection : LegalModel.EnumerationProjection art19p2Model :=
+  art19p2Mapping.statement .duty "教育、科技、文化、卫生、体育等事业单位"
+    (decode := art19p2Mapping.decodeWrapped "教育、科技、文化、卫生、体育等事业单位应当" "")
+
+@[legal_model] def art20p1Model : LegalModel (List DutiesAndActorsNormClause) :=
+  art20ActorListModel.reading.source.literalModel
+    "第20条规定基层人民政府和基层群众性自治组织融入精神文明建设、公约村规及群众性文体活动。"
+    "仅核对第20条第1款完整陈述。"
+    [.art20p1GrassrootsOrganizations]
+
+@[legal_model] def art20p1Mapping : LegalModel.EnumerationMapping art20p1Model :=
+  art20p1Model.mapSingleExplicit
+    "基层人民政府和基层群众性自治组织应当把爱国主义教育融入社会主义精神文明建设活动，在市民公约、村规民约中体现爱国主义精神，鼓励和支持开展以爱国主义为主题的群众性文化、体育等活动"
+    [.art20p1GrassrootsOrganizations]
+
+@[norm_projection] def art20p1Projection : LegalModel.EnumerationProjection art20p1Model :=
+  art20p1Mapping.statement .duty "基层人民政府和基层群众性自治组织"
+    (decode := art20p1Mapping.decodeWrapped "基层人民政府和基层群众性自治组织应当" "")
+
+@[legal_model] def art21p1Model : LegalModel (List DutiesAndActorsNormClause) :=
+  art21SocialGroupModel.reading.source.literalModel
+    "第21条规定行业协会商会等社会团体章程规范融入、行业特点教育、会员培育与示范作用。"
+    "仅核对第21条第1款完整陈述。"
+    [.art21p1SocialGroupsAndAssociations]
+
+@[legal_model] def art21p1Mapping : LegalModel.EnumerationMapping art21p1Model :=
+  art21p1Model.mapSingleExplicit
+    "行业协会商会等社会团体应当把爱国主义精神体现在团体章程、行业规范中，根据本团体本行业特点开展爱国主义教育，培育会员的爱国热情和社会担当，发挥会员中公众人物和有社会影响力人士的示范作用"
+    [.art21p1SocialGroupsAndAssociations]
+
+@[norm_projection] def art21p1Projection : LegalModel.EnumerationProjection art21p1Model :=
+  art21p1Mapping.statement .duty "行业协会商会等社会团体"
+    (decode := art21p1Mapping.decodeWrapped "行业协会商会等社会团体应当" "")
+
+@[legal_model] def art22p1Model : LegalModel (List DutiesAndActorsNormClause) :=
+  art22EntityListModel.reading.source.literalModel
+    "第22条规定国家鼓励和支持宗教团体、宗教院校、宗教活动场所开展爱国主义教育。"
+    "仅核对第22条第1款完整陈述及鼓励支持模态。"
+    [.art22p1ReligiousEntitiesSupport]
+
+@[legal_model] def art22p1Mapping : LegalModel.EnumerationMapping art22p1Model :=
+  art22p1Model.mapSingleExplicit
+    "国家鼓励和支持宗教团体、宗教院校、宗教活动场所开展爱国主义教育，增强宗教教职人员和信教群众的国家意识、公民意识、法治意识和爱国情感，引导宗教与社会主义社会相适应"
+    [.art22p1ReligiousEntitiesSupport]
+
+@[norm_projection] def art22p1Projection : LegalModel.EnumerationProjection art22p1Model :=
+  art22p1Mapping.statement .permission "国家"
+    (decode := art22p1Mapping.decodeWrapped "国家" "")
+
+@[legal_model] def art23p1Model : LegalModel (List DutiesAndActorsNormClause) :=
+  art23CohortListModel.reading.source.literalModel
+    "第23条第1款规定国家开展历史文化教育和“一国两制”实践教育，增强港澳同胞爱国精神。"
+    "仅核对第23条第1款完整陈述。"
+    [.art23p1HongKongMacaoEducation]
+
+@[legal_model] def art23p1Mapping : LegalModel.EnumerationMapping art23p1Model :=
+  art23p1Model.mapSingleExplicit
+    "国家采取措施开展历史文化教育和“一国两制”实践教育，增强香港特别行政区同胞、澳门特别行政区同胞的爱国精神，自觉维护国家主权、统一和领土完整"
+    [.art23p1HongKongMacaoEducation]
+
+@[norm_projection] def art23p1Projection : LegalModel.EnumerationProjection art23p1Model :=
+  art23p1Mapping.statement .duty "国家"
+    (decode := art23p1Mapping.decodeWrapped "国家" "")
+
+@[legal_model] def art23p2Model : LegalModel (List DutiesAndActorsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_053", "2023-10-24"⟩ (.ordinary 23) "2"
+    "国家加强对推进祖国统一方针政策的宣传教育，增强包括台湾同胞在内的全中国人民对完成祖国统一大业神圣职责的认识，依法保护台湾同胞的权利和利益，坚决反对“台独”分裂行径，维护中华民族的根本利益。").literalModel
+    "第23条第2款规定国家推进祖国统一方针政策宣传教育、依法保护台湾同胞权益及反对“台独”。"
+    "仅核对第23条第2款完整陈述。"
+    [.art23p2TaiwanReunificationEducation]
+
+@[legal_model] def art23p2Mapping : LegalModel.EnumerationMapping art23p2Model :=
+  art23p2Model.mapSingleExplicit
+    "国家加强对推进祖国统一方针政策的宣传教育，增强包括台湾同胞在内的全中国人民对完成祖国统一大业神圣职责的认识，依法保护台湾同胞的权利和利益，坚决反对“台独”分裂行径，维护中华民族的根本利益"
+    [.art23p2TaiwanReunificationEducation]
+
+@[norm_projection] def art23p2Projection : LegalModel.EnumerationProjection art23p2Model :=
+  art23p2Mapping.statement .duty "国家"
+    (decode := art23p2Mapping.decodeWrapped "国家" "")
+
+@[legal_model] def art23p3Model : LegalModel (List DutiesAndActorsNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_053", "2023-10-24"⟩ (.ordinary 23) "3"
+    "国家加强与海外侨胞的交流，做好权益保障和服务工作，增进海外侨胞爱国情怀，弘扬爱国传统。").literalModel
+    "第23条第3款规定国家加强与海外侨胞的交流并做好权益保障和服务工作。"
+    "仅核对第23条第3款完整陈述。"
+    [.art23p3OverseasChineseExchange]
+
+@[legal_model] def art23p3Mapping : LegalModel.EnumerationMapping art23p3Model :=
+  art23p3Model.mapSingleExplicit
+    "国家加强与海外侨胞的交流，做好权益保障和服务工作，增进海外侨胞爱国情怀，弘扬爱国传统"
+    [.art23p3OverseasChineseExchange]
+
+@[norm_projection] def art23p3Projection : LegalModel.EnumerationProjection art23p3Model :=
+  art23p3Mapping.statement .duty "国家"
+    (decode := art23p3Mapping.decodeWrapped "国家" "")
 
 end CnLaw.Semantics.Constitutional.PatrioticEducation.DutiesAndActors

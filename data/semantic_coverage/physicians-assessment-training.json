@@ -45,6 +45,12 @@
     "law_id": "cn_04_076",
     "article": "42",
     "module": "CnLaw.Semantics.Administrative.Physicians.AssessmentTraining",
+    "theorem": "CnLaw.Semantics.Physicians.AssessmentTraining.assessors_status"
+  },
+  {
+    "law_id": "cn_04_076",
+    "article": "42",
+    "module": "CnLaw.Semantics.Administrative.Physicians.AssessmentTraining",
     "theorem": "CnLaw.Semantics.Physicians.AssessmentTraining.physician_simplification_conditions"
   },
   {

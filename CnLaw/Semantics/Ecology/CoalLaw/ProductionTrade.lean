@@ -1,5 +1,6 @@
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 
 /-!
@@ -36,6 +37,16 @@ open CnLaw CnLaw.Organization
         (FactStatus.all [x.landPaid, x.resettlementPaid, x.residentsSettled]))
     | _ => .undetermined⟩
 
+/-- 建设用地身份未确认时待核，征收时另查两项补偿和居民安置。 -/
+theorem land_status (x : LandUse) :
+    land.expected x =
+      if x.constructionUse = .established then
+        x.lawfulProcedure.and (x.expropriated.not.or
+          (x.landPaid.and (x.resettlementPaid.and x.residentsSettled)))
+      else .undetermined := by
+  simp [land, FactStatus.all, FactStatus.and_established]
+  cases x.constructionUse <;> rfl
+
 theorem taking_iff (p l r s : FactStatus) :
     land.expected ⟨.established, p, .established, l, r, s⟩ = .established ↔
       p = .established ∧ l = .established ∧ r = .established ∧ s = .established := by
@@ -56,6 +67,13 @@ theorem taking_uncertain (r s : FactStatus) :
    fun mine prior current => match mine with
     | .established => (prior, current.not)
     | _ => (.undetermined, .undetermined)⟩
+
+/-- 煤矿身份确认后分查投产前取证与当前禁产，否则两项待核。 -/
+theorem production_status (mine prior current : FactStatus) :
+    production.expected mine prior current =
+      (if mine = .established then prior else .undetermined,
+       if mine = .established then current.not else .undetermined) := by
+  cases mine <;> rfl
 
 theorem later_permit (p : FactStatus) :
     production.expected .established p .established = (p, .negated) ∧
@@ -91,6 +109,14 @@ theorem later_permit (p : FactStatus) :
      let special := kind .special
      let scarce := kind .scarce
      (important.and (special.or scarce), (important.and special).or scarce)⟩
+
+/-- 并列刻画重要价值限定两类煤种或仅限定特殊煤种的两种读法。 -/
+theorem protection_status (v : FactStatus) (k : CoalKind → FactStatus) :
+    protection.expected v k =
+      ((v.and (k .special)).or (v.and (k .scarce)),
+       (k .scarce).or (v.and (k .special))) := by
+  simp only [protection]
+  cases v <;> cases k .special <;> cases k .scarce <;> rfl
 
 /-- 在同一事实下检验两种修饰范围，反例为假设输入，不断言现实存在这种煤。 -/
 theorem scarce_scope_diverges (special : FactStatus) :
@@ -135,6 +161,15 @@ theorem important_convergence (k : CoalKind → FactStatus) :
      | .established, _ | _, .established => FactStatus.all [compliance, management, system, prevention]
      | _, _ => .undetermined⟩
 
+/-- 局长或矿长与其他负责人两组身份恰有一组确认时才核四项职责。 -/
+theorem management_status (r : Principal → FactStatus) (c m s p : FactStatus) :
+    management.expected r c m s p =
+      let named := r .director = .established ∨ r .manager = .established
+      if (named ∧ r .other ≠ .established) ∨ (¬named ∧ r .other = .established)
+        then .all [c, m, s, p] else .undetermined := by
+  simp only [management]
+  cases r .director <;> cases r .manager <;> cases r .other <;> rfl
+
 theorem manager_duties (role : Principal → FactStatus) (h : role .manager = .established)
     (ho : role .other ≠ .established) (c m s p : FactStatus) :
     management.expected role c m s p = .established ↔
@@ -159,6 +194,12 @@ example (c m s p : FactStatus) :
    fun employee education training => match employee with
     | .established => (education.and training).not
     | _ => .undetermined⟩
+
+/-- 职工身份确认后，教育或培训任一缺失即禁止上岗。 -/
+theorem posting_status (employee education training : FactStatus) :
+    posting.expected employee education training =
+      if employee = .established then education.not.or training.not else .undetermined := by
+  cases employee <;> cases education <;> cases training <;> rfl
 
 /-- 企业持证并不能消除职工个人的上岗障碍。 -/
 theorem permit_no_substitute (prior education training : FactStatus) :
@@ -208,6 +249,15 @@ theorem training_pending (e : FactStatus) (h : e ≠ .negated) :
    fun d => match ((d.supplier .mine).or (d.supplier .trader)).and d.toUser with
     | .established => FactStatus.all [d.standard, d.grade, d.price]
     | _ => .undetermined⟩
+
+/-- 确认煤矿或经营企业向用户供煤后，合查标准、质级和质价。 -/
+theorem quality_status (d : Delivery) :
+    quality.expected d =
+      if (d.supplier .mine = .established ∨ d.supplier .trader = .established) ∧
+          d.toUser = .established then d.standard.and (d.grade.and d.price)
+      else .undetermined := by
+  simp [quality, FactStatus.all, FactStatus.and_established]
+  cases d.supplier .mine <;> cases d.supplier .trader <;> cases d.toUser <;> rfl
 
 theorem trader_quality (s g p : FactStatus) :
     quality.expected ⟨(fun | .mine => .negated | .trader => .established), .established, s, g, p⟩ =
@@ -264,6 +314,14 @@ theorem trader_quality (s g p : FactStatus) :
     | .established => (act .mix).or ((act .adulterate).or (act .misrepresent))
     | _ => .undetermined⟩
 
+/-- 两类企业任一确认后，掺杂、掺假或以次充好均受禁。 -/
+theorem abuse_status (r : Supplier → FactStatus) (a : Abuse → FactStatus) :
+    prohibited.expected r a =
+      if r .mine = .established ∨ r .trader = .established then
+        .any [a .mix, a .adulterate, a .misrepresent] else .undetermined := by
+  simp [prohibited, FactStatus.any, FactStatus.or_negated]
+  cases r .mine <;> cases r .trader <;> rfl
+
 theorem abuse_clear_iff (role : Supplier → FactStatus) (act : Abuse → FactStatus)
     (h : (role .mine).or (role .trader) = .established) :
     prohibited.expected role act = .negated ↔
@@ -298,6 +356,19 @@ theorem abuse_clear_iff (role : Supplier → FactStatus) (act : Abuse → FactSt
        | .negated, .established => .undetermined
        | _, _ => defect.and causedLoss
      | _ => .undetermined⟩
+
+/-- 范围确认后，无因果损失则否，损失确认但不符事实被排除时保留待核。 -/
+theorem compensation_status (d : Delivery) (breach loss : FactStatus) :
+    compensation.expected d breach loss =
+      let defect := (quality.expected d).not.or breach
+      if ((d.supplier .mine).or (d.supplier .trader)).and d.toUser ≠ .established then
+        .undetermined
+      else if loss = .negated ∨ (defect = .negated ∧ loss = .undetermined) then .negated
+      else if defect = .established ∧ loss = .established then .established
+      else .undetermined := by
+  simp only [compensation]
+  cases ((d.supplier .mine).or (d.supplier .trader)).and d.toUser <;>
+    cases (quality.expected d).not.or breach <;> cases loss <;> rfl
 
 theorem contract_alone (d : Delivery) (hq : quality.expected d = .established) (loss : FactStatus) :
     compensation.expected d .established loss = loss ∧
@@ -357,6 +428,22 @@ theorem supplier_unconfirmed (d : Delivery) (b l : FactStatus)
      (trigger, match unit.and trigger with
       | .established => consulted.and agreed
       | _ => .undetermined)⟩
+
+/-- 先核矿区与工程类别，类别冲突待核，范围和单位均确认才核协商与协议。 -/
+theorem construction_status (unit area : FactStatus) (p : Project → FactStatus) (c a : FactStatus) :
+    construction.expected unit area p c a =
+      let kind := if p .publicWorks = .established ∧ p .other = .established then
+          FactStatus.undetermined else (p .publicWorks).or (p .other)
+      (area.and kind, if unit = .established ∧ area = .established ∧ kind = .established
+        then c.and a else .undetermined) := by
+  have check (x y : FactStatus) :
+      (match x.and y with
+       | .established => c.and a
+       | _ => FactStatus.undetermined) =
+      if x = .established ∧ y = .established then c.and a else .undetermined := by
+    cases x <;> cases y <;> rfl
+  simp only [construction, check, FactStatus.and_eq_established_iff]
+  cases p .publicWorks <;> cases p .other <;> rfl
 
 /-- 同一矿区工程，采区危险作业手续齐全也不能补足施工协议。 -/
 theorem agreement_independent (kind : Project) (a : FactStatus) :
@@ -422,5 +509,205 @@ example :
     [(18, "1"), (20, "1"), (21, "1"), (21, "1"), (32, "1"), (32, "1"), (33, "1"),
      (43, "1"), (43, "1"), (43, "2"), (43, "2"), (43, "2"), (44, "1"), (44, "1"),
      (52, "1"), (52, "2"), (52, "2")] := by decide
+
+/-! ## NormVerify 逐条核验投影（第 18、20、21、32、33、43、44、52 条） -/
+
+/-- 第18条煤矿建设用地手续、保护耕地原则与地方政府协助义务。 -/
+@[legal_model, legal_non_action] inductive Art18LandUseRule where
+  | lawfulLandUseAndCompensation
+  | protectFarmlandPrinciple
+  | localGovSupportAndAssist
+  deriving DecidableEq, Repr
+
+@[legal_model] def art18p1Scope : LegalModel (List Art18LandUseRule) :=
+  land.withExpected [.lawfulLandUseAndCompensation]
+@[legal_model] def art18p1Mapping : LegalModel.EnumerationMapping art18p1Scope :=
+  art18p1Scope.mapSingleExplicit "煤矿建设使用土地，应当依照有关法律、行政法规的规定办理。征收土地的，应当依法支付土地补偿费和安置补偿费，做好迁移居民的安置工作"
+  [.lawfulLandUseAndCompensation]
+@[norm_projection] def art18p1Projection : LegalModel.EnumerationProjection art18p1Scope :=
+  art18p1Mapping.statement .duty "煤矿建设单位"
+    (decode := art18p1Mapping.decodeExact
+      "依照有关法律、行政法规的规定办理土地使用手续；征收土地的，依法支付土地补偿费和安置补偿费，做好迁移居民的安置工作"
+      "煤矿建设使用土地，应当依照有关法律、行政法规的规定办理。征收土地的，应当依法支付土地补偿费和安置补偿费，做好迁移居民的安置工作")
+    (prerequisites := ["煤矿建设使用土地", "征收土地"])
+
+@[legal_model] def art18p2Scope : LegalModel (List Art18LandUseRule) :=
+  (land.reading.source.atPosition 18 "2" "煤矿建设应当贯彻保护耕地、合理利用土地的原则。").literalModel
+    "煤矿建设应当贯彻保护耕地、合理利用土地原则。" "对应第18条第2款。" [.protectFarmlandPrinciple]
+@[legal_model] def art18p2Mapping : LegalModel.EnumerationMapping art18p2Scope :=
+  art18p2Scope.mapSingleExplicit "煤矿建设应当贯彻保护耕地、合理利用土地的原则" [.protectFarmlandPrinciple]
+@[norm_projection] def art18p2Projection : LegalModel.EnumerationProjection art18p2Scope :=
+  art18p2Mapping.statement .duty "煤矿建设"
+    (decode := art18p2Mapping.decodeWrapped "煤矿建设")
+
+@[legal_model] def art18p3Scope : LegalModel (List Art18LandUseRule) :=
+  (land.reading.source.atPosition 18 "3" "地方人民政府对煤矿建设依法使用土地和迁移居民，应当给予支持和协助。").literalModel
+    "地方人民政府对煤矿建设依法用地和迁移居民应当给予支持协助。" "对应第18条第3款。" [.localGovSupportAndAssist]
+@[legal_model] def art18p3Mapping : LegalModel.EnumerationMapping art18p3Scope :=
+  art18p3Scope.mapSingleExplicit "地方人民政府对煤矿建设依法使用土地和迁移居民，应当给予支持和协助" [.localGovSupportAndAssist]
+@[norm_projection] def art18p3Projection : LegalModel.EnumerationProjection art18p3Scope :=
+  art18p3Mapping.statement .duty "地方人民政府"
+    (decode := art18p3Mapping.decodeWrapped "地方人民政府")
+
+/-- 第20条投产前取得安全生产许可证义务及无证禁产。 -/
+@[legal_model, legal_non_action] inductive Art20SafetyPermitRule where
+  | obtainSafetyLicenseBeforeProd
+  | noCoalProductionWithoutLicense
+  deriving DecidableEq, Repr
+
+@[legal_model] def art20DutyScope : LegalModel (List Art20SafetyPermitRule) :=
+  (production.reading.source.atPosition 20 "1"
+    "煤矿投入生产前，煤矿企业应当依照有关安全生产的法律、行政法规的规定取得安全生产许可证。").literalModel
+    "煤矿投产前煤矿企业应当依法取得安全生产许可证。" "对应第20条前句。" [.obtainSafetyLicenseBeforeProd]
+@[legal_model] def art20DutyMapping : LegalModel.EnumerationMapping art20DutyScope :=
+  art20DutyScope.mapSingleExplicit "煤矿投入生产前，煤矿企业应当依照有关安全生产的法律、行政法规的规定取得安全生产许可证" [.obtainSafetyLicenseBeforeProd]
+@[norm_projection] def art20DutyProjection : LegalModel.EnumerationProjection art20DutyScope :=
+  art20DutyMapping.statement .duty "煤矿企业"
+    (decode := art20DutyMapping.decodeWrapped "煤矿投入生产前，煤矿企业应当")
+    (prerequisites := ["煤矿投入生产前"])
+
+@[legal_model] def art20BanScope : LegalModel (List Art20SafetyPermitRule) :=
+  (production.reading.source.atPosition 20 "1" "未取得安全生产许可证的，不得从事煤炭生产。").literalModel
+    "未取得安全生产许可证不得从事煤炭生产。" "对应第20条后句。" [.noCoalProductionWithoutLicense]
+@[legal_model] def art20BanMapping : LegalModel.EnumerationMapping art20BanScope :=
+  art20BanScope.mapSingleExplicit "未取得安全生产许可证的，不得从事煤炭生产" [.noCoalProductionWithoutLicense]
+@[norm_projection] def art20BanProjection : LegalModel.EnumerationProjection art20BanScope :=
+  art20BanMapping.statement .prohibition "煤矿企业"
+    (decode := art20BanMapping.decodeWrapped "未取得安全生产许可证的，")
+    (prerequisites := ["未取得安全生产许可证"])
+
+/-- 第21条特殊或稀缺煤种保护性开采。 -/
+@[legal_model, legal_non_action] inductive Art21ProtectiveMining where
+  | protectiveMiningSystem
+  deriving DecidableEq, Repr
+
+@[legal_model] def art21Scope : LegalModel (List Art21ProtectiveMining) :=
+  protection.withExpected [.protectiveMiningSystem]
+@[legal_model] def art21Mapping : LegalModel.EnumerationMapping art21Scope :=
+  art21Scope.mapSingle "对国民经济具有重要价值的特殊煤种或者稀缺煤种，国家实行保护性开采"
+@[norm_projection] def art21Projection : LegalModel.EnumerationProjection art21Scope :=
+  art21Mapping.statement .other "国家"
+    (decode := art21Mapping.decodeExact "对国民经济具有重要价值的特殊煤种或者稀缺煤种实行保护性开采" "对国民经济具有重要价值的特殊煤种或者稀缺煤种，国家实行保护性开采")
+
+/-- 第32条煤矿主要负责人安全生产管理义务。 -/
+@[legal_model, legal_non_action] inductive Art32PrincipalSafetyDuty where
+  | principalSafetyManagement
+  deriving DecidableEq, Repr
+
+@[legal_model] def art32Scope : LegalModel (List Art32PrincipalSafetyDuty) :=
+  management.withExpected [.principalSafetyManagement]
+@[legal_model] def art32Mapping : LegalModel.EnumerationMapping art32Scope :=
+  art32Scope.mapSingle "矿务局长、矿长及煤矿企业的其他主要负责人必须遵守有关矿山安全的法律、法规和煤炭行业安全规章、规程，加强对煤矿安全生产工作的管理，执行安全生产责任制度，采取有效措施，防止伤亡和其他安全生产事故的发生"
+@[norm_projection] def art32Projection : LegalModel.EnumerationProjection art32Scope :=
+  art32Mapping.statement .duty "矿务局长、矿长及煤矿企业的其他主要负责人"
+    (decode := art32Mapping.decodeWrapped "矿务局长、矿长及煤矿企业的其他主要负责人必须")
+
+/-- 第33条职工安全培训、无培训禁上岗及职工守规义务。 -/
+@[legal_model, legal_non_action] inductive Art33TrainingRule where
+  | enterpriseSafetyTrainingDuty
+  | noPostWithoutTraining
+  | employeeComplianceDuty
+  deriving DecidableEq, Repr
+
+@[legal_model] def art33p1TrainScope : LegalModel (List Art33TrainingRule) :=
+  (posting.reading.source.atPosition 33 "1" "煤矿企业应当对职工进行安全生产教育、培训；").literalModel
+    "煤矿企业应当对职工进行安全生产教育培训。" "对应第33条第1款前句。" [.enterpriseSafetyTrainingDuty]
+@[legal_model] def art33p1TrainMapping : LegalModel.EnumerationMapping art33p1TrainScope :=
+  art33p1TrainScope.mapSingleExplicit "煤矿企业应当对职工进行安全生产教育、培训" [.enterpriseSafetyTrainingDuty]
+@[norm_projection] def art33p1TrainProjection : LegalModel.EnumerationProjection art33p1TrainScope :=
+  art33p1TrainMapping.statement .duty "煤矿企业"
+    (decode := art33p1TrainMapping.decodeWrapped "煤矿企业应当")
+
+@[legal_model] def art33p1BanScope : LegalModel (List Art33TrainingRule) :=
+  (posting.reading.source.atPosition 33 "1" "未经安全生产教育、培训的，不得上岗作业。").literalModel
+    "未经安全生产教育培训不得上岗作业。" "对应第33条第1款后句。" [.noPostWithoutTraining]
+@[legal_model] def art33p1BanMapping : LegalModel.EnumerationMapping art33p1BanScope :=
+  art33p1BanScope.mapSingleExplicit "未经安全生产教育、培训的，不得上岗作业" [.noPostWithoutTraining]
+@[norm_projection] def art33p1BanProjection : LegalModel.EnumerationProjection art33p1BanScope :=
+  art33p1BanMapping.statement .prohibition "未经安全生产教育、培训的职工"
+    (decode := art33p1BanMapping.decodeWrapped "未经安全生产教育、培训的，")
+    (prerequisites := ["未经安全生产教育、培训"])
+
+@[legal_model] def art33p2Scope : LegalModel (List Art33TrainingRule) :=
+  (posting.reading.source.atPosition 33 "2"
+    "煤矿企业职工必须遵守有关安全生产的法律、法规、煤炭行业规章、规程和企业规章制度。").literalModel
+    "煤矿企业职工必须遵守安全生产法律法规规章规程及企业制度。" "对应第33条第2款。" [.employeeComplianceDuty]
+@[legal_model] def art33p2Mapping : LegalModel.EnumerationMapping art33p2Scope :=
+  art33p2Scope.mapSingleExplicit "煤矿企业职工必须遵守有关安全生产的法律、法规、煤炭行业规章、规程和企业规章制度" [.employeeComplianceDuty]
+@[norm_projection] def art33p2Projection : LegalModel.EnumerationProjection art33p2Scope :=
+  art33p2Mapping.statement .duty "煤矿企业职工"
+    (decode := art33p2Mapping.decodeWrapped "煤矿企业职工必须")
+
+/-- 第43条煤炭供应质量标准、特殊要求合同约定与禁止掺杂掺假以次充好。 -/
+@[legal_model, legal_non_action] inductive Art43CoalQualityRule where
+  | standardGradePriceMatch
+  | specialQualityContract
+  | noAdulterationOrMisrepresentation
+  deriving DecidableEq, Repr
+
+@[legal_model] def art43p1StdScope : LegalModel (List Art43CoalQualityRule) :=
+  quality.withExpected [.standardGradePriceMatch]
+@[legal_model] def art43p1StdMapping : LegalModel.EnumerationMapping art43p1StdScope :=
+  art43p1StdScope.mapSingleExplicit "煤矿企业和煤炭经营企业供应用户的煤炭质量应当符合国家标准或者行业标准，质级相符，质价相符" [.standardGradePriceMatch]
+@[norm_projection] def art43p1StdProjection : LegalModel.EnumerationProjection art43p1StdScope :=
+  art43p1StdMapping.statement .duty "煤矿企业和煤炭经营企业"
+    (decode := art43p1StdMapping.decodeWrapped "煤矿企业和煤炭经营企业")
+
+@[legal_model] def art43p1SpecScope : LegalModel (List Art43CoalQualityRule) :=
+  (quality.reading.source.atPosition 43 "1"
+    "用户对煤炭质量有特殊要求的，由供需双方在煤炭购销合同中约定。").literalModel
+    "用户对煤炭质量有特殊要求的由供需双方在购销合同中约定。" "对应第43条第1款后句。" [.specialQualityContract]
+@[legal_model] def art43p1SpecMapping : LegalModel.EnumerationMapping art43p1SpecScope :=
+  art43p1SpecScope.mapSingleExplicit "用户对煤炭质量有特殊要求的，由供需双方在煤炭购销合同中约定" [.specialQualityContract]
+@[norm_projection] def art43p1SpecProjection : LegalModel.EnumerationProjection art43p1SpecScope :=
+  art43p1SpecMapping.statement .permission "供需双方"
+    (prerequisites := ["用户对煤炭质量有特殊要求"])
+
+@[legal_model] def art43p2Scope : LegalModel (List Art43CoalQualityRule) :=
+  prohibited.withExpected [.noAdulterationOrMisrepresentation]
+@[legal_model] def art43p2Mapping : LegalModel.EnumerationMapping art43p2Scope :=
+  art43p2Scope.mapSingleExplicit "煤矿企业和煤炭经营企业不得在煤炭中掺杂、掺假，以次充好" [.noAdulterationOrMisrepresentation]
+@[norm_projection] def art43p2Projection : LegalModel.EnumerationProjection art43p2Scope :=
+  art43p2Mapping.statement .prohibition "煤矿企业和煤炭经营企业"
+    (decode := art43p2Mapping.decodeWrapped "煤矿企业和煤炭经营企业")
+
+/-- 第44条煤炭质量不符致损赔偿责任。 -/
+@[legal_model, legal_non_action] inductive Art44QualityLiability where
+  | compensateUserLoss
+  deriving DecidableEq, Repr
+
+@[legal_model] def art44Scope : LegalModel (List Art44QualityLiability) :=
+  compensation.withExpected [.compensateUserLoss]
+@[legal_model] def art44Mapping : LegalModel.EnumerationMapping art44Scope :=
+  art44Scope.mapSingle "煤矿企业和煤炭经营企业供应用户的煤炭质量不符合国家标准或者行业标准，或者不符合合同约定，或者质级不符、质价不符，给用户造成损失的，应当依法给予赔偿"
+@[norm_projection] def art44Projection : LegalModel.EnumerationProjection art44Scope :=
+  art44Mapping.statement .penalty "煤矿企业和煤炭经营企业"
+    (decode := art44Mapping.decodeWrapped "煤矿企业和煤炭经营企业供应用户的煤炭质量不符合国家标准或者行业标准，或者不符合合同约定，或者质级不符、质价不符，给用户造成损失的，应当")
+    (prerequisites := ["供应用户的煤炭质量不符合国家标准或者行业标准，或者不符合合同约定，或者质级不符、质价不符", "给用户造成损失"])
+
+/-- 第52条采区危险作业许可与矿区工程事先协商协议。 -/
+@[legal_model, legal_non_action] inductive Art52MineAreaWorkRule where
+  | hazardousOperationApproval
+  | publicWorksPriorAgreement
+  deriving DecidableEq, Repr
+
+@[legal_model] def art52p1Scope : LegalModel (List Art52MineAreaWorkRule) :=
+  work.withExpected [.hazardousOperationApproval]
+@[legal_model] def art52p1Mapping : LegalModel.EnumerationMapping art52p1Scope :=
+  art52p1Scope.mapSingleExplicit "任何单位或者个人需要在煤矿采区范围内进行可能危及煤矿安全的作业时，应当经煤矿企业同意，报煤炭管理部门批准，并采取安全措施后，方可进行作业"
+  [.hazardousOperationApproval]
+@[norm_projection] def art52p1Projection : LegalModel.EnumerationProjection art52p1Scope :=
+  art52p1Mapping.statement .procedure "任何单位或者个人"
+    (decode := art52p1Mapping.decodeWrapped "任何单位或者个人需要在煤矿采区范围内进行可能危及煤矿安全的作业时，")
+    (prerequisites := ["需要在煤矿采区范围内进行可能危及煤矿安全的作业时"])
+
+@[legal_model] def art52p2Scope : LegalModel (List Art52MineAreaWorkRule) :=
+  construction.withExpected [.publicWorksPriorAgreement]
+@[legal_model] def art52p2Mapping : LegalModel.EnumerationMapping art52p2Scope :=
+  art52p2Scope.mapSingleExplicit "在煤矿矿区范围内需要建设公用工程或者其他工程的，有关单位应当事先与煤矿企业协商并达成协议后，方可施工" [.publicWorksPriorAgreement]
+@[norm_projection] def art52p2Projection : LegalModel.EnumerationProjection art52p2Scope :=
+  art52p2Mapping.statement .procedure "有关单位"
+    (decode := art52p2Mapping.decodeWrapped "在煤矿矿区范围内需要建设公用工程或者其他工程的，有关单位")
+    (prerequisites := ["在煤矿矿区范围内需要建设公用工程或者其他工程的"])
 
 end CnLaw.Semantics.CoalLaw.ProductionTrade

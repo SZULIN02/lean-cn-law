@@ -13,9 +13,21 @@
   },
   {
     "law_id": "cn_07_010",
+    "article": "18",
+    "module": "CnLaw.Semantics.Ecology.CoalLaw.ProductionTrade",
+    "theorem": "CnLaw.Semantics.CoalLaw.ProductionTrade.land_status"
+  },
+  {
+    "law_id": "cn_07_010",
     "article": "20",
     "module": "CnLaw.Semantics.Ecology.CoalLaw.ProductionTrade",
     "theorem": "CnLaw.Semantics.CoalLaw.ProductionTrade.later_permit"
+  },
+  {
+    "law_id": "cn_07_010",
+    "article": "20",
+    "module": "CnLaw.Semantics.Ecology.CoalLaw.ProductionTrade",
+    "theorem": "CnLaw.Semantics.CoalLaw.ProductionTrade.production_status"
   },
   {
     "law_id": "cn_07_010",
@@ -31,6 +43,12 @@
   },
   {
     "law_id": "cn_07_010",
+    "article": "21",
+    "module": "CnLaw.Semantics.Ecology.CoalLaw.ProductionTrade",
+    "theorem": "CnLaw.Semantics.CoalLaw.ProductionTrade.protection_status"
+  },
+  {
+    "law_id": "cn_07_010",
     "article": "32",
     "module": "CnLaw.Semantics.Ecology.CoalLaw.ProductionTrade",
     "theorem": "CnLaw.Semantics.CoalLaw.ProductionTrade.manager_duties"
@@ -40,6 +58,12 @@
     "article": "32",
     "module": "CnLaw.Semantics.Ecology.CoalLaw.ProductionTrade",
     "theorem": "CnLaw.Semantics.CoalLaw.ProductionTrade.conflicting_role"
+  },
+  {
+    "law_id": "cn_07_010",
+    "article": "32",
+    "module": "CnLaw.Semantics.Ecology.CoalLaw.ProductionTrade",
+    "theorem": "CnLaw.Semantics.CoalLaw.ProductionTrade.management_status"
   },
   {
     "law_id": "cn_07_010",
@@ -55,6 +79,12 @@
   },
   {
     "law_id": "cn_07_010",
+    "article": "33",
+    "module": "CnLaw.Semantics.Ecology.CoalLaw.ProductionTrade",
+    "theorem": "CnLaw.Semantics.CoalLaw.ProductionTrade.posting_status"
+  },
+  {
+    "law_id": "cn_07_010",
     "article": "43",
     "module": "CnLaw.Semantics.Ecology.CoalLaw.ProductionTrade",
     "theorem": "CnLaw.Semantics.CoalLaw.ProductionTrade.trader_quality"
@@ -67,6 +97,18 @@
   },
   {
     "law_id": "cn_07_010",
+    "article": "43",
+    "module": "CnLaw.Semantics.Ecology.CoalLaw.ProductionTrade",
+    "theorem": "CnLaw.Semantics.CoalLaw.ProductionTrade.quality_status"
+  },
+  {
+    "law_id": "cn_07_010",
+    "article": "43",
+    "module": "CnLaw.Semantics.Ecology.CoalLaw.ProductionTrade",
+    "theorem": "CnLaw.Semantics.CoalLaw.ProductionTrade.abuse_status"
+  },
+  {
+    "law_id": "cn_07_010",
     "article": "44",
     "module": "CnLaw.Semantics.Ecology.CoalLaw.ProductionTrade",
     "theorem": "CnLaw.Semantics.CoalLaw.ProductionTrade.contract_alone"
@@ -76,6 +118,12 @@
     "article": "44",
     "module": "CnLaw.Semantics.Ecology.CoalLaw.ProductionTrade",
     "theorem": "CnLaw.Semantics.CoalLaw.ProductionTrade.supplier_unconfirmed"
+  },
+  {
+    "law_id": "cn_07_010",
+    "article": "44",
+    "module": "CnLaw.Semantics.Ecology.CoalLaw.ProductionTrade",
+    "theorem": "CnLaw.Semantics.CoalLaw.ProductionTrade.compensation_status"
   },
   {
     "law_id": "cn_07_010",
@@ -100,5 +148,11 @@
     "article": "52",
     "module": "CnLaw.Semantics.Ecology.CoalLaw.ProductionTrade",
     "theorem": "CnLaw.Semantics.CoalLaw.ProductionTrade.risk_pending"
+  },
+  {
+    "law_id": "cn_07_010",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.CoalLaw.ProductionTrade",
+    "theorem": "CnLaw.Semantics.CoalLaw.ProductionTrade.construction_status"
   }
 ]

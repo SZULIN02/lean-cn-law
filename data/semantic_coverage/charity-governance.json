@@ -45,6 +45,12 @@
     "law_id": "cn_06_024",
     "article": "14",
     "module": "CnLaw.Semantics.Social.Charity.Governance",
+    "theorem": "CnLaw.Semantics.Charity.Governance.transaction_status"
+  },
+  {
+    "law_id": "cn_06_024",
+    "article": "14",
+    "module": "CnLaw.Semantics.Social.Charity.Governance",
     "theorem": "CnLaw.Semantics.Charity.Governance.outside_roles"
   },
   {

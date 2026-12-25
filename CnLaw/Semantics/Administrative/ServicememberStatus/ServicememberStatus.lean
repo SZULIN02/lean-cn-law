@@ -413,6 +413,12 @@ theorem art34p1_supply_system_iff_conscript (r : RankCategory) :
     (dueToWorkNeed leaveUntaken leaveIncomplete : FactStatus) : FactStatus :=
   FactStatus.and dueToWorkNeed (FactStatus.or leaveUntaken leaveIncomplete)
 
+/-- 军人未休假或未休满假均须确因工作需要才有经济补偿。 -/
+theorem unusedLeaveCompensationEligible_status (w u i : FactStatus) :
+    unusedLeaveCompensationEligible w u i =
+      (w.and u).or (w.and i) := by
+  cases w <;> cases u <;> cases i <;> rfl
+
 /-- 第 38 条第 2 款：军人配偶已依法享受探亲假，所在单位因该假在假期内或返岗后辞退、解聘或解除劳动关系是否被法定禁止。 -/
 @[legal_model] def spouseVisitDismissalProhibited
     (spouseTookLawfulVisitLeave terminatedForVisitLeave : FactStatus) : FactStatus :=
@@ -432,6 +438,14 @@ theorem art34p1_supply_system_iff_conscript (r : RankCategory) :
 @[legal_model] def visitTravelExpenseCovered
     (rel : RelativeKind) (meetsConditions : FactStatus) : FactStatus :=
   FactStatus.and (FactStatus.ofBool (visitTravelExpenseRelativeEligible rel)) meetsConditions
+
+/-- 部队保障探亲路费限配偶、未成年子女和不能独立生活的成年子女，三类均须另核规定条件。 -/
+theorem visitTravelExpenseCovered_status (r : RelativeKind) (c : FactStatus) :
+    visitTravelExpenseCovered r c =
+      match r with
+      | .spouse | .minorChild | .dependentAdultChild => c
+      | _ => .negated := by
+  cases r <;> cases c <;> rfl
 
 @[legal_source] def sourceArt38p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_075", "2021-08-01", 38, "1"⟩
@@ -489,6 +503,12 @@ theorem art38p2_parent_excluded_from_visit_travel_expense (cond : FactStatus) :
   match rel with
   | .parentOrSupporter => meetsConditions
   | _ => .negated
+
+/-- 随子女落户仅在父母类别下按规定条件判断，其他亲属不走此途径。 -/
+theorem parentFollowChildHukouEligible_status (r : RelativeKind) (c : FactStatus) :
+    parentFollowChildHukouEligible r c =
+      if r = .parentOrSupporter then c else .negated := by
+  cases r <;> rfl
 
 @[legal_source] def sourceArt42p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_075", "2021-08-01", 42, "1"⟩
@@ -640,6 +660,16 @@ theorem art48_martyr_commendation_exclusive (c : DeathPensionCategory) :
     | .servicemember | .disabledServicemember | .militaryFamily => false
   { priorityResolution := FactStatus.and (FactStatus.ofBool eligibleForPriority) needCondition
     preferentialDiscount := FactStatus.and (FactStatus.ofBool eligibleForDiscount) needCondition }
+
+/-- 军人家属符合任一住房条件可获优先解决，三类遗属还享有优惠，军人本人不凭本人身份适用。 -/
+theorem art50HousingPreferential_status (s : PreferentialSubject) (a r : FactStatus) :
+    art50HousingPreferential s a r =
+      let need := a.or r
+      match s with
+      | .militaryFamily => ⟨need, .negated⟩
+      | .servicemember | .disabledServicemember => ⟨.negated, .negated⟩
+      | _ => ⟨need, need⟩ := by
+  cases s <;> cases a <;> cases r <;> rfl
 
 @[legal_source] def sourceArt50p2 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_075", "2021-08-01", 50, "2"⟩
@@ -956,6 +986,14 @@ theorem art57p2_three_track_split (s : PreferentialSubject) (acc : FactStatus) :
   { courtPriorityHandling := suitTriggered
     procuratorateMaySupportSuit := suitTriggered
     priorityLegalAidAndJudicialRelief := difficultyDefending }
+
+/-- 受侵害且已起诉时法院优先办理、检察院可以支持起诉，优先援助与救助单看维权困难。 -/
+theorem art60Art61RightsRemedy_status (s : PreferentialSubject) (i l d : FactStatus) :
+    art60Art61RightsRemedy s i l d =
+      if i = .negated ∨ l = .negated then ⟨.negated, .negated, d⟩
+      else if i = .established ∧ l = .established then ⟨.established, .established, d⟩
+      else ⟨.undetermined, .undetermined, d⟩ := by
+  cases i <;> cases l <;> rfl
 
 /-- 第 62 条：人民检察院提起民事/行政公益诉讼的三重合取实质要件。 -/
 @[legal_model] def art62PublicInterestSuitEligible

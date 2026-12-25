@@ -59,6 +59,14 @@ open CnLaw.Semantics.Constitution.LocalOrgans (localGovernmentType)
    fun p => activities.expected.foldr
      (fun a rest => ((p.compelled a).or (p.disguised a)).or rest) p.otherCoveredCoercion⟩
 
+/-- 考核、评比、表彰、培训的直接或变相强制及其他同类强制均单独计入。 -/
+theorem coercion_status (p : Participation) :
+    coercion.expected p =
+      let forced := fun a => (p.compelled a).or (p.disguised a)
+      FactStatus.any [forced .assessment, forced .ranking, forced .commendation,
+        forced .training, p.otherCoveredCoercion] := by
+  simp only [coercion, activities, List.foldr, FactStatus.any, FactStatus.or_negated]
+
 /-- 分别返回无依据检查和强制参加活动两项禁止的违反状态。 -/
 @[legal_model] def localViolations :
     LegalModel (FactStatus → FactStatus → FactStatus → Participation → FactStatus × FactStatus) :=
@@ -68,6 +76,17 @@ open CnLaw.Semantics.Constitution.LocalOrgans (localGovernmentType)
      externalFacts := ["行为是否归属于所列政府、检查事实、是否有法律或法规依据、参加活动情况。"] },
    fun localActor inspection basis p =>
      (localActor.and (inspection.and basis.not), localActor.and (coercion.expected p))⟩
+
+/-- 地方政府身份同时约束无依据检查和强制参与，两种行为独立认定。 -/
+theorem localViolations_status (actor inspection basis : FactStatus) (p : Participation) :
+    localViolations.expected actor inspection basis p =
+      match actor with
+      | .established => (inspection.and basis.not, coercion.expected p)
+      | .negated => (.negated, .negated)
+      | .undetermined =>
+        (FactStatus.undetermined.and (inspection.and basis.not),
+         FactStatus.undetermined.and (coercion.expected p)) := by
+  cases actor <;> simp [localViolations, FactStatus.established_and, FactStatus.negated_and]
 
 theorem inspection_basis (b : FactStatus) (p : Participation) :
     (localViolations.expected .established .established b p).1 = b.not := by
@@ -152,6 +171,13 @@ example : coordinate.expected .established (some 3) .established .established =
    fun x => (x.administrative.and x.listed.not).or
      (x.unauthorizedIncrease.or x.unauthorizedExtension)⟩
 
+/-- 目录外行政事业性收费、擅自提标和扩大范围各自足以构成违反。 -/
+theorem feeBreach_status (x : Charge) :
+    feeBreach.expected x =
+      FactStatus.any [x.administrative.and x.listed.not,
+        x.unauthorizedIncrease, x.unauthorizedExtension] := by
+  simp only [feeBreach, FactStatus.any, FactStatus.or_negated]
+
 theorem listed_still_restricted (a i e : FactStatus) :
     feeBreach.expected ⟨a, .established, i, e⟩ = .established ↔
       i = .established ∨ e = .established := by
@@ -228,6 +254,22 @@ theorem fine_alone (t : Charge) (b : FactStatus) :
        ((refusal.expected x.demand).or (x.otherIllegalExaction.or x.otherInfringement))
      let investigate := (department.and withinDuty).and grounds
      (investigate, investigate.and (supervisor.or otherResponsible))⟩
+
+/-- 有关部门在职责范围内查处强制参加、违法收费罚款摊派及其他侵权，处分另查个人责任。 -/
+theorem enforcement_status (x : CaseFacts) (dept scope supervisor other : FactStatus) :
+    enforcement.expected x dept scope supervisor other =
+      let d := x.demand
+      let unlawfulDemand := d.unitActor.and (FactStatus.any [
+        d.charging.and ((feeBreach.expected d.terms).or d.otherFeeViolation),
+        d.fine.and d.fineBasis.not, d.levy])
+      let grounds := FactStatus.any [coercion.expected x.participation,
+        unlawfulDemand, x.otherIllegalExaction, x.otherInfringement]
+      let duty := FactStatus.all [dept, scope, grounds]
+      (duty, duty.and (supervisor.or other)) := by
+  have assoc (a b c : FactStatus) : (a.and b).and c = a.and (b.and c) := by
+    cases a <;> cases b <;> cases c <;> rfl
+  simp only [enforcement, refusal, FactStatus.any, FactStatus.or_negated, FactStatus.all,
+    FactStatus.and_established, assoc]
 
 theorem outside_duty (x : CaseFacts) (d s r : FactStatus) :
     enforcement.expected x d .negated s r = (.negated, .negated) := by cases d <;> rfl

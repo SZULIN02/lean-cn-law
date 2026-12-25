@@ -272,6 +272,16 @@ theorem district_equal_headcounts (p : Nat) (hp : 0 < p) (b : Basis) :
        if positive = .negated then .negated
        else if remove = .negated then positive else .undetermined)⟩
 
+/-- 选民新增、迁入和除名分别保留，列入依据全无时为否，有依据但除名未排除时待核。 -/
+theorem rollUpdate_status (x : RollFacts) :
+    rollUpdate.expected x =
+      let add := x.newlyAdult.or x.restored
+      let remove := x.dead.or x.deprived
+      (add, x.movedHere, remove,
+        if add = .negated ∧ x.movedHere = .negated then .negated
+        else if remove = .negated then add.or x.movedHere else .undetermined) := by
+  simp [rollUpdate, FactStatus.or_eq_negated_iff]
+
 /-- 迁入状态单独保留。若第二项误返 add，仅迁入且其余事实均否时就会漏记迁入。 -/
 theorem voter_roll_move_status (x : RollFacts) :
     (rollUpdate.expected x).2.1 = x.movedHere := by

@@ -37,6 +37,30 @@
   },
   {
     "law_id": "cn_05_053",
+    "article": "4",
+    "module": "CnLaw.Semantics.Economic.FarmlandOccupation.LocalRates",
+    "theorem": "CnLaw.Semantics.Economic.FarmlandOccupation.LocalRates.provincialRateAdoption_unavailable"
+  },
+  {
+    "law_id": "cn_05_053",
+    "article": "4",
+    "module": "CnLaw.Semantics.Economic.FarmlandOccupation.LocalRates",
+    "theorem": "CnLaw.Semantics.Economic.FarmlandOccupation.LocalRates.provincialRateAdoption_compliant_iff"
+  },
+  {
+    "law_id": "cn_05_053",
+    "article": "4",
+    "module": "CnLaw.Semantics.Economic.FarmlandOccupation.LocalRates",
+    "theorem": "CnLaw.Semantics.Economic.FarmlandOccupation.LocalRates.provincialRateAdoption_below_floor_negated"
+  },
+  {
+    "law_id": "cn_05_053",
+    "article": "4",
+    "module": "CnLaw.Semantics.Economic.FarmlandOccupation.LocalRates",
+    "theorem": "CnLaw.Semantics.Economic.FarmlandOccupation.LocalRates.provincialRateAdoption_procedure_undetermined"
+  },
+  {
+    "law_id": "cn_05_053",
     "article": "5",
     "module": "CnLaw.Semantics.Economic.FarmlandOccupation.LocalRates",
     "theorem": "CnLaw.Semantics.Economic.FarmlandOccupation.LocalRates.uplift_unavailable"
@@ -88,6 +112,36 @@
     "article": "8",
     "module": "CnLaw.Semantics.Economic.FarmlandOccupation.LocalRates",
     "theorem": "CnLaw.Semantics.Economic.FarmlandOccupation.LocalRates.changed_use_pending"
+  },
+  {
+    "law_id": "cn_05_053",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.FarmlandOccupation.LocalRates",
+    "theorem": "CnLaw.Semantics.Economic.FarmlandOccupation.LocalRates.otherAgLandCategories_count"
+  },
+  {
+    "law_id": "cn_05_053",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.FarmlandOccupation.LocalRates",
+    "theorem": "CnLaw.Semantics.Economic.FarmlandOccupation.LocalRates.otherAgLandPayable_iff"
+  },
+  {
+    "law_id": "cn_05_053",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.FarmlandOccupation.LocalRates",
+    "theorem": "CnLaw.Semantics.Economic.FarmlandOccupation.LocalRates.otherAgLandPayable_negated_iff"
+  },
+  {
+    "law_id": "cn_05_053",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.FarmlandOccupation.LocalRates",
+    "theorem": "CnLaw.Semantics.Economic.FarmlandOccupation.LocalRates.direct_ag_facility_not_payable"
+  },
+  {
+    "law_id": "cn_05_053",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.FarmlandOccupation.LocalRates",
+    "theorem": "CnLaw.Semantics.Economic.FarmlandOccupation.LocalRates.otherAgLandPayable_undetermined_propagates"
   },
   {
     "law_id": "cn_05_053",

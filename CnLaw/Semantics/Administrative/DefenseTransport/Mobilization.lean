@@ -190,6 +190,13 @@ theorem transport_plan_complete (a c m : FactStatus) (f : PlanField → FactStat
    fun designated manager assigned drafted ready =>
      withinScope (designated.and (manager.or assigned)) (drafted.and ready)⟩
 
+/-- 方案确定的重点目标由管理或预定保障单位编制预案并做好准备，主体范围未确认时履行情况待核。 -/
+theorem targetPreparation_status (d m a p r : FactStatus) :
+    targetPreparation.expected d m a p r =
+      if d = .established ∧ (m = .established ∨ a = .established)
+      then p.and r else .undetermined := by
+  cases d <;> cases m <;> cases a <;> rfl
+
 theorem target_preparation_iff (s m a p r : FactStatus) :
     targetPreparation.expected s m a p r = .established ↔
       (m = .established ∨ a = .established) ∧ s = .established ∧

@@ -82,5 +82,23 @@
     "article": "22",
     "module": "CnLaw.Semantics.Constitutional.EthnicUnity.CommunityServices",
     "theorem": "CnLaw.Semantics.Constitutional.EthnicUnity.CommunityServices.authority_boundary"
+  },
+  {
+    "law_id": "cn_02_055",
+    "article": "22",
+    "module": "CnLaw.Semantics.Constitutional.EthnicUnity.CommunityServices",
+    "theorem": "CnLaw.Semantics.Constitutional.EthnicUnity.CommunityServices.county_scope_status"
+  },
+  {
+    "law_id": "cn_02_055",
+    "article": "23",
+    "module": "CnLaw.Semantics.Constitutional.EthnicUnity.CommunityServices",
+    "theorem": "CnLaw.Semantics.Constitutional.EthnicUnity.CommunityServices.community_participation_status"
+  },
+  {
+    "law_id": "cn_02_055",
+    "article": "24",
+    "module": "CnLaw.Semantics.Constitutional.EthnicUnity.CommunityServices",
+    "theorem": "CnLaw.Semantics.Constitutional.EthnicUnity.CommunityServices.journey_status"
   }
 ]

@@ -50,6 +50,13 @@ theorem consent_pending (r h : FactStatus) :
    fun risk recorded collected other need =>
      (risk.and ((recorded.and collected).or other).not, risk.and need)⟩
 
+/-- 濒危项目的抢救缺项与传承支持义务分判，其他抢救措施可替代记录并收集实物。 -/
+theorem rescue_status (risk recorded collected other need : FactStatus) :
+    rescue.expected risk recorded collected other need =
+      (FactStatus.all [risk, (FactStatus.any [recorded.and collected, other]).not],
+       FactStatus.all [risk, need]) := by
+  simp [rescue, FactStatus.all, FactStatus.and_established, FactStatus.any, FactStatus.or_negated]
+
 theorem rescue_gap (r c o n : FactStatus) :
     (rescue.expected .established r c o n).1 = .established ↔
       (r = .negated ∨ c = .negated) ∧ o = .negated := by
@@ -98,6 +105,12 @@ theorem rescue_before_listing (n : FactStatus) :
      externalFacts := ["监督检查、发现未有效实施、及时纠正、及时处理。"] },
    fun inspected found corrected handled =>
      (inspected.not, found.and (corrected.and handled).not)⟩
+
+/-- 漏检单独判断，发现实施无效后纠正或处理任一缺失均构成后续缺项。 -/
+theorem oversight_status (inspected found corrected handled : FactStatus) :
+    oversight.expected inspected found corrected handled =
+      (inspected.not, found.and (corrected.not.or handled.not)) := by
+  cases corrected <;> cases handled <;> rfl
 
 theorem response_gap (i f c h : FactStatus) :
     (oversight.expected i f c h).2 = .established ↔
@@ -168,6 +181,14 @@ theorem national_only (p : FactStatus) :
      scopeNote := "仅查已认定情形这两项程序要求，不把项目公示期间直接移作传承人期限。"
      externalFacts := ["适用的参照评审程序是否落实、认定后名单是否公布。"] },
    fun reviewed announced => reviewed.and announced⟩
+
+/-- 参照评审与公布均须完成，任一明确未做即不满足程序。 -/
+theorem procedure_status (reviewed announced : FactStatus) :
+    procedure.expected reviewed announced =
+      if reviewed = .negated ∨ announced = .negated then .negated
+      else if reviewed = .established ∧ announced = .established then .established
+      else .undetermined := by
+  cases reviewed <;> cases announced <;> rfl
 
 theorem eligible_without_publication (reviewed : FactStatus) (l : Listings) :
     recognition.expected l ⟨.established, .established, .established, .established⟩ =

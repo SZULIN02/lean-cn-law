@@ -139,6 +139,16 @@ theorem emergency_iff (a b c : FactStatus) (t : Option Nat) :
        id := "special", methods := [.systematic]
        holds := fun x => x.1 = .negated ∧ emergencyTerms.expected x.2 = .established })⟩
 
+/-- 两种读法均只比较地域已核的情形，专条优先读法还要求已核实不属北京。 -/
+private theorem beijingReadings_status (region : FactStatus) (b : Bulletin) :
+    let pair := beijingReadings.expected
+    let known := region = .established ∨ region = .negated
+    let urgent := emergencyTerms.expected b = .established
+    (pair.1.applies (region, b) ↔ known) ∧ (pair.2.applies (region, b) ↔ known) ∧
+    (pair.1.holds (region, b) ↔ urgent) ∧
+    (pair.2.holds (region, b) ↔ region = .negated ∧ urgent) := by
+  cases region <;> simp [beijingReadings]
+
 theorem beijing_difference :
     ∃ b : FactStatus × Bulletin, b.1 = .established ∧ beijingReadings.expected.1.applies b ∧ beijingReadings.expected.2.applies b ∧
       beijingReadings.expected.1.holds b ∧ ¬ beijingReadings.expected.2.holds b ∧
@@ -163,6 +173,14 @@ theorem outside_beijing (b : Bulletin) :
      externalFacts := ["有关省级政府与区域是否匹配、预报意见是否已经发布、是否根据预报震情。"] },
    fun competent published based =>
      if competent = .established then published.and based else .undetermined⟩
+
+/-- 有权省级政府可在预报意见发布后依据预报震情宣布临震应急期。 -/
+theorem declaration_status (competent published based : FactStatus) :
+    declaration.expected competent published based =
+      match competent with
+      | .established => FactStatus.all [published, based]
+      | _ => .undetermined := by
+  cases competent <;> cases published <;> cases based <;> decide
 
 theorem declaration_iff (g p b : FactStatus) :
     declaration.expected g p b = .established ↔

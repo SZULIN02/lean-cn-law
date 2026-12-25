@@ -97,6 +97,15 @@ example : dogKeeping.expected .established .established .negated .established .e
      | .negated => timely
      | .undetermined => .undetermined⟩
 
+/-- 列明主体须立即向任一法定机构报告，其他主体查及时性，身份待核时不选路径。 -/
+theorem reporting_status (covered immediate agriculture prevention timely : FactStatus) :
+    reporting.expected covered immediate agriculture prevention timely =
+      if covered = .negated then timely
+      else if covered = .established then
+        (immediate.and agriculture).or (immediate.and prevention)
+      else .undetermined := by
+  cases covered <;> cases immediate <;> cases agriculture <;> cases prevention <;> rfl
+
 theorem immediate_route (i a p t : FactStatus) :
     reporting.expected .established i a p t = .established ↔
       i = .established ∧ (a = .established ∨ p = .established) := by
@@ -120,6 +129,15 @@ theorem other_reporter (i a p t : FactStatus) :
      | .negated => ordinary
      | .established => provincial.or (necessary.and referred)
      | .undetermined => .undetermined⟩
+
+/-- 普通疫情查一般认定，重大疫情查省级认定或必要时报请认定。 -/
+theorem recognition_status (major ordinary provincial necessary referred : FactStatus) :
+    recognition.expected major ordinary provincial necessary referred =
+      if major = .negated then ordinary
+      else if major = .established then
+        (provincial.or necessary).and (provincial.or referred)
+      else .undetermined := by
+  cases major <;> cases provincial <;> cases necessary <;> cases referred <;> rfl
 
 theorem ordinary_or_unknown (o p n r : FactStatus) :
     recognition.expected .negated o p n r = o ∧

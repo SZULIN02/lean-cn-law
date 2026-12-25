@@ -864,6 +864,19 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "does not call lookup"):
             render_review_scope('-- lookup\ndef y := xs.lookup key\n', True)
 
+    def test_expiry_span_must_not_clip_the_event(self):
+        for before, quote, after in (("期限届", "满七日", "前"),
+                                     ("有效期届 ", "满三十日", "前"),
+                                     ("期限届", "满六十日", "内")):
+            with self.subTest(before=before, quote=quote):
+                text = before + quote + after
+                self.assertIsNone(parse_diagnostic_span(text, len(before), len(before + quote)))
+        text = "自原因消除之日起满六个月，时效届满。"
+        start = text.index("满六个月")
+        token = parse_diagnostic_span(text, start, start + 4)
+        self.assertIsNotNone(token)
+        self.assertEqual((token.op, token.amount, token.unit), ("ge", 6, "calendarMonth"))
+
     def test_negation_boundaries(self):
         cases = [
             ("不", "满十日", "lt", "ge"),

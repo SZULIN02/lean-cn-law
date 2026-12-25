@@ -19,6 +19,12 @@
   },
   {
     "law_id": "cn_07_011",
+    "article": "27",
+    "module": "CnLaw.Semantics.Ecology.EnergySaving.Management",
+    "theorem": "CnLaw.Semantics.EnergySaving.Management.records_status"
+  },
+  {
+    "law_id": "cn_07_011",
     "article": "52",
     "module": "CnLaw.Semantics.Ecology.EnergySaving.Management",
     "theorem": "CnLaw.Semantics.EnergySaving.Management.key_bands"

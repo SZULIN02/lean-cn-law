@@ -7,6 +7,12 @@
   },
   {
     "law_id": "cn_04_004",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.CulturalRelics.Protection",
+    "theorem": "CnLaw.Semantics.CulturalRelics.Protection.protectedArea_status"
+  },
+  {
+    "law_id": "cn_04_004",
     "article": "29",
     "module": "CnLaw.Semantics.Administrative.CulturalRelics.Protection",
     "theorem": "CnLaw.Semantics.CulturalRelics.Protection.control_zone_iff"
@@ -16,6 +22,12 @@
     "article": "31",
     "module": "CnLaw.Semantics.Administrative.CulturalRelics.Protection",
     "theorem": "CnLaw.Semantics.CulturalRelics.Protection.priority_and_permit"
+  },
+  {
+    "law_id": "cn_04_004",
+    "article": "31",
+    "module": "CnLaw.Semantics.Administrative.CulturalRelics.Protection",
+    "theorem": "CnLaw.Semantics.CulturalRelics.Protection.inPlace_status"
   },
   {
     "law_id": "cn_04_004",
@@ -33,6 +45,12 @@
     "law_id": "cn_04_004",
     "article": "31",
     "module": "CnLaw.Semantics.Administrative.CulturalRelics.Protection",
+    "theorem": "CnLaw.Semantics.CulturalRelics.Protection.removal_status"
+  },
+  {
+    "law_id": "cn_04_004",
+    "article": "31",
+    "module": "CnLaw.Semantics.Administrative.CulturalRelics.Protection",
     "theorem": "CnLaw.Semantics.CulturalRelics.Protection.local_distinction"
   },
   {
@@ -40,6 +58,12 @@
     "article": "42",
     "module": "CnLaw.Semantics.Administrative.CulturalRelics.Protection",
     "theorem": "CnLaw.Semantics.CulturalRelics.Protection.research_routes"
+  },
+  {
+    "law_id": "cn_04_004",
+    "article": "42",
+    "module": "CnLaw.Semantics.Administrative.CulturalRelics.Protection",
+    "theorem": "CnLaw.Semantics.CulturalRelics.Protection.research_status"
   },
   {
     "law_id": "cn_04_004",
@@ -61,9 +85,21 @@
   },
   {
     "law_id": "cn_04_004",
+    "article": "54",
+    "module": "CnLaw.Semantics.Administrative.CulturalRelics.Protection",
+    "theorem": "CnLaw.Semantics.CulturalRelics.Protection.allocation_status"
+  },
+  {
+    "law_id": "cn_04_004",
     "article": "56",
     "module": "CnLaw.Semantics.Administrative.CulturalRelics.Protection",
     "theorem": "CnLaw.Semantics.CulturalRelics.Protection.simultaneous_filing"
+  },
+  {
+    "law_id": "cn_04_004",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.CulturalRelics.Protection",
+    "theorem": "CnLaw.Semantics.CulturalRelics.Protection.filings_status"
   },
   {
     "law_id": "cn_04_004",

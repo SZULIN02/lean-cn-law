@@ -7,6 +7,12 @@
   },
   {
     "law_id": "cn_04_025",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.Sports.Participation",
+    "theorem": "CnLaw.Semantics.Sports.Participation.classes_status"
+  },
+  {
+    "law_id": "cn_04_025",
     "article": "27",
     "module": "CnLaw.Semantics.Administrative.Sports.Participation",
     "theorem": "CnLaw.Semantics.Sports.Participation.exercise_iff"
@@ -40,6 +46,12 @@
     "article": "95",
     "module": "CnLaw.Semantics.Administrative.Sports.Participation",
     "theorem": "CnLaw.Semantics.Sports.Participation.internal_iff"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "95",
+    "module": "CnLaw.Semantics.Administrative.Sports.Participation",
+    "theorem": "CnLaw.Semantics.Sports.Participation.internal_route_status"
   },
   {
     "law_id": "cn_04_025",
@@ -100,5 +112,11 @@
     "article": "98",
     "module": "CnLaw.Semantics.Administrative.Sports.Participation",
     "theorem": "CnLaw.Semantics.Sports.Participation.public_interest"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.Sports.Participation",
+    "theorem": "CnLaw.Semantics.Sports.Participation.must_vacate_status"
   }
 ]

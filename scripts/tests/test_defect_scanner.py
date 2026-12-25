@@ -118,6 +118,15 @@ class CompiledNormParserTests(unittest.TestCase):
 
 
 class DefectScannerDetectorsTests(unittest.TestCase):
+    def test_expiry_does_not_add_a_second_comparison(self) -> None:
+        # Keep the actual elapsed-period condition in the same paragraph.
+        text = "有效期届满三十日前提出申请，工作满六个月。"
+        article = _make_article("50", {"1": [_make_norm(text)]})
+        seen = ds._extract_article_comparisons(article)
+        self.assertEqual([(x["op"], x["token"], x["start"]) for x in seen],
+                         [(">=", "满六个月", text.index("满六个月"))])
+
+
     """Test all 6 deterministic detectors on both positive anomalies (with exact witnesses) and clean rules."""
 
     def test_detector1_boundary_collision_and_gaps_and_unit_conversions(self) -> None:

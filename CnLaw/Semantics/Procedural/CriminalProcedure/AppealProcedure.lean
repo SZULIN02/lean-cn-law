@@ -88,6 +88,15 @@ open CnLaw CnLaw.Organization CnLaw.TimePeriod FactStatus
    fun party localFirst civil =>
      if party = .established then localFirst.and civil else .undetermined⟩
 
+/-- 主体适格时，地方一审和附带民事部分均确认才有本款上诉权，有一项排除即否。 -/
+theorem civilPart_status (party localFirst civil : FactStatus) :
+    civilPart.expected party localFirst civil =
+      if party = .established then
+        if localFirst = .negated ∨ civil = .negated then .negated
+        else if localFirst = .established ∧ civil = .established then .established else .undetermined
+      else .undetermined := by
+  cases party <;> cases localFirst <;> cases civil <;> decide
+
 theorem appeal_civil_scope (p l c : FactStatus) :
     (civilPart.expected p l c = .established ↔
       p = .established ∧ l = .established ∧ c = .established) ∧
@@ -139,6 +148,15 @@ theorem appeal_missing_identity (p : Option (Appellant ⊕ Delegate)) (f : Optio
      externalFacts := ["地方检察院资格、同级一审判决或裁定、该院认为确有错误。"] },
    fun localOffice peerFirst error =>
      if localOffice = .established then peerFirst.and error else .undetermined⟩
+
+/-- 地方检察院身份确认后，同级一审及确有错误均成立才触发抗诉义务，明确缺项即否。 -/
+theorem protest_status (office peerFirst error : FactStatus) :
+    protest.expected office peerFirst error =
+      if office = .established then
+        if peerFirst = .negated ∨ error = .negated then .negated
+        else if peerFirst = .established ∧ error = .established then .established else .undetermined
+      else .undetermined := by
+  cases office <;> cases peerFirst <;> cases error <;> decide
 
 theorem appeal_protest_trigger (o p e : FactStatus) :
     (protest.expected o p e = .established ↔
@@ -334,6 +352,18 @@ theorem appeal_unresolved_hearing (o i : FactStatus) :
      let opposed := protested.or privateAppeal
      let bar := (if defense = .established then established else undetermined).and opposed.not
      (bar, bar.and (fresh.and supplement).not)⟩
+
+/-- 抗诉或自诉人上诉排除两阶段禁令，重审另查新事实与补充起诉，无例外但辩方上诉未确认时待核。 -/
+theorem noIncrease_status (defense protested privateAppeal fresh supplement : FactStatus) :
+    noIncrease.expected defense protested privateAppeal fresh supplement =
+      let second := if protested = .established ∨ privateAppeal = .established then negated
+        else if defense = .established ∧ protested = .negated ∧ privateAppeal = .negated
+        then established else undetermined
+      (second, second.and (fresh.not.or supplement.not)) := by
+  have h : (fresh.and supplement).not = fresh.not.or supplement.not := by
+    cases fresh <;> cases supplement <;> rfl
+  simp only [noIncrease, h]
+  cases defense <;> cases protested <;> cases privateAppeal <;> rfl
 
 theorem appeal_bars_by_stage (p s n b : FactStatus) :
     ((noIncrease.expected .established p s n b).1 = .established ↔

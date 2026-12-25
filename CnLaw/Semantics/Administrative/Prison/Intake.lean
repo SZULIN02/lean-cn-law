@@ -77,6 +77,15 @@ theorem detention_boundary (d : Fin 31) (f : FactStatus) :
        | some d => .ofBool (decide (d ≤ 10))
      timely.and (basic.and (property.not.or attached))⟩
 
+/-- 法院须在十日内送齐基本文书，有财产性判项时还须附执行材料。 -/
+theorem courtService_status (days : Option Nat) (basic property attached : FactStatus) :
+    courtService.expected days basic property attached =
+      FactStatus.all [match days with
+        | none => .undetermined
+        | some d => .ofBool (decide (d ≤ 10)),
+        basic, FactStatus.any [property.not, attached]] := by
+  simp [courtService, FactStatus.all, FactStatus.any, FactStatus.and_established, FactStatus.or_negated]
+
 theorem service_limit (d : Nat) (basic property attached : FactStatus) :
     courtService.expected (some d) basic property attached = .established ↔
       d < 11 ∧ basic = .established ∧ (property = .negated ∨ attached = .established) := by
@@ -96,6 +105,12 @@ theorem service_limit (d : Nat) (basic property attached : FactStatus) :
      scopeNote := "已羁押、送监前已依法收押或已追捕归案分别取证。未推定追捕中止计时。" },
    fun elapsed held secured captured =>
      (withinMonths 1 elapsed).and (held.or (secured.or captured))⟩
+
+/-- 公安机关须在一个月内送监，已羁押、先行收押或追捕归案任一成立即可满足人身条件。 -/
+theorem transfer_status (elapsed : Option Span) (held secured captured : FactStatus) :
+    transfer.expected elapsed held secured captured =
+      (withinMonths 1 elapsed).and (FactStatus.any [held, secured, captured]) := by
+  simp [transfer, FactStatus.any, FactStatus.or_negated]
 
 theorem transfer_limit (m : Nat) (d : Fin 31) (s c : FactStatus) :
     transfer.expected (some ⟨m,d⟩) .negated s c = .established ↔
@@ -188,6 +203,17 @@ theorem missing_clocks (p s c : FactStatus) :
          | _ => applies p
        acc.and (required.not.or (sent p))) charge⟩
 
+/-- 公安机关交付时须依案件性质选起诉文书，核齐固定文书和适用的裁判及追加文书。 -/
+theorem papers_status (kind : FactStatus) (applies sent : Paper → FactStatus) :
+    papers.expected kind applies sent =
+      let charge := if kind = .established then sent .privateComplaint
+        else if kind = .negated ∨ sent .indictment = sent .privateComplaint then sent .indictment
+        else .undetermined
+      let item := fun p => (applies p).not.or (sent p)
+      [item .judgment, item .ruling, sent .executionNotice, sent .closingForm,
+       item .probationRevocation, item .paroleRevocation, item .admissionDecision].foldl FactStatus.and charge := by
+  cases kind <;> simp [papers, courtPapers, additional, FactStatus.not, FactStatus.negated_or, eq_comm]
+
 theorem parole_paper (kind required : FactStatus) :
     papers.expected kind (fun p => if p = .paroleRevocation then required else .established)
       (fun p => if p = .paroleRevocation then .negated else .established) = required.not := by
@@ -226,6 +252,15 @@ example : papers.expected .negated (fun _ => .negated)
        else ⟨.established, .undetermined, .undetermined⟩
      | .undetermined => ⟨.undetermined, .undetermined, .undetermined⟩⟩
 
+/-- 监狱按收件情况分别核对禁收、法院补正和错收风险，未收件却报有瑕疵或风险时三项待核。 -/
+theorem screening_status (received missing error risk : FactStatus) :
+    screening.expected received missing error risk =
+      if received = .established then ⟨.negated, missing.or error, risk⟩
+      else if received = .negated ∧ missing ≠ .established ∧ error ≠ .established ∧ risk ≠ .established then
+        ⟨.established, .undetermined, .undetermined⟩
+      else ⟨.undetermined, .undetermined, .undetermined⟩ := by
+  cases received <;> cases missing <;> cases error <;> cases risk <;> decide
+
 theorem separate_grounds (missing error risk : FactStatus) :
     screening.expected .negated .negated .negated .negated =
       ⟨.established, .undetermined, .undetermined⟩ ∧
@@ -245,6 +280,14 @@ theorem separate_grounds (missing error risk : FactStatus) :
    fun refused rejected written =>
      (refused, if refused = .established then rejected.and written else .undetermined)⟩
 
+/-- 监狱不予收监须说明并抄送，检察院认定理由不成立且出具书面意见才触发收监。 -/
+theorem review_status (refused rejected written : FactStatus) :
+    review.expected refused rejected written =
+      match refused with
+      | .established => (.established, FactStatus.all [rejected, written])
+      | other => (other, .undetermined) := by
+  cases refused <;> cases rejected <;> cases written <;> decide
+
 theorem written_opinion (r j w : FactStatus) :
     (review.expected r j w).2 = .established ↔
       r = .established ∧ j = .established ∧ w = .established := by
@@ -263,6 +306,14 @@ theorem written_opinion (r j w : FactStatus) :
    fun now compliant corrected =>
      let basis := compliant.or corrected
      (basis, if now = ⟨.negated, .negated, .negated⟩ then basis else .undetermined)⟩
+
+/-- 文书合规或及时补正提供收监依据，初审三项全否才据此给出收监判断。 -/
+theorem admission_status (now : Initial) (ok fixed : FactStatus) :
+    admission.expected now ok fixed =
+      let ground := FactStatus.any [ok, fixed]
+      (ground, if now.barred = .negated ∧ now.repair = .negated ∧ now.refuse = .negated then ground else .undetermined) := by
+  cases now
+  simp [admission, FactStatus.any, FactStatus.or_negated]
 
 theorem correction_or_compliance (ok fixed : FactStatus) :
     (admission.expected (screening.expected .established .negated .negated .negated)
@@ -288,6 +339,13 @@ theorem competing_signals (fixed : FactStatus) :
    fun banned consent feasible =>
      (banned, banned.not.and (consent.and feasible), banned.not.and (consent.not.or feasible.not))⟩
 
+/-- 监狱没收违禁品，其他物品经同意且能转交才转交，否则代管。 -/
+theorem belongings_status (banned consent feasible : FactStatus) :
+    belongings.expected banned consent feasible =
+      let deliver := consent.and feasible
+      (banned, deliver.and banned.not, deliver.not.and banned.not) := by
+  cases banned <;> cases consent <;> cases feasible <;> decide
+
 theorem custody_iff (b c f : FactStatus) :
     (belongings.expected b c f).2.2 = .established ↔
       b = .negated ∧ (c = .negated ∨ f = .negated) := by
@@ -305,6 +363,14 @@ theorem custody_iff (b c f : FactStatus) :
    fun female person items womanOfficer =>
      (person.and items).and (female.not.or womanOfficer)⟩
 
+/-- 监狱须检查人身和物品，女犯还须由女性人民警察检查。 -/
+theorem inspection_status (female person items officer : FactStatus) :
+    inspection.expected female person items officer =
+      FactStatus.all [person, items, female.not.or officer] := by
+  have assoc (x y z : FactStatus) : (x.and y).and z = x.and (y.and z) := by
+    cases x <;> cases y <;> cases z <;> decide
+  simp [inspection, FactStatus.all, FactStatus.and_established, assoc]
+
 theorem female_inspection (p i w : FactStatus) :
     inspection.expected .established p i w = .established ↔
       p = .established ∧ i = .established ∧ w = .established := by
@@ -320,6 +386,12 @@ theorem female_inspection (p i w : FactStatus) :
      scopeNote := "限收监后已体检者，不判批准结果。"
      externalFacts := ["伤残、严重疾病、法定暂予监外执行情形分别核实。"] },
    fun disability illness eligible => (disability.or illness, eligible)⟩
+
+/-- 监狱发现伤残或严重疾病须询问记录，提出监外执行建议的资格另核。 -/
+theorem medical_status (injury illness eligible : FactStatus) :
+    medical.expected injury illness eligible =
+      (FactStatus.any [injury, illness], eligible) := by
+  cases injury <;> cases illness <;> cases eligible <;> decide
 
 theorem medical_separation (a b : FactStatus) :
     ((medical.expected a b .negated).1 = .established ↔ a = .established ∨ b = .established) ∧
@@ -341,6 +413,12 @@ theorem medical_separation (a b : FactStatus) :
      match assigned, actual with
      | .established, .established | .negated, .negated => timing.and documents
      | _, _ => .undetermined⟩
+
+/-- 法定送交机关和实际机关确证一致才合并核对时限与文书。 -/
+theorem competentTransfer_status (assigned actual timing papersSent : FactStatus) :
+    competentTransfer.expected assigned actual timing papersSent =
+      if assigned = actual ∧ assigned ≠ .undetermined then timing.and papersSent else .undetermined := by
+  cases assigned <;> cases actual <;> simp [competentTransfer]
 
 theorem substitution (a t p : FactStatus) :
     competentTransfer.expected a .established t p = .established ↔
@@ -369,6 +447,17 @@ theorem substitution (a t p : FactStatus) :
      match absent, primary with
      | .established, .established => (alt, timely, .undetermined)
      | _, _ => (alt, timely, timely.and target)⟩
+
+/-- 监狱在无家属监护人或无法通知时改通知基层组织，分别核对改送、五个工作日和通知结果。 -/
+theorem notice_status (days : Option Nat) (absent unreachable primary localSent : FactStatus) :
+    notice.expected days absent unreachable primary localSent =
+      let alt := absent.or unreachable
+      let timely := match days with
+        | none => FactStatus.undetermined
+        | some n => .ofBool (decide (n ≤ 5))
+      let target := if alt = .established then localSent else if alt = .negated then primary else .undetermined
+      (alt, timely, if absent = .established ∧ primary = .established then .undetermined else timely.and target) := by
+  cases absent <;> cases unreachable <;> cases primary <;> rfl
 
 theorem dispatch_limit (n : Nat) (a u dest : FactStatus) :
     (notice.expected (some n) a u .negated dest).2.2 = .established ↔
@@ -407,6 +496,12 @@ theorem notice_unknown (a u p l : FactStatus) :
      if qualifies.and received = .established then ⟨timely, .established, .established⟩
      else ⟨.undetermined, .undetermined, .undetermined⟩⟩
 
+/-- 检察院或法院收到符合条件的申诉后核对处理期限，并须书面告知监狱和罪犯。 -/
+theorem appeal_status (qualifies received timely : FactStatus) :
+    appeal.expected qualifies received timely =
+      if qualifies = .established ∧ received = .established then ⟨timely, .established, .established⟩ else ⟨.undetermined, .undetermined, .undetermined⟩ := by
+  simp [appeal, FactStatus.and_eq_established_iff]
+
 theorem appeal_recipients (q r t : FactStatus) :
     appeal.expected q r t = ⟨t, .established, .established⟩ ↔
       q = .established ∧ r = .established := by
@@ -420,6 +515,14 @@ theorem appeal_recipients (q r t : FactStatus) :
      conclusion := "处理机关已核定时，实名触发向罪犯书面告知的附加义务。"
      scopeNote := "不由未实名推出禁止通知。" },
    fun competent named => if competent = .established then named else .undetermined⟩
+
+/-- 处理机关身份明确后，是否还须书面告知罪犯取决于控告检举是否实名。 -/
+theorem namedNotice_status (competent named : FactStatus) :
+    namedNotice.expected competent named =
+      match competent with
+      | .established => named
+      | _ => .undetermined := by
+  cases competent <;> cases named <;> decide
 
 /-- 内办与转送收件互斥。均成立、均否或路径未核时不推定适用任何一套期限。 -/
 @[legal_model] def complaint :
