@@ -1,6 +1,6 @@
 ## Accounting Law bookkeeping chain, internal oversight, and penalty tiers (`CnLaw/Semantics/Economic/MarketDuties/AccountingRecords.lean`)
 
-[Formal model](../../../CnLaw/Semantics/Economic/MarketDuties/AccountingRecords.lean) (module `CnLaw.Semantics.Economic.MarketDuties.AccountingRecords`, namespace `CnLaw.Semantics.MarketDuties.AccountingRecords`).
+[Formal model](../../../../CnLaw/Semantics/Economic/MarketDuties/AccountingRecords.lean) (module `CnLaw.Semantics.Economic.MarketDuties.AccountingRecords`, namespace `CnLaw.Semantics.MarketDuties.AccountingRecords`).
 
 This topic formalizes Articles 11, 12, 14, 15, 20, 21, 22, 25, 35, 36, 38, 40, 41, and 42 of the Accounting Law of the People's Republic of China (`cn_05_004`, amended 28 June 2024, effective 1 July 2024), covering the bookkeeping audit chain, internal oversight enumerations, occupational disbarment, and fine tiers (`data/semantic_coverage/accounting-records.json` registers the 13 newly covered articles; Article 36 is already registered in `MarketDuties/Organizations.lean` and is not duplicated here). All 44 public theorems compile under Lean 4.36.0 with axiom dependencies strictly within the standard Lean logical axioms `{propext, Classical.choice, Quot.sound}` (no `sorry`, no custom axioms). All monetary amounts are modeled in exact integer fen (1 yuan = 100 fen), explicitly recording statutory discretion ("may") and whether a fixed statutory floor is specified.
 
