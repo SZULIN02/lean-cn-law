@@ -17,6 +17,19 @@ import sync_contributors as sc  # noqa: E402
 
 
 class SyncContributorsTests(unittest.TestCase):
+    def test_coauthors_are_independent_of_line_endings(self) -> None:
+        lines = [
+            "feat: sample",
+            "",
+            "Co-authored-by: Alice <101+Alice@users.noreply.github.com>",
+            "Co-authored-by: Bob <Bob@users.noreply.github.com>",
+            "",
+        ]
+        for sep in ("\n", "\r\n", "\r"):
+            with self.subTest(sep=sep):
+                authors = sc.parse_coauthored_by_trailers(sep.join(lines))
+                self.assertEqual([a["login"] for a in authors], ["Alice", "Bob"])
+
     def test_rest_sources_including_coauthors_and_commit_comments(self) -> None:
         api = "https://api.github.com/repos/example/law"
         pages = {
@@ -325,7 +338,10 @@ class SyncContributorsTests(unittest.TestCase):
 
     def test_live_sync_preserves_history_on_project_failure_but_respects_renames_and_exclusions(self) -> None:
         cfg = sc.build_payload(sc.DEFAULT_REPO, ["excluded"], [
-            {"login": "Historical", "id": 1}, {"login": "Old", "id": 2}, {"login": "Excluded", "id": 3},
+            {"login": "Historical", "id": 1},
+            {"login": "Old", "id": 2},
+            {"login": "Excluded", "id": 3},
+            {"login": "cursoragent", "id": 4},
         ])
         with (
             patch.object(sc, "load_config", return_value=cfg),
@@ -341,7 +357,10 @@ class SyncContributorsTests(unittest.TestCase):
             self.assertEqual(sc.main([]), 0)
         self.assertIn("Project #1 unavailable", errors.getvalue())
         self.assertEqual(write.call_args_list[0].args[0], sc.DATA_PATH)
-        people = json.loads(write.call_args_list[0].args[1])["contributors"]
+        payload = json.loads(write.call_args_list[0].args[1])
+        self.assertIn("cursoragent", payload["exclude"])
+        self.assertIn("excluded", payload["exclude"])
+        people = payload["contributors"]
         self.assertEqual([p["login"] for p in people], ["Historical", "New"])
 
     def test_unauthenticated_live_sync_never_writes_a_partial_wall(self) -> None:
@@ -381,6 +400,7 @@ class SyncContributorsTests(unittest.TestCase):
         raw = [
             {"login": "Zhen1999", "id": 64884652, "type": "User", "avatar_url": "https://avatars.githubusercontent.com/u/64884652?v=4"},
             {"login": "codex", "id": 267193182, "type": "User", "avatar_url": "https://avatars.githubusercontent.com/u/267193182?v=4"},
+            {"login": "cursoragent", "id": 206951365, "type": "User", "avatar_url": "https://avatars.githubusercontent.com/u/206951365?v=4"},
             {"login": "dependabot[bot]", "id": 49699333, "type": "Bot", "avatar_url": "https://avatars.githubusercontent.com/u/49699333?v=4"},
             {"login": "lean-cn-law", "id": 1, "type": "Organization"},
             {"login": "YinkaiYu", "id": 104674783, "type": "User", "avatar_url": "https://avatars.githubusercontent.com/u/104674783?v=4"},
@@ -392,7 +412,7 @@ class SyncContributorsTests(unittest.TestCase):
         self.assertEqual([c["login"] for c in result], ["crazywoola", "YinkaiYu", "Zhen1999"])
         self.assertEqual(result[1]["id"], 104674783)
 
-    def test_wraps_rows_at_five_cells_per_row(self) -> None:
+    def test_renders_responsive_avatar_wall_and_bilingual_directory(self) -> None:
         contribs = [
             {
                 "login": f"user{i}",
@@ -402,12 +422,20 @@ class SyncContributorsTests(unittest.TestCase):
             }
             for i in range(1, 8)
         ]
-        table = sc.render_readme_table(contribs, cells_per_row=5)
-        self.assertEqual(table.count("  <tr>"), 2)
-        self.assertEqual(table.count("  </tr>"), 2)
-        self.assertIn("<sub><b>@user1</b></sub>", table)
-        self.assertIn("<sub><b>@user7</b></sub>", table)
-        self.assertIn("&amp;s=96", table)
+        zh_wall = sc.render_readme_table(contribs, lang="zh")
+        en_wall = sc.render_readme_table(contribs, lang="en")
+        for wall in (zh_wall, en_wall):
+            self.assertNotIn("<table", wall)
+            self.assertNotIn('width="145"', wall)
+            self.assertEqual(wall.count('width="52" height="52"'), 7)
+            self.assertIn('title="@user1"', wall)
+            self.assertIn('alt="@user7"', wall)
+            self.assertIn('<a href="https://github.com/user1">@user1</a>', wall)
+            self.assertIn('<a href="https://github.com/user7">@user7</a>', wall)
+            self.assertIn("&amp;s=96", wall)
+        self.assertIn("<summary>按字母查看全部 7 位贡献者名单</summary>", zh_wall)
+        self.assertIn("<summary>Browse all 7 contributors alphabetically</summary>", en_wall)
+        self.assertEqual(sc.render_readme_table([]), "<!-- no contributors found -->")
 
     def test_replace_marked_block_preserves_surrounding_blank_lines(self) -> None:
         src = (

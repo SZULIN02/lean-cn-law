@@ -68,3 +68,48 @@ python scripts/leanlawbench_tasks.py plan-downstream mutation.json > plan.json
 开发题 `boundary/reviewOnTime` 恢复原始源码绑定后升至第 2 版，请重新导出 dev 并启动新运行。其他三批摘要不变。缺题、重复、题版漂移、交换两题摘要或批次漂移均退出 2。例如 `semantic_mutation/constitutional-01` 的摘要仍为 `6509afca887c51299a63b0b0229077e01a00bd4c9ca469fdc2ab00a5bfc918c6`。
 
 `plan-downstream` 只接收完整变异组，调用变异引擎的 dry-run 重新选取编辑，重建两版摘要并比对目标后返回回执。逐模块列出当前检出的计划与未检查来源。此步不复编下游，基线和变体的实查证据须单独保存。
+
+## 核对一次直接下游编译
+
+在含采集器的干净 Git 检出中运行。采集要求 Linux 或 WSL2 原生文件系统（例如 ext4），可读的 `/proc`、`findmnt` 和固定 Lean 工具链。源码和输出均放在 Linux 侧，输出目录须在仓库外。下列命令在新目录构建计划依赖，固定源码和产物摘要，再以 Lake 禁止构建模式复查。串行执行，每次直接调用 Lean 默认限时 120 秒，可用 `--timeout` 调整。不要提交运行目录或日志。
+
+```sh
+BASE=$(git rev-parse HEAD)
+OUT=$(mktemp -d "$HOME/bench.XXXXXXXX")
+python3 scripts/leanlawbench_tasks.py export mutation > "$OUT/tasks.json"
+python3 scripts/leanlawbench_tasks.py receipt mutation "$OUT/tasks.json" > "$OUT/receipt.json"
+python3 scripts/leanlawbench_tasks.py check-receipt mutation "$OUT/receipt.json"
+python3 scripts/leanlawbench_tasks.py plan-downstream "$OUT/tasks.json" > "$OUT/plan.json"
+python3 scripts/downstream_evidence.py collect --base "$BASE" --tasks "$OUT/tasks.json" --out "$OUT/run" > "$OUT/collected.json"
+python3 scripts/downstream_evidence.py verify --base "$BASE" --tasks "$OUT/tasks.json" --run "$OUT/run" > "$OUT/report.json"
+```
+
+`verify` 也可在其他平台的同一干净提交上运行。它从源码重建题目、编辑和计划，仅核对一个完整运行目录，不调用 Lean，不执行记录里的命令。缺记录、记录错序或与原清单不符会使核对失败。每次采集各自生成 `run_id`。退出成功表示记录自洽，不能鉴别整包重写或证明执行者身份。要确认可复现性，应在同一提交的另一干净检出独立采集，逐题比较调用次序、结论、首拒位置与未跑原因。
+
+这 32 题来自历史局部和当时下游均未拒绝的变体，不能据此估计总体检出率。以 `507a4c4d` 的计划为例，4 组原版共 13 次下游调用，变体计划 103 次，其中 48 次重放入选条件，55 次涉及相对旧计划新增的四个文件。计划不代表实跑。仅检查扫描器在 CnLaw、CnLawNormVerify 和 scripts/judgments 找到的普通直接导入，不含聚合根或传递复编。独立见证只编译，不执行 main。
+
+- `no_direct_importers` 表示局部通过且计划为空，未发现已知缺口。
+- `complete_no_new_rejection` 表示非空计划中原版和变体均通过。
+- `downstream_proof_rejected` 要求原版全过、变体局部通过，首次失败能归属到下游证明。后缀按协议停跑。
+- `incomplete` 保留基线失败、局部失败、超时、环境问题、加载未证或覆盖缺口。先查 `records` 的调用、原因和未跑项，再按编号回查原始日志。
+
+## 比较两次采集
+
+沿用上一步的文件和 `OUT` 绝对路径。另选同一提交、已构建依赖的干净检出运行。索引会调用该检出中的下游核验脚本，分别核对两个运行目录，请先确认脚本可信。
+
+```sh
+BASE=$(git rev-parse HEAD)
+python3 scripts/downstream_evidence.py collect --base "$BASE" --tasks "$OUT/tasks.json" --out "$OUT/repeat" > "$OUT/repeated.json"
+python3 scripts/semantic_survivor_feedback.py > "$OUT/probe.json"
+python3 scripts/semantic_counterexample_agent.py > "$OUT/search.json"
+python3 scripts/leanlawbench_tasks.py join "$OUT/probe.json" "$OUT/search.json" > "$OUT/join.json"
+python3 scripts/bench_execution_index.py --checkout "$PWD" --base "$BASE" \
+  --tasks "$OUT/tasks.json" --receipt "$OUT/receipt.json" --run "$OUT/run" "$OUT/repeat" \
+  --probe "$OUT/probe.json" --search "$OUT/search.json" --join "$OUT/join.json" > "$OUT/index.json"
+```
+
+在 `mutation.comparison` 中，即使 `changed` 为空，也要查看 `incomplete`。两次运行编号相同、计划或预算不同时，工具拒绝比较。逐题分别比较原版和变体，检查每条记录内部的调用顺序、首拒位置、覆盖缺口与未执行原因。前题停跑会改变后续调用的绝对序号，因此比较时忽略绝对序号和耗时。两份记录一致也无法证明执行者身份。
+
+`mutation.first_run_view` 把第一次采集与上报的行为和证明逐题关联。可选的 `--supplement` 沿用 `bench_evidence_view.py` 的格式。冲突题见 `paused`。标为 `protocol_stop` 的未跑项不计入执行数。
+
+每个可选的 `--replay FILE` 读取一份 [#2246](https://github.com/lean-cn-law/lean-cn-law/pull/2246) 的 `lean-proposal-replay/2` 报告。工具核对六题回执、冻结事件，并根据报告提供的环境和根节点摘要检查任务键。它不重建导入图，也不重跑 Lean。回放结果以报告值单列在 `holdout`，与 32 道变异题分开。索引不能授权缓存复用或代替法学复核。
