@@ -1,5 +1,6 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
+import CnLaw.Semantics.Economic.TaxCollection.Procedure
 
 /-!
 # 税收征收管理：核定、保全、强制执行、税务检查与主要罚则
@@ -504,13 +505,13 @@ theorem no_division_liability_when_tax_paid :
    fun investigatingCase prefectureApproval suspectSavings =>
      if investigatingCase && prefectureApproval && suspectSavings then .established else .negated⟩
 
-@[legal_model] def inspectionDataNonTaxUseProhibited : LegalModel (Bool → FactStatus) :=
+@[legal_model] def inspectionDataUseLawful : LegalModel (Bool → FactStatus) :=
   ⟨{ source := art54p1
      methods := [.literal]
-     conclusion := "税务机关查询所获得的资料，不得用于税收以外的用途；将查询资料用于税收以外用途的，触发本条禁止性规定。"
-     scopeNote := "只核验查询资料是否被用于税收以外用途；资料范围和实际用途认定留作外部事实。"
+     conclusion := "税务机关查询所获得的资料应当用于税收用途，不得用于税收以外用途；将查询资料用于税收以外用途的，违反本条禁止性规定。"
+     scopeNote := "只核验查询资料是否被用于税收以外用途；资料范围和实际用途认定留作外部事实。采用合规极性：未用于税收以外用途时返回 established，用于税收以外用途时返回 negated。"
      externalFacts := ["查询所获得的资料是否被用于税收以外的用途。"] },
-   fun usedOutsideTax => if usedOutsideTax then .established else .negated⟩
+   fun usedOutsideTax => if usedOutsideTax then .negated else .established⟩
 
 theorem inspection_books_category : inspectionCategoryCovered.expected true false false false false false = .established := rfl
 theorem inspection_premises_category : inspectionCategoryCovered.expected false true false false false false = .established := rfl
@@ -528,8 +529,8 @@ theorem suspect_savings_inquiry_allowed : suspectedCaseSavingsInquiryAllowed.exp
 theorem suspect_savings_inquiry_denied_case : suspectedCaseSavingsInquiryAllowed.expected false true true = .negated := rfl
 theorem suspect_savings_inquiry_denied_approval : suspectedCaseSavingsInquiryAllowed.expected true false true = .negated := rfl
 theorem suspect_savings_inquiry_denied_target : suspectedCaseSavingsInquiryAllowed.expected true true false = .negated := rfl
-theorem non_tax_use_prohibited : inspectionDataNonTaxUseProhibited.expected true = .established := rfl
-theorem tax_use_not_prohibited : inspectionDataNonTaxUseProhibited.expected false = .negated := rfl
+theorem tax_use_lawful : inspectionDataUseLawful.expected false = .established := rfl
+theorem non_tax_use_violates : inspectionDataUseLawful.expected true = .negated := rfl
 
 /-! ## 第59条：税务检查证件出示、拒绝检查权与保密责任 -/
 
@@ -606,13 +607,13 @@ def hasRegistrationViolation (f : RegistrationViolationFacts) : Bool :=
   ⟨{ source := art60p1
      methods := [.literal]
      conclusion := "存在第60条第1款所列行为的，一般可以处二千元以下罚款；情节严重的，处二千元以上一万元以下罚款。金额以分计并含本数。"
-     scopeNote := "只核验已认定违法行为后的罚款金额是否落入相应幅度；是否实际罚款和情节严重程度留作外部事实。"
+     scopeNote := "只核验已认定违法行为后的罚款金额是否落入相应幅度；一般档未设正数下界，拟罚金额为 0 时返回未定；是否实际罚款和情节严重程度留作外部事实。"
      externalFacts := ["情节是否严重；拟处罚款金额（单位：分）。"] },
    fun serious fine =>
      if serious then
        if 200_000 ≤ fine ∧ fine ≤ 1_000_000 then .established else .negated
-     else
-       if fine ≤ 200_000 then .established else .negated⟩
+     else if fine = 0 then .undetermined
+     else if fine ≤ 200_000 then .established else .negated⟩
 
 @[legal_model] def licenseRevocationCondition : LegalModel (Bool → Bool → FactStatus) :=
   ⟨{ source := art60p2
@@ -682,13 +683,13 @@ theorem certificate_fine_serious_above_edge : registrationCertificateFineBand.ex
   ⟨{ source := art62p1
      methods := [.literal]
      conclusion := "逾期申报或者报送资料的，一般可以处二千元以下罚款；情节严重的，可以处二千元以上一万元以下罚款。金额以分计并含本数。"
-     scopeNote := "只核验已认定逾期申报行为后的罚款金额是否落入相应幅度；是否实际罚款和情节严重程度留作外部事实。"
+     scopeNote := "只核验已认定逾期申报行为后的罚款金额是否落入相应幅度；一般档未设正数下界，拟罚金额为 0 时返回未定；是否实际罚款和情节严重程度留作外部事实。"
      externalFacts := ["情节是否严重；拟处罚款金额（单位：分）。"] },
    fun serious fine =>
      if serious then
        if 200_000 ≤ fine ∧ fine ≤ 1_000_000 then .established else .negated
-     else
-       if fine ≤ 200_000 then .established else .negated⟩
+     else if fine = 0 then .undetermined
+     else if fine ≤ 200_000 then .established else .negated⟩
 
 theorem late_filing_taxpayer_triggered : lateFilingEstablished.expected true false = .established := rfl
 theorem late_filing_withholder_triggered : lateFilingEstablished.expected false true = .established := rfl
@@ -737,9 +738,11 @@ def hasEvasionMeans (f : TaxEvasionFacts) : Bool :=
      methods := [.literal]
      supporting := [⟨art63p2, .relatedProvision, "第2款规定扣缴义务人采取前款所列手段不缴少缴已扣已收税款，适用相同的追缴和罚款幅度"⟩]
      conclusion := "偷税的，由税务机关追缴不缴或者少缴的税款、滞纳金，并处不缴或者少缴税款百分之五十以上五倍以下罚款；金额以分计，以整数不等式精确表达比例边界。"
-     scopeNote := "只核验罚款金额是否落在不缴少缴税款的百分之五十至五倍闭区间；追缴执行、滞纳金计算和刑事责任留作外部事实。"
+     scopeNote := "只核验罚款金额是否落在不缴少缴税款的百分之五十至五倍闭区间；基数须为正值，基数为 0 时比例带无意义并返回未定；追缴执行、滞纳金计算和刑事责任留作外部事实。"
      externalFacts := ["不缴或者少缴税款基数（单位：分）；拟处罚款金额（单位：分）。"] },
-   fun base fine => if base ≤ 2 * fine && fine ≤ 5 * base then .established else .negated⟩
+   fun base fine =>
+     if base = 0 then .undetermined
+     else if base ≤ 2 * fine && fine ≤ 5 * base then .established else .negated⟩
 
 @[legal_model] def withholderTaxEvasionEstablished : LegalModel (Bool → Bool → FactStatus) :=
   ⟨{ source := art63p2
@@ -766,7 +769,7 @@ theorem evasion_fine_lower_edge : taxEvasionFineBand.expected 1_000 500 = .estab
 theorem evasion_fine_below_lower_edge : taxEvasionFineBand.expected 1_000 499 = .negated := rfl
 theorem evasion_fine_upper_edge : taxEvasionFineBand.expected 1_000 5_000 = .established := rfl
 theorem evasion_fine_above_upper_edge : taxEvasionFineBand.expected 1_000 5_001 = .negated := rfl
-theorem evasion_fine_zero_base : taxEvasionFineBand.expected 0 0 = .established := rfl
+theorem evasion_fine_zero_base : taxEvasionFineBand.expected 0 0 = .undetermined := rfl
 theorem withholder_evasion_triggered : withholderTaxEvasionEstablished.expected true true = .established := rfl
 theorem withholder_evasion_denied_without_means : withholderTaxEvasionEstablished.expected false true = .negated := rfl
 theorem withholder_evasion_denied_without_underpayment : withholderTaxEvasionEstablished.expected true false = .negated := rfl
@@ -785,10 +788,13 @@ theorem withholder_evasion_denied_without_underpayment : withholderTaxEvasionEst
   ⟨{ source := art64p1
      methods := [.literal]
      conclusion := "纳税人、扣缴义务人编造虚假计税依据的，由税务机关责令限期改正，并处五万元以下罚款。金额以分计并含本数。"
-     scopeNote := "只核验虚假计税依据是否存在以及罚款是否不超过五万元；虚假依据具体内容留作外部事实。"
+     scopeNote := "只核验虚假计税依据是否存在以及罚款是否不超过五万元；拟罚金额为 0 时返回未定（罚款须为正数且本条未设下界）；虚假依据具体内容留作外部事实。"
      externalFacts := ["是否编造虚假计税依据；拟处罚款金额（单位：分）。"] },
    fun falseBasis fine =>
-     if falseBasis && fine ≤ 5_000_000 then .established else .negated⟩
+     if falseBasis then
+       if fine = 0 then .undetermined
+       else if fine ≤ 5_000_000 then .established else .negated
+     else .negated⟩
 
 @[legal_model] def nonFilingUnderpaymentLiability : LegalModel (Bool → Bool → FactStatus) :=
   ⟨{ source := art64p2
@@ -803,13 +809,15 @@ theorem withholder_evasion_denied_without_underpayment : withholderTaxEvasionEst
   ⟨{ source := art64p2
      methods := [.literal]
      conclusion := "不进行纳税申报而不缴或者少缴应纳税款的，并处不缴或者少缴税款百分之五十以上五倍以下罚款；金额以分计，以整数不等式精确表达比例边界。"
-     scopeNote := "只核验罚款金额是否落在不缴少缴税款的百分之五十至五倍闭区间；追缴和滞纳金执行留作外部事实。"
+     scopeNote := "只核验罚款金额是否落在不缴少缴税款的百分之五十至五倍闭区间；基数须为正值，基数为 0 时比例带无意义并返回未定；追缴和滞纳金执行留作外部事实。"
      externalFacts := ["不缴或者少缴税款基数（单位：分）；拟处罚款金额（单位：分）。"] },
-   fun base fine => if base ≤ 2 * fine && fine ≤ 5 * base then .established else .negated⟩
+   fun base fine =>
+     if base = 0 then .undetermined
+     else if base ≤ 2 * fine && fine ≤ 5 * base then .established else .negated⟩
 
 theorem false_basis_fine_below_limit : falseTaxBasisFine.expected true 5_000_000 = .established := rfl
 theorem false_basis_fine_above_limit : falseTaxBasisFine.expected true 5_000_001 = .negated := rfl
-theorem false_basis_fine_zero : falseTaxBasisFine.expected true 0 = .established := rfl
+theorem false_basis_fine_zero : falseTaxBasisFine.expected true 0 = .undetermined := rfl
 theorem no_false_basis_no_fine : falseTaxBasisFine.expected false 0 = .negated := rfl
 theorem non_filing_underpayment_triggered : nonFilingUnderpaymentLiability.expected true true = .established := rfl
 theorem non_filing_without_underpayment_denied : nonFilingUnderpaymentLiability.expected true false = .negated := rfl
@@ -838,9 +846,11 @@ theorem non_filing_fine_above_upper_edge : nonFilingPenaltyBand.expected 1_000 5
   ⟨{ source := art65p1
      methods := [.literal]
      conclusion := "妨碍追缴欠缴税款的，并处欠缴税款百分之五十以上五倍以下罚款；金额以分计，以整数不等式精确表达比例边界。"
-     scopeNote := "只核验罚款金额是否落在欠缴税款的百分之五十至五倍闭区间；追缴和刑事责任留作外部事实。"
+     scopeNote := "只核验罚款金额是否落在欠缴税款的百分之五十至五倍闭区间；基数须为正值，基数为 0 时比例带无意义并返回未定；追缴和刑事责任留作外部事实。"
      externalFacts := ["欠缴税款基数（单位：分）；拟处罚款金额（单位：分）。"] },
-   fun base fine => if base ≤ 2 * fine && fine ≤ 5 * base then .established else .negated⟩
+   fun base fine =>
+     if base = 0 then .undetermined
+     else if base ≤ 2 * fine && fine ≤ 5 * base then .established else .negated⟩
 
 theorem hinder_recovery_triggered : hinderRecoveryEstablished.expected true true = .established := rfl
 theorem no_arrears_no_hinder_recovery : hinderRecoveryEstablished.expected false true = .negated := rfl
@@ -873,9 +883,11 @@ theorem hinder_fine_above_upper_edge : hinderRecoveryFineBand.expected 1_000 5_0
   ⟨{ source := art66p1
      methods := [.literal]
      conclusion := "骗取出口退税款的，并处骗取税款一倍以上五倍以下罚款；金额以分计并含本数。"
-     scopeNote := "只核验罚款金额是否落在骗取税款的一倍至五倍闭区间；追缴和刑事责任留作外部事实。"
+     scopeNote := "只核验罚款金额是否落在骗取税款的一倍至五倍闭区间；基数须为正值，基数为 0 时比例带无意义并返回未定；追缴和刑事责任留作外部事实。"
      externalFacts := ["骗取税款基数（单位：分）；拟处罚款金额（单位：分）。"] },
-   fun base fine => if base ≤ fine && fine ≤ 5 * base then .established else .negated⟩
+   fun base fine =>
+     if base = 0 then .undetermined
+     else if base ≤ fine && fine ≤ 5 * base then .established else .negated⟩
 
 @[legal_model] def exportRefundSuspensionAllowed : LegalModel (Bool → Bool → FactStatus) :=
   ⟨{ source := art66p2
@@ -916,10 +928,13 @@ theorem export_refund_suspension_denied_outside_period : exportRefundSuspensionA
   ⟨{ source := art67p1
      methods := [.literal]
      conclusion := "抗税情节轻微、未构成犯罪的，由税务机关追缴税款、滞纳金，并处拒缴税款一倍以上五倍以下罚款；金额以分计并含本数。"
-     scopeNote := "只核验情节轻微未构成犯罪前提下的罚款幅度；情节判断、是否构成犯罪和追缴执行留作外部事实。"
+     scopeNote := "只核验情节轻微未构成犯罪前提下的罚款幅度；基数须为正值，基数为 0 时比例带无意义并返回未定；情节判断、是否构成犯罪和追缴执行留作外部事实。"
      externalFacts := ["抗税是否情节轻微且未构成犯罪；拒缴税款基数（单位：分）；拟处罚款金额（单位：分）。"] },
    fun minorNoCrime base fine =>
-     if minorNoCrime && base ≤ fine && fine ≤ 5 * base then .established else .negated⟩
+     if minorNoCrime then
+       if base = 0 then .undetermined
+       else if base ≤ fine && fine ≤ 5 * base then .established else .negated
+     else .negated⟩
 
 theorem tax_resistance_triggered : taxResistanceEstablished.expected true true = .established := rfl
 theorem tax_resistance_denied_no_violence : taxResistanceEstablished.expected false true = .negated := rfl
@@ -949,9 +964,11 @@ theorem minor_resistance_fine_denied_not_minor : minorTaxResistanceFineBand.expe
   ⟨{ source := art68p1
      methods := [.literal]
      conclusion := "责令限期缴纳逾期仍未缴纳的，可以处不缴或者少缴税款百分之五十以上五倍以下罚款；金额以分计，以整数不等式精确表达比例边界。"
-     scopeNote := "只核验罚款金额是否落在不缴少缴税款的百分之五十至五倍闭区间；强制执行和是否实际罚款留作外部事实。"
+     scopeNote := "只核验罚款金额是否落在不缴少缴税款的百分之五十至五倍闭区间；基数须为正值，基数为 0 时比例带无意义并返回未定；强制执行和是否实际罚款留作外部事实。"
      externalFacts := ["不缴或者少缴税款基数（单位：分）；拟处罚款金额（单位：分）。"] },
-   fun base fine => if base ≤ 2 * fine && fine ≤ 5 * base then .established else .negated⟩
+   fun base fine =>
+     if base = 0 then .undetermined
+     else if base ≤ 2 * fine && fine ≤ 5 * base then .established else .negated⟩
 
 theorem overdue_after_order_triggered : overdueAfterOrderLiability.expected true true = .established := rfl
 theorem overdue_after_order_denied_original_paid : overdueAfterOrderLiability.expected false true = .negated := rfl
@@ -980,13 +997,13 @@ theorem overdue_fine_above_upper_edge : overdueAfterOrderFineBand.expected 1_000
   ⟨{ source := art70p1
      methods := [.literal]
      conclusion := "阻挠税务检查的，一般可以处一万元以下罚款；情节严重的，处一万元以上五万元以下罚款。金额以分计并含本数。"
-     scopeNote := "只核验已认定阻挠检查行为后的罚款金额是否落入相应幅度；是否实际罚款和情节严重程度留作外部事实。"
+     scopeNote := "只核验已认定阻挠检查行为后的罚款金额是否落入相应幅度；一般档未设正数下界，拟罚金额为 0 时返回未定；是否实际罚款和情节严重程度留作外部事实。"
      externalFacts := ["情节是否严重；拟处罚款金额（单位：分）。"] },
    fun serious fine =>
      if serious then
        if 1_000_000 ≤ fine ∧ fine ≤ 5_000_000 then .established else .negated
-     else
-       if fine ≤ 1_000_000 then .established else .negated⟩
+     else if fine = 0 then .undetermined
+     else if fine ≤ 1_000_000 then .established else .negated⟩
 
 theorem obstruction_evasion_triggered : inspectionObstructionEstablished.expected true false false = .established := rfl
 theorem obstruction_refusal_triggered : inspectionObstructionEstablished.expected false true false = .established := rfl
@@ -1089,6 +1106,490 @@ theorem six_years_undiscovered_bar_triggered :
     fiveYearUnpunishedBar.expected 6 false = .established := rfl
 theorem zero_years_undiscovered_not_barred :
     fiveYearUnpunishedBar.expected 0 false = .negated := rfl
+
+/-! ## 全称充要刻画
+
+以下定理对每个 `@[legal_model]` 的输入作全称量化，并给出返回 `.established` 的充要条件；
+设有正数守卫的罚款带另给出返回 `.undetermined` 的充要条件。点值算例仅作可读示例，不替代下述全称定理。 -/
+
+theorem assessment_authority_iff (f : AssessmentFacts) :
+    assessmentAuthority.expected f = .established ↔ hasAssessmentGround f = true := by
+  by_cases h : hasAssessmentGround f = true <;> simp_all [assessmentAuthority]
+
+theorem unregistered_business_assessment_duty_iff (unregistered temporary : Bool) :
+    unregisteredBusinessAssessmentDuty.expected unregistered temporary = .established ↔
+      (unregistered || temporary) = true := by
+  by_cases h : (unregistered || temporary) = true <;>
+    simp_all [unregisteredBusinessAssessmentDuty]
+
+theorem unregistered_seizure_allowed_iff (coveredSubject refusesPayment : Bool) :
+    unregisteredSeizureAllowed.expected coveredSubject refusesPayment = .established ↔
+      (coveredSubject && refusesPayment) = true := by
+  by_cases h : (coveredSubject && refusesPayment) = true <;>
+    simp_all [unregisteredSeizureAllowed]
+
+theorem seizure_release_after_payment_iff (seized paidAfter : Bool) :
+    seizureReleaseAfterPayment.expected seized paidAfter = .established ↔
+      (seized && paidAfter) = true := by
+  by_cases h : (seized && paidAfter) = true <;> simp_all [seizureReleaseAfterPayment]
+
+theorem seizure_auction_after_approval_iff (stillUnpaid approved : Bool) :
+    seizureAuctionAfterApproval.expected stillUnpaid approved = .established ↔
+      (stillUnpaid && approved) = true := by
+  by_cases h : (stillUnpaid && approved) = true <;> simp_all [seizureAuctionAfterApproval]
+
+theorem pre_period_order_on_evasion_basis_iff (evasionBasis : Bool) :
+    prePeriodOrderOnEvasionBasis.expected evasionBasis = .established ↔ evasionBasis = true := by
+  by_cases h : evasionBasis = true <;> simp_all [prePeriodOrderOnEvasionBasis]
+
+theorem guarantee_requirement_on_hiding_signs_iff (hidingSigns : Bool) :
+    guaranteeRequirementOnHidingSigns.expected hidingSigns = .established ↔ hidingSigns = true := by
+  by_cases h : hidingSigns = true <;> simp_all [guaranteeRequirementOnHidingSigns]
+
+theorem preservation_authorized_iff (hidingSigns guaranteeProvided approved : Bool) :
+    preservationAuthorized.expected hidingSigns guaranteeProvided approved = .established ↔
+      (hidingSigns && !guaranteeProvided && approved) = true := by
+  by_cases h : (hidingSigns && !guaranteeProvided && approved) = true <;>
+    simp_all [preservationAuthorized]
+
+theorem preservation_release_upon_payment_iff (paidWithinPeriod : Bool) :
+    preservationReleaseUponPayment.expected paidWithinPeriod = .established ↔
+      paidWithinPeriod = true := by
+  by_cases h : paidWithinPeriod = true <;> simp_all [preservationReleaseUponPayment]
+
+theorem preservation_conversion_after_deadline_iff (expiredUnpaid approved : Bool) :
+    preservationConversionAfterDeadline.expected expiredUnpaid approved = .established ↔
+      (expiredUnpaid && approved) = true := by
+  by_cases h : (expiredUnpaid && approved) = true <;>
+    simp_all [preservationConversionAfterDeadline]
+
+theorem preservation_necessities_excluded_iff (necessary : Bool) :
+    preservationNecessitiesExcluded.expected necessary = .established ↔ necessary = true := by
+  by_cases h : necessary = true <;> simp_all [preservationNecessitiesExcluded]
+
+theorem failure_to_release_preservation_compensation_iff
+    (paid notReleased loss : Bool) :
+    failureToReleasePreservationCompensation.expected paid notReleased loss = .established ↔
+      (paid && notReleased && loss) = true := by
+  by_cases h : (paid && notReleased && loss) = true <;>
+    simp_all [failureToReleasePreservationCompensation]
+
+theorem enforcement_authorized_iff
+    (coveredOverdue stillUnpaidAfterOrder approved : Bool) :
+    enforcementAuthorized.expected coveredOverdue stillUnpaidAfterOrder approved = .established ↔
+      (coveredOverdue && stillUnpaidAfterOrder && approved) = true := by
+  by_cases h : (coveredOverdue && stillUnpaidAfterOrder && approved) = true <;>
+    simp_all [enforcementAuthorized]
+
+theorem late_fee_enforced_simultaneously_iff (enforcementTaken lateFeeUnpaid : Bool) :
+    lateFeeEnforcedSimultaneously.expected enforcementTaken lateFeeUnpaid = .established ↔
+      (enforcementTaken && lateFeeUnpaid) = true := by
+  by_cases h : (enforcementTaken && lateFeeUnpaid) = true <;>
+    simp_all [lateFeeEnforcedSimultaneously]
+
+theorem enforcement_necessities_excluded_iff (necessary : Bool) :
+    enforcementNecessitiesExcluded.expected necessary = .established ↔ necessary = true := by
+  by_cases h : necessary = true <;> simp_all [enforcementNecessitiesExcluded]
+
+theorem lawful_preservation_or_enforcement_iff (statutory necessary : Bool) :
+    lawfulPreservationOrEnforcement.expected statutory necessary = .established ↔
+      (statutory && !necessary) = true := by
+  by_cases h : (statutory && !necessary) = true <;>
+    simp_all [lawfulPreservationOrEnforcement]
+
+theorem unlawful_measure_compensation_iff
+    (protectedSubject abusive improper loss : Bool) :
+    unlawfulMeasureCompensation.expected protectedSubject abusive improper loss = .established ↔
+      (protectedSubject && (abusive || improper) && loss) = true := by
+  by_cases h : (protectedSubject && (abusive || improper) && loss) = true <;>
+    simp_all [unlawfulMeasureCompensation]
+
+theorem exit_tax_clearance_duty_iff (owesTax needsExit : Bool) :
+    exitTaxClearanceDuty.expected owesTax needsExit = .established ↔
+      (owesTax && needsExit) = true := by
+  by_cases h : (owesTax && needsExit) = true <;> simp_all [exitTaxClearanceDuty]
+
+theorem exit_block_notice_allowed_iff (owesTax needsExit settledOrGuaranteed : Bool) :
+    exitBlockNoticeAllowed.expected owesTax needsExit settledOrGuaranteed = .established ↔
+      (owesTax && needsExit && !settledOrGuaranteed) = true := by
+  by_cases h : (owesTax && needsExit && !settledOrGuaranteed) = true <;>
+    simp_all [exitBlockNoticeAllowed]
+
+theorem tax_priority_over_unsecured_claim_iff
+    (taxClaim unsecuredClaim statutoryException : Bool) :
+    taxPriorityOverUnsecuredClaim.expected taxClaim unsecuredClaim statutoryException = .established ↔
+      (taxClaim && unsecuredClaim && !statutoryException) = true := by
+  by_cases h : (taxClaim && unsecuredClaim && !statutoryException) = true <;>
+    simp_all [taxPriorityOverUnsecuredClaim]
+
+theorem tax_priority_over_security_interests_iff
+    (arrearsBeforeSecurity securityInterestExists : Bool) :
+    taxPriorityOverSecurityInterests.expected arrearsBeforeSecurity securityInterestExists = .established ↔
+      (arrearsBeforeSecurity && securityInterestExists) = true := by
+  by_cases h : (arrearsBeforeSecurity && securityInterestExists) = true <;>
+    simp_all [taxPriorityOverSecurityInterests]
+
+theorem tax_priority_over_fine_or_confiscation_iff (taxArrears fineOrConfiscation : Bool) :
+    taxPriorityOverFineOrConfiscation.expected taxArrears fineOrConfiscation = .established ↔
+      (taxArrears && fineOrConfiscation) = true := by
+  by_cases h : (taxArrears && fineOrConfiscation) = true <;>
+    simp_all [taxPriorityOverFineOrConfiscation]
+
+theorem tax_arrears_publication_duty_iff (hasArrears : Bool) :
+    taxArrearsPublicationDuty.expected hasArrears = .established ↔ hasArrears = true := by
+  by_cases h : hasArrears = true <;> simp_all [taxArrearsPublicationDuty]
+
+theorem merger_division_report_and_payment_duty_iff (mergerOrDivision : Bool) :
+    mergerDivisionReportAndPaymentDuty.expected mergerOrDivision = .established ↔
+      mergerOrDivision = true := by
+  by_cases h : mergerOrDivision = true <;>
+    simp_all [mergerDivisionReportAndPaymentDuty]
+
+theorem merger_successor_liability_iff (isMerger unpaidAtMerger : Bool) :
+    mergerSuccessorLiability.expected isMerger unpaidAtMerger = .established ↔
+      (isMerger && unpaidAtMerger) = true := by
+  by_cases h : (isMerger && unpaidAtMerger) = true <;>
+    simp_all [mergerSuccessorLiability]
+
+theorem division_joint_liability_iff (isDivision unpaidAtDivision : Bool) :
+    divisionJointLiability.expected isDivision unpaidAtDivision = .established ↔
+      (isDivision && unpaidAtDivision) = true := by
+  by_cases h : (isDivision && unpaidAtDivision) = true <;>
+    simp_all [divisionJointLiability]
+
+theorem inspection_category_covered_iff
+    (books premises documents inquiries transport bankAccounts : Bool) :
+    inspectionCategoryCovered.expected books premises documents inquiries transport bankAccounts = .established ↔
+      (books || premises || documents || inquiries || transport || bankAccounts) = true := by
+  by_cases h : (books || premises || documents || inquiries || transport || bankAccounts) = true <;>
+    simp_all [inspectionCategoryCovered]
+
+theorem ordinary_bank_account_inquiry_allowed_iff
+    (coveredSubject countyApproval unifiedPermit : Bool) :
+    ordinaryBankAccountInquiryAllowed.expected coveredSubject countyApproval unifiedPermit = .established ↔
+      (coveredSubject && countyApproval && unifiedPermit) = true := by
+  by_cases h : (coveredSubject && countyApproval && unifiedPermit) = true <;>
+    simp_all [ordinaryBankAccountInquiryAllowed]
+
+theorem suspected_case_savings_inquiry_allowed_iff
+    (investigatingCase prefectureApproval suspectSavings : Bool) :
+    suspectedCaseSavingsInquiryAllowed.expected investigatingCase prefectureApproval suspectSavings = .established ↔
+      (investigatingCase && prefectureApproval && suspectSavings) = true := by
+  by_cases h : (investigatingCase && prefectureApproval && suspectSavings) = true <;>
+    simp_all [suspectedCaseSavingsInquiryAllowed]
+
+theorem inspection_data_use_lawful_iff (usedOutsideTax : Bool) :
+    inspectionDataUseLawful.expected usedOutsideTax = .established ↔
+      usedOutsideTax = false := by
+  cases usedOutsideTax <;> simp [inspectionDataUseLawful]
+
+theorem refusal_right_on_credentials_missing_iff (certificateShown noticeShown : Bool) :
+    refusalRightOnCredentialsMissing.expected certificateShown noticeShown = .established ↔
+      (certificateShown && noticeShown) = false := by
+  cases certificateShown <;> cases noticeShown <;> simp_all [refusalRightOnCredentialsMissing]
+
+theorem inspection_confidentiality_breach_iff (unlawfulDisclosure : Bool) :
+    inspectionConfidentialityBreach.expected unlawfulDisclosure = .established ↔
+      unlawfulDisclosure = true := by
+  by_cases h : unlawfulDisclosure = true <;> simp_all [inspectionConfidentialityBreach]
+
+theorem registration_violation_established_iff (f : RegistrationViolationFacts) :
+    registrationViolationEstablished.expected f = .established ↔
+      hasRegistrationViolation f = true := by
+  by_cases h : hasRegistrationViolation f = true <;> simp_all [registrationViolationEstablished]
+
+theorem registration_violation_fine_band_iff (serious : Bool) (fine : Nat) :
+    registrationViolationFineBand.expected serious fine = .established ↔
+      (if serious then 200_000 ≤ fine ∧ fine ≤ 1_000_000
+       else 0 < fine ∧ fine ≤ 200_000) := by
+  cases serious
+  · by_cases h0 : fine = 0
+    · subst h0; simp_all [registrationViolationFineBand]
+    · have hpos : 0 < fine := Nat.pos_of_ne_zero h0
+      by_cases h : fine ≤ 200_000 <;> simp_all [registrationViolationFineBand]
+  · by_cases h : 200_000 ≤ fine ∧ fine ≤ 1_000_000 <;>
+      simp_all [registrationViolationFineBand]
+
+theorem registration_violation_fine_band_undetermined_iff (serious : Bool) (fine : Nat) :
+    registrationViolationFineBand.expected serious fine = .undetermined ↔
+      serious = false ∧ fine = 0 := by
+  cases serious
+  · by_cases h0 : fine = 0
+    · subst h0; simp [registrationViolationFineBand]
+    · simp [registrationViolationFineBand, h0]
+      split <;> simp
+  · simp [registrationViolationFineBand]
+    split <;> simp
+
+theorem license_revocation_condition_iff (refusesRegistration stillFailsAfterOrder : Bool) :
+    licenseRevocationCondition.expected refusesRegistration stillFailsAfterOrder = .established ↔
+      (refusesRegistration && stillFailsAfterOrder) = true := by
+  by_cases h : (refusesRegistration && stillFailsAfterOrder) = true <;>
+    simp_all [licenseRevocationCondition]
+
+theorem registration_certificate_fine_band_iff (serious : Bool) (fine : Nat) :
+    registrationCertificateFineBand.expected serious fine = .established ↔
+      (if serious then 1_000_000 ≤ fine ∧ fine ≤ 5_000_000
+       else 200_000 ≤ fine ∧ fine ≤ 1_000_000) := by
+  cases serious
+  · by_cases h : 200_000 ≤ fine ∧ fine ≤ 1_000_000 <;>
+      simp_all [registrationCertificateFineBand]
+  · by_cases h : 1_000_000 ≤ fine ∧ fine ≤ 5_000_000 <;>
+      simp_all [registrationCertificateFineBand]
+
+theorem late_filing_established_iff (taxpayerLate withholderLate : Bool) :
+    lateFilingEstablished.expected taxpayerLate withholderLate = .established ↔
+      (taxpayerLate || withholderLate) = true := by
+  by_cases h : (taxpayerLate || withholderLate) = true <;>
+    simp_all [lateFilingEstablished]
+
+theorem late_filing_fine_band_iff (serious : Bool) (fine : Nat) :
+    lateFilingFineBand.expected serious fine = .established ↔
+      (if serious then 200_000 ≤ fine ∧ fine ≤ 1_000_000
+       else 0 < fine ∧ fine ≤ 200_000) := by
+  cases serious
+  · by_cases h0 : fine = 0
+    · subst h0; simp_all [lateFilingFineBand]
+    · have hpos : 0 < fine := Nat.pos_of_ne_zero h0
+      by_cases h : fine ≤ 200_000 <;> simp_all [lateFilingFineBand]
+  · by_cases h : 200_000 ≤ fine ∧ fine ≤ 1_000_000 <;>
+      simp_all [lateFilingFineBand]
+
+theorem late_filing_fine_band_undetermined_iff (serious : Bool) (fine : Nat) :
+    lateFilingFineBand.expected serious fine = .undetermined ↔
+      serious = false ∧ fine = 0 := by
+  cases serious
+  · by_cases h0 : fine = 0
+    · subst h0; simp [lateFilingFineBand]
+    · simp [lateFilingFineBand, h0]
+      split <;> simp
+  · simp [lateFilingFineBand]
+    split <;> simp
+
+theorem tax_evasion_established_iff (f : TaxEvasionFacts) :
+    taxEvasionEstablished.expected f = .established ↔
+      (hasEvasionMeans f && f.underpaidTax) = true := by
+  by_cases h : (hasEvasionMeans f && f.underpaidTax) = true <;>
+    simp_all [taxEvasionEstablished]
+
+theorem tax_evasion_fine_band_iff (base fine : Nat) :
+    taxEvasionFineBand.expected base fine = .established ↔
+      0 < base ∧ base ≤ 2 * fine ∧ fine ≤ 5 * base := by
+  by_cases h0 : base = 0
+  · subst h0; simp_all [taxEvasionFineBand]
+  · have hpos : 0 < base := Nat.pos_of_ne_zero h0
+    by_cases h : base ≤ 2 * fine ∧ fine ≤ 5 * base <;>
+      simp_all [taxEvasionFineBand]
+
+theorem tax_evasion_fine_band_undetermined_iff (base fine : Nat) :
+    taxEvasionFineBand.expected base fine = .undetermined ↔ base = 0 := by
+  by_cases h0 : base = 0
+  · subst h0; simp [taxEvasionFineBand]
+  · simp [taxEvasionFineBand, h0]
+    split <;> simp
+
+theorem withholder_tax_evasion_established_iff (usesListedMeans underpaysWithheld : Bool) :
+    withholderTaxEvasionEstablished.expected usesListedMeans underpaysWithheld = .established ↔
+      (usesListedMeans && underpaysWithheld) = true := by
+  by_cases h : (usesListedMeans && underpaysWithheld) = true <;>
+    simp_all [withholderTaxEvasionEstablished]
+
+theorem false_tax_basis_fine_iff (falseBasis : Bool) (fine : Nat) :
+    falseTaxBasisFine.expected falseBasis fine = .established ↔
+      falseBasis = true ∧ 0 < fine ∧ fine ≤ 5_000_000 := by
+  cases falseBasis
+  · simp_all [falseTaxBasisFine]
+  · by_cases h0 : fine = 0
+    · subst h0; simp_all [falseTaxBasisFine]
+    · have hpos : 0 < fine := Nat.pos_of_ne_zero h0
+      by_cases h : fine ≤ 5_000_000 <;> simp_all [falseTaxBasisFine]
+
+theorem false_tax_basis_fine_undetermined_iff (falseBasis : Bool) (fine : Nat) :
+    falseTaxBasisFine.expected falseBasis fine = .undetermined ↔
+      falseBasis = true ∧ fine = 0 := by
+  cases falseBasis
+  · simp [falseTaxBasisFine]
+  · by_cases h0 : fine = 0
+    · subst h0; simp [falseTaxBasisFine]
+    · simp [falseTaxBasisFine, h0]
+      split <;> simp
+
+theorem non_filing_underpayment_liability_iff (noFiling underpaid : Bool) :
+    nonFilingUnderpaymentLiability.expected noFiling underpaid = .established ↔
+      (noFiling && underpaid) = true := by
+  by_cases h : (noFiling && underpaid) = true <;>
+    simp_all [nonFilingUnderpaymentLiability]
+
+theorem non_filing_penalty_band_iff (base fine : Nat) :
+    nonFilingPenaltyBand.expected base fine = .established ↔
+      0 < base ∧ base ≤ 2 * fine ∧ fine ≤ 5 * base := by
+  by_cases h0 : base = 0
+  · subst h0; simp_all [nonFilingPenaltyBand]
+  · have hpos : 0 < base := Nat.pos_of_ne_zero h0
+    by_cases h : base ≤ 2 * fine ∧ fine ≤ 5 * base <;>
+      simp_all [nonFilingPenaltyBand]
+
+theorem non_filing_penalty_band_undetermined_iff (base fine : Nat) :
+    nonFilingPenaltyBand.expected base fine = .undetermined ↔ base = 0 := by
+  by_cases h0 : base = 0
+  · subst h0; simp [nonFilingPenaltyBand]
+  · simp [nonFilingPenaltyBand, h0]
+    split <;> simp
+
+theorem hinder_recovery_established_iff (hasArrears transfersToHinder : Bool) :
+    hinderRecoveryEstablished.expected hasArrears transfersToHinder = .established ↔
+      (hasArrears && transfersToHinder) = true := by
+  by_cases h : (hasArrears && transfersToHinder) = true <;>
+    simp_all [hinderRecoveryEstablished]
+
+theorem hinder_recovery_fine_band_iff (base fine : Nat) :
+    hinderRecoveryFineBand.expected base fine = .established ↔
+      0 < base ∧ base ≤ 2 * fine ∧ fine ≤ 5 * base := by
+  by_cases h0 : base = 0
+  · subst h0; simp_all [hinderRecoveryFineBand]
+  · have hpos : 0 < base := Nat.pos_of_ne_zero h0
+    by_cases h : base ≤ 2 * fine ∧ fine ≤ 5 * base <;>
+      simp_all [hinderRecoveryFineBand]
+
+theorem hinder_recovery_fine_band_undetermined_iff (base fine : Nat) :
+    hinderRecoveryFineBand.expected base fine = .undetermined ↔ base = 0 := by
+  by_cases h0 : base = 0
+  · subst h0; simp [hinderRecoveryFineBand]
+  · simp [hinderRecoveryFineBand, h0]
+    split <;> simp
+
+theorem export_refund_fraud_established_iff (deceptiveMeans obtainedRefund : Bool) :
+    exportRefundFraudEstablished.expected deceptiveMeans obtainedRefund = .established ↔
+      (deceptiveMeans && obtainedRefund) = true := by
+  by_cases h : (deceptiveMeans && obtainedRefund) = true <;>
+    simp_all [exportRefundFraudEstablished]
+
+theorem export_refund_fraud_fine_band_iff (base fine : Nat) :
+    exportRefundFraudFineBand.expected base fine = .established ↔
+      0 < base ∧ base ≤ fine ∧ fine ≤ 5 * base := by
+  by_cases h0 : base = 0
+  · subst h0; simp_all [exportRefundFraudFineBand]
+  · have hpos : 0 < base := Nat.pos_of_ne_zero h0
+    by_cases h : base ≤ fine ∧ fine ≤ 5 * base <;>
+      simp_all [exportRefundFraudFineBand]
+
+theorem export_refund_fraud_fine_band_undetermined_iff (base fine : Nat) :
+    exportRefundFraudFineBand.expected base fine = .undetermined ↔ base = 0 := by
+  by_cases h0 : base = 0
+  · subst h0; simp [exportRefundFraudFineBand]
+  · simp [exportRefundFraudFineBand, h0]
+    split <;> simp
+
+theorem export_refund_suspension_allowed_iff (fraudEstablished withinSpecifiedPeriod : Bool) :
+    exportRefundSuspensionAllowed.expected fraudEstablished withinSpecifiedPeriod = .established ↔
+      (fraudEstablished && withinSpecifiedPeriod) = true := by
+  by_cases h : (fraudEstablished && withinSpecifiedPeriod) = true <;>
+    simp_all [exportRefundSuspensionAllowed]
+
+theorem tax_resistance_established_iff (violenceOrThreat refusesTax : Bool) :
+    taxResistanceEstablished.expected violenceOrThreat refusesTax = .established ↔
+      (violenceOrThreat && refusesTax) = true := by
+  by_cases h : (violenceOrThreat && refusesTax) = true <;>
+    simp_all [taxResistanceEstablished]
+
+theorem minor_tax_resistance_fine_band_iff
+    (minorNoCrime : Bool) (base fine : Nat) :
+    minorTaxResistanceFineBand.expected minorNoCrime base fine = .established ↔
+      minorNoCrime = true ∧ 0 < base ∧ base ≤ fine ∧ fine ≤ 5 * base := by
+  cases minorNoCrime
+  · simp_all [minorTaxResistanceFineBand]
+  · by_cases h0 : base = 0
+    · subst h0; simp_all [minorTaxResistanceFineBand]
+    · have hpos : 0 < base := Nat.pos_of_ne_zero h0
+      by_cases h : base ≤ fine ∧ fine ≤ 5 * base <;>
+        simp_all [minorTaxResistanceFineBand]
+
+theorem minor_tax_resistance_fine_band_undetermined_iff
+    (minorNoCrime : Bool) (base fine : Nat) :
+    minorTaxResistanceFineBand.expected minorNoCrime base fine = .undetermined ↔
+      minorNoCrime = true ∧ base = 0 := by
+  cases minorNoCrime
+  · simp [minorTaxResistanceFineBand]
+  · by_cases h0 : base = 0
+    · subst h0; simp [minorTaxResistanceFineBand]
+    · simp [minorTaxResistanceFineBand, h0]
+      split <;> simp
+
+theorem overdue_after_order_liability_iff (failedOriginalPeriod stillUnpaidAfterOrder : Bool) :
+    overdueAfterOrderLiability.expected failedOriginalPeriod stillUnpaidAfterOrder = .established ↔
+      (failedOriginalPeriod && stillUnpaidAfterOrder) = true := by
+  by_cases h : (failedOriginalPeriod && stillUnpaidAfterOrder) = true <;>
+    simp_all [overdueAfterOrderLiability]
+
+theorem overdue_after_order_fine_band_iff (base fine : Nat) :
+    overdueAfterOrderFineBand.expected base fine = .established ↔
+      0 < base ∧ base ≤ 2 * fine ∧ fine ≤ 5 * base := by
+  by_cases h0 : base = 0
+  · subst h0; simp_all [overdueAfterOrderFineBand]
+  · have hpos : 0 < base := Nat.pos_of_ne_zero h0
+    by_cases h : base ≤ 2 * fine ∧ fine ≤ 5 * base <;>
+      simp_all [overdueAfterOrderFineBand]
+
+theorem overdue_after_order_fine_band_undetermined_iff (base fine : Nat) :
+    overdueAfterOrderFineBand.expected base fine = .undetermined ↔ base = 0 := by
+  by_cases h0 : base = 0
+  · subst h0; simp [overdueAfterOrderFineBand]
+  · simp [overdueAfterOrderFineBand, h0]
+    split <;> simp
+
+theorem inspection_obstruction_established_iff
+    (evades refuses otherwiseObstructs : Bool) :
+    inspectionObstructionEstablished.expected evades refuses otherwiseObstructs = .established ↔
+      (evades || refuses || otherwiseObstructs) = true := by
+  by_cases h : (evades || refuses || otherwiseObstructs) = true <;>
+    simp_all [inspectionObstructionEstablished]
+
+theorem inspection_obstruction_fine_band_iff (serious : Bool) (fine : Nat) :
+    inspectionObstructionFineBand.expected serious fine = .established ↔
+      (if serious then 1_000_000 ≤ fine ∧ fine ≤ 5_000_000
+       else 0 < fine ∧ fine ≤ 1_000_000) := by
+  cases serious
+  · by_cases h0 : fine = 0
+    · subst h0; simp_all [inspectionObstructionFineBand]
+    · have hpos : 0 < fine := Nat.pos_of_ne_zero h0
+      by_cases h : fine ≤ 1_000_000 <;> simp_all [inspectionObstructionFineBand]
+  · by_cases h : 1_000_000 ≤ fine ∧ fine ≤ 5_000_000 <;>
+      simp_all [inspectionObstructionFineBand]
+
+theorem inspection_obstruction_fine_band_undetermined_iff (serious : Bool) (fine : Nat) :
+    inspectionObstructionFineBand.expected serious fine = .undetermined ↔
+      serious = false ∧ fine = 0 := by
+  cases serious
+  · by_cases h0 : fine = 0
+    · subst h0; simp [inspectionObstructionFineBand]
+    · simp [inspectionObstructionFineBand, h0]
+      split <;> simp
+  · simp [inspectionObstructionFineBand]
+    split <;> simp
+
+theorem financial_institution_violation_iff (f : FinancialObstructionFacts) :
+    financialInstitutionViolation.expected f = .established ↔
+      (hasFinancialObstruction f && f.causesTaxLoss) = true := by
+  by_cases h : (hasFinancialObstruction f && f.causesTaxLoss) = true <;>
+    simp_all [financialInstitutionViolation]
+
+theorem financial_institution_fine_band_iff (fine : Nat) :
+    financialInstitutionFineBand.expected fine = .established ↔
+      10_000_000 ≤ fine ∧ fine ≤ 50_000_000 := by
+  by_cases h : 10_000_000 ≤ fine ∧ fine ≤ 50_000_000 <;>
+    simp_all [financialInstitutionFineBand]
+
+theorem financial_institution_responsible_person_fine_band_iff (fine : Nat) :
+    financialInstitutionResponsiblePersonFineBand.expected fine = .established ↔
+      100_000 ≤ fine ∧ fine ≤ 1_000_000 := by
+  by_cases h : 100_000 ≤ fine ∧ fine ≤ 1_000_000 <;>
+    simp_all [financialInstitutionResponsiblePersonFineBand]
+
+theorem five_year_unpunished_bar_iff (yearsElapsed : Nat) (discoveredWithinFiveYears : Bool) :
+    fiveYearUnpunishedBar.expected yearsElapsed discoveredWithinFiveYears = .established ↔
+      discoveredWithinFiveYears = false ∧ 5 ≤ yearsElapsed := by
+  by_cases h : discoveredWithinFiveYears = false ∧ 5 ≤ yearsElapsed <;>
+    simp_all [fiveYearUnpunishedBar]
 
 @[legal_auxiliary "核对全部法源锚点的条号位置，不构成新的法律判断"]
 theorem all_source_article_positions_match :
