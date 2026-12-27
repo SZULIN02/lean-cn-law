@@ -2,91 +2,85 @@
   {
     "law_id": "cn_06_016",
     "article": "5",
-    "module": "CnLaw.Semantics.Social.WorkSafety.AccidentLiability",
-    "theorem": "CnLaw.Semantics.WorkSafetyAccidents.principal_is_first_responsible"
-  },
-  {
-    "law_id": "cn_06_016",
-    "article": "24",
-    "module": "CnLaw.Semantics.Social.WorkSafety.AccidentLiability",
-    "theorem": "CnLaw.Semantics.WorkSafetyAccidents.staffing_threshold_100_vs_101"
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.AccidentLiability",
+    "theorem": "CnLaw.Semantics.WorkplaceSafety.AccidentLiability.first_responsible_iff"
   },
   {
     "law_id": "cn_06_016",
     "article": "50",
-    "module": "CnLaw.Semantics.Social.WorkSafety.AccidentLiability",
-    "theorem": "CnLaw.Semantics.WorkSafetyAccidents.head_must_rescue_immediately"
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.AccidentLiability",
+    "theorem": "CnLaw.Semantics.WorkplaceSafety.AccidentLiability.investigation_stay_duty_iff"
   },
   {
     "law_id": "cn_06_016",
     "article": "83",
-    "module": "CnLaw.Semantics.Social.WorkSafety.AccidentLiability",
-    "theorem": "CnLaw.Semantics.WorkSafetyAccidents.unit_head_must_report_immediately_and_truthfully"
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.AccidentLiability",
+    "theorem": "CnLaw.Semantics.WorkplaceSafety.AccidentLiability.unit_head_report_conduct_iff"
   },
   {
     "law_id": "cn_06_016",
     "article": "84",
-    "module": "CnLaw.Semantics.Social.WorkSafety.AccidentLiability",
-    "theorem": "CnLaw.Semantics.WorkSafetyAccidents.both_department_and_government_bound_by_report_prohibition"
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.AccidentLiability",
+    "theorem": "CnLaw.Semantics.WorkplaceSafety.AccidentLiability.authority_report_duty_iff"
   },
   {
     "law_id": "cn_06_016",
     "article": "86",
-    "module": "CnLaw.Semantics.Social.WorkSafety.AccidentLiability",
-    "theorem": "CnLaw.Semantics.WorkSafetyAccidents.timely_public_evaluation_complies"
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.AccidentLiability",
+    "theorem": "CnLaw.Semantics.WorkplaceSafety.AccidentLiability.post_approval_evaluation_duty_iff"
   },
   {
     "law_id": "cn_06_016",
     "article": "95",
-    "module": "CnLaw.Semantics.Social.WorkSafety.AccidentLiability",
-    "theorem": "CnLaw.Semantics.WorkSafetyAccidents.all_principal_fine_rates"
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.AccidentLiability",
+    "theorem": "CnLaw.Semantics.WorkplaceSafety.AccidentLiability.principal_fine_rate_iff"
   },
   {
     "law_id": "cn_06_016",
     "article": "96",
-    "module": "CnLaw.Semantics.Social.WorkSafety.AccidentLiability",
-    "theorem": "CnLaw.Semantics.WorkSafetyAccidents.other_personnel_accident_fine_range_edges"
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.AccidentLiability",
+    "theorem": "CnLaw.Semantics.WorkplaceSafety.AccidentLiability.other_personnel_base_fine_range_iff"
   },
   {
     "law_id": "cn_06_016",
     "article": "110",
-    "module": "CnLaw.Semantics.Social.WorkSafety.AccidentLiability",
-    "theorem": "CnLaw.Semantics.WorkSafetyAccidents.all_article110_misconduct_subject_to_penalty"
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.AccidentLiability",
+    "theorem": "CnLaw.Semantics.WorkplaceSafety.AccidentLiability.misconduct_penalty_duty_iff"
   },
   {
     "law_id": "cn_06_016",
     "article": "112",
-    "module": "CnLaw.Semantics.Social.WorkSafety.AccidentLiability",
-    "theorem": "CnLaw.Semantics.WorkSafetyAccidents.continuous_fine_requires_all_three_conditions"
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.AccidentLiability",
+    "theorem": "CnLaw.Semantics.WorkplaceSafety.AccidentLiability.continuous_fine_requires_all_three_conditions"
   },
   {
     "law_id": "cn_06_016",
     "article": "113",
-    "module": "CnLaw.Semantics.Social.WorkSafety.AccidentLiability",
-    "theorem": "CnLaw.Semantics.WorkSafetyAccidents.all_closure_triggers_require_closure"
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.AccidentLiability",
+    "theorem": "CnLaw.Semantics.WorkplaceSafety.AccidentLiability.repeat_penalty_closure_trigger_iff"
   },
   {
     "law_id": "cn_06_016",
     "article": "114",
-    "module": "CnLaw.Semantics.Social.WorkSafety.AccidentLiability",
-    "theorem": "CnLaw.Semantics.WorkSafetyAccidents.adjacent_accident_fine_bands_share_endpoints"
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.AccidentLiability",
+    "theorem": "CnLaw.Semantics.WorkplaceSafety.AccidentLiability.accident_unit_fine_band_iff"
   },
   {
     "law_id": "cn_06_016",
     "article": "115",
-    "module": "CnLaw.Semantics.Social.WorkSafety.AccidentLiability",
-    "theorem": "CnLaw.Semantics.WorkSafetyAccidents.closure_decided_by_county_or_above_government"
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.AccidentLiability",
+    "theorem": "CnLaw.Semantics.WorkplaceSafety.AccidentLiability.general_penalty_authority_iff"
   },
   {
     "law_id": "cn_06_016",
     "article": "116",
-    "module": "CnLaw.Semantics.Social.WorkSafety.AccidentLiability",
-    "theorem": "CnLaw.Semantics.WorkSafetyAccidents.administrative_fine_does_not_replace_compensation"
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.AccidentLiability",
+    "theorem": "CnLaw.Semantics.WorkplaceSafety.AccidentLiability.administrative_fine_does_not_replace_compensation"
   },
   {
     "law_id": "cn_06_016",
     "article": "118",
-    "module": "CnLaw.Semantics.Social.WorkSafety.AccidentLiability",
-    "theorem": "CnLaw.Semantics.WorkSafetyAccidents.accident_grade_standard_delegated_to_state_council"
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.AccidentLiability",
+    "theorem": "CnLaw.Semantics.WorkplaceSafety.AccidentLiability.accident_grade_known_iff"
   }
 ]

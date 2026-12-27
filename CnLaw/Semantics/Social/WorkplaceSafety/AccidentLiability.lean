@@ -1,16 +1,19 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
+import CnLaw.Semantics.Social.CareAndAccess.Work
 
 /-!
 # 安全生产责任、事故报告与分级处罚
 
-本模块覆盖《中华人民共和国安全生产法》（`cn_06_016`，2021 年 9 月 1 日施行）第 5、24、50、83、84、86、95、96、110、112、113、114、115、116、118 条。
+本模块覆盖《中华人民共和国安全生产法》（`cn_06_016`，2021 年 9 月 1 日施行）第 5、50、83、84、86、95、96、110、112、113、114、115、116、118 条。
+第 24 条安全生产管理机构与人员配置已由 `CnLaw.Semantics.CareAndAccess.Work` 的 `SafetyStaff` 覆盖；
+本模块显式导入该模块以复用既有成果，不重复登记或重复定义第 24 条模型。
 只对条文明文规定的责任分配、报告义务、调查期限、罚款档次、按日连续处罚、关闭与从业禁止、处罚权限和赔偿义务作形式化核验；
 事故等级划分标准、情节严重程度、资格吊销与拘留等仍由国务院规定或者有权机关裁量，模型保留为外部事实或未定状态。
 金额一律以人民币分为单位；罚款比例以百分数整数表示，不把比例换算成可能产生舍入争议的具体金额。
 -/
 
-namespace CnLaw.Semantics.WorkSafetyAccidents
+namespace CnLaw.Semantics.WorkplaceSafety.AccidentLiability
 
 open CnLaw CnLaw.Organization
 
@@ -68,79 +71,12 @@ theorem responsibility_split_principal_and_other :
       responsibilityByScope.expected .otherResponsible false = .negated := by
   decide
 
-/-! ## 第24条：安全生产管理机构与管理人员配置 -/
+/-! ## 第24条复用说明
 
-@[legal_source] def art24p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_016", "2021-09-01", 24, "1"⟩
-  quotation := "矿山、金属冶炼、建筑施工、运输单位和危险物品的生产、经营、储存、装卸单位，应当设置安全生产管理机构或者配备专职安全生产管理人员。"
-
-@[legal_source] def art24p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_016", "2021-09-01", 24, "2"⟩
-  quotation := "前款规定以外的其他生产经营单位，从业人员超过一百人的，应当设置安全生产管理机构或者配备专职安全生产管理人员；从业人员在一百人以下的，应当配备专职或者兼职的安全生产管理人员。"
-
-@[legal_auxiliary "本专题的枚举取值，只用于区分核验情形，不自动认定法律含义"]
-inductive ProductionUnitKind where
-  | mining
-  | metalSmelting
-  | construction
-  | transport
-  | hazardousProduction
-  | hazardousOperation
-  | hazardousStorage
-  | hazardousLoading
-  | other
-  deriving DecidableEq, Repr
-
-@[legal_model] def fullTimeStaffingRequired : LegalModel (ProductionUnitKind → Nat → FactStatus) :=
-  ⟨{ source := art24p1
-     methods := [.systematic]
-     supporting := [⟨art24p2, .relatedProvision, "第2款对第1款以外的其他生产经营单位按从业人员一百人分界"⟩]
-     conclusion := "矿山、金属冶炼、建筑施工、运输单位和危险物品的生产、经营、储存、装卸单位，不论从业人员多少，都应当设置安全生产管理机构或者配备专职安全生产管理人员；其他生产经营单位从业人员超过一百人的，也应当设置机构或者配备专职人员。"
-     scopeNote := "只核验是否必须设置机构或者配备专职人员；其他单位从业人员在一百人以下的，条文转为要求专职或者兼职人员，不落入本模型的专职要求。一百人以下含一百人本数。"
-     externalFacts := ["生产经营单位所属行业类别；从业人员人数。"] },
-   fun k employees =>
-     match k with
-     | .other => if employees > 100 then .established else .negated
-     | _ => .established⟩
-
-@[legal_model] def partTimeOptionAllowed : LegalModel (ProductionUnitKind → Nat → FactStatus) :=
-  ⟨{ source := art24p2
-     methods := [.literal]
-     conclusion := "第24条第2款以外的其他生产经营单位，从业人员在一百人以下的，可以配备专职或者兼职的安全生产管理人员。"
-     scopeNote := "只核验兼职选项是否被允许；一百人以下含一百人，超过一百人的其他单位以及第1款列举的高危单位都不适用兼职选项。"
-     externalFacts := ["生产经营单位是否属于第1款列举单位；从业人员人数。"] },
-   fun k employees =>
-     match k with
-     | .other => if employees ≤ 100 then .established else .negated
-     | _ => .negated⟩
-
-theorem mining_needs_full_time_staff :
-    fullTimeStaffingRequired.expected .mining 10 = .established := rfl
-
-theorem hazardous_storage_needs_full_time_staff :
-    fullTimeStaffingRequired.expected .hazardousStorage 50 = .established := rfl
-
-theorem other_unit_100_no_full_time_requirement :
-    fullTimeStaffingRequired.expected .other 100 = .negated := rfl
-
-theorem other_unit_101_needs_full_time_staff :
-    fullTimeStaffingRequired.expected .other 101 = .established := rfl
-
-theorem other_unit_100_may_choose_part_time :
-    partTimeOptionAllowed.expected .other 100 = .established := rfl
-
-theorem other_unit_101_no_part_time_option :
-    partTimeOptionAllowed.expected .other 101 = .negated := rfl
-
-theorem special_industry_no_part_time_option :
-    partTimeOptionAllowed.expected .mining 50 = .negated := rfl
-
-theorem staffing_threshold_100_vs_101 :
-    fullTimeStaffingRequired.expected .other 100 = .negated ∧
-      fullTimeStaffingRequired.expected .other 101 = .established ∧
-      partTimeOptionAllowed.expected .other 100 = .established ∧
-      partTimeOptionAllowed.expected .other 101 = .negated := by
-  decide
+第 24 条“安全生产管理机构与管理人员配置”已由既有模块
+`CnLaw.Semantics.CareAndAccess.Work` 的 `SafetyStaff` 建模，并包含全称定理
+`part_time_only` 与阈值定理 `hundred_and_transport`。本模块仅导入复用，
+不再重复登记 `cn_06_016#24`，也不在覆盖分片中重复列出该条。 -/
 
 /-! ## 第50条：事故抢救与调查处理期间不得擅离职守 -/
 
@@ -174,9 +110,9 @@ inductive InvestigationPresence where
 @[legal_model] def investigationStayDuty : LegalModel (InvestigationPresence → FactStatus) :=
   ⟨{ source := art50p1
      methods := [.literal]
-     conclusion := "事故调查处理期间，单位主要负责人不得擅离职守；经批准离开不属于擅离职守。"
-     scopeNote := "只核验是否属于未经批准的擅离职守；调查处理期间的起止和批准程序留作外部事实。"
-     externalFacts := ["事故调查处理期间是否正在进行；主要负责人离开是否经过批准。"] },
+     conclusion := "事故调查处理期间，单位主要负责人不得擅离职守。"
+     scopeNote := "只核验事故调查处理期间是否离开岗位以及是否属于擅离职守；调查处理期间的起止和离开岗位是否构成擅离职守，由外部事实和有权机关依法认定。"
+     externalFacts := ["事故调查处理期间是否正在进行；主要负责人是否在期间内离开岗位。"] },
    fun p =>
      match p with
      | .stayedAtPost => .established
@@ -223,6 +159,14 @@ inductive ReportingBody where
   | localGovernment
   deriving DecidableEq, Repr
 
+@[legal_auxiliary "第84条单独使用的报告行为取值，不含第83条第2款单位负责人的现场证据禁令"]
+inductive AuthorityReportConduct where
+  | immediateTruthful
+  | concealment
+  | falseReport
+  | lateReport
+  deriving DecidableEq, Repr
+
 @[legal_model] def onSceneReportDuty : LegalModel (Bool → FactStatus) :=
   ⟨{ source := art83p1
      methods := [.literal]
@@ -245,7 +189,7 @@ inductive ReportingBody where
      | .lateReport => .negated
      | .destroyEvidence => .negated⟩
 
-@[legal_model] def authorityReportDuty : LegalModel (ReportingBody → AccidentReportConduct → FactStatus) :=
+@[legal_model] def authorityReportDuty : LegalModel (ReportingBody → AuthorityReportConduct → FactStatus) :=
   ⟨{ source := art84p1
      methods := [.literal]
      conclusion := "负有安全生产监督管理职责的部门接到事故报告后应当立即上报事故情况；部门和有关地方人民政府都不得对事故情况隐瞒不报、谎报或者迟报。"
@@ -256,8 +200,7 @@ inductive ReportingBody where
      | .immediateTruthful => .established
      | .concealment => .negated
      | .falseReport => .negated
-     | .lateReport => .negated
-     | .destroyEvidence => .negated⟩
+     | .lateReport => .negated⟩
 
 theorem scene_personnel_must_report_after_accident :
     onSceneReportDuty.expected true = .established := rfl
@@ -497,7 +440,7 @@ inductive PrincipalMisconduct where
 @[legal_model] def fugitiveDetentionMaxDays : LegalModel (Nat → FactStatus) :=
   ⟨{ source := art110p1
      methods := [.literal]
-     conclusion := "对逃匿的可以处十五日以下拘留，十五日含本数。"
+     conclusion := "对逃匿的处十五日以下拘留，十五日含本数。"
      scopeNote := "只核验拘留期限上限是否超过十五日；十五日以下的具体裁量以及治安管理处罚程序留作外部事实。"
      externalFacts := ["拟适用的拘留天数。"] },
    fun days => if days ≤ 15 then .established else .negated⟩
@@ -557,10 +500,6 @@ theorem concealment_punished_as_article110_paragraph1 :
      match original with
      | 0 => .undetermined
      | n + 1 => if total = (n + 1) * days then .established else .negated⟩
-
-theorem continuous_fine_requires_all_three_conditions :
-    continuousFineApplies.expected true true true = .established := by
-  decide
 
 theorem continuous_fine_not_applicable_without_refusal :
     continuousFineApplies.expected true true false = .negated := by
@@ -885,15 +824,20 @@ theorem no_loss_no_compensation_duty :
 theorem compensation_continues_after_enforcement :
     compensationContinuesAfterEnforcement.expected true = .established := rfl
 
-theorem administrative_fine_does_not_replace_compensation :
-    accidentUnitFineBand.expected .general 30000000 = .established ∧
-      accidentCompensationDuty.expected true = .established := by
-  decide
+theorem administrative_fine_does_not_replace_compensation
+    (grade : AccidentGrade) (amount : Nat) (causedLoss : Bool)
+    (_hfine : accidentUnitFineBand.expected grade amount = .established)
+    (hloss : causedLoss = true) :
+    accidentCompensationDuty.expected causedLoss = .established := by
+  subst hloss
+  rfl
 
-theorem enforcement_does_not_extinguish_unpaid_compensation :
-    compensationContinuesAfterEnforcement.expected true = .established ∧
+theorem enforcement_does_not_extinguish_unpaid_compensation (remainsUnpaid : Bool)
+    (h : remainsUnpaid = true) :
+    compensationContinuesAfterEnforcement.expected remainsUnpaid = .established ∧
       accidentCompensationDuty.expected true = .established := by
-  decide
+  subst h
+  exact ⟨rfl, rfl⟩
 
 /-! ## 第118条：事故等级划分标准的授权 -/
 
@@ -934,11 +878,230 @@ theorem accident_grade_standard_delegated_to_state_council :
 theorem without_state_council_standard_grade_left_open :
     accidentGradeKnown.expected false = .undetermined := rfl
 
-@[legal_auxiliary "核对 21 个法源锚点的条号位置，不构成新的法律判断"]
+/-! ## 全称充要刻画
+
+以下定理对每个 `@[legal_model]` 的输入作全称量化，给出返回 `.established` 的充要条件；
+涉及三值或零基数的模型另给出 `.undetermined` 的充要条件。点值算例仅作可读示例，
+不替代下述全称定理。 -/
+
+theorem first_responsible_iff (r : SafetyRole) :
+    firstResponsible.expected r = .established ↔ r = .principal := by
+  cases r <;> simp [firstResponsible]
+
+theorem responsibility_by_scope_iff (r : SafetyRole) (inScope : Bool) :
+    responsibilityByScope.expected r inScope = .established ↔
+      (r = .principal ∨ (r = .otherResponsible ∧ inScope = true)) := by
+  cases r <;> cases inScope <;> simp [responsibilityByScope]
+
+theorem head_rescue_duty_iff (r : RescueResponse) :
+    headRescueDuty.expected r = .established ↔ r = .immediateRescue := by
+  cases r <;> simp [headRescueDuty]
+
+theorem investigation_stay_duty_iff (p : InvestigationPresence) :
+    investigationStayDuty.expected p = .established ↔ p = .stayedAtPost := by
+  cases p <;> simp [investigationStayDuty]
+
+theorem on_scene_report_duty_iff (accidentOccurred : Bool) :
+    onSceneReportDuty.expected accidentOccurred = .established ↔ accidentOccurred = true := by
+  by_cases h : accidentOccurred = true <;> simp_all [onSceneReportDuty]
+
+theorem unit_head_report_conduct_iff (c : AccidentReportConduct) :
+    unitHeadReportConduct.expected c = .established ↔ c = .immediateTruthful := by
+  cases c <;> simp [unitHeadReportConduct]
+
+theorem authority_report_duty_iff (body : ReportingBody) (c : AuthorityReportConduct) :
+    authorityReportDuty.expected body c = .established ↔ c = .immediateTruthful := by
+  cases body <;> cases c <;> simp [authorityReportDuty]
+
+theorem accident_unit_rectification_duty_iff (isAccidentUnit : Bool) :
+    accidentUnitRectificationDuty.expected isAccidentUnit = .established ↔
+      isAccidentUnit = true := by
+  by_cases h : isAccidentUnit = true <;> simp_all [accidentUnitRectificationDuty]
+
+theorem post_approval_evaluation_duty_iff (c : EvaluationCase) :
+    postApprovalEvaluationDuty.expected c = .established ↔ c = .timelyAndPublic := by
+  cases c <;> simp [postApprovalEvaluationDuty]
+
+theorem post_approval_evaluation_duty_undetermined_iff (c : EvaluationCase) :
+    postApprovalEvaluationDuty.expected c = .undetermined ↔ c = .notYetApproved := by
+  cases c <;> simp [postApprovalEvaluationDuty]
+
+theorem principal_fine_rate_iff (grade : AccidentGrade) (rate : Nat) :
+    principalFineRate.expected grade rate = .established ↔
+      match grade with
+      | .general => rate = 40
+      | .larger => rate = 60
+      | .major => rate = 80
+      | .especiallyMajor => rate = 100 := by
+  cases grade
+  · by_cases h : rate = 40 <;> simp_all [principalFineRate]
+  · by_cases h : rate = 60 <;> simp_all [principalFineRate]
+  · by_cases h : rate = 80 <;> simp_all [principalFineRate]
+  · by_cases h : rate = 100 <;> simp_all [principalFineRate]
+
+theorem other_personnel_qualification_sanction_iff (accidentOccurred : Bool) :
+    otherPersonnelQualificationSanction.expected accidentOccurred = .established ↔
+      accidentOccurred = true := by
+  by_cases h : accidentOccurred = true <;> simp_all [otherPersonnelQualificationSanction]
+
+theorem other_personnel_base_fine_range_iff (amount : Nat) :
+    otherPersonnelBaseFineRange.expected amount = .established ↔
+      1000000 ≤ amount ∧ amount ≤ 3000000 := by
+  by_cases h : 1000000 ≤ amount ∧ amount ≤ 3000000 <;>
+    simp_all [otherPersonnelBaseFineRange]
+
+theorem other_personnel_accident_fine_rate_iff (rate : Nat) :
+    otherPersonnelAccidentFineRate.expected rate = .established ↔
+      20 ≤ rate ∧ rate ≤ 50 := by
+  by_cases h : 20 ≤ rate ∧ rate ≤ 50 <;> simp_all [otherPersonnelAccidentFineRate]
+
+theorem misconduct_penalty_duty_iff (m : PrincipalMisconduct) :
+    misconductPenaltyDuty.expected m = .established ↔
+      (m = .failureToRescue ∨ m = .leftPost ∨ m = .fled ∨
+        m = .concealment ∨ m = .falseReport ∨ m = .lateReport) := by
+  cases m <;> simp [misconductPenaltyDuty]
+
+theorem fugitive_detention_applies_iff (m : PrincipalMisconduct) :
+    fugitiveDetentionApplies.expected m = .established ↔ m = .fled := by
+  cases m <;> simp [fugitiveDetentionApplies]
+
+theorem misconduct_fine_rate_range_iff (rate : Nat) :
+    misconductFineRateRange.expected rate = .established ↔ 60 ≤ rate ∧ rate ≤ 100 := by
+  by_cases h : 60 ≤ rate ∧ rate ≤ 100 <;> simp_all [misconductFineRateRange]
+
+theorem fugitive_detention_max_days_iff (days : Nat) :
+    fugitiveDetentionMaxDays.expected days = .established ↔ days ≤ 15 := by
+  by_cases h : days ≤ 15 <;> simp_all [fugitiveDetentionMaxDays]
+
+theorem continuous_fine_requires_all_three_conditions
+    (ordered fined refuses : Bool) :
+    continuousFineApplies.expected ordered fined refuses = .established ↔
+      (ordered && fined && refuses) = true := by
+  by_cases h : (ordered && fined && refuses) = true <;>
+    simp_all [continuousFineApplies]
+
+theorem continuous_fine_amount_iff (original days total : Nat) :
+    continuousFineAmount.expected original days total = .established ↔
+      original ≠ 0 ∧ total = original * days := by
+  cases original with
+  | zero => simp [continuousFineAmount]
+  | succ n =>
+      by_cases h : total = (n + 1) * days <;> simp_all [continuousFineAmount]
+
+theorem continuous_fine_amount_undetermined_iff (original days total : Nat) :
+    continuousFineAmount.expected original days total = .undetermined ↔
+      original = 0 := by
+  cases original with
+  | zero => simp [continuousFineAmount]
+  | succ n =>
+      simp [continuousFineAmount]
+      split <;> simp
+
+theorem closure_required_iff (t : ClosureTrigger) :
+    closureRequired.expected t = .established ↔
+      (t = .repeatPenalties ∨ t = .stillUnqualifiedAfterRectification ∨
+        t = .graveAccidentWhileUnqualified ∨ t = .refusesShutdownDecision) := by
+  cases t <;> simp [closureRequired]
+
+theorem five_year_industry_ban_iff (t : ClosureTrigger) :
+    fiveYearIndustryBan.expected t = .established ↔
+      (t = .repeatPenalties ∨ t = .stillUnqualifiedAfterRectification ∨
+        t = .graveAccidentWhileUnqualified ∨ t = .refusesShutdownDecision) := by
+  cases t <;> simp [fiveYearIndustryBan]
+
+theorem lifetime_industry_ban_iff (serious : Bool) :
+    lifetimeIndustryBan.expected serious = .established ↔ serious = true := by
+  by_cases h : serious = true <;> simp_all [lifetimeIndustryBan]
+
+theorem repeat_penalty_closure_trigger_iff (within180 withinYear : Nat) :
+    repeatPenaltyClosureTrigger.expected within180 withinYear = .established ↔
+      3 ≤ within180 ∨ 4 ≤ withinYear := by
+  by_cases h1 : 3 ≤ within180
+  · simp [repeatPenaltyClosureTrigger, h1]
+  · by_cases h2 : 4 ≤ withinYear <;> simp_all [repeatPenaltyClosureTrigger]
+
+theorem accident_unit_fine_band_iff (grade : AccidentGrade) (amount : Nat) :
+    accidentUnitFineBand.expected grade amount = .established ↔
+      match grade with
+      | .general => 30000000 ≤ amount ∧ amount ≤ 100000000
+      | .larger => 100000000 ≤ amount ∧ amount ≤ 200000000
+      | .major => 200000000 ≤ amount ∧ amount ≤ 1000000000
+      | .especiallyMajor => 1000000000 ≤ amount ∧ amount ≤ 2000000000 := by
+  cases grade
+  · by_cases h : 30000000 ≤ amount ∧ amount ≤ 100000000 <;>
+      simp_all [accidentUnitFineBand]
+  · by_cases h : 100000000 ≤ amount ∧ amount ≤ 200000000 <;>
+      simp_all [accidentUnitFineBand]
+  · by_cases h : 200000000 ≤ amount ∧ amount ≤ 1000000000 <;>
+      simp_all [accidentUnitFineBand]
+  · by_cases h : 1000000000 ≤ amount ∧ amount ≤ 2000000000 <;>
+      simp_all [accidentUnitFineBand]
+
+theorem aggravated_fine_condition_iff (special : Bool) :
+    aggravatedFineCondition.expected special = .established ↔ special = true := by
+  by_cases h : special = true <;> simp_all [aggravatedFineCondition]
+
+theorem aggravated_fine_multiplier_iff (base proposed : Nat) :
+    aggravatedFineMultiplier.expected base proposed = .established ↔
+      0 < base ∧ 2 * base ≤ proposed ∧ proposed ≤ 5 * base := by
+  cases base with
+  | zero => simp [aggravatedFineMultiplier]
+  | succ n =>
+      by_cases h : 2 * (n + 1) ≤ proposed ∧ proposed ≤ 5 * (n + 1) <;>
+        simp_all [aggravatedFineMultiplier]
+
+theorem aggravated_fine_multiplier_undetermined_iff (base proposed : Nat) :
+    aggravatedFineMultiplier.expected base proposed = .undetermined ↔ base = 0 := by
+  cases base with
+  | zero => simp [aggravatedFineMultiplier]
+  | succ n =>
+      simp [aggravatedFineMultiplier]
+      split <;> simp
+
+theorem general_penalty_authority_iff (a : PenaltyAuthority) :
+    generalPenaltyAuthority.expected a = .established ↔
+      (a = .emergencyManagement ∨ a = .otherSupervisoryDepartment) := by
+  cases a <;> simp [generalPenaltyAuthority]
+
+theorem closure_decision_authority_iff (a : PenaltyAuthority) :
+    closureDecisionAuthority.expected a = .established ↔ a = .countyOrAboveGovernment := by
+  cases a <;> simp [closureDecisionAuthority]
+
+theorem detention_decision_authority_iff (a : PenaltyAuthority) :
+    detentionDecisionAuthority.expected a = .established ↔ a = .publicSecurityOrgan := by
+  cases a <;> simp [detentionDecisionAuthority]
+
+theorem sector_alternative_penalty_authority_iff (sector : RegulatedSector) (covered : Bool) :
+    sectorAlternativePenaltyAuthority.expected sector covered = .established ↔
+      ((sector = .civilAviation ∨ sector = .railway ∨ sector = .electricPower) ∧
+        covered = true) := by
+  cases sector <;> cases covered <;> simp [sectorAlternativePenaltyAuthority]
+
+theorem accident_compensation_duty_iff (causedLoss : Bool) :
+    accidentCompensationDuty.expected causedLoss = .established ↔ causedLoss = true := by
+  by_cases h : causedLoss = true <;> simp_all [accidentCompensationDuty]
+
+theorem compensation_continues_after_enforcement_iff (remainsUnpaid : Bool) :
+    compensationContinuesAfterEnforcement.expected remainsUnpaid = .established ↔
+      remainsUnpaid = true := by
+  by_cases h : remainsUnpaid = true <;> simp_all [compensationContinuesAfterEnforcement]
+
+theorem accident_grade_standard_authority_iff (source : AccidentGradeSource) :
+    accidentGradeStandardAuthority.expected source = .established ↔
+      source = .stateCouncilRule := by
+  cases source <;> simp [accidentGradeStandardAuthority]
+
+theorem accident_grade_known_iff (standardAvailable : Bool) :
+    accidentGradeKnown.expected standardAvailable = .established ↔ standardAvailable = true := by
+  by_cases h : standardAvailable = true <;> simp_all [accidentGradeKnown]
+
+theorem accident_grade_known_undetermined_iff (standardAvailable : Bool) :
+    accidentGradeKnown.expected standardAvailable = .undetermined ↔ standardAvailable = false := by
+  by_cases h : standardAvailable = false <;> simp_all [accidentGradeKnown]
+
+@[legal_auxiliary "核对 19 个法源锚点的条号位置，不构成新的法律判断"]
 theorem all_source_article_positions_match :
     art5p1.provision.article = .ordinary 5 ∧
-      art24p1.provision.article = .ordinary 24 ∧
-      art24p2.provision.article = .ordinary 24 ∧
       art50p1.provision.article = .ordinary 50 ∧
       art83p1.provision.article = .ordinary 83 ∧
       art83p2.provision.article = .ordinary 83 ∧
@@ -959,4 +1122,4 @@ theorem all_source_article_positions_match :
       art118p1.provision.article = .ordinary 118 := by
   decide
 
-end CnLaw.Semantics.WorkSafetyAccidents
+end CnLaw.Semantics.WorkplaceSafety.AccidentLiability
