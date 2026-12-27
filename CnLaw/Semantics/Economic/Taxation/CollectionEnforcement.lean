@@ -229,7 +229,8 @@ theorem no_release_compensation_without_loss :
   quotation := "个人及其所扶养家属维持生活必需的住房和用品，不在强制执行措施的范围之内。"
 
 @[legal_model] def enforcementAuthorized : LegalModel (Bool → Bool → Bool → FactStatus) :=
-  ⟨{ source := art40p1
+  ⟨{ source := ⟨⟨.registered "cn_05_012", "2015-04-24", 40, "1"⟩,
+        "从事生产、经营的纳税人、扣缴义务人未按照规定的期限缴纳或者解缴税款，纳税担保人未按照规定的期限缴纳所担保的税款，由税务机关责令限期缴纳，逾期仍未缴纳的，经县以上税务局（分局）局长批准，税务机关可以采取下列强制执行措施"⟩
      methods := [.literal]
      conclusion := "从事生产经营的纳税人、扣缴义务人逾期未缴解税款，或者纳税担保人逾期未缴纳担保税款，经责令限期缴纳逾期仍未缴纳，并经县以上税务局（分局）局长批准的，税务机关可以采取强制执行措施。"
      scopeNote := "只核验主体逾期、责令后仍未缴纳和批准层级三项条件；主体类别及应缴税额计算留作外部事实。"
