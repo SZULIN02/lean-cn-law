@@ -4,7 +4,7 @@
 
 模块 `CnLaw.Semantics.Social.WorkplaceSafety.AccidentLiability`，命名空间 `CnLaw.Semantics.WorkplaceSafety.AccidentLiability`。
 
-本专题依据《中华人民共和国安全生产法》（2021 年 9 月 1 日施行，`cn_06_016`）第 5 条、第 50 条、第 83 条、第 84 条、第 86 条、第 95 条、第 96 条、第 110 条、第 112 条、第 113 条、第 114 条、第 115 条、第 116 条、第 118 条，把"谁负责""怎么报告和整改""罚多少""谁能处罚""赔不赔"分开建。第 24 条的安全管理机构与专职、兼职人员配置已经由 `CnLaw.Semantics.Social.CareAndAccess.Work` 建模，本模块直接导入复用，不再重复登记该条。模块共 1125 行、113 条公开定理，含 34 个 `@[legal_model]`、19 个 `@[legal_source]`、13 个 `@[legal_auxiliary]` 枚举/辅助声明（另有 1 处元定理注解）；金额以人民币分为整数单位，罚款比例以整数百分数表示。没有在本模块展开的条文和程序仍留在本专题范围之外。
+本专题依据《中华人民共和国安全生产法》（2021 年 6 月 10 日修正，2021 年 9 月 1 日施行，版别键 2021-06-10，`cn_06_016`）第 5 条、第 50 条、第 83 条、第 84 条、第 86 条、第 95 条、第 96 条、第 110 条、第 112 条、第 113 条、第 114 条、第 115 条、第 116 条、第 118 条，把"谁负责""怎么报告和整改""罚多少""谁能处罚""赔不赔"分开建。第 24 条的安全管理机构与专职、兼职人员配置已经由 `CnLaw.Semantics.Social.CareAndAccess.Work` 建模，本模块直接导入复用，不再重复登记该条。模块共 1125 行、113 条公开定理，含 34 个 `@[legal_model]`、19 个 `@[legal_source]`、13 个 `@[legal_auxiliary]` 枚举/辅助声明（另有 1 处元定理注解）；金额以人民币分为整数单位，罚款比例以整数百分数表示。没有在本模块展开的条文和程序仍留在本专题范围之外。
 
 **全称刻画与边界**：模块单设"全称充要刻画"章节，对全部 34 个 `@[legal_model]` 给出覆盖每个输入取值的全称充要定理；对存在信息不足分支的第 86、112、114、118 条模型另配 `_undetermined_iff` 定理，说明何时不能推出成立或否定。第 112 条的三个前提和总额公式、第 116 条的赔偿义务与执行后继续履行均以全称或关系命题表述，不再只验证单点算例。第 50 条只区分"在岗"与"擅自离岗"两类事实，是否离开岗位、是否经有权机关认定为擅离职守，交由外部事实和有权机关认定；条文没有规定"经批准离开"的例外，模型也不添加该例外。
 
@@ -18,8 +18,8 @@
 | 第 95 条 | 主要负责人未履行职责导致事故的，按一般、较大、重大、特别重大事故分别处上一年年收入 40%、60%、80%、100% 的罚款 | `principal_fine_rate_iff` |
 | 第 96 条 | 其他负责人和安全生产管理人员未履行职责的，处 1 万元至 3 万元罚款；导致事故的，暂停或者吊销相关资格，并处上一年年收入 20% 至 50% 的罚款。两个区间均含端点 | `other_personnel_qualification_sanction_iff`、`other_personnel_base_fine_range_iff`、`other_personnel_accident_fine_rate_iff` |
 | 第 110 条 | 主要负责人不立即抢救、调查期间擅离职守或者逃匿的，以及隐瞒不报、谎报、迟报事故的，均按本条第 1 款处罚；罚款幅度为上一年年收入 60% 至 100%。拘留句只针对逃匿，对逃匿的处十五日以下拘留，十五日含本数 | `misconduct_penalty_duty_iff`、`fugitive_detention_applies_iff`、`misconduct_fine_rate_range_iff`、`fugitive_detention_max_days_iff` |
-| 第 112 条 | 按日连续处罚要求被责令改正、受到罚款处罚、拒不改正三个条件同时成立；总额等于原处罚数额乘连续处罚天数。零基数不代入乘法，留作未定 | `continuous_fine_requires_all_three_conditions`、`continuous_fine_amount_iff`、`continuous_fine_amount_undetermined_iff` |
-| 第 113 条 | 四项关闭情形均触发关闭提请、吊销证照和五年内不得担任任何生产经营单位主要负责人；情节严重的，终身不得担任本行业主要负责人。第（一）项门槛为一百八十日内三次或者一年内四次受到本法规定的行政处罚 | `closure_required_iff`、`five_year_industry_ban_iff`、`lifetime_industry_ban_iff`、`repeat_penalty_closure_trigger_iff` |
+| 第 112 条 | 生产经营单位违反本法规定，就同一违法行为被责令改正、受到罚款处罚且拒不改正的，监管部门可以自责令改正次日起按原处罚数额按日连续处罚；是否违反本法及三项事实是否针对同一行为由外部事实先核定。总额等于原处罚数额乘连续处罚天数，零基数不代入乘法，留作未定 | `continuous_fine_requires_all_three_conditions`、`continuous_fine_amount_iff`、`continuous_fine_amount_undetermined_iff` |
+| 第 113 条 | 四项关闭情形均触发监管部门提请地方人民政府关闭、有关部门依法吊销证照，以及主要负责人五年内不得担任任何生产经营单位主要负责人；情节严重的，终身不得担任本行业主要负责人。第（一）项以存在重大事故隐患且一百八十日内三次或者一年内四次受到本法规定的行政处罚为前提 | `closure_required_iff`、`five_year_industry_ban_iff`、`lifetime_industry_ban_iff`、`repeat_penalty_closure_trigger_iff` |
 | 第 114 条 | 事故单位罚款区间：一般事故 30 万元至 100 万元，较大事故 100 万元至 200 万元，重大事故 200 万元至 1000 万元，特别重大事故 1000 万元至 2000 万元；相邻区间共享端点。情节特别严重、影响特别恶劣的，可按第 1 款数额的 2 倍至 5 倍罚款，均为可以而非必须 | `accident_unit_fine_band_iff`、`aggravated_fine_condition_iff`、`aggravated_fine_multiplier_iff`、`aggravated_fine_multiplier_undetermined_iff` |
 | 第 115 条 | 本法行政处罚由应急管理部门和其他负有安全生产监督管理职责的部门按职责分工决定；关闭由县级以上人民政府决定，拘留由公安机关决定；民航、铁路、电力行业在第 95 条、第 110 条、第 114 条情形下也可以由主管的负有安全生产监督管理职责的部门处罚 | `general_penalty_authority_iff`、`closure_decision_authority_iff`、`detention_decision_authority_iff`、`sector_alternative_penalty_authority_iff` |
 | 第 116 条 | 事故造成人员伤亡、他人财产损失的应依法赔偿；经法院采取执行措施后仍不能足额赔偿的应继续履行；行政罚款不替代民事赔偿，执行措施也不消灭未足额赔偿义务 | `accident_compensation_duty_iff`、`compensation_continues_after_enforcement_iff`、`administrative_fine_does_not_replace_compensation`、`enforcement_does_not_extinguish_unpaid_compensation` |

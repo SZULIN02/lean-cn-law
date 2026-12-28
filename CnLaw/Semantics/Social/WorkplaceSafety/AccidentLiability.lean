@@ -20,7 +20,7 @@ open CnLaw CnLaw.Organization
 /-! ## 第5条：主要负责人第一责任与其他负责人范围责任 -/
 
 @[legal_source] def art5p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_016", "2021-09-01", 5, "1"⟩
+  provision := ⟨.registered "cn_06_016", "2021-06-10", 5, "1"⟩
   quotation := "生产经营单位的主要负责人是本单位安全生产第一责任人，对本单位的安全生产工作全面负责。其他负责人对职责范围内的安全生产工作负责。"
 
 @[legal_auxiliary "本专题的枚举取值，只用于区分核验情形，不自动认定法律含义"]
@@ -81,7 +81,7 @@ theorem responsibility_split_principal_and_other :
 /-! ## 第50条：事故抢救与调查处理期间不得擅离职守 -/
 
 @[legal_source] def art50p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_016", "2021-09-01", 50, "1"⟩
+  provision := ⟨.registered "cn_06_016", "2021-06-10", 50, "1"⟩
   quotation := "生产经营单位发生生产安全事故时，单位的主要负责人应当立即组织抢救，并不得在事故调查处理期间擅离职守。"
 
 @[legal_auxiliary "本专题的枚举取值，只用于区分核验情形，不自动认定法律含义"]
@@ -133,15 +133,15 @@ theorem leaving_post_without_authorization_prohibited :
 /-! ## 第83条与第84条：事故报告 -/
 
 @[legal_source] def art83p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_016", "2021-09-01", 83, "1"⟩
+  provision := ⟨.registered "cn_06_016", "2021-06-10", 83, "1"⟩
   quotation := "生产经营单位发生生产安全事故后，事故现场有关人员应当立即报告本单位负责人。"
 
 @[legal_source] def art83p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_016", "2021-09-01", 83, "2"⟩
+  provision := ⟨.registered "cn_06_016", "2021-06-10", 83, "2"⟩
   quotation := "单位负责人接到事故报告后，应当迅速采取有效措施，组织抢救，防止事故扩大，减少人员伤亡和财产损失，并按照国家有关规定立即如实报告当地负有安全生产监督管理职责的部门，不得隐瞒不报、谎报或者迟报，不得故意破坏事故现场、毁灭有关证据。"
 
 @[legal_source] def art84p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_016", "2021-09-01", 84, "1"⟩
+  provision := ⟨.registered "cn_06_016", "2021-06-10", 84, "1"⟩
   quotation := "负有安全生产监督管理职责的部门接到事故报告后，应当立即按照国家有关规定上报事故情况。负有安全生产监督管理职责的部门和有关地方人民政府对事故情况不得隐瞒不报、谎报或者迟报。"
 
 @[legal_auxiliary "本专题的枚举取值，只用于区分核验情形，不自动认定法律含义"]
@@ -233,11 +233,11 @@ theorem both_department_and_government_bound_by_report_prohibition :
 /-! ## 第86条：事故整改与批复后一年内评估 -/
 
 @[legal_source] def art86p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_016", "2021-09-01", 86, "2"⟩
+  provision := ⟨.registered "cn_06_016", "2021-06-10", 86, "2"⟩
   quotation := "事故发生单位应当及时全面落实整改措施，负有安全生产监督管理职责的部门应当加强监督检查。"
 
 @[legal_source] def art86p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_016", "2021-09-01", 86, "3"⟩
+  provision := ⟨.registered "cn_06_016", "2021-06-10", 86, "3"⟩
   quotation := "负责事故调查处理的国务院有关部门和地方人民政府应当在批复事故调查报告后一年内，组织有关部门对事故整改和防范措施落实情况进行评估，并及时向社会公开评估结果；对不履行职责导致事故整改和防范措施没有落实的有关单位和人员，应当按照有关规定追究责任。"
 
 @[legal_auxiliary "本专题的枚举取值，只用于区分核验情形，不自动认定法律含义"]
@@ -298,11 +298,11 @@ inductive AccidentGrade where
   deriving DecidableEq, Repr
 
 @[legal_source] def art95p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_016", "2021-09-01", 95, "1"⟩
-  quotation := "生产经营单位的主要负责人未履行本法规定的安全生产管理职责，导致发生生产安全事故的，由应急管理部门依照下列规定处以罚款：（一）发生一般事故的，处上一年年收入百分之四十的罚款；（二）发生较大事故的，处上一年年收入百分之六十的罚款；（三）发生重大事故的，处上一年年收入百分之八十的罚款；（四）发生特别重大事故的，处上一年年收入百分之一百的罚款。"
+  provision := ⟨.registered "cn_06_016", "2021-06-10", 95, "1"⟩
+  quotation := "生产经营单位的主要负责人未履行本法规定的安全生产管理职责，导致发生生产安全事故的，由应急管理部门依照下列规定处以罚款：\n（一）发生一般事故的，处上一年年收入百分之四十的罚款；\n（二）发生较大事故的，处上一年年收入百分之六十的罚款；\n（三）发生重大事故的，处上一年年收入百分之八十的罚款；\n（四）发生特别重大事故的，处上一年年收入百分之一百的罚款。"
 
 @[legal_source] def art96p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_016", "2021-09-01", 96, "1"⟩
+  provision := ⟨.registered "cn_06_016", "2021-06-10", 96, "1"⟩
   quotation := "生产经营单位的其他负责人和安全生产管理人员未履行本法规定的安全生产管理职责的，责令限期改正，处一万元以上三万元以下的罚款；导致发生生产安全事故的，暂停或者吊销其与安全生产有关的资格，并处上一年年收入百分之二十以上百分之五十以下的罚款；构成犯罪的，依照刑法有关规定追究刑事责任。"
 
 @[legal_model] def principalFineRate : LegalModel (AccidentGrade → Nat → FactStatus) :=
@@ -391,11 +391,11 @@ theorem other_personnel_accident_fine_range_edges :
 /-! ## 第110条：事故处置失职、逃匿与隐瞒的处罚 -/
 
 @[legal_source] def art110p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_016", "2021-09-01", 110, "1"⟩
+  provision := ⟨.registered "cn_06_016", "2021-06-10", 110, "1"⟩
   quotation := "生产经营单位的主要负责人在本单位发生生产安全事故时，不立即组织抢救或者在事故调查处理期间擅离职守或者逃匿的，给予降级、撤职的处分，并由应急管理部门处上一年年收入百分之六十至百分之一百的罚款；对逃匿的处十五日以下拘留；构成犯罪的，依照刑法有关规定追究刑事责任。"
 
 @[legal_source] def art110p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_016", "2021-09-01", 110, "2"⟩
+  provision := ⟨.registered "cn_06_016", "2021-06-10", 110, "2"⟩
   quotation := "生产经营单位的主要负责人对生产安全事故隐瞒不报、谎报或者迟报的，依照前款规定处罚。"
 
 @[legal_auxiliary "本专题的枚举取值，只用于区分核验情形，不自动认定法律含义"]
@@ -478,15 +478,15 @@ theorem concealment_punished_as_article110_paragraph1 :
 /-! ## 第112条：按日连续处罚 -/
 
 @[legal_source] def art112p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_016", "2021-09-01", 112, "1"⟩
+  provision := ⟨.registered "cn_06_016", "2021-06-10", 112, "1"⟩
   quotation := "生产经营单位违反本法规定，被责令改正且受到罚款处罚，拒不改正的，负有安全生产监督管理职责的部门可以自作出责令改正之日的次日起，按照原处罚数额按日连续处罚。"
 
 @[legal_model] def continuousFineApplies : LegalModel (Bool → Bool → Bool → FactStatus) :=
   ⟨{ source := art112p1
      methods := [.literal]
-     conclusion := "生产经营单位被责令改正且受到罚款处罚，拒不改正的，监管部门可以自作出责令改正之日的次日起按日连续处罚。"
-     scopeNote := "只核验三个前提条件同时具备时按日连续处罚的适用条件；条文规定的是「可以」，是否启动由有权部门裁量。起算日为作出责令改正之日的次日。"
-     externalFacts := ["是否被责令改正；是否受到罚款处罚；是否拒不改正。"] },
+     conclusion := "生产经营单位违反本法规定，就同一违法行为被责令改正且受到罚款处罚，拒不改正的，监管部门可以自作出责令改正之日的次日起，按照原处罚数额按日连续处罚。"
+     scopeNote := "只核验已核定违反本法规定且三个前提对应同一违法行为时按日连续处罚的适用条件；是否违反本法、三项事实是否对应同一行为由外部事实先核定。条文规定的是「可以」，是否启动由有权部门裁量。起算日为作出责令改正之日的次日。"
+     externalFacts := ["是否违反本法规定；责令改正、罚款处罚与拒不改正是否针对同一违法行为；是否被责令改正；是否受到罚款处罚；是否拒不改正。"] },
    fun ordered fined refuses =>
      if ordered && fined && refuses then .established else .negated⟩
 
@@ -527,8 +527,8 @@ theorem continuous_fine_zero_base_left_open :
 /-! ## 第113条：关闭、吊销证照与从业禁止 -/
 
 @[legal_source] def art113p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_016", "2021-09-01", 113, "1"⟩
-  quotation := "生产经营单位存在下列情形之一的，负有安全生产监督管理职责的部门应当提请地方人民政府予以关闭，有关部门应当依法吊销其有关证照。生产经营单位主要负责人五年内不得担任任何生产经营单位的主要负责人；情节严重的，终身不得担任本行业生产经营单位的主要负责人：（一）存在重大事故隐患，一百八十日内三次或者一年内四次受到本法规定的行政处罚的；（二）经停产停业整顿，仍不具备法律、行政法规和国家标准或者行业标准规定的安全生产条件的；（三）不具备法律、行政法规和国家标准或者行业标准规定的安全生产条件，导致发生重大、特别重大生产安全事故的；（四）拒不执行负有安全生产监督管理职责的部门作出的停产停业整顿决定的。"
+  provision := ⟨.registered "cn_06_016", "2021-06-10", 113, "1"⟩
+  quotation := "生产经营单位存在下列情形之一的，负有安全生产监督管理职责的部门应当提请地方人民政府予以关闭，有关部门应当依法吊销其有关证照。生产经营单位主要负责人五年内不得担任任何生产经营单位的主要负责人；情节严重的，终身不得担任本行业生产经营单位的主要负责人：\n（一）存在重大事故隐患，一百八十日内三次或者一年内四次受到本法规定的行政处罚的；\n（二）经停产停业整顿，仍不具备法律、行政法规和国家标准或者行业标准规定的安全生产条件的；\n（三）不具备法律、行政法规和国家标准或者行业标准规定的安全生产条件，导致发生重大、特别重大生产安全事故的；\n（四）拒不执行负有安全生产监督管理职责的部门作出的停产停业整顿决定的。"
 
 @[legal_auxiliary "本专题的枚举取值，只用于区分核验情形，不自动认定法律含义"]
 inductive ClosureTrigger where
@@ -601,11 +601,11 @@ theorem ordinary_case_not_lifetime_ban :
 /-! ## 第114条：事故单位罚款档次与加重 -/
 
 @[legal_source] def art114p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_016", "2021-09-01", 114, "1"⟩
-  quotation := "发生生产安全事故，对负有责任的生产经营单位除要求其依法承担相应的赔偿等责任外，由应急管理部门依照下列规定处以罚款：（一）发生一般事故的，处三十万元以上一百万元以下的罚款；（二）发生较大事故的，处一百万元以上二百万元以下的罚款；（三）发生重大事故的，处二百万元以上一千万元以下的罚款；（四）发生特别重大事故的，处一千万元以上二千万元以下的罚款。"
+  provision := ⟨.registered "cn_06_016", "2021-06-10", 114, "1"⟩
+  quotation := "发生生产安全事故，对负有责任的生产经营单位除要求其依法承担相应的赔偿等责任外，由应急管理部门依照下列规定处以罚款：\n（一）发生一般事故的，处三十万元以上一百万元以下的罚款；\n（二）发生较大事故的，处一百万元以上二百万元以下的罚款；\n（三）发生重大事故的，处二百万元以上一千万元以下的罚款；\n（四）发生特别重大事故的，处一千万元以上二千万元以下的罚款。"
 
 @[legal_source] def art114p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_016", "2021-09-01", 114, "2"⟩
+  provision := ⟨.registered "cn_06_016", "2021-06-10", 114, "2"⟩
   quotation := "发生生产安全事故，情节特别严重、影响特别恶劣的，应急管理部门可以按照前款罚款数额的二倍以上五倍以下对负有责任的生产经营单位处以罚款。"
 
 @[legal_model] def accidentUnitFineBand : LegalModel (AccidentGrade → Nat → FactStatus) :=
@@ -694,7 +694,7 @@ theorem aggravated_fine_zero_base_left_open :
 /-! ## 第115条：处罚决定权限 -/
 
 @[legal_source] def art115p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_016", "2021-09-01", 115, "1"⟩
+  provision := ⟨.registered "cn_06_016", "2021-06-10", 115, "1"⟩
   quotation := "本法规定的行政处罚，由应急管理部门和其他负有安全生产监督管理职责的部门按照职责分工决定；其中，根据本法第九十五条、第一百一十条、第一百一十四条的规定应当给予民航、铁路、电力行业的生产经营单位及其主要负责人行政处罚的，也可以由主管的负有安全生产监督管理职责的部门进行处罚。予以关闭的行政处罚，由负有安全生产监督管理职责的部门报请县级以上人民政府按照国务院规定的权限决定；给予拘留的行政处罚，由公安机关依照治安管理处罚的规定决定。"
 
 @[legal_auxiliary "本专题的枚举取值，只用于区分核验情形，不自动认定法律含义"]
@@ -792,11 +792,11 @@ theorem general_authority_excludes_closure_and_detention_decisions :
 /-! ## 第116条：事故赔偿与继续履行 -/
 
 @[legal_source] def art116p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_016", "2021-09-01", 116, "1"⟩
+  provision := ⟨.registered "cn_06_016", "2021-06-10", 116, "1"⟩
   quotation := "生产经营单位发生生产安全事故造成人员伤亡、他人财产损失的，应当依法承担赔偿责任；拒不承担或者其负责人逃匿的，由人民法院依法强制执行。"
 
 @[legal_source] def art116p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_016", "2021-09-01", 116, "2"⟩
+  provision := ⟨.registered "cn_06_016", "2021-06-10", 116, "2"⟩
   quotation := "生产安全事故的责任人未依法承担赔偿责任，经人民法院依法采取执行措施后，仍不能对受害人给予足额赔偿的，应当继续履行赔偿义务；受害人发现责任人有其他财产的，可以随时请求人民法院执行。"
 
 @[legal_model] def accidentCompensationDuty : LegalModel (Bool → FactStatus) :=
@@ -842,7 +842,7 @@ theorem enforcement_does_not_extinguish_unpaid_compensation (remainsUnpaid : Boo
 /-! ## 第118条：事故等级划分标准的授权 -/
 
 @[legal_source] def art118p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_016", "2021-09-01", 118, "1"⟩
+  provision := ⟨.registered "cn_06_016", "2021-06-10", 118, "1"⟩
   quotation := "本法规定的生产安全一般事故、较大事故、重大事故、特别重大事故的划分标准由国务院规定。"
 
 @[legal_auxiliary "本专题的枚举取值，只用于区分核验情形，不自动认定法律含义"]
