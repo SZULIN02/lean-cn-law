@@ -36,6 +36,19 @@ python scripts/verify_all.py --base "<base-ref>"
 python scripts/check_semantics_conformance.py --base "<base-ref>"
 ```
 
+**改动 Lean 源码时如何在提交前核验？** 独立验证层的公理审计会核对 Git 快照和实际参加编译的源码。新建、改动或删除 Lean 文件后，原工作目录中的源码可能与 `HEAD` 不同。可在仓库根目录按路径暂存本次全部改动，检查 `git diff --cached`，再用以下命令核验暂存内容。请将 `origin/main` 换成本次分支的比较基线。临时工作树需要单独构建。
+
+```sh
+base=$(git rev-parse --verify 'origin/main^{commit}') &&
+tree=$(git write-tree) &&
+snapshot=$(git commit-tree "$tree" -p HEAD -m "Local verification snapshot") &&
+scratch=$(mktemp -d) &&
+git worktree add --detach "$scratch" "$snapshot" &&
+(cd "$scratch" && python scripts/verify_all.py --base "$base")
+```
+
+这组命令不移动原分支。未暂存的新文件和编辑不会进入快照。核验通过后，在原目录确认 `git write-tree` 仍输出同一树编号再提交。暂存内容有变时重新核验。在原目录完成上方第二步。查看完临时结果后，可用 `git worktree remove "$scratch"` 清理临时工作树。
+
 在 `main` 上执行无基线核验时，安装相同依赖后运行 `python scripts/verify_all.py --no-base` 与 `python scripts/sync_registry.py --check-semantics-imports`（`check_semantics_conformance.py` 为增量差异门禁，不接受 `--no-base`；全仓盘点请使用 `--inventory`）。PR 的 CI 核验使用实际检出的合并提交的第一父提交 `HEAD^1`。
 
 `scripts/verify_all.py` 是全量验收入口，覆盖注册表、缺陷台账、站点、Z3 边界反例、贡献者墙、部门隔离冷构建、核心库、全国库，以及独立验证层与跨层 advisory 桥的公理审计。其中 `scripts/verify.py` 是核心核验套件，主要包括以下 8 项：

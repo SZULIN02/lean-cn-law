@@ -37,6 +37,19 @@ python scripts/verify_all.py --base "<base-ref>"
 python scripts/check_semantics_conformance.py --base "<base-ref>"
 ```
 
+**How can I verify Lean changes before committing?** The independent axiom audit checks that the Lean sources being built match the Git snapshot. New, edited or deleted Lean files may differ from `HEAD`. From the repository root, stage all intended changes by path, inspect `git diff --cached`, and use the following commands to check the staged tree. Replace `origin/main` with the correct comparison base for the branch. The temporary worktree needs its own build.
+
+```sh
+base=$(git rev-parse --verify 'origin/main^{commit}') &&
+tree=$(git write-tree) &&
+snapshot=$(git commit-tree "$tree" -p HEAD -m "Local verification snapshot") &&
+scratch=$(mktemp -d) &&
+git worktree add --detach "$scratch" "$snapshot" &&
+(cd "$scratch" && python scripts/verify_all.py --base "$base")
+```
+
+These commands leave the original branch in place. Unstaged edits and untracked files are absent from the snapshot. After verification passes, check that `git write-tree` in the original checkout still prints the same tree ID before committing. Verify again if the staged content changes. Run step 2 above in the original checkout. After inspecting the results, remove the temporary worktree with `git worktree remove "$scratch"`.
+
 On `main`, install the same dependency and run `python scripts/verify_all.py --no-base` plus `python scripts/sync_registry.py --check-semantics-imports` (`check_semantics_conformance.py` is an incremental diff gate and does not accept `--no-base`; use `--inventory` for a repository-wide inventory). PR checks in CI use the first parent (`HEAD^1`) of the checked-out merge commit.
 
 `scripts/verify_all.py` runs full verification across registries, the defect ledger, the site, Z3 boundary witnesses, the contributor wall, isolated department cold builds, the core library, the national library, and the independent verification layer's axiom audit. The core suite, `scripts/verify.py`, includes the following eight checks.

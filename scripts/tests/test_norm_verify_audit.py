@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import sync_registry  # noqa: E402
+import verify_coverage  # noqa: E402
 from generation import build_norm_verify_audit as generator  # noqa: E402
 from verification import norm_verify_scope as scope  # noqa: E402
 from verification import verify_norm_verify_audit as gate  # noqa: E402
@@ -281,16 +282,44 @@ class ScopeClassificationTests(unittest.TestCase, FakeTreeMixin):
                 ["CnLawNormVerify", "CnLawNormVerify.C"], result.modules(scope.NORM_VERIFY_SCOPE)
             )
 
+    def _registry_advisories(self, root: Path, revision: str) -> set[str]:
+        # The classifier reads Git blobs. Run the independent first-line reader
+        # against that same revision, even when a new leaf is staged locally.
+        snapshot = verify_coverage.git_tree_snapshot(revision, root)
+        with verify_coverage.isolated_commit_workspace(snapshot, root) as pinned:
+            return {
+                path.relative_to(pinned).as_posix()
+                for path in (pinned / "CnLaw").rglob("*.lean")
+                if sync_registry.is_advisory_norm_module(path)
+            }
+
     def test_advisory_marker_read_agrees_with_registry_rule(self) -> None:
         result = scope.classify(ROOT)
-        independent = {obj.rel for obj in result.in_scope(scope.NORM_VERIFY_SCOPE) if obj.advisory}
-        registry = {
-            path.relative_to(ROOT).as_posix()
-            for path in sorted((ROOT / "CnLaw").rglob("*.lean"))
-            if sync_registry.is_advisory_norm_module(path)
+        independent = {
+            obj.rel for obj in result.in_scope(scope.NORM_VERIFY_SCOPE)
+            if obj.advisory and obj.rel.startswith("CnLaw/")
         }
-        self.assertEqual(registry, independent & registry)
         self.assertTrue(independent)
+        self.assertEqual(self._registry_advisories(ROOT, result.revision), independent)
+
+    def test_registry_marker_comparison_ignores_local_leaf_changes(self) -> None:
+        marker = "-- @norm-verify-advisory\n"
+        first = "CnLaw/Generated/Criminal/S001/NormVerify.lean"
+        added = "CnLaw/Generated/Criminal/S002/NormVerify.lean"
+        later = "CnLaw/Generated/Criminal/S003/NormVerify.lean"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_tree(tmp, {first: marker, later: "import CnLaw.A\n" + marker})
+            pinned = scope.classify(root).revision
+            write(root, first, "import CnLaw.A\n")
+            write(root, added, marker)
+            subprocess.run(["git", "add", "--", added], cwd=root, check=True)
+            write(root, later, marker)
+            self.assertEqual(self._registry_advisories(root, pinned), {first})
+            self.assertEqual((root / later).read_text(encoding="utf-8"), marker)
+            subprocess.run(["git", "add", "--", first, later], cwd=root, check=True)
+            subprocess.run(["git", "commit", "-qm", "switch leaves"], cwd=root, check=True)
+            self.assertEqual(self._registry_advisories(root, pinned), {first})
+            self.assertEqual(self._registry_advisories(root, scope.classify(root).revision), {added, later})
 
     def test_ledger_requires_reason_and_alternative_check_per_scope(self) -> None:
         scope.require_ledger_justified()
