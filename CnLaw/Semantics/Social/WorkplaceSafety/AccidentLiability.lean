@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Semantics.Social.CareAndAccess.Work
 
@@ -231,6 +232,10 @@ theorem both_department_and_government_bound_by_report_prohibition :
   decide
 
 /-! ## 第86条：事故整改与批复后一年内评估 -/
+
+@[legal_source] def art86p1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_06_016", "2021-06-10", 86, "1"⟩
+  quotation := "事故调查处理应当按照科学严谨、依法依规、实事求是、注重实效的原则，及时、准确地查清事故原因，查明事故性质和责任，评估应急处置工作，总结事故教训，提出整改措施，并对事故责任单位和人员提出处理建议。事故调查报告应当依法及时向社会公布。事故调查和处理的具体办法由国务院制定。"
 
 @[legal_source] def art86p2 : LawSource.SourceText where
   provision := ⟨.registered "cn_06_016", "2021-06-10", 86, "2"⟩
@@ -1099,13 +1104,506 @@ theorem accident_grade_known_undetermined_iff (standardAvailable : Bool) :
     accidentGradeKnown.expected standardAvailable = .undetermined ↔ standardAvailable = false := by
   by_cases h : standardAvailable = false <;> simp_all [accidentGradeKnown]
 
-@[legal_auxiliary "核对 19 个法源锚点的条号位置，不构成新的法律判断"]
+@[legal_source] def art118p2 : LawSource.SourceText where
+  provision := ⟨.registered "cn_06_016", "2021-06-10", 118, "2"⟩
+  quotation := "国务院应急管理部门和其他负有安全生产监督管理职责的部门应当根据各自的职责分工，制定相关行业、领域重大危险源的辨识标准和重大事故隐患的判定标准。"
+
+
+/-! ## NormVerify 逐条记录投影（14 条、31 条实际记录） -/
+@[legal_model, legal_non_action] inductive AccidentNormRecord where
+  | norm_art5_p1_r0
+  | norm_art5_p1_r1
+  | norm_art50_p1_r0
+  | norm_art50_p1_r1
+  | norm_art83_p1_r0
+  | norm_art83_p2_r0
+  | norm_art83_p2_r1
+  | norm_art84_p1_r0
+  | norm_art84_p1_r1
+  | norm_art86_p1_r0
+  | norm_art86_p1_r1
+  | norm_art86_p1_r2
+  | norm_art86_p2_r0
+  | norm_art86_p3_r0
+  | norm_art86_p3_r1
+  | norm_art95_p1_r0
+  | norm_art96_p1_r0
+  | norm_art110_p1_r0
+  | norm_art110_p2_r0
+  | norm_art112_p1_r0
+  | norm_art113_p1_r0
+  | norm_art113_p1_r1
+  | norm_art114_p1_r0
+  | norm_art114_p2_r0
+  | norm_art115_p1_r0
+  | norm_art116_p1_r0
+  | norm_art116_p1_r1
+  | norm_art116_p2_r0
+  | norm_art116_p2_r1
+  | norm_art118_p1_r0
+  | norm_art118_p2_r0
+  deriving DecidableEq, Repr
+
+@[legal_model] def norm_art5_p1_r0Model : LegalModel (List AccidentNormRecord) :=
+  .literal art5p1 "实际记录：作为本单位安全生产第一责任人，对本单位的安全生产工作全面负责" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art5_p1_r0]
+
+@[legal_model] def norm_art5_p1_r0Mapping : LegalModel.EnumerationMapping norm_art5_p1_r0Model :=
+  norm_art5_p1_r0Model.mapSingleExplicit "生产经营单位的主要负责人是本单位安全生产第一责任人，对本单位的安全生产工作全面负责。" [.norm_art5_p1_r0]
+
+@[norm_projection] def norm_art5_p1_r0Projection : LegalModel.EnumerationProjection norm_art5_p1_r0Model :=
+  { relation := .duty
+    paragraphRelations := [.duty, .duty]
+    actor := "生产经营单位的主要负责人"
+    decode := norm_art5_p1_r0Mapping.decodeExact "作为本单位安全生产第一责任人，对本单位的安全生产工作全面负责" "生产经营单位的主要负责人是本单位安全生产第一责任人，对本单位的安全生产工作全面负责。"
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art5_p1_r1Model : LegalModel (List AccidentNormRecord) :=
+  .literal art5p1 "实际记录：对职责范围内的安全生产工作负责" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art5_p1_r1]
+
+@[legal_model] def norm_art5_p1_r1Mapping : LegalModel.EnumerationMapping norm_art5_p1_r1Model :=
+  norm_art5_p1_r1Model.mapSingleExplicit "其他负责人对职责范围内的安全生产工作负责。" [.norm_art5_p1_r1]
+
+@[norm_projection] def norm_art5_p1_r1Projection : LegalModel.EnumerationProjection norm_art5_p1_r1Model :=
+  { relation := .duty
+    paragraphRelations := [.duty, .duty]
+    actor := "生产经营单位的其他负责人"
+    decode := norm_art5_p1_r1Mapping.decodeExact "对职责范围内的安全生产工作负责" "其他负责人对职责范围内的安全生产工作负责。"
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art50_p1_r0Model : LegalModel (List AccidentNormRecord) :=
+  .literal art50p1 "实际记录：立即组织抢救" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art50_p1_r0]
+
+@[legal_model] def norm_art50_p1_r0Mapping : LegalModel.EnumerationMapping norm_art50_p1_r0Model :=
+  norm_art50_p1_r0Model.mapSingleExplicit "生产经营单位发生生产安全事故时，单位的主要负责人应当立即组织抢救" [.norm_art50_p1_r0]
+
+@[norm_projection] def norm_art50_p1_r0Projection : LegalModel.EnumerationProjection norm_art50_p1_r0Model :=
+  { relation := .duty
+    paragraphRelations := [.duty, .prohibition]
+    actor := "生产经营单位的主要负责人"
+    prerequisites := ["生产经营单位发生生产安全事故"]
+    proceduralTiming := some "立即"
+    recordSeparators := ["，"]
+    decode := norm_art50_p1_r0Mapping.decodeExact "立即组织抢救" "生产经营单位发生生产安全事故时，单位的主要负责人应当立即组织抢救"
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art50_p1_r1Model : LegalModel (List AccidentNormRecord) :=
+  .literal art50p1 "实际记录：在事故调查处理期间擅离职守" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art50_p1_r1]
+
+@[legal_model] def norm_art50_p1_r1Mapping : LegalModel.EnumerationMapping norm_art50_p1_r1Model :=
+  norm_art50_p1_r1Model.mapSingleExplicit "并不得在事故调查处理期间擅离职守。" [.norm_art50_p1_r1]
+
+@[norm_projection] def norm_art50_p1_r1Projection : LegalModel.EnumerationProjection norm_art50_p1_r1Model :=
+  { relation := .prohibition
+    paragraphRelations := [.duty, .prohibition]
+    actor := "生产经营单位的主要负责人"
+    prerequisites := ["生产经营单位发生生产安全事故"]
+    proceduralTiming := some "事故调查处理期间"
+    recordSeparators := ["，"]
+    decode := norm_art50_p1_r1Mapping.decodeExact "在事故调查处理期间擅离职守" "并不得在事故调查处理期间擅离职守。"
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art83_p1_r0Model : LegalModel (List AccidentNormRecord) :=
+  .literal art83p1 "实际记录：立即报告本单位负责人" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art83_p1_r0]
+
+@[legal_model] def norm_art83_p1_r0Mapping : LegalModel.EnumerationMapping norm_art83_p1_r0Model :=
+  norm_art83_p1_r0Model.mapSingleExplicit "生产经营单位发生生产安全事故后，事故现场有关人员应当立即报告本单位负责人。" [.norm_art83_p1_r0]
+
+@[norm_projection] def norm_art83_p1_r0Projection : LegalModel.EnumerationProjection norm_art83_p1_r0Model :=
+  { relation := .duty
+    actor := "事故现场有关人员"
+    prerequisites := ["生产经营单位发生生产安全事故"]
+    proceduralTiming := some "立即"
+    decode := norm_art83_p1_r0Mapping.decodeExact "立即报告本单位负责人" "生产经营单位发生生产安全事故后，事故现场有关人员应当立即报告本单位负责人。"
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art83_p2_r0Model : LegalModel (List AccidentNormRecord) :=
+  .literal art83p2 "实际记录：迅速采取有效措施，组织抢救，防止事故扩大，减少人员伤亡和财产损失，并按照国家有关规定立即如实报告当地负有安全生产监督管理职责的部门" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art83_p2_r0]
+
+@[legal_model] def norm_art83_p2_r0Mapping : LegalModel.EnumerationMapping norm_art83_p2_r0Model :=
+  norm_art83_p2_r0Model.mapSingleExplicit "单位负责人接到事故报告后，应当迅速采取有效措施，组织抢救，防止事故扩大，减少人员伤亡和财产损失，并按照国家有关规定立即如实报告当地负有安全生产监督管理职责的部门" [.norm_art83_p2_r0]
+
+@[norm_projection] def norm_art83_p2_r0Projection : LegalModel.EnumerationProjection norm_art83_p2_r0Model :=
+  { relation := .duty
+    paragraphRelations := [.duty, .prohibition]
+    actor := "单位负责人"
+    prerequisites := ["接到事故报告"]
+    proceduralTiming := some "立即"
+    recordSeparators := ["，"]
+    decode := norm_art83_p2_r0Mapping.decodeExact "迅速采取有效措施，组织抢救，防止事故扩大，减少人员伤亡和财产损失，并按照国家有关规定立即如实报告当地负有安全生产监督管理职责的部门" "单位负责人接到事故报告后，应当迅速采取有效措施，组织抢救，防止事故扩大，减少人员伤亡和财产损失，并按照国家有关规定立即如实报告当地负有安全生产监督管理职责的部门"
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art83_p2_r1Model : LegalModel (List AccidentNormRecord) :=
+  .literal art83p2 "实际记录：隐瞒不报、谎报或者迟报，故意破坏事故现场、毁灭有关证据" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art83_p2_r1]
+
+@[legal_model] def norm_art83_p2_r1Mapping : LegalModel.EnumerationMapping norm_art83_p2_r1Model :=
+  norm_art83_p2_r1Model.mapSingleExplicit "不得隐瞒不报、谎报或者迟报，不得故意破坏事故现场、毁灭有关证据。" [.norm_art83_p2_r1]
+
+@[norm_projection] def norm_art83_p2_r1Projection : LegalModel.EnumerationProjection norm_art83_p2_r1Model :=
+  { relation := .prohibition
+    paragraphRelations := [.duty, .prohibition]
+    actor := "单位负责人"
+    recordSeparators := ["，"]
+    decode := norm_art83_p2_r1Mapping.decodeExact "隐瞒不报、谎报或者迟报，故意破坏事故现场、毁灭有关证据" "不得隐瞒不报、谎报或者迟报，不得故意破坏事故现场、毁灭有关证据。"
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art84_p1_r0Model : LegalModel (List AccidentNormRecord) :=
+  .literal art84p1 "实际记录：立即按照国家有关规定上报事故情况" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art84_p1_r0]
+
+@[legal_model] def norm_art84_p1_r0Mapping : LegalModel.EnumerationMapping norm_art84_p1_r0Model :=
+  norm_art84_p1_r0Model.mapSingleExplicit "负有安全生产监督管理职责的部门接到事故报告后，应当立即按照国家有关规定上报事故情况。" [.norm_art84_p1_r0]
+
+@[norm_projection] def norm_art84_p1_r0Projection : LegalModel.EnumerationProjection norm_art84_p1_r0Model :=
+  { relation := .duty
+    paragraphRelations := [.duty, .prohibition]
+    actor := "负有安全生产监督管理职责的部门"
+    prerequisites := ["接到事故报告"]
+    proceduralTiming := some "立即"
+    decode := norm_art84_p1_r0Mapping.decodeExact "立即按照国家有关规定上报事故情况" "负有安全生产监督管理职责的部门接到事故报告后，应当立即按照国家有关规定上报事故情况。"
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art84_p1_r1Model : LegalModel (List AccidentNormRecord) :=
+  .literal art84p1 "实际记录：对事故情况隐瞒不报、谎报或者迟报" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art84_p1_r1]
+
+@[legal_model] def norm_art84_p1_r1Mapping : LegalModel.EnumerationMapping norm_art84_p1_r1Model :=
+  norm_art84_p1_r1Model.mapSingleExplicit "负有安全生产监督管理职责的部门和有关地方人民政府对事故情况不得隐瞒不报、谎报或者迟报。" [.norm_art84_p1_r1]
+
+@[norm_projection] def norm_art84_p1_r1Projection : LegalModel.EnumerationProjection norm_art84_p1_r1Model :=
+  { relation := .prohibition
+    paragraphRelations := [.duty, .prohibition]
+    actor := "负有安全生产监督管理职责的部门和有关地方人民政府"
+    decode := norm_art84_p1_r1Mapping.decodeExact "对事故情况隐瞒不报、谎报或者迟报" "负有安全生产监督管理职责的部门和有关地方人民政府对事故情况不得隐瞒不报、谎报或者迟报。"
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art86_p1_r0Model : LegalModel (List AccidentNormRecord) :=
+  .literal art86p1 "实际记录：按照科学严谨、依法依规、实事求是、注重实效的原则，及时、准确地查清事故原因，查明事故性质和责任，评估应急处置工作，总结事故教训，提出整改措施，并对事故责任单位和人员提出处理建议" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art86_p1_r0]
+
+@[legal_model] def norm_art86_p1_r0Mapping : LegalModel.EnumerationMapping norm_art86_p1_r0Model :=
+  norm_art86_p1_r0Model.mapSingleExplicit "事故调查处理应当按照科学严谨、依法依规、实事求是、注重实效的原则，及时、准确地查清事故原因，查明事故性质和责任，评估应急处置工作，总结事故教训，提出整改措施，并对事故责任单位和人员提出处理建议。" [.norm_art86_p1_r0]
+
+@[norm_projection] def norm_art86_p1_r0Projection : LegalModel.EnumerationProjection norm_art86_p1_r0Model :=
+  { relation := .procedure
+    paragraphRelations := [.procedure, .duty, .authority]
+    actor := "事故调查处理机关"
+    prerequisites := ["事故调查处理"]
+    decode := norm_art86_p1_r0Mapping.decodeExact "按照科学严谨、依法依规、实事求是、注重实效的原则，及时、准确地查清事故原因，查明事故性质和责任，评估应急处置工作，总结事故教训，提出整改措施，并对事故责任单位和人员提出处理建议" "事故调查处理应当按照科学严谨、依法依规、实事求是、注重实效的原则，及时、准确地查清事故原因，查明事故性质和责任，评估应急处置工作，总结事故教训，提出整改措施，并对事故责任单位和人员提出处理建议。"
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art86_p1_r1Model : LegalModel (List AccidentNormRecord) :=
+  .literal art86p1 "实际记录：依法及时向社会公布事故调查报告" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art86_p1_r1]
+
+@[legal_model] def norm_art86_p1_r1Mapping : LegalModel.EnumerationMapping norm_art86_p1_r1Model :=
+  norm_art86_p1_r1Model.mapSingleExplicit "事故调查报告应当依法及时向社会公布。" [.norm_art86_p1_r1]
+
+@[norm_projection] def norm_art86_p1_r1Projection : LegalModel.EnumerationProjection norm_art86_p1_r1Model :=
+  { relation := .duty
+    paragraphRelations := [.procedure, .duty, .authority]
+    actor := "事故调查组"
+    proceduralTiming := some "及时"
+    decode := norm_art86_p1_r1Mapping.decodeExact "依法及时向社会公布事故调查报告" "事故调查报告应当依法及时向社会公布。"
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art86_p1_r2Model : LegalModel (List AccidentNormRecord) :=
+  .literal art86p1 "实际记录：制定事故调查和处理的具体办法" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art86_p1_r2]
+
+@[legal_model] def norm_art86_p1_r2Mapping : LegalModel.EnumerationMapping norm_art86_p1_r2Model :=
+  norm_art86_p1_r2Model.mapSingleExplicit "事故调查和处理的具体办法由国务院制定。" [.norm_art86_p1_r2]
+
+@[norm_projection] def norm_art86_p1_r2Projection : LegalModel.EnumerationProjection norm_art86_p1_r2Model :=
+  { relation := .authority
+    paragraphRelations := [.procedure, .duty, .authority]
+    actor := "国务院"
+    decode := norm_art86_p1_r2Mapping.decodeExact "制定事故调查和处理的具体办法" "事故调查和处理的具体办法由国务院制定。"
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art86_p2_r0Model : LegalModel (List AccidentNormRecord) :=
+  .literal art86p2 "实际记录：及时全面落实整改措施" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art86_p2_r0]
+
+@[legal_model] def norm_art86_p2_r0Mapping : LegalModel.EnumerationMapping norm_art86_p2_r0Model :=
+  norm_art86_p2_r0Model.mapSingleExplicit "事故发生单位应当及时全面落实整改措施，负有安全生产监督管理职责的部门应当加强监督检查。" [.norm_art86_p2_r0]
+
+@[norm_projection] def norm_art86_p2_r0Projection : LegalModel.EnumerationProjection norm_art86_p2_r0Model :=
+  { relation := .duty
+    actor := "事故发生单位"
+    proceduralTiming := some "及时"
+    decode := norm_art86_p2_r0Mapping.decodeExact "及时全面落实整改措施" "事故发生单位应当及时全面落实整改措施，负有安全生产监督管理职责的部门应当加强监督检查。"
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art86_p3_r0Model : LegalModel (List AccidentNormRecord) :=
+  .literal art86p3 "实际记录：组织有关部门对事故整改和防范措施落实情况进行评估，并及时向社会公开评估结果" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art86_p3_r0]
+
+@[legal_model] def norm_art86_p3_r0Mapping : LegalModel.EnumerationMapping norm_art86_p3_r0Model :=
+  norm_art86_p3_r0Model.mapSingleExplicit "负责事故调查处理的国务院有关部门和地方人民政府应当在批复事故调查报告后一年内，组织有关部门对事故整改和防范措施落实情况进行评估，并及时向社会公开评估结果；" [.norm_art86_p3_r0]
+
+@[norm_projection] def norm_art86_p3_r0Projection : LegalModel.EnumerationProjection norm_art86_p3_r0Model :=
+  { relation := .procedure
+    paragraphRelations := [.procedure, .penalty]
+    actor := "负责事故调查处理的国务院有关部门和地方人民政府"
+    prerequisites := ["批复事故调查报告后"]
+    proceduralTiming := some "一年内"
+    decode := norm_art86_p3_r0Mapping.decodeExact "组织有关部门对事故整改和防范措施落实情况进行评估，并及时向社会公开评估结果" "负责事故调查处理的国务院有关部门和地方人民政府应当在批复事故调查报告后一年内，组织有关部门对事故整改和防范措施落实情况进行评估，并及时向社会公开评估结果；"
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art86_p3_r1Model : LegalModel (List AccidentNormRecord) :=
+  .literal art86p3 "实际记录：追究责任" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art86_p3_r1]
+
+@[legal_model] def norm_art86_p3_r1Mapping : LegalModel.EnumerationMapping norm_art86_p3_r1Model :=
+  norm_art86_p3_r1Model.mapSingleExplicit "对不履行职责导致事故整改和防范措施没有落实的有关单位和人员，应当按照有关规定追究责任。" [.norm_art86_p3_r1]
+
+@[norm_projection] def norm_art86_p3_r1Projection : LegalModel.EnumerationProjection norm_art86_p3_r1Model :=
+  { relation := .penalty
+    paragraphRelations := [.procedure, .penalty]
+    actor := "有关单位和人员"
+    prerequisites := ["不履行职责导致事故整改和防范措施没有落实"]
+    decode := norm_art86_p3_r1Mapping.decodeExact "追究责任" "对不履行职责导致事故整改和防范措施没有落实的有关单位和人员，应当按照有关规定追究责任。"
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art95_p1_r0Model : LegalModel (List AccidentNormRecord) :=
+  .literal { provision := art95p1.provision, quotation := "生产经营单位的主要负责人未履行本法规定的安全生产管理职责，导致发生生产安全事故的，由应急管理部门依照下列规定处以罚款：" } "实际记录：由应急管理部门依照下列规定处以罚款" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art95_p1_r0]
+
+@[legal_model] def norm_art95_p1_r0Mapping : LegalModel.EnumerationMapping norm_art95_p1_r0Model :=
+  norm_art95_p1_r0Model.mapSingleExplicit "生产经营单位的主要负责人未履行本法规定的安全生产管理职责，导致发生生产安全事故的，由应急管理部门依照下列规定处以罚款：" [.norm_art95_p1_r0]
+
+@[norm_projection] def norm_art95_p1_r0Projection : LegalModel.EnumerationProjection norm_art95_p1_r0Model :=
+  { relation := .penalty
+    actor := "生产经营单位的主要负责人"
+    prerequisites := ["未履行本法规定的安全生产管理职责，导致发生生产安全事故"]
+    quantityConstraint := some "一般事故：上一年年收入百分之四十；较大事故：上一年年收入百分之六十；重大事故：上一年年收入百分之八十；特别重大事故：上一年年收入百分之一百"
+    decode := norm_art95_p1_r0Mapping.decodeExact "由应急管理部门依照下列规定处以罚款" "生产经营单位的主要负责人未履行本法规定的安全生产管理职责，导致发生生产安全事故的，由应急管理部门依照下列规定处以罚款："
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art96_p1_r0Model : LegalModel (List AccidentNormRecord) :=
+  .literal art96p1 "实际记录：责令限期改正，处一万元以上三万元以下的罚款；导致发生生产安全事故的，暂停或者吊销其与安全生产有关的资格，并处上一年年收入百分之二十以上百分之五十以下的罚款；构成犯罪的，依照刑法有关规定追究刑事责任" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art96_p1_r0]
+
+@[legal_model] def norm_art96_p1_r0Mapping : LegalModel.EnumerationMapping norm_art96_p1_r0Model :=
+  norm_art96_p1_r0Model.mapSingleExplicit "生产经营单位的其他负责人和安全生产管理人员未履行本法规定的安全生产管理职责的，责令限期改正，处一万元以上三万元以下的罚款；导致发生生产安全事故的，暂停或者吊销其与安全生产有关的资格，并处上一年年收入百分之二十以上百分之五十以下的罚款；构成犯罪的，依照刑法有关规定追究刑事责任。" [.norm_art96_p1_r0]
+
+@[norm_projection] def norm_art96_p1_r0Projection : LegalModel.EnumerationProjection norm_art96_p1_r0Model :=
+  { relation := .penalty
+    actor := "生产经营单位的其他负责人和安全生产管理人员"
+    prerequisites := ["未履行本法规定的安全生产管理职责"]
+    proceduralTiming := some "限期"
+    quantityConstraint := some "一万元以上三万元以下；上一年年收入百分之二十以上百分之五十以下"
+    decode := norm_art96_p1_r0Mapping.decodeExact "责令限期改正，处一万元以上三万元以下的罚款；导致发生生产安全事故的，暂停或者吊销其与安全生产有关的资格，并处上一年年收入百分之二十以上百分之五十以下的罚款；构成犯罪的，依照刑法有关规定追究刑事责任" "生产经营单位的其他负责人和安全生产管理人员未履行本法规定的安全生产管理职责的，责令限期改正，处一万元以上三万元以下的罚款；导致发生生产安全事故的，暂停或者吊销其与安全生产有关的资格，并处上一年年收入百分之二十以上百分之五十以下的罚款；构成犯罪的，依照刑法有关规定追究刑事责任。"
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art110_p1_r0Model : LegalModel (List AccidentNormRecord) :=
+  .literal art110p1 "实际记录：给予降级、撤职的处分，并由应急管理部门处上一年年收入百分之六十至百分之一百的罚款；对逃匿的处十五日以下拘留；构成犯罪的，依照刑法有关规定追究刑事责任" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art110_p1_r0]
+
+@[legal_model] def norm_art110_p1_r0Mapping : LegalModel.EnumerationMapping norm_art110_p1_r0Model :=
+  norm_art110_p1_r0Model.mapSingleExplicit "生产经营单位的主要负责人在本单位发生生产安全事故时，不立即组织抢救或者在事故调查处理期间擅离职守或者逃匿的，给予降级、撤职的处分，并由应急管理部门处上一年年收入百分之六十至百分之一百的罚款；对逃匿的处十五日以下拘留；构成犯罪的，依照刑法有关规定追究刑事责任。" [.norm_art110_p1_r0]
+
+@[norm_projection] def norm_art110_p1_r0Projection : LegalModel.EnumerationProjection norm_art110_p1_r0Model :=
+  { relation := .penalty
+    actor := "生产经营单位的主要负责人"
+    prerequisites := ["本单位发生生产安全事故时，不立即组织抢救或者在事故调查处理期间擅离职守或者逃匿"]
+    quantityConstraint := some "上一年年收入百分之六十至百分之一百；十五日以下拘留"
+    decode := norm_art110_p1_r0Mapping.decodeExact "给予降级、撤职的处分，并由应急管理部门处上一年年收入百分之六十至百分之一百的罚款；对逃匿的处十五日以下拘留；构成犯罪的，依照刑法有关规定追究刑事责任" "生产经营单位的主要负责人在本单位发生生产安全事故时，不立即组织抢救或者在事故调查处理期间擅离职守或者逃匿的，给予降级、撤职的处分，并由应急管理部门处上一年年收入百分之六十至百分之一百的罚款；对逃匿的处十五日以下拘留；构成犯罪的，依照刑法有关规定追究刑事责任。"
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art110_p2_r0Model : LegalModel (List AccidentNormRecord) :=
+  .literal art110p2 "实际记录：依照前款规定处罚" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art110_p2_r0]
+
+@[legal_model] def norm_art110_p2_r0Mapping : LegalModel.EnumerationMapping norm_art110_p2_r0Model :=
+  norm_art110_p2_r0Model.mapSingleExplicit "生产经营单位的主要负责人对生产安全事故隐瞒不报、谎报或者迟报的，依照前款规定处罚。" [.norm_art110_p2_r0]
+
+@[norm_projection] def norm_art110_p2_r0Projection : LegalModel.EnumerationProjection norm_art110_p2_r0Model :=
+  { relation := .penalty
+    actor := "生产经营单位的主要负责人"
+    prerequisites := ["对生产安全事故隐瞒不报、谎报或者迟报"]
+    decode := norm_art110_p2_r0Mapping.decodeExact "依照前款规定处罚" "生产经营单位的主要负责人对生产安全事故隐瞒不报、谎报或者迟报的，依照前款规定处罚。"
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art112_p1_r0Model : LegalModel (List AccidentNormRecord) :=
+  .literal art112p1 "实际记录：按照原处罚数额按日连续处罚" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art112_p1_r0]
+
+@[legal_model] def norm_art112_p1_r0Mapping : LegalModel.EnumerationMapping norm_art112_p1_r0Model :=
+  norm_art112_p1_r0Model.mapSingleExplicit "生产经营单位违反本法规定，被责令改正且受到罚款处罚，拒不改正的，负有安全生产监督管理职责的部门可以自作出责令改正之日的次日起，按照原处罚数额按日连续处罚。" [.norm_art112_p1_r0]
+
+@[norm_projection] def norm_art112_p1_r0Projection : LegalModel.EnumerationProjection norm_art112_p1_r0Model :=
+  { relation := .penalty
+    actor := "生产经营单位"
+    prerequisites := ["违反本法规定，被责令改正且受到罚款处罚，拒不改正"]
+    proceduralTiming := some "自作出责令改正之日的次日起"
+    quantityConstraint := some "原处罚数额按日连续处罚"
+    decode := norm_art112_p1_r0Mapping.decodeExact "按照原处罚数额按日连续处罚" "生产经营单位违反本法规定，被责令改正且受到罚款处罚，拒不改正的，负有安全生产监督管理职责的部门可以自作出责令改正之日的次日起，按照原处罚数额按日连续处罚。"
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art113_p1_r0Model : LegalModel (List AccidentNormRecord) :=
+  .literal { provision := art113p1.provision, quotation := "生产经营单位存在下列情形之一的，负有安全生产监督管理职责的部门应当提请地方人民政府予以关闭，有关部门应当依法吊销其有关证照。" } "实际记录：负有安全生产监督管理职责的部门应当提请地方人民政府予以关闭，有关部门应当依法吊销其有关证照" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art113_p1_r0]
+
+@[legal_model] def norm_art113_p1_r0Mapping : LegalModel.EnumerationMapping norm_art113_p1_r0Model :=
+  norm_art113_p1_r0Model.mapSingleExplicit "生产经营单位存在下列情形之一的，负有安全生产监督管理职责的部门应当提请地方人民政府予以关闭，有关部门应当依法吊销其有关证照。" [.norm_art113_p1_r0]
+
+@[norm_projection] def norm_art113_p1_r0Projection : LegalModel.EnumerationProjection norm_art113_p1_r0Model :=
+  { relation := .penalty
+    actor := "生产经营单位"
+    prerequisites := ["存在本条所列情形之一"]
+    decode := norm_art113_p1_r0Mapping.decodeExact "负有安全生产监督管理职责的部门应当提请地方人民政府予以关闭，有关部门应当依法吊销其有关证照" "生产经营单位存在下列情形之一的，负有安全生产监督管理职责的部门应当提请地方人民政府予以关闭，有关部门应当依法吊销其有关证照。"
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art113_p1_r1Model : LegalModel (List AccidentNormRecord) :=
+  .literal { provision := art113p1.provision, quotation := "生产经营单位主要负责人五年内不得担任任何生产经营单位的主要负责人；情节严重的，终身不得担任本行业生产经营单位的主要负责人：" } "实际记录：五年内不得担任任何生产经营单位的主要负责人；情节严重的，终身不得担任本行业生产经营单位的主要负责人" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art113_p1_r1]
+
+@[legal_model] def norm_art113_p1_r1Mapping : LegalModel.EnumerationMapping norm_art113_p1_r1Model :=
+  norm_art113_p1_r1Model.mapSingleExplicit "生产经营单位主要负责人五年内不得担任任何生产经营单位的主要负责人；情节严重的，终身不得担任本行业生产经营单位的主要负责人：" [.norm_art113_p1_r1]
+
+@[norm_projection] def norm_art113_p1_r1Projection : LegalModel.EnumerationProjection norm_art113_p1_r1Model :=
+  { relation := .prohibition
+    actor := "生产经营单位主要负责人"
+    prerequisites := ["生产经营单位存在本条所列情形之一"]
+    proceduralTiming := some "五年内；终身"
+    decode := norm_art113_p1_r1Mapping.decodeExact "五年内不得担任任何生产经营单位的主要负责人；情节严重的，终身不得担任本行业生产经营单位的主要负责人" "生产经营单位主要负责人五年内不得担任任何生产经营单位的主要负责人；情节严重的，终身不得担任本行业生产经营单位的主要负责人："
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art114_p1_r0Model : LegalModel (List AccidentNormRecord) :=
+  .literal { provision := art114p1.provision, quotation := "发生生产安全事故，对负有责任的生产经营单位除要求其依法承担相应的赔偿等责任外，由应急管理部门依照下列规定处以罚款：" } "实际记录：由应急管理部门依照下列规定处以罚款" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art114_p1_r0]
+
+@[legal_model] def norm_art114_p1_r0Mapping : LegalModel.EnumerationMapping norm_art114_p1_r0Model :=
+  norm_art114_p1_r0Model.mapSingleExplicit "发生生产安全事故，对负有责任的生产经营单位除要求其依法承担相应的赔偿等责任外，由应急管理部门依照下列规定处以罚款：" [.norm_art114_p1_r0]
+
+@[norm_projection] def norm_art114_p1_r0Projection : LegalModel.EnumerationProjection norm_art114_p1_r0Model :=
+  { relation := .penalty
+    actor := "负有责任的生产经营单位"
+    prerequisites := ["发生生产安全事故"]
+    quantityConstraint := some "一般事故：三十万元以上一百万元以下；较大事故：一百万元以上二百万元以下；重大事故：二百万元以上一千万元以下；特别重大事故：一千万元以上二千万元以下"
+    decode := norm_art114_p1_r0Mapping.decodeExact "由应急管理部门依照下列规定处以罚款" "发生生产安全事故，对负有责任的生产经营单位除要求其依法承担相应的赔偿等责任外，由应急管理部门依照下列规定处以罚款："
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art114_p2_r0Model : LegalModel (List AccidentNormRecord) :=
+  .literal art114p2 "实际记录：应急管理部门可以按照前款罚款数额的二倍以上五倍以下处以罚款" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art114_p2_r0]
+
+@[legal_model] def norm_art114_p2_r0Mapping : LegalModel.EnumerationMapping norm_art114_p2_r0Model :=
+  norm_art114_p2_r0Model.mapSingleExplicit "发生生产安全事故，情节特别严重、影响特别恶劣的，应急管理部门可以按照前款罚款数额的二倍以上五倍以下对负有责任的生产经营单位处以罚款。" [.norm_art114_p2_r0]
+
+@[norm_projection] def norm_art114_p2_r0Projection : LegalModel.EnumerationProjection norm_art114_p2_r0Model :=
+  { relation := .penalty
+    actor := "负有责任的生产经营单位"
+    prerequisites := ["发生生产安全事故，情节特别严重、影响特别恶劣"]
+    quantityConstraint := some "前款罚款数额的二倍以上五倍以下"
+    decode := norm_art114_p2_r0Mapping.decodeExact "应急管理部门可以按照前款罚款数额的二倍以上五倍以下处以罚款" "发生生产安全事故，情节特别严重、影响特别恶劣的，应急管理部门可以按照前款罚款数额的二倍以上五倍以下对负有责任的生产经营单位处以罚款。"
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art115_p1_r0Model : LegalModel (List AccidentNormRecord) :=
+  .literal art115p1 "实际记录：按照职责分工决定行政处罚；予以关闭的行政处罚，由负有安全生产监督管理职责的部门报请县级以上人民政府按照国务院规定的权限决定；给予拘留的行政处罚，由公安机关依照治安管理处罚的规定决定" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art115_p1_r0]
+
+@[legal_model] def norm_art115_p1_r0Mapping : LegalModel.EnumerationMapping norm_art115_p1_r0Model :=
+  norm_art115_p1_r0Model.mapSingleExplicit "本法规定的行政处罚，由应急管理部门和其他负有安全生产监督管理职责的部门按照职责分工决定；其中，根据本法第九十五条、第一百一十条、第一百一十四条的规定应当给予民航、铁路、电力行业的生产经营单位及其主要负责人行政处罚的，也可以由主管的负有安全生产监督管理职责的部门进行处罚。予以关闭的行政处罚，由负有安全生产监督管理职责的部门报请县级以上人民政府按照国务院规定的权限决定；给予拘留的行政处罚，由公安机关依照治安管理处罚的规定决定。" [.norm_art115_p1_r0]
+
+@[norm_projection] def norm_art115_p1_r0Projection : LegalModel.EnumerationProjection norm_art115_p1_r0Model :=
+  { relation := .procedure
+    actor := "应急管理部门和其他负有安全生产监督管理职责的部门"
+    prerequisites := ["本法规定的行政处罚"]
+    decode := norm_art115_p1_r0Mapping.decodeExact "按照职责分工决定行政处罚；予以关闭的行政处罚，由负有安全生产监督管理职责的部门报请县级以上人民政府按照国务院规定的权限决定；给予拘留的行政处罚，由公安机关依照治安管理处罚的规定决定" "本法规定的行政处罚，由应急管理部门和其他负有安全生产监督管理职责的部门按照职责分工决定；其中，根据本法第九十五条、第一百一十条、第一百一十四条的规定应当给予民航、铁路、电力行业的生产经营单位及其主要负责人行政处罚的，也可以由主管的负有安全生产监督管理职责的部门进行处罚。予以关闭的行政处罚，由负有安全生产监督管理职责的部门报请县级以上人民政府按照国务院规定的权限决定；给予拘留的行政处罚，由公安机关依照治安管理处罚的规定决定。"
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art116_p1_r0Model : LegalModel (List AccidentNormRecord) :=
+  .literal art116p1 "实际记录：依法承担赔偿责任" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art116_p1_r0]
+
+@[legal_model] def norm_art116_p1_r0Mapping : LegalModel.EnumerationMapping norm_art116_p1_r0Model :=
+  norm_art116_p1_r0Model.mapSingleExplicit "生产经营单位发生生产安全事故造成人员伤亡、他人财产损失的，应当依法承担赔偿责任；" [.norm_art116_p1_r0]
+
+@[norm_projection] def norm_art116_p1_r0Projection : LegalModel.EnumerationProjection norm_art116_p1_r0Model :=
+  { relation := .duty
+    paragraphRelations := [.duty, .procedure]
+    actor := "生产经营单位"
+    prerequisites := ["发生生产安全事故造成人员伤亡、他人财产损失"]
+    decode := norm_art116_p1_r0Mapping.decodeExact "依法承担赔偿责任" "生产经营单位发生生产安全事故造成人员伤亡、他人财产损失的，应当依法承担赔偿责任；"
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art116_p1_r1Model : LegalModel (List AccidentNormRecord) :=
+  .literal art116p1 "实际记录：依法强制执行" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art116_p1_r1]
+
+@[legal_model] def norm_art116_p1_r1Mapping : LegalModel.EnumerationMapping norm_art116_p1_r1Model :=
+  norm_art116_p1_r1Model.mapSingleExplicit "拒不承担或者其负责人逃匿的，由人民法院依法强制执行。" [.norm_art116_p1_r1]
+
+@[norm_projection] def norm_art116_p1_r1Projection : LegalModel.EnumerationProjection norm_art116_p1_r1Model :=
+  { relation := .procedure
+    paragraphRelations := [.duty, .procedure]
+    actor := "人民法院"
+    prerequisites := ["生产经营单位拒不承担赔偿责任或者其负责人逃匿"]
+    decode := norm_art116_p1_r1Mapping.decodeExact "依法强制执行" "拒不承担或者其负责人逃匿的，由人民法院依法强制执行。"
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art116_p2_r0Model : LegalModel (List AccidentNormRecord) :=
+  .literal art116p2 "实际记录：应当继续履行赔偿义务" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art116_p2_r0]
+
+@[legal_model] def norm_art116_p2_r0Mapping : LegalModel.EnumerationMapping norm_art116_p2_r0Model :=
+  norm_art116_p2_r0Model.mapSingleExplicit "生产安全事故的责任人未依法承担赔偿责任，经人民法院依法采取执行措施后，仍不能对受害人给予足额赔偿的，应当继续履行赔偿义务；" [.norm_art116_p2_r0]
+
+@[norm_projection] def norm_art116_p2_r0Projection : LegalModel.EnumerationProjection norm_art116_p2_r0Model :=
+  { relation := .duty
+    paragraphRelations := [.duty, .right]
+    actor := "生产安全事故的责任人"
+    prerequisites := ["未依法承担赔偿责任，经人民法院依法采取执行措施后，仍不能对受害人给予足额赔偿"]
+    decode := norm_art116_p2_r0Mapping.decodeExact "应当继续履行赔偿义务" "生产安全事故的责任人未依法承担赔偿责任，经人民法院依法采取执行措施后，仍不能对受害人给予足额赔偿的，应当继续履行赔偿义务；"
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art116_p2_r1Model : LegalModel (List AccidentNormRecord) :=
+  .literal art116p2 "实际记录：可以随时请求人民法院执行" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art116_p2_r1]
+
+@[legal_model] def norm_art116_p2_r1Mapping : LegalModel.EnumerationMapping norm_art116_p2_r1Model :=
+  norm_art116_p2_r1Model.mapSingleExplicit "受害人发现责任人有其他财产的，可以随时请求人民法院执行。" [.norm_art116_p2_r1]
+
+@[norm_projection] def norm_art116_p2_r1Projection : LegalModel.EnumerationProjection norm_art116_p2_r1Model :=
+  { relation := .right
+    paragraphRelations := [.duty, .right]
+    actor := "受害人"
+    prerequisites := ["发现责任人有其他财产"]
+    proceduralTiming := some "随时"
+    decode := norm_art116_p2_r1Mapping.decodeExact "可以随时请求人民法院执行" "受害人发现责任人有其他财产的，可以随时请求人民法院执行。"
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art118_p1_r0Model : LegalModel (List AccidentNormRecord) :=
+  .literal art118p1 "实际记录：规定生产安全一般事故、较大事故、重大事故、特别重大事故的划分标准" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art118_p1_r0]
+
+@[legal_model] def norm_art118_p1_r0Mapping : LegalModel.EnumerationMapping norm_art118_p1_r0Model :=
+  norm_art118_p1_r0Model.mapSingleExplicit "本法规定的生产安全一般事故、较大事故、重大事故、特别重大事故的划分标准由国务院规定。" [.norm_art118_p1_r0]
+
+@[norm_projection] def norm_art118_p1_r0Projection : LegalModel.EnumerationProjection norm_art118_p1_r0Model :=
+  { relation := .authority
+    actor := "国务院"
+    decode := norm_art118_p1_r0Mapping.decodeExact "规定生产安全一般事故、较大事故、重大事故、特别重大事故的划分标准" "本法规定的生产安全一般事故、较大事故、重大事故、特别重大事故的划分标准由国务院规定。"
+    auditModelOmissions := true }
+
+@[legal_model] def norm_art118_p2_r0Model : LegalModel (List AccidentNormRecord) :=
+  .literal art118p2 "实际记录：制定相关行业、领域重大危险源的辨识标准和重大事故隐患的判定标准" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.norm_art118_p2_r0]
+
+@[legal_model] def norm_art118_p2_r0Mapping : LegalModel.EnumerationMapping norm_art118_p2_r0Model :=
+  norm_art118_p2_r0Model.mapSingleExplicit "国务院应急管理部门和其他负有安全生产监督管理职责的部门应当根据各自的职责分工，制定相关行业、领域重大危险源的辨识标准和重大事故隐患的判定标准。" [.norm_art118_p2_r0]
+
+@[norm_projection] def norm_art118_p2_r0Projection : LegalModel.EnumerationProjection norm_art118_p2_r0Model :=
+  { relation := .duty
+    actor := "国务院应急管理部门和其他负有安全生产监督管理职责的部门"
+    prerequisites := ["根据各自的职责分工"]
+    decode := norm_art118_p2_r0Mapping.decodeExact "制定相关行业、领域重大危险源的辨识标准和重大事故隐患的判定标准" "国务院应急管理部门和其他负有安全生产监督管理职责的部门应当根据各自的职责分工，制定相关行业、领域重大危险源的辨识标准和重大事故隐患的判定标准。"
+    auditModelOmissions := true }
+
+@[legal_model] def art95p1FullTextCoverageModel : LegalModel (List AccidentNormRecord) :=
+  .literal art95p1 "原文全文覆盖：第95条第1款及印刷分项。" "仅登记上游 Norm 快照未抽取的印刷分项文本覆盖，不新增 Norm 记录或法律结论。" [.norm_art95_p1_r0]
+
+@[legal_model] def art95p1FullTextCoverageMapping : LegalModel.EnumerationMapping art95p1FullTextCoverageModel :=
+  art95p1FullTextCoverageModel.mapSingleExplicit "生产经营单位的主要负责人未履行本法规定的安全生产管理职责，导致发生生产安全事故的，由应急管理部门依照下列规定处以罚款：\n（一）发生一般事故的，处上一年年收入百分之四十的罚款；\n（二）发生较大事故的，处上一年年收入百分之六十的罚款；\n（三）发生重大事故的，处上一年年收入百分之八十的罚款；\n（四）发生特别重大事故的，处上一年年收入百分之一百的罚款。" [.norm_art95_p1_r0]
+
+@[legal_model] def art113p1FullTextCoverageModel : LegalModel (List AccidentNormRecord) :=
+  .literal art113p1 "原文全文覆盖：第113条第1款及印刷分项。" "仅登记上游 Norm 快照未抽取的印刷分项文本覆盖，不新增 Norm 记录或法律结论。" [.norm_art113_p1_r0]
+
+@[legal_model] def art113p1FullTextCoverageMapping : LegalModel.EnumerationMapping art113p1FullTextCoverageModel :=
+  art113p1FullTextCoverageModel.mapSingleExplicit "生产经营单位存在下列情形之一的，负有安全生产监督管理职责的部门应当提请地方人民政府予以关闭，有关部门应当依法吊销其有关证照。生产经营单位主要负责人五年内不得担任任何生产经营单位的主要负责人；情节严重的，终身不得担任本行业生产经营单位的主要负责人：\n（一）存在重大事故隐患，一百八十日内三次或者一年内四次受到本法规定的行政处罚的；\n（二）经停产停业整顿，仍不具备法律、行政法规和国家标准或者行业标准规定的安全生产条件的；\n（三）不具备法律、行政法规和国家标准或者行业标准规定的安全生产条件，导致发生重大、特别重大生产安全事故的；\n（四）拒不执行负有安全生产监督管理职责的部门作出的停产停业整顿决定的。" [.norm_art113_p1_r0]
+
+@[legal_model] def art114p1FullTextCoverageModel : LegalModel (List AccidentNormRecord) :=
+  .literal art114p1 "原文全文覆盖：第114条第1款及印刷分项。" "仅登记上游 Norm 快照未抽取的印刷分项文本覆盖，不新增 Norm 记录或法律结论。" [.norm_art114_p1_r0]
+
+@[legal_model] def art114p1FullTextCoverageMapping : LegalModel.EnumerationMapping art114p1FullTextCoverageModel :=
+  art114p1FullTextCoverageModel.mapSingleExplicit "发生生产安全事故，对负有责任的生产经营单位除要求其依法承担相应的赔偿等责任外，由应急管理部门依照下列规定处以罚款：\n（一）发生一般事故的，处三十万元以上一百万元以下的罚款；\n（二）发生较大事故的，处一百万元以上二百万元以下的罚款；\n（三）发生重大事故的，处二百万元以上一千万元以下的罚款；\n（四）发生特别重大事故的，处一千万元以上二千万元以下的罚款。" [.norm_art114_p1_r0]
+
+@[legal_auxiliary "核对 21 个法源锚点的条号位置，不构成新的法律判断"]
 theorem all_source_article_positions_match :
     art5p1.provision.article = .ordinary 5 ∧
       art50p1.provision.article = .ordinary 50 ∧
       art83p1.provision.article = .ordinary 83 ∧
       art83p2.provision.article = .ordinary 83 ∧
       art84p1.provision.article = .ordinary 84 ∧
+      art86p1.provision.article = .ordinary 86 ∧
       art86p2.provision.article = .ordinary 86 ∧
       art86p3.provision.article = .ordinary 86 ∧
       art95p1.provision.article = .ordinary 95 ∧
@@ -1119,7 +1617,8 @@ theorem all_source_article_positions_match :
       art115p1.provision.article = .ordinary 115 ∧
       art116p1.provision.article = .ordinary 116 ∧
       art116p2.provision.article = .ordinary 116 ∧
-      art118p1.provision.article = .ordinary 118 := by
+      art118p1.provision.article = .ordinary 118 ∧
+      art118p2.provision.article = .ordinary 118 := by
   decide
 
 end CnLaw.Semantics.WorkplaceSafety.AccidentLiability
