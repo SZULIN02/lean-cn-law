@@ -4,13 +4,13 @@
 
 模块 `CnLaw.Semantics.Economic.Taxation.CollectionEnforcement`，命名空间 `CnLaw.Semantics.Economic.Taxation`。
 
-本专题依据《中华人民共和国税收征收管理法》（2015 年 4 月 24 日修正施行，`cn_05_012`）第 35、37、38、39、40、42、43、44、45、48、54、59、60、62、63、64、65、66、67、68、70、73、86 条，把税款核定、税收保全、强制执行、税款优先、合并分立承继、税务检查以及主要罚则的金额边界分开建模。本模块显式导入主干已有的 `CnLaw.Semantics.Economic.TaxCollection.Procedure`（其覆盖第 35、38、39、40、51、52 条），并保留审批与罚则的细粒度模型供本专题逐条对照；模块共 1632 行、298 条公开定理，含 59 个 `@[legal_model]`、34 个 `@[legal_source]`、9 个 `@[legal_auxiliary]` 声明、69 条全称充要刻画定理和 1 条条号核对辅助定理。金额统一以人民币分为整数单位，比例与倍数按整数不等式精确表达。本专题与既有 `PeerTaxAdministration.lean`、`TaxRecovery.lean` 选取的条文不重叠。
+本专题依据《中华人民共和国税收征收管理法》（2015 年 4 月 24 日修正施行，`cn_05_012`）第 35、37、38、39、40、42、43、44、45、48、54、59、60、62、63、64、65、66、67、68、70、73、86 条，把税款核定、税收保全、强制执行、税款优先、合并分立承继、税务检查以及主要罚则的金额边界分开建模。本模块显式导入主干已有的 `CnLaw.Semantics.Economic.TaxCollection.Procedure`（其覆盖第 35、38、39、40、51、52 条），并保留审批与罚则的细粒度模型供本专题逐条对照；模块共 1646 行、298 条公开定理，含 59 个 `@[legal_model]`、34 个 `@[legal_source]`、9 个 `@[legal_auxiliary]` 声明、69 条全称充要刻画定理和 1 条条号核对辅助定理。金额统一以人民币分为整数单位，比例与倍数按整数不等式精确表达。本专题与既有 `PeerTaxAdministration.lean`、`TaxRecovery.lean` 选取的条文不重叠。
 
 | 条文 | 待澄清之处 | 核心全称定理 |
 |---|---|---|
 | 第 35 条 | 六项法定情形之一的，税务机关有权核定应纳税额；六项都不成立时核定权不触发 | `assessment_authority_iff` |
 | 第 37 条 | 未登记生产经营纳税人和临时经营纳税人先核定责令缴纳，不缴可扣押；缴纳后立即解除并归还；仍不缴且经县以上局长批准才可拍卖变卖抵缴 | `unregistered_business_assessment_duty_iff`、`unregistered_seizure_allowed_iff`、`seizure_release_after_payment_iff`、`seizure_auction_after_approval_iff` |
-| 第 38 条 | 有根据认为逃避纳税可在纳税期前责令缴纳；限期内有明显转移隐匿迹象可要求担保；不能担保且经县以上局长批准才可保全；限期内缴纳必须立即解除，期满未缴经批准才可扣缴或拍卖变卖；生活必需住房用品除外 | `pre_period_order_on_evasion_basis_iff`、`guarantee_requirement_on_hiding_signs_iff`、`preservation_authorized_iff`、`preservation_release_upon_payment_iff`、`preservation_conversion_after_deadline_iff`、`preservation_necessities_excluded_iff` |
+| 第 38 条 | 生产经营纳税人有根据被认为逃避纳税并在纳税期前被责令限期缴纳；限期内有明显转移隐匿迹象且不能提供担保、经县以上局长批准，且标的非个人及所扶养家属生活必需住房用品的，才可采取保全；已实施保全且限期内缴纳必须立即解除，期满未缴经批准才可扣缴或拍卖变卖；生活必需住房用品除外 | `pre_period_order_on_evasion_basis_iff`、`guarantee_requirement_on_hiding_signs_iff`、`preservation_authorized_iff`、`preservation_release_upon_payment_iff`、`preservation_conversion_after_deadline_iff`、`preservation_necessities_excluded_iff` |
 | 第 39 条 | 限期内已缴税但未立即解除保全并造成合法利益损失的，税务机关承担赔偿责任 | `failure_to_release_preservation_compensation_iff` |
 | 第 40 条 | 纳税人、扣缴义务人、纳税担保人逾期未缴解税款，责令后仍不缴且经县以上局长批准可强制执行；未缴滞纳金同时强制执行；生活必需住房用品除外 | `enforcement_authorized_iff`、`late_fee_enforced_simultaneously_iff`、`enforcement_necessities_excluded_iff` |
 | 第 42 条 | 保全和强制执行必须依照法定权限和程序，不得查封扣押个人及所扶养家属维持生活必需的住房和用品 | `lawful_preservation_or_enforcement_iff` |

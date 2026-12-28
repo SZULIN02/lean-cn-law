@@ -140,22 +140,24 @@ theorem auction_denied_when_paid : seizureAuctionAfterApproval.expected false tr
      externalFacts := ["限期内是否发现明显转移、隐匿财产或者应纳税收入的迹象。"] },
    fun hidingSigns => if hidingSigns then .established else .negated⟩
 
-@[legal_model] def preservationAuthorized : LegalModel (Bool → Bool → Bool → FactStatus) :=
+@[legal_model] def preservationAuthorized :
+    LegalModel (Bool → Bool → Bool → Bool → Bool → Bool → Bool → FactStatus) :=
   ⟨{ source := art38p1
      methods := [.literal]
-     conclusion := "存在明显转移、隐匿迹象，纳税人不能提供纳税担保，并经县以上税务局（分局）局长批准的，税务机关可以采取第38条规定的税收保全措施。"
-     scopeNote := "只核验转移隐匿迹象、不能提供担保和批准层级三项组合；先前限期缴纳及其他前提另行核验。"
-     externalFacts := ["是否发现明显转移、隐匿迹象；纳税人是否不能提供纳税担保；是否经县以上税务局（分局）局长批准。"] },
-   fun hidingSigns guaranteeProvided approved =>
-     if hidingSigns && !guaranteeProvided && approved then .established else .negated⟩
+     conclusion := "从事生产经营的纳税人，有根据被认为存在逃避纳税义务行为并在规定纳税期之前被责令限期缴纳；在限期内发现明显转移、隐匿迹象，纳税人不能提供纳税担保，经县以上税务局（分局）局长批准，且标的不是个人及其所扶养家属维持生活必需的住房和用品的，税务机关可以采取第38条规定的税收保全措施。"
+     scopeNote := "只核验第38条第1款的三项前置（生产经营纳税人、有根据认为逃避纳税、纳税期前责令限期缴纳）与后段三项条件（明显转移隐匿迹象、不能提供担保、县以上局长批准）及生活必需住房用品例外同时满足时保全授权的成立；各项事实是否真实及经营主体认定由外部事实确定。"
+     externalFacts := ["是否属于从事生产经营的纳税人；是否有根据认为存在逃避纳税义务行为；是否在纳税期前被责令限期缴纳；是否发现明显转移、隐匿迹象；纳税人是否不能提供纳税担保；是否经县以上税务局（分局）局长批准；标的是否为个人及所扶养家属生活必需住房用品。"] },
+   fun businessTaxpayer evasionBasis prePeriodOrdered hidingSigns guaranteeProvided approved necessaryItems =>
+     if businessTaxpayer && evasionBasis && prePeriodOrdered && hidingSigns &&
+        !guaranteeProvided && approved && !necessaryItems then .established else .negated⟩
 
-@[legal_model] def preservationReleaseUponPayment : LegalModel (Bool → FactStatus) :=
+@[legal_model] def preservationReleaseUponPayment : LegalModel (Bool → Bool → FactStatus) :=
   ⟨{ source := art38p2
      methods := [.literal]
-     conclusion := "纳税人在规定限期内缴纳税款的，税务机关必须立即解除税收保全措施。"
-     scopeNote := "只核验限期内已缴纳税款是否触发立即解除义务；解除措施实际执行时间留作外部事实。"
-     externalFacts := ["纳税人是否在前款规定期限内缴纳税款。"] },
-   fun paidWithinPeriod => if paidWithinPeriod then .established else .negated⟩
+     conclusion := "已经实施税收保全措施，纳税人在规定限期内缴纳税款的，税务机关必须立即解除税收保全措施。"
+     scopeNote := "只核验已实施保全且限期内已缴纳税款是否触发立即解除义务；未实施保全时不触发本条解除义务，解除措施实际执行时间留作外部事实。"
+     externalFacts := ["是否已经实施税收保全措施；纳税人是否在前款规定期限内缴纳税款。"] },
+   fun imposed paidWithinPeriod => if imposed && paidWithinPeriod then .established else .negated⟩
 
 @[legal_model] def preservationConversionAfterDeadline : LegalModel (Bool → Bool → FactStatus) :=
   ⟨{ source := art38p2
@@ -178,12 +180,18 @@ theorem pre_period_order_triggered : prePeriodOrderOnEvasionBasis.expected true 
 theorem no_pre_period_order_without_basis : prePeriodOrderOnEvasionBasis.expected false = .negated := rfl
 theorem guarantee_requirement_triggered : guaranteeRequirementOnHidingSigns.expected true = .established := rfl
 theorem no_guarantee_requirement_without_signs : guaranteeRequirementOnHidingSigns.expected false = .negated := rfl
-theorem preservation_authorized_when_all_conditions : preservationAuthorized.expected true false true = .established := rfl
-theorem preservation_denied_when_guarantee_provided : preservationAuthorized.expected true true true = .negated := rfl
-theorem preservation_denied_without_signs : preservationAuthorized.expected false false true = .negated := rfl
-theorem preservation_denied_without_approval : preservationAuthorized.expected true false false = .negated := rfl
-theorem preservation_release_required : preservationReleaseUponPayment.expected true = .established := rfl
-theorem no_release_without_payment : preservationReleaseUponPayment.expected false = .negated := rfl
+theorem preservation_authorized_when_all_conditions :
+    preservationAuthorized.expected true true true true false true false = .established := rfl
+theorem preservation_denied_when_guarantee_provided :
+    preservationAuthorized.expected true true true true true true false = .negated := rfl
+theorem preservation_denied_without_signs :
+    preservationAuthorized.expected true true true false false true false = .negated := rfl
+theorem preservation_denied_without_approval :
+    preservationAuthorized.expected true true true true false false false = .negated := rfl
+theorem preservation_release_required :
+    preservationReleaseUponPayment.expected true true = .established := rfl
+theorem no_release_without_payment :
+    preservationReleaseUponPayment.expected true false = .negated := rfl
 theorem preservation_conversion_allowed : preservationConversionAfterDeadline.expected true true = .established := rfl
 theorem preservation_conversion_denied_no_approval : preservationConversionAfterDeadline.expected true false = .negated := rfl
 theorem preservation_conversion_denied_paid : preservationConversionAfterDeadline.expected false true = .negated := rfl
@@ -1147,16 +1155,21 @@ theorem guarantee_requirement_on_hiding_signs_iff (hidingSigns : Bool) :
     guaranteeRequirementOnHidingSigns.expected hidingSigns = .established ↔ hidingSigns = true := by
   by_cases h : hidingSigns = true <;> simp_all [guaranteeRequirementOnHidingSigns]
 
-theorem preservation_authorized_iff (hidingSigns guaranteeProvided approved : Bool) :
-    preservationAuthorized.expected hidingSigns guaranteeProvided approved = .established ↔
-      (hidingSigns && !guaranteeProvided && approved) = true := by
-  by_cases h : (hidingSigns && !guaranteeProvided && approved) = true <;>
+theorem preservation_authorized_iff
+    (businessTaxpayer evasionBasis prePeriodOrdered hidingSigns guaranteeProvided approved necessaryItems : Bool) :
+    preservationAuthorized.expected businessTaxpayer evasionBasis prePeriodOrdered hidingSigns
+        guaranteeProvided approved necessaryItems = .established ↔
+      (businessTaxpayer && evasionBasis && prePeriodOrdered && hidingSigns &&
+        !guaranteeProvided && approved && !necessaryItems) = true := by
+  by_cases h : (businessTaxpayer && evasionBasis && prePeriodOrdered && hidingSigns &&
+        !guaranteeProvided && approved && !necessaryItems) = true <;>
     simp_all [preservationAuthorized]
 
-theorem preservation_release_upon_payment_iff (paidWithinPeriod : Bool) :
-    preservationReleaseUponPayment.expected paidWithinPeriod = .established ↔
-      paidWithinPeriod = true := by
-  by_cases h : paidWithinPeriod = true <;> simp_all [preservationReleaseUponPayment]
+theorem preservation_release_upon_payment_iff (imposed paidWithinPeriod : Bool) :
+    preservationReleaseUponPayment.expected imposed paidWithinPeriod = .established ↔
+      (imposed && paidWithinPeriod) = true := by
+  by_cases h : imposed = true <;> by_cases h2 : paidWithinPeriod = true <;>
+    simp_all [preservationReleaseUponPayment]
 
 theorem preservation_conversion_after_deadline_iff (expiredUnpaid approved : Bool) :
     preservationConversionAfterDeadline.expected expiredUnpaid approved = .established ↔
