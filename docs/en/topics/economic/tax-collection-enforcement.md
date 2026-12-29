@@ -1,6 +1,6 @@
 ## How does the tax authority assess tax, preserve assets, and enforce payment, and what follows tax arrears?
 
-The Law on the Administration of Tax Collection sets explicit conditions for tax assessment, seizure of property, freezing deposits, deducting tax, and calculating fines.
+The Law on the Administration of Tax Collection sets explicit conditions for tax assessment, seizure of property, freezing deposits, deducting tax, and calculating fines. Assessment authority, tax preservation, compulsory enforcement, and compensation for failure to release preservation (Articles 35, 38, 39, and 40) are modelled and registered once in the main `CnLaw/Semantics/Economic/TaxCollection/Procedure.lean` module; this topic does not duplicate those four article models and gives only an overview of the statutory rules below.
 
 The tax authority may assess the tax payable where a taxpayer keeps no books, fails to keep required books, destroys books, keeps messy books, still fails to file after an order, or declares a clearly low tax basis without justification. Unregistered production or business taxpayers and temporary operators are assessed and ordered to pay; if they do not pay, goods or property equivalent to the tax may be seized. Payment after seizure requires immediate release and return; continued nonpayment allows auction or sale to offset the tax only with approval by a county-level or higher tax bureau (branch) director.
 

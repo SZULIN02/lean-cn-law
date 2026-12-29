@@ -1,33 +1,9 @@
 [
   {
     "law_id": "cn_05_012",
-    "article": "35",
-    "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
-    "theorem": "CnLaw.Semantics.Economic.Taxation.assessment_authority_iff"
-  },
-  {
-    "law_id": "cn_05_012",
     "article": "37",
     "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
     "theorem": "CnLaw.Semantics.Economic.Taxation.seizure_auction_after_approval_iff"
-  },
-  {
-    "law_id": "cn_05_012",
-    "article": "38",
-    "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
-    "theorem": "CnLaw.Semantics.Economic.Taxation.preservation_authorized_iff"
-  },
-  {
-    "law_id": "cn_05_012",
-    "article": "39",
-    "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
-    "theorem": "CnLaw.Semantics.Economic.Taxation.failure_to_release_preservation_compensation_iff"
-  },
-  {
-    "law_id": "cn_05_012",
-    "article": "40",
-    "module": "CnLaw.Semantics.Economic.Taxation.CollectionEnforcement",
-    "theorem": "CnLaw.Semantics.Economic.Taxation.enforcement_authorized_iff"
   },
   {
     "law_id": "cn_05_012",

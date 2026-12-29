@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Semantics.Economic.TaxCollection.Procedure
 
@@ -6,7 +7,8 @@ import CnLaw.Semantics.Economic.TaxCollection.Procedure
 # 税收征收管理：核定、保全、强制执行、税务检查与主要罚则
 
 本模块覆盖《中华人民共和国税收征收管理法》（`cn_05_012`，2015 年 4 月 24 日修正施行）
-第 35、37、38、39、40、42、43、44、45、48、54、59、60、62、63、64、65、66、67、68、70、73、86 条。
+第 37、42、43、44、45、48、54、59、60、62、63、64、65、66、67、68、70、73、86 条。
+第 35、38、39、40 条统一由 `CnLaw.Semantics.Economic.TaxCollection.Procedure` 建模并登记，本模块不重复建立同条模型。
 只对条文明文规定的核定权、税收保全、强制执行、税收优先、税务检查与罚款幅度边界作形式化核验；
 是否实际违法、损失金额、责任人身份、批准文件真实性以及情节严重程度等仍留作外部事实。
 金额统一以人民币分为整数单位；比例和倍数直接按条文整数计算，不作浮点换算。
@@ -15,44 +17,6 @@ import CnLaw.Semantics.Economic.TaxCollection.Procedure
 namespace CnLaw.Semantics.Economic.Taxation
 
 open CnLaw CnLaw.Organization
-
-/-! ## 第35条：税务机关核定应纳税额的情形 -/
-
-@[legal_source] def art35p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_012", "2015-04-24", 35, "1"⟩
-  quotation := "纳税人有下列情形之一的，税务机关有权核定其应纳税额：\n（一）依照法律、行政法规的规定可以不设置帐簿的；\n（二）依照法律、行政法规的规定应当设置帐簿但未设置的；\n（三）擅自销毁帐簿或者拒不提供纳税资料的；\n（四）虽设置帐簿，但帐目混乱或者成本资料、收入凭证、费用凭证残缺不全，难以查帐的；\n（五）发生纳税义务，未按照规定的期限办理纳税申报，经税务机关责令限期申报，逾期仍不申报的；\n（六）纳税人申报的计税依据明显偏低，又无正当理由的。"
-
-@[legal_auxiliary "用于接收第35条六项法定核定情形的外部事实输入，不自动认定其法律含义"]
-structure AssessmentFacts where
-  noBooksPermitted : Bool
-  shouldKeepBooksButNone : Bool
-  destroyedBooksOrRefusedMaterials : Bool
-  messyBooksOrIncompleteVouchers : Bool
-  refusedAfterDeadlineOrder : Bool
-  declaredBasisLowWithoutReason : Bool
-  deriving DecidableEq, Repr
-
-@[legal_auxiliary "第35条六项法定核定情形的析取汇总"]
-def hasAssessmentGround (f : AssessmentFacts) : Bool :=
-  f.noBooksPermitted || f.shouldKeepBooksButNone || f.destroyedBooksOrRefusedMaterials ||
-    f.messyBooksOrIncompleteVouchers || f.refusedAfterDeadlineOrder || f.declaredBasisLowWithoutReason
-
-@[legal_model] def assessmentAuthority : LegalModel (AssessmentFacts → FactStatus) :=
-  ⟨{ source := art35p1
-     methods := [.literal]
-     conclusion := "纳税人存在第35条第一至六项法定情形之一的，税务机关有权核定其应纳税额。"
-     scopeNote := "只核验六项法定情形是否至少有一项成立以及核定权是否触发；具体核定程序和方法以及各项事实是否真实由国务院税务主管部门规定和外部事实确定。"
-     externalFacts := ["六项核定情形所需的具体事实是否成立；应纳税额计算依据。"] },
-   fun f => if hasAssessmentGround f then .established else .negated⟩
-
-theorem assessment_ground_no_books : assessmentAuthority.expected ⟨true, false, false, false, false, false⟩ = .established := rfl
-theorem assessment_ground_should_keep_books : assessmentAuthority.expected ⟨false, true, false, false, false, false⟩ = .established := rfl
-theorem assessment_ground_destroyed_books : assessmentAuthority.expected ⟨false, false, true, false, false, false⟩ = .established := rfl
-theorem assessment_ground_messy_books : assessmentAuthority.expected ⟨false, false, false, true, false, false⟩ = .established := rfl
-theorem assessment_ground_refused_after_order : assessmentAuthority.expected ⟨false, false, false, false, true, false⟩ = .established := rfl
-theorem assessment_ground_low_basis : assessmentAuthority.expected ⟨false, false, false, false, false, true⟩ = .established := rfl
-theorem assessment_no_ground_denied : assessmentAuthority.expected ⟨false, false, false, false, false, false⟩ = .negated := rfl
-theorem assessment_all_grounds_established : assessmentAuthority.expected ⟨true, true, true, true, true, true⟩ = .established := rfl
 
 /-! ## 第37条：未登记及临时经营纳税人的核定、扣押与抵缴 -/
 
@@ -109,176 +73,6 @@ theorem no_release_required_without_payment : seizureReleaseAfterPayment.expecte
 theorem auction_allowed_with_approval : seizureAuctionAfterApproval.expected true true = .established := rfl
 theorem auction_denied_without_approval : seizureAuctionAfterApproval.expected true false = .negated := rfl
 theorem auction_denied_when_paid : seizureAuctionAfterApproval.expected false true = .negated := rfl
-
-/-! ## 第38条：税收保全措施的前提、批准、解除与生活必需品例外 -/
-
-@[legal_source] def art38p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_012", "2015-04-24", 38, "1"⟩
-  quotation := "税务机关有根据认为从事生产、经营的纳税人有逃避纳税义务行为的，可以在规定的纳税期之前，责令限期缴纳应纳税款；在限期内发现纳税人有明显的转移、隐匿其应纳税的商品、货物以及其他财产或者应纳税的收入的迹象的，税务机关可以责成纳税人提供纳税担保。如果纳税人不能提供纳税担保，经县以上税务局（分局）局长批准，税务机关可以采取下列税收保全措施：\n（一）书面通知纳税人开户银行或者其他金融机构冻结纳税人的金额相当于应纳税款的存款；\n（二）扣押、查封纳税人的价值相当于应纳税款的商品、货物或者其他财产。"
-
-@[legal_source] def art38p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_012", "2015-04-24", 38, "2"⟩
-  quotation := "纳税人在前款规定的限期内缴纳税款的，税务机关必须立即解除税收保全措施；限期期满仍未缴纳税款的，经县以上税务局（分局）局长批准，税务机关可以书面通知纳税人开户银行或者其他金融机构从其冻结的存款中扣缴税款，或者依法拍卖或者变卖所扣押、查封的商品、货物或者其他财产，以拍卖或者变卖所得抵缴税款。"
-
-@[legal_source] def art38p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_012", "2015-04-24", 38, "3"⟩
-  quotation := "个人及其所扶养家属维持生活必需的住房和用品，不在税收保全措施的范围之内。"
-
-@[legal_model] def prePeriodOrderOnEvasionBasis : LegalModel (Bool → FactStatus) :=
-  ⟨{ source := art38p1
-     methods := [.literal]
-     conclusion := "税务机关有根据认为从事生产经营的纳税人有逃避纳税义务行为的，可以在规定纳税期之前责令限期缴纳应纳税款。"
-     scopeNote := "只核验是否存在有根据认为逃避纳税义务这一前提；纳税人是否实际逃避以及责成期限是否合理留作外部事实。"
-     externalFacts := ["是否有根据认为纳税人存在逃避纳税义务行为；是否处于规定纳税期之前。"] },
-   fun evasionBasis => if evasionBasis then .established else .negated⟩
-
-@[legal_model] def guaranteeRequirementOnHidingSigns : LegalModel (Bool → FactStatus) :=
-  ⟨{ source := art38p1
-     methods := [.literal]
-     conclusion := "在限期内发现纳税人有明显转移、隐匿应纳税商品、货物、其他财产或者应纳税收入迹象的，税务机关可以责成其提供纳税担保。"
-     scopeNote := "只核验是否发现明显转移、隐匿迹象；迹象证明程度以及担保形式是否有效留作外部事实。"
-     externalFacts := ["限期内是否发现明显转移、隐匿财产或者应纳税收入的迹象。"] },
-   fun hidingSigns => if hidingSigns then .established else .negated⟩
-
-@[legal_model] def preservationAuthorized :
-    LegalModel (Bool → Bool → Bool → Bool → Bool → Bool → Bool → FactStatus) :=
-  ⟨{ source := art38p1
-     methods := [.literal]
-     conclusion := "从事生产经营的纳税人，有根据被认为存在逃避纳税义务行为并在规定纳税期之前被责令限期缴纳；在限期内发现明显转移、隐匿迹象，纳税人不能提供纳税担保，经县以上税务局（分局）局长批准，且标的不是个人及其所扶养家属维持生活必需的住房和用品的，税务机关可以采取第38条规定的税收保全措施。"
-     scopeNote := "只核验第38条第1款的三项前置（生产经营纳税人、有根据认为逃避纳税、纳税期前责令限期缴纳）与后段三项条件（明显转移隐匿迹象、不能提供担保、县以上局长批准）及生活必需住房用品例外同时满足时保全授权的成立；各项事实是否真实及经营主体认定由外部事实确定。"
-     externalFacts := ["是否属于从事生产经营的纳税人；是否有根据认为存在逃避纳税义务行为；是否在纳税期前被责令限期缴纳；是否发现明显转移、隐匿迹象；纳税人是否不能提供纳税担保；是否经县以上税务局（分局）局长批准；标的是否为个人及所扶养家属生活必需住房用品。"] },
-   fun businessTaxpayer evasionBasis prePeriodOrdered hidingSigns guaranteeProvided approved necessaryItems =>
-     if businessTaxpayer && evasionBasis && prePeriodOrdered && hidingSigns &&
-        !guaranteeProvided && approved && !necessaryItems then .established else .negated⟩
-
-@[legal_model] def preservationReleaseUponPayment : LegalModel (Bool → Bool → FactStatus) :=
-  ⟨{ source := art38p2
-     methods := [.literal]
-     conclusion := "已经实施税收保全措施，纳税人在规定限期内缴纳税款的，税务机关必须立即解除税收保全措施。"
-     scopeNote := "只核验已实施保全且限期内已缴纳税款是否触发立即解除义务；未实施保全时不触发本条解除义务，解除措施实际执行时间留作外部事实。"
-     externalFacts := ["是否已经实施税收保全措施；纳税人是否在前款规定期限内缴纳税款。"] },
-   fun imposed paidWithinPeriod => if imposed && paidWithinPeriod then .established else .negated⟩
-
-@[legal_model] def preservationConversionAfterDeadline : LegalModel (Bool → Bool → FactStatus) :=
-  ⟨{ source := art38p2
-     methods := [.literal]
-     conclusion := "限期期满仍未缴纳税款，并经县以上税务局（分局）局长批准的，税务机关可以扣缴冻结存款或者依法拍卖、变卖扣押查封的财产抵缴税款。"
-     scopeNote := "只核验限期届满未缴纳与批准两个条件；扣缴或者拍卖变卖的具体执行方式留作外部事实。"
-     externalFacts := ["限期期满是否仍未缴纳税款；是否经县以上税务局（分局）局长批准。"] },
-   fun expiredUnpaid approved =>
-     if expiredUnpaid && approved then .established else .negated⟩
-
-@[legal_model] def preservationNecessitiesExcluded : LegalModel (Bool → FactStatus) :=
-  ⟨{ source := art38p3
-     methods := [.literal]
-     conclusion := "个人及其所扶养家属维持生活必需的住房和用品，不在税收保全措施范围之内。"
-     scopeNote := "只核验标的物是否属于个人及其所扶养家属维持生活必需的住房和用品；是否维持生活必需留作外部事实。"
-     externalFacts := ["标的物是否为个人及其所扶养家属维持生活必需的住房或者用品。"] },
-   fun necessary => if necessary then .established else .negated⟩
-
-theorem pre_period_order_triggered : prePeriodOrderOnEvasionBasis.expected true = .established := rfl
-theorem no_pre_period_order_without_basis : prePeriodOrderOnEvasionBasis.expected false = .negated := rfl
-theorem guarantee_requirement_triggered : guaranteeRequirementOnHidingSigns.expected true = .established := rfl
-theorem no_guarantee_requirement_without_signs : guaranteeRequirementOnHidingSigns.expected false = .negated := rfl
-theorem preservation_authorized_when_all_conditions :
-    preservationAuthorized.expected true true true true false true false = .established := rfl
-theorem preservation_denied_when_guarantee_provided :
-    preservationAuthorized.expected true true true true true true false = .negated := rfl
-theorem preservation_denied_without_signs :
-    preservationAuthorized.expected true true true false false true false = .negated := rfl
-theorem preservation_denied_without_approval :
-    preservationAuthorized.expected true true true true false false false = .negated := rfl
-theorem preservation_release_required :
-    preservationReleaseUponPayment.expected true true = .established := rfl
-theorem no_release_without_payment :
-    preservationReleaseUponPayment.expected true false = .negated := rfl
-theorem preservation_conversion_allowed : preservationConversionAfterDeadline.expected true true = .established := rfl
-theorem preservation_conversion_denied_no_approval : preservationConversionAfterDeadline.expected true false = .negated := rfl
-theorem preservation_conversion_denied_paid : preservationConversionAfterDeadline.expected false true = .negated := rfl
-theorem preservation_necessities_excluded : preservationNecessitiesExcluded.expected true = .established := rfl
-theorem non_necessities_not_excluded : preservationNecessitiesExcluded.expected false = .negated := rfl
-
-/-! ## 第39条：未立即解除保全的赔偿责任 -/
-
-@[legal_source] def art39p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_012", "2015-04-24", 39, "1"⟩
-  quotation := "纳税人在限期内已缴纳税款，税务机关未立即解除税收保全措施，使纳税人的合法利益遭受损失的，税务机关应当承担赔偿责任。"
-
-@[legal_model] def failureToReleasePreservationCompensation : LegalModel (Bool → Bool → Bool → FactStatus) :=
-  ⟨{ source := art39p1
-     methods := [.literal]
-     conclusion := "纳税人在限期内已缴纳税款，税务机关未立即解除税收保全措施并使纳税人合法利益遭受损失的，税务机关应当承担赔偿责任。"
-     scopeNote := "只核验已缴税、未立即解除和合法利益损失三项条件；因果关系、损失数额以及赔偿程序留作外部事实。"
-     externalFacts := ["纳税人是否在限期内已缴纳税款；税务机关是否未立即解除保全；合法利益是否遭受损失。"] },
-   fun paid notReleased loss =>
-     if paid && notReleased && loss then .established else .negated⟩
-
-theorem failure_to_release_compensation_triggered :
-    failureToReleasePreservationCompensation.expected true true true = .established := rfl
-theorem no_compensation_if_not_paid :
-    failureToReleasePreservationCompensation.expected false true true = .negated := rfl
-theorem no_compensation_if_released :
-    failureToReleasePreservationCompensation.expected true false true = .negated := rfl
-theorem no_release_compensation_without_loss :
-    failureToReleasePreservationCompensation.expected true true false = .negated := rfl
-
-/-! ## 第40条：强制执行措施、滞纳金同时执行与生活必需品例外 -/
-
-@[legal_source] def art40p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_012", "2015-04-24", 40, "1"⟩
-  quotation := "从事生产、经营的纳税人、扣缴义务人未按照规定的期限缴纳或者解缴税款，纳税担保人未按照规定的期限缴纳所担保的税款，由税务机关责令限期缴纳，逾期仍未缴纳的，经县以上税务局（分局）局长批准，税务机关可以采取下列强制执行措施：\n（一）书面通知其开户银行或者其他金融机构从其存款中扣缴税款；\n（二）扣押、查封、依法拍卖或者变卖其价值相当于应纳税款的商品、货物或者其他财产，以拍卖或者变卖所得抵缴税款。"
-
-@[legal_source] def art40p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_012", "2015-04-24", 40, "2"⟩
-  quotation := "税务机关采取强制执行措施时，对前款所列纳税人、扣缴义务人、纳税担保人未缴纳的滞纳金同时强制执行。"
-
-@[legal_source] def art40p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_012", "2015-04-24", 40, "3"⟩
-  quotation := "个人及其所扶养家属维持生活必需的住房和用品，不在强制执行措施的范围之内。"
-
-@[legal_model] def enforcementAuthorized : LegalModel (Bool → Bool → Bool → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_05_012", "2015-04-24", 40, "1"⟩,
-        "从事生产、经营的纳税人、扣缴义务人未按照规定的期限缴纳或者解缴税款，纳税担保人未按照规定的期限缴纳所担保的税款，由税务机关责令限期缴纳，逾期仍未缴纳的，经县以上税务局（分局）局长批准，税务机关可以采取下列强制执行措施"⟩
-     methods := [.literal]
-     conclusion := "从事生产经营的纳税人、扣缴义务人逾期未缴解税款，或者纳税担保人逾期未缴纳担保税款，经责令限期缴纳逾期仍未缴纳，并经县以上税务局（分局）局长批准的，税务机关可以采取强制执行措施。"
-     scopeNote := "只核验主体逾期、责令后仍未缴纳和批准层级三项条件；主体类别及应缴税额计算留作外部事实。"
-     externalFacts := ["主体是否属于纳税人、扣缴义务人或者纳税担保人并已逾期；责令限期缴纳后是否仍未缴纳；是否经县以上税务局（分局）局长批准。"] },
-   fun coveredOverdue stillUnpaidAfterOrder approved =>
-     if coveredOverdue && stillUnpaidAfterOrder && approved then .established else .negated⟩
-
-@[legal_model] def lateFeeEnforcedSimultaneously : LegalModel (Bool → Bool → FactStatus) :=
-  ⟨{ source := art40p2
-     methods := [.literal]
-     conclusion := "税务机关采取强制执行措施时，对纳税人、扣缴义务人、纳税担保人未缴纳的滞纳金同时强制执行。"
-     scopeNote := "只核验强制执行已采取且存在未缴纳滞纳金两个条件；滞纳金数额计算留作外部事实。"
-     externalFacts := ["税务机关是否采取强制执行措施；是否存在未缴纳的滞纳金。"] },
-   fun enforcementTaken lateFeeUnpaid =>
-     if enforcementTaken && lateFeeUnpaid then .established else .negated⟩
-
-@[legal_model] def enforcementNecessitiesExcluded : LegalModel (Bool → FactStatus) :=
-  ⟨{ source := art40p3
-     methods := [.literal]
-     conclusion := "个人及其所扶养家属维持生活必需的住房和用品，不在强制执行措施范围之内。"
-     scopeNote := "只核验标的物是否属于个人及其所扶养家属维持生活必需的住房和用品；生活必需判断留作外部事实。"
-     externalFacts := ["标的物是否为个人及其所扶养家属维持生活必需的住房或者用品。"] },
-   fun necessary => if necessary then .established else .negated⟩
-
-theorem enforcement_authorized_all_conditions :
-    enforcementAuthorized.expected true true true = .established := rfl
-theorem enforcement_denied_not_overdue :
-    enforcementAuthorized.expected false true true = .negated := rfl
-theorem enforcement_denied_not_still_unpaid :
-    enforcementAuthorized.expected true false true = .negated := rfl
-theorem enforcement_denied_no_approval :
-    enforcementAuthorized.expected true true false = .negated := rfl
-theorem late_fee_enforced_simultaneously :
-    lateFeeEnforcedSimultaneously.expected true true = .established := rfl
-theorem late_fee_not_enforced_without_enforcement :
-    lateFeeEnforcedSimultaneously.expected false true = .negated := rfl
-theorem late_fee_not_enforced_when_paid :
-    lateFeeEnforcedSimultaneously.expected true false = .negated := rfl
-theorem enforcement_necessities_excluded : enforcementNecessitiesExcluded.expected true = .established := rfl
-theorem enforcement_non_necessities_not_excluded : enforcementNecessitiesExcluded.expected false = .negated := rfl
 
 /-! ## 第42条：法定权限程序与生活必需品禁止查封扣押 -/
 
@@ -1121,10 +915,6 @@ theorem zero_years_undiscovered_not_barred :
 以下定理对每个 `@[legal_model]` 的输入作全称量化，并给出返回 `.established` 的充要条件；
 设有正数守卫的罚款带另给出返回 `.undetermined` 的充要条件。点值算例仅作可读示例，不替代下述全称定理。 -/
 
-theorem assessment_authority_iff (f : AssessmentFacts) :
-    assessmentAuthority.expected f = .established ↔ hasAssessmentGround f = true := by
-  by_cases h : hasAssessmentGround f = true <;> simp_all [assessmentAuthority]
-
 theorem unregistered_business_assessment_duty_iff (unregistered temporary : Bool) :
     unregisteredBusinessAssessmentDuty.expected unregistered temporary = .established ↔
       (unregistered || temporary) = true := by
@@ -1146,64 +936,6 @@ theorem seizure_auction_after_approval_iff (stillUnpaid approved : Bool) :
     seizureAuctionAfterApproval.expected stillUnpaid approved = .established ↔
       (stillUnpaid && approved) = true := by
   by_cases h : (stillUnpaid && approved) = true <;> simp_all [seizureAuctionAfterApproval]
-
-theorem pre_period_order_on_evasion_basis_iff (evasionBasis : Bool) :
-    prePeriodOrderOnEvasionBasis.expected evasionBasis = .established ↔ evasionBasis = true := by
-  by_cases h : evasionBasis = true <;> simp_all [prePeriodOrderOnEvasionBasis]
-
-theorem guarantee_requirement_on_hiding_signs_iff (hidingSigns : Bool) :
-    guaranteeRequirementOnHidingSigns.expected hidingSigns = .established ↔ hidingSigns = true := by
-  by_cases h : hidingSigns = true <;> simp_all [guaranteeRequirementOnHidingSigns]
-
-theorem preservation_authorized_iff
-    (businessTaxpayer evasionBasis prePeriodOrdered hidingSigns guaranteeProvided approved necessaryItems : Bool) :
-    preservationAuthorized.expected businessTaxpayer evasionBasis prePeriodOrdered hidingSigns
-        guaranteeProvided approved necessaryItems = .established ↔
-      (businessTaxpayer && evasionBasis && prePeriodOrdered && hidingSigns &&
-        !guaranteeProvided && approved && !necessaryItems) = true := by
-  by_cases h : (businessTaxpayer && evasionBasis && prePeriodOrdered && hidingSigns &&
-        !guaranteeProvided && approved && !necessaryItems) = true <;>
-    simp_all [preservationAuthorized]
-
-theorem preservation_release_upon_payment_iff (imposed paidWithinPeriod : Bool) :
-    preservationReleaseUponPayment.expected imposed paidWithinPeriod = .established ↔
-      (imposed && paidWithinPeriod) = true := by
-  by_cases h : imposed = true <;> by_cases h2 : paidWithinPeriod = true <;>
-    simp_all [preservationReleaseUponPayment]
-
-theorem preservation_conversion_after_deadline_iff (expiredUnpaid approved : Bool) :
-    preservationConversionAfterDeadline.expected expiredUnpaid approved = .established ↔
-      (expiredUnpaid && approved) = true := by
-  by_cases h : (expiredUnpaid && approved) = true <;>
-    simp_all [preservationConversionAfterDeadline]
-
-theorem preservation_necessities_excluded_iff (necessary : Bool) :
-    preservationNecessitiesExcluded.expected necessary = .established ↔ necessary = true := by
-  by_cases h : necessary = true <;> simp_all [preservationNecessitiesExcluded]
-
-theorem failure_to_release_preservation_compensation_iff
-    (paid notReleased loss : Bool) :
-    failureToReleasePreservationCompensation.expected paid notReleased loss = .established ↔
-      (paid && notReleased && loss) = true := by
-  by_cases h : (paid && notReleased && loss) = true <;>
-    simp_all [failureToReleasePreservationCompensation]
-
-theorem enforcement_authorized_iff
-    (coveredOverdue stillUnpaidAfterOrder approved : Bool) :
-    enforcementAuthorized.expected coveredOverdue stillUnpaidAfterOrder approved = .established ↔
-      (coveredOverdue && stillUnpaidAfterOrder && approved) = true := by
-  by_cases h : (coveredOverdue && stillUnpaidAfterOrder && approved) = true <;>
-    simp_all [enforcementAuthorized]
-
-theorem late_fee_enforced_simultaneously_iff (enforcementTaken lateFeeUnpaid : Bool) :
-    lateFeeEnforcedSimultaneously.expected enforcementTaken lateFeeUnpaid = .established ↔
-      (enforcementTaken && lateFeeUnpaid) = true := by
-  by_cases h : (enforcementTaken && lateFeeUnpaid) = true <;>
-    simp_all [lateFeeEnforcedSimultaneously]
-
-theorem enforcement_necessities_excluded_iff (necessary : Bool) :
-    enforcementNecessitiesExcluded.expected necessary = .established ↔ necessary = true := by
-  by_cases h : necessary = true <;> simp_all [enforcementNecessitiesExcluded]
 
 theorem lawful_preservation_or_enforcement_iff (statutory necessary : Bool) :
     lawfulPreservationOrEnforcement.expected statutory necessary = .established ↔
@@ -1605,17 +1337,741 @@ theorem five_year_unpunished_bar_iff (yearsElapsed : Nat) (discoveredWithinFiveY
   by_cases h : discoveredWithinFiveYears = false ∧ 5 ≤ yearsElapsed <;>
     simp_all [fiveYearUnpunishedBar]
 
+@[legal_model, legal_non_action] inductive TaxNormRecord where
+  | tax_norm_art37_p1_r0
+  | tax_norm_art37_p1_r1
+  | tax_norm_art37_p1_r2
+  | tax_norm_art37_p1_r3
+  | tax_norm_art42_p1_r0
+  | tax_norm_art42_p1_r1
+  | tax_norm_art43_p1_r0
+  | tax_norm_art44_p1_r0
+  | tax_norm_art44_p1_r1
+  | tax_norm_art45_p1_r0
+  | tax_norm_art45_p1_r1
+  | tax_norm_art45_p2_r2
+  | tax_norm_art45_p3_r3
+  | tax_norm_art48_p1_r0
+  | tax_norm_art48_p1_r1
+  | tax_norm_art48_p1_r2
+  | tax_norm_art54_p1_r0
+  | tax_norm_art54_p1_r1
+  | tax_norm_art54_p1_r2
+  | tax_norm_art54_p1_r3
+  | tax_norm_art54_p1_r4
+  | tax_norm_art54_p1_r5
+  | tax_norm_art54_p1_r6
+  | tax_norm_art54_p1_r7
+  | tax_norm_art54_p1_r8
+  | tax_norm_art59_p1_r0
+  | tax_norm_art59_p1_r1
+  | tax_norm_art60_p1_r0
+  | tax_norm_art60_p1_r1
+  | tax_norm_art60_p1_r2
+  | tax_norm_art60_p1_r3
+  | tax_norm_art60_p1_r4
+  | tax_norm_art60_p1_r5
+  | tax_norm_art60_p2_r6
+  | tax_norm_art60_p3_r7
+  | tax_norm_art62_p1_r0
+  | tax_norm_art63_p1_r0
+  | tax_norm_art63_p1_r1
+  | tax_norm_art63_p2_r2
+  | tax_norm_art64_p1_r0
+  | tax_norm_art64_p2_r1
+  | tax_norm_art65_p1_r0
+  | tax_norm_art66_p1_r0
+  | tax_norm_art66_p2_r1
+  | tax_norm_art67_p1_r0
+  | tax_norm_art67_p1_r1
+  | tax_norm_art68_p1_r0
+  | tax_norm_art70_p1_r0
+  | tax_norm_art73_p1_r0
+  | tax_norm_art86_p1_r0
+  deriving DecidableEq, Repr
+
+@[legal_model] def tax_norm_art37_p1_r0Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 37, "1"⟩, quotation := "对未按照规定办理税务登记的从事生产、经营的纳税人以及临时从事经营的纳税人，由税务机关核定其应纳税额，责令缴纳" } "实际记录：核定应纳税额，责令缴纳" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art37_p1_r0]
+
+@[legal_model] def tax_norm_art37_p1_r0Mapping : LegalModel.EnumerationMapping tax_norm_art37_p1_r0Model :=
+  tax_norm_art37_p1_r0Model.mapSingleExplicit "对未按照规定办理税务登记的从事生产、经营的纳税人以及临时从事经营的纳税人，由税务机关核定其应纳税额，责令缴纳" [.tax_norm_art37_p1_r0]
+
+@[norm_projection] def tax_norm_art37_p1_r0Projection : LegalModel.EnumerationProjection tax_norm_art37_p1_r0Model :=
+  { relation := .authority
+    prerequisites := ["未按照规定办理税务登记的从事生产、经营的纳税人以及临时从事经营的纳税人"]
+    actor := "税务机关"
+    decode := tax_norm_art37_p1_r0Mapping.decodeExact "核定应纳税额，责令缴纳" "对未按照规定办理税务登记的从事生产、经营的纳税人以及临时从事经营的纳税人，由税务机关核定其应纳税额，责令缴纳"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art37_p1_r1Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 37, "1"⟩, quotation := "不缴纳的，税务机关可以扣押其价值相当于应纳税款的商品、货物。" } "实际记录：扣押其价值相当于应纳税款的商品、货物" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art37_p1_r1]
+
+@[legal_model] def tax_norm_art37_p1_r1Mapping : LegalModel.EnumerationMapping tax_norm_art37_p1_r1Model :=
+  tax_norm_art37_p1_r1Model.mapSingleExplicit "不缴纳的，税务机关可以扣押其价值相当于应纳税款的商品、货物。" [.tax_norm_art37_p1_r1]
+
+@[norm_projection] def tax_norm_art37_p1_r1Projection : LegalModel.EnumerationProjection tax_norm_art37_p1_r1Model :=
+  { relation := .authority
+    prerequisites := ["不缴纳"]
+    actor := "税务机关"
+    quantityConstraint := some "价值相当于应纳税款"
+    decode := tax_norm_art37_p1_r1Mapping.decodeExact "扣押其价值相当于应纳税款的商品、货物" "不缴纳的，税务机关可以扣押其价值相当于应纳税款的商品、货物。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art37_p1_r2Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 37, "1"⟩, quotation := "扣押后缴纳应纳税款的，税务机关必须立即解除扣押，并归还所扣押的商品、货物" } "实际记录：立即解除扣押，并归还所扣押的商品、货物" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art37_p1_r2]
+
+@[legal_model] def tax_norm_art37_p1_r2Mapping : LegalModel.EnumerationMapping tax_norm_art37_p1_r2Model :=
+  tax_norm_art37_p1_r2Model.mapSingleExplicit "扣押后缴纳应纳税款的，税务机关必须立即解除扣押，并归还所扣押的商品、货物" [.tax_norm_art37_p1_r2]
+
+@[norm_projection] def tax_norm_art37_p1_r2Projection : LegalModel.EnumerationProjection tax_norm_art37_p1_r2Model :=
+  { relation := .duty
+    prerequisites := ["扣押后缴纳应纳税款的"]
+    actor := "税务机关"
+    proceduralTiming := some "立即"
+    decode := tax_norm_art37_p1_r2Mapping.decodeExact "立即解除扣押，并归还所扣押的商品、货物" "扣押后缴纳应纳税款的，税务机关必须立即解除扣押，并归还所扣押的商品、货物"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art37_p1_r3Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 37, "1"⟩, quotation := "扣押后仍不缴纳应纳税款的，经县以上税务局（分局）局长批准，依法拍卖或者变卖所扣押的商品、货物，以拍卖或者变卖所得抵缴税款。" } "实际记录：依法拍卖或者变卖所扣押的商品、货物，以拍卖或者变卖所得抵缴税款" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art37_p1_r3]
+
+@[legal_model] def tax_norm_art37_p1_r3Mapping : LegalModel.EnumerationMapping tax_norm_art37_p1_r3Model :=
+  tax_norm_art37_p1_r3Model.mapSingleExplicit "扣押后仍不缴纳应纳税款的，经县以上税务局（分局）局长批准，依法拍卖或者变卖所扣押的商品、货物，以拍卖或者变卖所得抵缴税款。" [.tax_norm_art37_p1_r3]
+
+@[norm_projection] def tax_norm_art37_p1_r3Projection : LegalModel.EnumerationProjection tax_norm_art37_p1_r3Model :=
+  { relation := .authority
+    prerequisites := ["扣押后仍不缴纳应纳税款的", "经县以上税务局（分局）局长批准"]
+    actor := "税务机关"
+    decode := tax_norm_art37_p1_r3Mapping.decodeExact "依法拍卖或者变卖所扣押的商品、货物，以拍卖或者变卖所得抵缴税款" "扣押后仍不缴纳应纳税款的，经县以上税务局（分局）局长批准，依法拍卖或者变卖所扣押的商品、货物，以拍卖或者变卖所得抵缴税款。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art42_p1_r0Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 42, "1"⟩, quotation := "税务机关采取税收保全措施和强制执行措施必须依照法定权限和法定程序" } "实际记录：依照法定权限和法定程序采取税收保全措施和强制执行措施" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art42_p1_r0]
+
+@[legal_model] def tax_norm_art42_p1_r0Mapping : LegalModel.EnumerationMapping tax_norm_art42_p1_r0Model :=
+  tax_norm_art42_p1_r0Model.mapSingleExplicit "税务机关采取税收保全措施和强制执行措施必须依照法定权限和法定程序" [.tax_norm_art42_p1_r0]
+
+@[norm_projection] def tax_norm_art42_p1_r0Projection : LegalModel.EnumerationProjection tax_norm_art42_p1_r0Model :=
+  { relation := .duty
+    prerequisites := ["采取税收保全措施和强制执行措施"]
+    actor := "税务机关"
+    decode := tax_norm_art42_p1_r0Mapping.decodeExact "依照法定权限和法定程序采取税收保全措施和强制执行措施" "税务机关采取税收保全措施和强制执行措施必须依照法定权限和法定程序"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art42_p1_r1Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 42, "1"⟩, quotation := "不得查封、扣押纳税人个人及其所扶养家属维持生活必需的住房和用品。" } "实际记录：不得查封、扣押纳税人个人及其所扶养家属维持生活必需的住房和用品" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art42_p1_r1]
+
+@[legal_model] def tax_norm_art42_p1_r1Mapping : LegalModel.EnumerationMapping tax_norm_art42_p1_r1Model :=
+  tax_norm_art42_p1_r1Model.mapSingleExplicit "不得查封、扣押纳税人个人及其所扶养家属维持生活必需的住房和用品。" [.tax_norm_art42_p1_r1]
+
+@[norm_projection] def tax_norm_art42_p1_r1Projection : LegalModel.EnumerationProjection tax_norm_art42_p1_r1Model :=
+  { relation := .prohibition
+    actor := "税务机关"
+    decode := tax_norm_art42_p1_r1Mapping.decodeExact "不得查封、扣押纳税人个人及其所扶养家属维持生活必需的住房和用品" "不得查封、扣押纳税人个人及其所扶养家属维持生活必需的住房和用品。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art43_p1_r0Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 43, "1"⟩, quotation := "税务机关滥用职权违法采取税收保全措施、强制执行措施，或者采取税收保全措施、强制执行措施不当，使纳税人、扣缴义务人或者纳税担保人的合法权益遭受损失的，应当依法承担赔偿责任。" } "实际记录：依法承担赔偿责任" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art43_p1_r0]
+
+@[legal_model] def tax_norm_art43_p1_r0Mapping : LegalModel.EnumerationMapping tax_norm_art43_p1_r0Model :=
+  tax_norm_art43_p1_r0Model.mapSingleExplicit "税务机关滥用职权违法采取税收保全措施、强制执行措施，或者采取税收保全措施、强制执行措施不当，使纳税人、扣缴义务人或者纳税担保人的合法权益遭受损失的，应当依法承担赔偿责任。" [.tax_norm_art43_p1_r0]
+
+@[norm_projection] def tax_norm_art43_p1_r0Projection : LegalModel.EnumerationProjection tax_norm_art43_p1_r0Model :=
+  { relation := .duty
+    prerequisites := ["滥用职权违法采取税收保全措施、强制执行措施，或者采取税收保全措施、强制执行措施不当", "使纳税人、扣缴义务人或者纳税担保人的合法权益遭受损失"]
+    actor := "税务机关"
+    decode := tax_norm_art43_p1_r0Mapping.decodeExact "依法承担赔偿责任" "税务机关滥用职权违法采取税收保全措施、强制执行措施，或者采取税收保全措施、强制执行措施不当，使纳税人、扣缴义务人或者纳税担保人的合法权益遭受损失的，应当依法承担赔偿责任。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art44_p1_r0Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 44, "1"⟩, quotation := "欠缴税款的纳税人或者他的法定代表人需要出境的，应当在出境前向税务机关结清应纳税款、滞纳金或者提供担保。" } "实际记录：在出境前向税务机关结清应纳税款、滞纳金或者提供担保" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art44_p1_r0]
+
+@[legal_model] def tax_norm_art44_p1_r0Mapping : LegalModel.EnumerationMapping tax_norm_art44_p1_r0Model :=
+  tax_norm_art44_p1_r0Model.mapSingleExplicit "欠缴税款的纳税人或者他的法定代表人需要出境的，应当在出境前向税务机关结清应纳税款、滞纳金或者提供担保。" [.tax_norm_art44_p1_r0]
+
+@[norm_projection] def tax_norm_art44_p1_r0Projection : LegalModel.EnumerationProjection tax_norm_art44_p1_r0Model :=
+  { relation := .duty
+    prerequisites := ["需要出境"]
+    actor := "欠缴税款的纳税人或者他的法定代表人"
+    proceduralTiming := some "出境前"
+    decode := tax_norm_art44_p1_r0Mapping.decodeExact "在出境前向税务机关结清应纳税款、滞纳金或者提供担保" "欠缴税款的纳税人或者他的法定代表人需要出境的，应当在出境前向税务机关结清应纳税款、滞纳金或者提供担保。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art44_p1_r1Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 44, "1"⟩, quotation := "未结清税款、滞纳金，又不提供担保的，税务机关可以通知出境管理机关阻止其出境。" } "实际记录：通知出境管理机关阻止其出境" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art44_p1_r1]
+
+@[legal_model] def tax_norm_art44_p1_r1Mapping : LegalModel.EnumerationMapping tax_norm_art44_p1_r1Model :=
+  tax_norm_art44_p1_r1Model.mapSingleExplicit "未结清税款、滞纳金，又不提供担保的，税务机关可以通知出境管理机关阻止其出境。" [.tax_norm_art44_p1_r1]
+
+@[norm_projection] def tax_norm_art44_p1_r1Projection : LegalModel.EnumerationProjection tax_norm_art44_p1_r1Model :=
+  { relation := .authority
+    prerequisites := ["未结清税款、滞纳金，又不提供担保"]
+    actor := "税务机关"
+    decode := tax_norm_art44_p1_r1Mapping.decodeExact "通知出境管理机关阻止其出境" "未结清税款、滞纳金，又不提供担保的，税务机关可以通知出境管理机关阻止其出境。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art45_p1_r0Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 45, "1"⟩, quotation := "税务机关征收税款，税收优先于无担保债权，法律另有规定的除外" } "实际记录：税收优先于无担保债权" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art45_p1_r0]
+
+@[legal_model] def tax_norm_art45_p1_r0Mapping : LegalModel.EnumerationMapping tax_norm_art45_p1_r0Model :=
+  tax_norm_art45_p1_r0Model.mapSingleExplicit "税务机关征收税款，税收优先于无担保债权，法律另有规定的除外" [.tax_norm_art45_p1_r0]
+
+@[norm_projection] def tax_norm_art45_p1_r0Projection : LegalModel.EnumerationProjection tax_norm_art45_p1_r0Model :=
+  { relation := .other
+    prerequisites := ["税务机关征收税款"]
+    exceptions := ["法律另有规定的除外"]
+    actor := "税务机关"
+    decode := tax_norm_art45_p1_r0Mapping.decodeExact "税收优先于无担保债权" "税务机关征收税款，税收优先于无担保债权，法律另有规定的除外"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art45_p1_r1Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 45, "1"⟩, quotation := "纳税人欠缴的税款发生在纳税人以其财产设定抵押、质押或者纳税人的财产被留置之前的，税收应当先于抵押权、质权、留置权执行。" } "实际记录：税收应当先于抵押权、质权、留置权执行" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art45_p1_r1]
+
+@[legal_model] def tax_norm_art45_p1_r1Mapping : LegalModel.EnumerationMapping tax_norm_art45_p1_r1Model :=
+  tax_norm_art45_p1_r1Model.mapSingleExplicit "纳税人欠缴的税款发生在纳税人以其财产设定抵押、质押或者纳税人的财产被留置之前的，税收应当先于抵押权、质权、留置权执行。" [.tax_norm_art45_p1_r1]
+
+@[norm_projection] def tax_norm_art45_p1_r1Projection : LegalModel.EnumerationProjection tax_norm_art45_p1_r1Model :=
+  { relation := .other
+    prerequisites := ["纳税人欠缴的税款发生在纳税人以其财产设定抵押、质押或者纳税人的财产被留置之前"]
+    actor := "税务机关"
+    decode := tax_norm_art45_p1_r1Mapping.decodeExact "税收应当先于抵押权、质权、留置权执行" "纳税人欠缴的税款发生在纳税人以其财产设定抵押、质押或者纳税人的财产被留置之前的，税收应当先于抵押权、质权、留置权执行。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art45_p2_r2Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 45, "2"⟩, quotation := "纳税人欠缴税款，同时又被行政机关决定处以罚款、没收违法所得的，税收优先于罚款、没收违法所得。" } "实际记录：税收优先于罚款、没收违法所得" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art45_p2_r2]
+
+@[legal_model] def tax_norm_art45_p2_r2Mapping : LegalModel.EnumerationMapping tax_norm_art45_p2_r2Model :=
+  tax_norm_art45_p2_r2Model.mapSingleExplicit "纳税人欠缴税款，同时又被行政机关决定处以罚款、没收违法所得的，税收优先于罚款、没收违法所得。" [.tax_norm_art45_p2_r2]
+
+@[norm_projection] def tax_norm_art45_p2_r2Projection : LegalModel.EnumerationProjection tax_norm_art45_p2_r2Model :=
+  { relation := .other
+    prerequisites := ["纳税人欠缴税款，同时又被行政机关决定处以罚款、没收违法所得"]
+    actor := "税务机关"
+    decode := tax_norm_art45_p2_r2Mapping.decodeExact "税收优先于罚款、没收违法所得" "纳税人欠缴税款，同时又被行政机关决定处以罚款、没收违法所得的，税收优先于罚款、没收违法所得。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art45_p3_r3Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 45, "3"⟩, quotation := "税务机关应当对纳税人欠缴税款的情况定期予以公告。" } "实际记录：对纳税人欠缴税款的情况定期予以公告" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art45_p3_r3]
+
+@[legal_model] def tax_norm_art45_p3_r3Mapping : LegalModel.EnumerationMapping tax_norm_art45_p3_r3Model :=
+  tax_norm_art45_p3_r3Model.mapSingleExplicit "税务机关应当对纳税人欠缴税款的情况定期予以公告。" [.tax_norm_art45_p3_r3]
+
+@[norm_projection] def tax_norm_art45_p3_r3Projection : LegalModel.EnumerationProjection tax_norm_art45_p3_r3Model :=
+  { relation := .duty
+    actor := "税务机关"
+    proceduralTiming := some "定期"
+    decode := tax_norm_art45_p3_r3Mapping.decodeExact "对纳税人欠缴税款的情况定期予以公告" "税务机关应当对纳税人欠缴税款的情况定期予以公告。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art48_p1_r0Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 48, "1"⟩, quotation := "纳税人有合并、分立情形的，应当向税务机关报告，并依法缴清税款。" } "实际记录：向税务机关报告，并依法缴清税款" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art48_p1_r0]
+
+@[legal_model] def tax_norm_art48_p1_r0Mapping : LegalModel.EnumerationMapping tax_norm_art48_p1_r0Model :=
+  tax_norm_art48_p1_r0Model.mapSingleExplicit "纳税人有合并、分立情形的，应当向税务机关报告，并依法缴清税款。" [.tax_norm_art48_p1_r0]
+
+@[norm_projection] def tax_norm_art48_p1_r0Projection : LegalModel.EnumerationProjection tax_norm_art48_p1_r0Model :=
+  { relation := .duty
+    prerequisites := ["有合并、分立情形"]
+    actor := "纳税人"
+    decode := tax_norm_art48_p1_r0Mapping.decodeExact "向税务机关报告，并依法缴清税款" "纳税人有合并、分立情形的，应当向税务机关报告，并依法缴清税款。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art48_p1_r1Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 48, "1"⟩, quotation := "纳税人合并时未缴清税款的，应当由合并后的纳税人继续履行未履行的纳税义务" } "实际记录：继续履行未履行的纳税义务" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art48_p1_r1]
+
+@[legal_model] def tax_norm_art48_p1_r1Mapping : LegalModel.EnumerationMapping tax_norm_art48_p1_r1Model :=
+  tax_norm_art48_p1_r1Model.mapSingleExplicit "纳税人合并时未缴清税款的，应当由合并后的纳税人继续履行未履行的纳税义务" [.tax_norm_art48_p1_r1]
+
+@[norm_projection] def tax_norm_art48_p1_r1Projection : LegalModel.EnumerationProjection tax_norm_art48_p1_r1Model :=
+  { relation := .duty
+    prerequisites := ["纳税人合并时未缴清税款"]
+    actor := "合并后的纳税人"
+    decode := tax_norm_art48_p1_r1Mapping.decodeExact "继续履行未履行的纳税义务" "纳税人合并时未缴清税款的，应当由合并后的纳税人继续履行未履行的纳税义务"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art48_p1_r2Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 48, "1"⟩, quotation := "纳税人分立时未缴清税款的，分立后的纳税人对未履行的纳税义务应当承担连带责任。" } "实际记录：对未履行的纳税义务承担连带责任" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art48_p1_r2]
+
+@[legal_model] def tax_norm_art48_p1_r2Mapping : LegalModel.EnumerationMapping tax_norm_art48_p1_r2Model :=
+  tax_norm_art48_p1_r2Model.mapSingleExplicit "纳税人分立时未缴清税款的，分立后的纳税人对未履行的纳税义务应当承担连带责任。" [.tax_norm_art48_p1_r2]
+
+@[norm_projection] def tax_norm_art48_p1_r2Projection : LegalModel.EnumerationProjection tax_norm_art48_p1_r2Model :=
+  { relation := .duty
+    prerequisites := ["纳税人分立时未缴清税款"]
+    actor := "分立后的纳税人"
+    decode := tax_norm_art48_p1_r2Mapping.decodeExact "对未履行的纳税义务承担连带责任" "纳税人分立时未缴清税款的，分立后的纳税人对未履行的纳税义务应当承担连带责任。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art54_p1_r0Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 54, "1"⟩, quotation := "税务机关有权进行下列税务检查：" } "实际记录：进行税务检查" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art54_p1_r0]
+
+@[legal_model] def tax_norm_art54_p1_r0Mapping : LegalModel.EnumerationMapping tax_norm_art54_p1_r0Model :=
+  tax_norm_art54_p1_r0Model.mapSingleExplicit "税务机关有权进行下列税务检查：" [.tax_norm_art54_p1_r0]
+
+@[norm_projection] def tax_norm_art54_p1_r0Projection : LegalModel.EnumerationProjection tax_norm_art54_p1_r0Model :=
+  { relation := .authority
+    actor := "税务机关"
+    decode := tax_norm_art54_p1_r0Mapping.decodeExact "进行税务检查" "税务机关有权进行下列税务检查："
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art54_p1_r1Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 54, "1.1"⟩, quotation := "（一）检查纳税人的帐簿、记帐凭证、报表和有关资料，检查扣缴义务人代扣代缴、代收代缴税款帐簿、记帐凭证和有关资料；" } "实际记录：检查纳税人的帐簿、记帐凭证、报表和有关资料，检查扣缴义务人代扣代缴、代收代缴税款帐簿、记帐凭证和有关资料" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art54_p1_r1]
+
+@[legal_model] def tax_norm_art54_p1_r1Mapping : LegalModel.EnumerationMapping tax_norm_art54_p1_r1Model :=
+  tax_norm_art54_p1_r1Model.mapSingleExplicit "（一）检查纳税人的帐簿、记帐凭证、报表和有关资料，检查扣缴义务人代扣代缴、代收代缴税款帐簿、记帐凭证和有关资料；" [.tax_norm_art54_p1_r1]
+
+@[norm_projection] def tax_norm_art54_p1_r1Projection : LegalModel.EnumerationProjection tax_norm_art54_p1_r1Model :=
+  { relation := .authority
+    actor := "税务机关"
+    decode := tax_norm_art54_p1_r1Mapping.decodeExact "检查纳税人的帐簿、记帐凭证、报表和有关资料，检查扣缴义务人代扣代缴、代收代缴税款帐簿、记帐凭证和有关资料" "（一）检查纳税人的帐簿、记帐凭证、报表和有关资料，检查扣缴义务人代扣代缴、代收代缴税款帐簿、记帐凭证和有关资料；"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art54_p1_r2Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 54, "1.2"⟩, quotation := "（二）到纳税人的生产、经营场所和货物存放地检查纳税人应纳税的商品、货物或者其他财产，检查扣缴义务人与代扣代缴、代收代缴税款有关的经营情况；" } "实际记录：到纳税人的生产、经营场所和货物存放地检查纳税人应纳税的商品、货物或者其他财产，检查扣缴义务人与代扣代缴、代收代缴税款有关的经营情况" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art54_p1_r2]
+
+@[legal_model] def tax_norm_art54_p1_r2Mapping : LegalModel.EnumerationMapping tax_norm_art54_p1_r2Model :=
+  tax_norm_art54_p1_r2Model.mapSingleExplicit "（二）到纳税人的生产、经营场所和货物存放地检查纳税人应纳税的商品、货物或者其他财产，检查扣缴义务人与代扣代缴、代收代缴税款有关的经营情况；" [.tax_norm_art54_p1_r2]
+
+@[norm_projection] def tax_norm_art54_p1_r2Projection : LegalModel.EnumerationProjection tax_norm_art54_p1_r2Model :=
+  { relation := .authority
+    actor := "税务机关"
+    decode := tax_norm_art54_p1_r2Mapping.decodeExact "到纳税人的生产、经营场所和货物存放地检查纳税人应纳税的商品、货物或者其他财产，检查扣缴义务人与代扣代缴、代收代缴税款有关的经营情况" "（二）到纳税人的生产、经营场所和货物存放地检查纳税人应纳税的商品、货物或者其他财产，检查扣缴义务人与代扣代缴、代收代缴税款有关的经营情况；"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art54_p1_r3Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 54, "1.3"⟩, quotation := "（三）责成纳税人、扣缴义务人提供与纳税或者代扣代缴、代收代缴税款有关的文件、证明材料和有关资料；" } "实际记录：责成纳税人、扣缴义务人提供与纳税或者代扣代缴、代收代缴税款有关的文件、证明材料和有关资料" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art54_p1_r3]
+
+@[legal_model] def tax_norm_art54_p1_r3Mapping : LegalModel.EnumerationMapping tax_norm_art54_p1_r3Model :=
+  tax_norm_art54_p1_r3Model.mapSingleExplicit "（三）责成纳税人、扣缴义务人提供与纳税或者代扣代缴、代收代缴税款有关的文件、证明材料和有关资料；" [.tax_norm_art54_p1_r3]
+
+@[norm_projection] def tax_norm_art54_p1_r3Projection : LegalModel.EnumerationProjection tax_norm_art54_p1_r3Model :=
+  { relation := .authority
+    actor := "税务机关"
+    decode := tax_norm_art54_p1_r3Mapping.decodeExact "责成纳税人、扣缴义务人提供与纳税或者代扣代缴、代收代缴税款有关的文件、证明材料和有关资料" "（三）责成纳税人、扣缴义务人提供与纳税或者代扣代缴、代收代缴税款有关的文件、证明材料和有关资料；"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art54_p1_r4Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 54, "1.4"⟩, quotation := "（四）询问纳税人、扣缴义务人与纳税或者代扣代缴、代收代缴税款有关的问题和情况；" } "实际记录：询问纳税人、扣缴义务人与纳税或者代扣代缴、代收代缴税款有关的问题和情况" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art54_p1_r4]
+
+@[legal_model] def tax_norm_art54_p1_r4Mapping : LegalModel.EnumerationMapping tax_norm_art54_p1_r4Model :=
+  tax_norm_art54_p1_r4Model.mapSingleExplicit "（四）询问纳税人、扣缴义务人与纳税或者代扣代缴、代收代缴税款有关的问题和情况；" [.tax_norm_art54_p1_r4]
+
+@[norm_projection] def tax_norm_art54_p1_r4Projection : LegalModel.EnumerationProjection tax_norm_art54_p1_r4Model :=
+  { relation := .authority
+    actor := "税务机关"
+    decode := tax_norm_art54_p1_r4Mapping.decodeExact "询问纳税人、扣缴义务人与纳税或者代扣代缴、代收代缴税款有关的问题和情况" "（四）询问纳税人、扣缴义务人与纳税或者代扣代缴、代收代缴税款有关的问题和情况；"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art54_p1_r5Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 54, "1.5"⟩, quotation := "（五）到车站、码头、机场、邮政企业及其分支机构检查纳税人托运、邮寄应纳税商品、货物或者其他财产的有关单据、凭证和有关资料；" } "实际记录：到车站、码头、机场、邮政企业及其分支机构检查纳税人托运、邮寄应纳税商品、货物或者其他财产的有关单据、凭证和有关资料" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art54_p1_r5]
+
+@[legal_model] def tax_norm_art54_p1_r5Mapping : LegalModel.EnumerationMapping tax_norm_art54_p1_r5Model :=
+  tax_norm_art54_p1_r5Model.mapSingleExplicit "（五）到车站、码头、机场、邮政企业及其分支机构检查纳税人托运、邮寄应纳税商品、货物或者其他财产的有关单据、凭证和有关资料；" [.tax_norm_art54_p1_r5]
+
+@[norm_projection] def tax_norm_art54_p1_r5Projection : LegalModel.EnumerationProjection tax_norm_art54_p1_r5Model :=
+  { relation := .authority
+    actor := "税务机关"
+    decode := tax_norm_art54_p1_r5Mapping.decodeExact "到车站、码头、机场、邮政企业及其分支机构检查纳税人托运、邮寄应纳税商品、货物或者其他财产的有关单据、凭证和有关资料" "（五）到车站、码头、机场、邮政企业及其分支机构检查纳税人托运、邮寄应纳税商品、货物或者其他财产的有关单据、凭证和有关资料；"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art54_p1_r6Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 54, "1.6"⟩, quotation := "（六）经县以上税务局（分局）局长批准，凭全国统一格式的检查存款帐户许可证明，查询从事生产、经营的纳税人、扣缴义务人在银行或者其他金融机构的存款帐户。" } "实际记录：经县以上税务局（分局）局长批准，凭全国统一格式的检查存款帐户许可证明，查询从事生产、经营的纳税人、扣缴义务人在银行或者其他金融机构的存款帐户" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art54_p1_r6]
+
+@[legal_model] def tax_norm_art54_p1_r6Mapping : LegalModel.EnumerationMapping tax_norm_art54_p1_r6Model :=
+  tax_norm_art54_p1_r6Model.mapSingleExplicit "（六）经县以上税务局（分局）局长批准，凭全国统一格式的检查存款帐户许可证明，查询从事生产、经营的纳税人、扣缴义务人在银行或者其他金融机构的存款帐户。" [.tax_norm_art54_p1_r6]
+
+@[norm_projection] def tax_norm_art54_p1_r6Projection : LegalModel.EnumerationProjection tax_norm_art54_p1_r6Model :=
+  { relation := .authority
+    prerequisites := ["经县以上税务局（分局）局长批准", "凭全国统一格式的检查存款帐户许可证明"]
+    actor := "税务机关"
+    decode := tax_norm_art54_p1_r6Mapping.decodeExact "经县以上税务局（分局）局长批准，凭全国统一格式的检查存款帐户许可证明，查询从事生产、经营的纳税人、扣缴义务人在银行或者其他金融机构的存款帐户" "（六）经县以上税务局（分局）局长批准，凭全国统一格式的检查存款帐户许可证明，查询从事生产、经营的纳税人、扣缴义务人在银行或者其他金融机构的存款帐户。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art54_p1_r7Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 54, "1"⟩, quotation := "税务机关在调查税收违法案件时，经设区的市、自治州以上税务局（分局）局长批准，可以查询案件涉嫌人员的储蓄存款。" } "实际记录：查询案件涉嫌人员的储蓄存款" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art54_p1_r7]
+
+@[legal_model] def tax_norm_art54_p1_r7Mapping : LegalModel.EnumerationMapping tax_norm_art54_p1_r7Model :=
+  tax_norm_art54_p1_r7Model.mapSingleExplicit "税务机关在调查税收违法案件时，经设区的市、自治州以上税务局（分局）局长批准，可以查询案件涉嫌人员的储蓄存款。" [.tax_norm_art54_p1_r7]
+
+@[norm_projection] def tax_norm_art54_p1_r7Projection : LegalModel.EnumerationProjection tax_norm_art54_p1_r7Model :=
+  { relation := .authority
+    prerequisites := ["在调查税收违法案件时", "经设区的市、自治州以上税务局（分局）局长批准"]
+    actor := "税务机关"
+    decode := tax_norm_art54_p1_r7Mapping.decodeExact "查询案件涉嫌人员的储蓄存款" "税务机关在调查税收违法案件时，经设区的市、自治州以上税务局（分局）局长批准，可以查询案件涉嫌人员的储蓄存款。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art54_p1_r8Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 54, "1"⟩, quotation := "税务机关查询所获得的资料，不得用于税收以外的用途。" } "实际记录：不得用于税收以外的用途" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art54_p1_r8]
+
+@[legal_model] def tax_norm_art54_p1_r8Mapping : LegalModel.EnumerationMapping tax_norm_art54_p1_r8Model :=
+  tax_norm_art54_p1_r8Model.mapSingleExplicit "税务机关查询所获得的资料，不得用于税收以外的用途。" [.tax_norm_art54_p1_r8]
+
+@[norm_projection] def tax_norm_art54_p1_r8Projection : LegalModel.EnumerationProjection tax_norm_art54_p1_r8Model :=
+  { relation := .prohibition
+    prerequisites := ["税务机关查询所获得的资料"]
+    actor := "税务机关"
+    decode := tax_norm_art54_p1_r8Mapping.decodeExact "不得用于税收以外的用途" "税务机关查询所获得的资料，不得用于税收以外的用途。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art59_p1_r0Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 59, "1"⟩, quotation := "税务机关派出的人员进行税务检查时，应当出示税务检查证和税务检查通知书，并有责任为被检查人保守秘密；" } "实际记录：出示税务检查证和税务检查通知书，并有责任为被检查人保守秘密" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art59_p1_r0]
+
+@[legal_model] def tax_norm_art59_p1_r0Mapping : LegalModel.EnumerationMapping tax_norm_art59_p1_r0Model :=
+  tax_norm_art59_p1_r0Model.mapSingleExplicit "税务机关派出的人员进行税务检查时，应当出示税务检查证和税务检查通知书，并有责任为被检查人保守秘密；" [.tax_norm_art59_p1_r0]
+
+@[norm_projection] def tax_norm_art59_p1_r0Projection : LegalModel.EnumerationProjection tax_norm_art59_p1_r0Model :=
+  { relation := .duty
+    prerequisites := ["进行税务检查时"]
+    actor := "税务机关派出的人员"
+    decode := tax_norm_art59_p1_r0Mapping.decodeExact "出示税务检查证和税务检查通知书，并有责任为被检查人保守秘密" "税务机关派出的人员进行税务检查时，应当出示税务检查证和税务检查通知书，并有责任为被检查人保守秘密；"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art59_p1_r1Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 59, "1"⟩, quotation := "未出示税务检查证和税务检查通知书的，被检查人有权拒绝检查。" } "实际记录：有权拒绝检查" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art59_p1_r1]
+
+@[legal_model] def tax_norm_art59_p1_r1Mapping : LegalModel.EnumerationMapping tax_norm_art59_p1_r1Model :=
+  tax_norm_art59_p1_r1Model.mapSingleExplicit "未出示税务检查证和税务检查通知书的，被检查人有权拒绝检查。" [.tax_norm_art59_p1_r1]
+
+@[norm_projection] def tax_norm_art59_p1_r1Projection : LegalModel.EnumerationProjection tax_norm_art59_p1_r1Model :=
+  { relation := .right
+    prerequisites := ["未出示税务检查证和税务检查通知书"]
+    actor := "被检查人"
+    decode := tax_norm_art59_p1_r1Mapping.decodeExact "有权拒绝检查" "未出示税务检查证和税务检查通知书的，被检查人有权拒绝检查。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art60_p1_r0Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 60, "1"⟩, quotation := "纳税人有下列行为之一的，由税务机关责令限期改正，可以处二千元以下的罚款；情节严重的，处二千元以上一万元以下的罚款：" } "实际记录：由税务机关责令限期改正，可以处二千元以下的罚款；情节严重的，处二千元以上一万元以下的罚款" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art60_p1_r0]
+
+@[legal_model] def tax_norm_art60_p1_r0Mapping : LegalModel.EnumerationMapping tax_norm_art60_p1_r0Model :=
+  tax_norm_art60_p1_r0Model.mapSingleExplicit "纳税人有下列行为之一的，由税务机关责令限期改正，可以处二千元以下的罚款；情节严重的，处二千元以上一万元以下的罚款：" [.tax_norm_art60_p1_r0]
+
+@[norm_projection] def tax_norm_art60_p1_r0Projection : LegalModel.EnumerationProjection tax_norm_art60_p1_r0Model :=
+  { relation := .penalty
+    prerequisites := ["有列举行为之一"]
+    actor := "纳税人"
+    quantityConstraint := some "二千元以下；二千元以上一万元以下"
+    decode := tax_norm_art60_p1_r0Mapping.decodeExact "由税务机关责令限期改正，可以处二千元以下的罚款；情节严重的，处二千元以上一万元以下的罚款" "纳税人有下列行为之一的，由税务机关责令限期改正，可以处二千元以下的罚款；情节严重的，处二千元以上一万元以下的罚款："
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art60_p1_r1Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 60, "1.1"⟩, quotation := "（一）未按照规定的期限申报办理税务登记、变更或者注销登记的；" } "实际记录：未按照规定的期限申报办理税务登记、变更或者注销登记的" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art60_p1_r1]
+
+@[legal_model] def tax_norm_art60_p1_r1Mapping : LegalModel.EnumerationMapping tax_norm_art60_p1_r1Model :=
+  tax_norm_art60_p1_r1Model.mapSingleExplicit "（一）未按照规定的期限申报办理税务登记、变更或者注销登记的；" [.tax_norm_art60_p1_r1]
+
+@[norm_projection] def tax_norm_art60_p1_r1Projection : LegalModel.EnumerationProjection tax_norm_art60_p1_r1Model :=
+  { relation := .penalty
+    actor := "纳税人"
+    decode := tax_norm_art60_p1_r1Mapping.decodeExact "未按照规定的期限申报办理税务登记、变更或者注销登记的" "（一）未按照规定的期限申报办理税务登记、变更或者注销登记的；"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art60_p1_r2Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 60, "1.2"⟩, quotation := "（二）未按照规定设置、保管帐簿或者保管记帐凭证和有关资料的；" } "实际记录：未按照规定设置、保管帐簿或者保管记帐凭证和有关资料的" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art60_p1_r2]
+
+@[legal_model] def tax_norm_art60_p1_r2Mapping : LegalModel.EnumerationMapping tax_norm_art60_p1_r2Model :=
+  tax_norm_art60_p1_r2Model.mapSingleExplicit "（二）未按照规定设置、保管帐簿或者保管记帐凭证和有关资料的；" [.tax_norm_art60_p1_r2]
+
+@[norm_projection] def tax_norm_art60_p1_r2Projection : LegalModel.EnumerationProjection tax_norm_art60_p1_r2Model :=
+  { relation := .penalty
+    actor := "纳税人"
+    decode := tax_norm_art60_p1_r2Mapping.decodeExact "未按照规定设置、保管帐簿或者保管记帐凭证和有关资料的" "（二）未按照规定设置、保管帐簿或者保管记帐凭证和有关资料的；"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art60_p1_r3Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 60, "1.3"⟩, quotation := "（三）未按照规定将财务、会计制度或者财务、会计处理办法和会计核算软件报送税务机关备查的；" } "实际记录：未按照规定将财务、会计制度或者财务、会计处理办法和会计核算软件报送税务机关备查的" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art60_p1_r3]
+
+@[legal_model] def tax_norm_art60_p1_r3Mapping : LegalModel.EnumerationMapping tax_norm_art60_p1_r3Model :=
+  tax_norm_art60_p1_r3Model.mapSingleExplicit "（三）未按照规定将财务、会计制度或者财务、会计处理办法和会计核算软件报送税务机关备查的；" [.tax_norm_art60_p1_r3]
+
+@[norm_projection] def tax_norm_art60_p1_r3Projection : LegalModel.EnumerationProjection tax_norm_art60_p1_r3Model :=
+  { relation := .penalty
+    actor := "纳税人"
+    decode := tax_norm_art60_p1_r3Mapping.decodeExact "未按照规定将财务、会计制度或者财务、会计处理办法和会计核算软件报送税务机关备查的" "（三）未按照规定将财务、会计制度或者财务、会计处理办法和会计核算软件报送税务机关备查的；"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art60_p1_r4Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 60, "1.4"⟩, quotation := "（四）未按照规定将其全部银行帐号向税务机关报告的；" } "实际记录：未按照规定将其全部银行帐号向税务机关报告的" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art60_p1_r4]
+
+@[legal_model] def tax_norm_art60_p1_r4Mapping : LegalModel.EnumerationMapping tax_norm_art60_p1_r4Model :=
+  tax_norm_art60_p1_r4Model.mapSingleExplicit "（四）未按照规定将其全部银行帐号向税务机关报告的；" [.tax_norm_art60_p1_r4]
+
+@[norm_projection] def tax_norm_art60_p1_r4Projection : LegalModel.EnumerationProjection tax_norm_art60_p1_r4Model :=
+  { relation := .penalty
+    actor := "纳税人"
+    decode := tax_norm_art60_p1_r4Mapping.decodeExact "未按照规定将其全部银行帐号向税务机关报告的" "（四）未按照规定将其全部银行帐号向税务机关报告的；"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art60_p1_r5Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 60, "1.5"⟩, quotation := "（五）未按照规定安装、使用税控装置，或者损毁或者擅自改动税控装置的。" } "实际记录：未按照规定安装、使用税控装置，或者损毁或者擅自改动税控装置的" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art60_p1_r5]
+
+@[legal_model] def tax_norm_art60_p1_r5Mapping : LegalModel.EnumerationMapping tax_norm_art60_p1_r5Model :=
+  tax_norm_art60_p1_r5Model.mapSingleExplicit "（五）未按照规定安装、使用税控装置，或者损毁或者擅自改动税控装置的。" [.tax_norm_art60_p1_r5]
+
+@[norm_projection] def tax_norm_art60_p1_r5Projection : LegalModel.EnumerationProjection tax_norm_art60_p1_r5Model :=
+  { relation := .penalty
+    actor := "纳税人"
+    decode := tax_norm_art60_p1_r5Mapping.decodeExact "未按照规定安装、使用税控装置，或者损毁或者擅自改动税控装置的" "（五）未按照规定安装、使用税控装置，或者损毁或者擅自改动税控装置的。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art60_p2_r6Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 60, "2"⟩, quotation := "纳税人不办理税务登记的，由税务机关责令限期改正；逾期不改正的，经税务机关提请，由工商行政管理机关吊销其营业执照。" } "实际记录：由税务机关责令限期改正；逾期不改正的，经税务机关提请，由工商行政管理机关吊销其营业执照" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art60_p2_r6]
+
+@[legal_model] def tax_norm_art60_p2_r6Mapping : LegalModel.EnumerationMapping tax_norm_art60_p2_r6Model :=
+  tax_norm_art60_p2_r6Model.mapSingleExplicit "纳税人不办理税务登记的，由税务机关责令限期改正；逾期不改正的，经税务机关提请，由工商行政管理机关吊销其营业执照。" [.tax_norm_art60_p2_r6]
+
+@[norm_projection] def tax_norm_art60_p2_r6Projection : LegalModel.EnumerationProjection tax_norm_art60_p2_r6Model :=
+  { relation := .penalty
+    prerequisites := ["纳税人不办理税务登记"]
+    actor := "纳税人"
+    proceduralTiming := some "逾期不改正"
+    decode := tax_norm_art60_p2_r6Mapping.decodeExact "由税务机关责令限期改正；逾期不改正的，经税务机关提请，由工商行政管理机关吊销其营业执照" "纳税人不办理税务登记的，由税务机关责令限期改正；逾期不改正的，经税务机关提请，由工商行政管理机关吊销其营业执照。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art60_p3_r7Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 60, "3"⟩, quotation := "纳税人未按照规定使用税务登记证件，或者转借、涂改、损毁、买卖、伪造税务登记证件的，处二千元以上一万元以下的罚款；情节严重的，处一万元以上五万元以下的罚款。" } "实际记录：处二千元以上一万元以下的罚款；情节严重的，处一万元以上五万元以下的罚款" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art60_p3_r7]
+
+@[legal_model] def tax_norm_art60_p3_r7Mapping : LegalModel.EnumerationMapping tax_norm_art60_p3_r7Model :=
+  tax_norm_art60_p3_r7Model.mapSingleExplicit "纳税人未按照规定使用税务登记证件，或者转借、涂改、损毁、买卖、伪造税务登记证件的，处二千元以上一万元以下的罚款；情节严重的，处一万元以上五万元以下的罚款。" [.tax_norm_art60_p3_r7]
+
+@[norm_projection] def tax_norm_art60_p3_r7Projection : LegalModel.EnumerationProjection tax_norm_art60_p3_r7Model :=
+  { relation := .penalty
+    prerequisites := ["未按照规定使用税务登记证件，或者转借、涂改、损毁、买卖、伪造税务登记证件"]
+    actor := "纳税人"
+    quantityConstraint := some "二千元以上一万元以下；一万元以上五万元以下"
+    decode := tax_norm_art60_p3_r7Mapping.decodeExact "处二千元以上一万元以下的罚款；情节严重的，处一万元以上五万元以下的罚款" "纳税人未按照规定使用税务登记证件，或者转借、涂改、损毁、买卖、伪造税务登记证件的，处二千元以上一万元以下的罚款；情节严重的，处一万元以上五万元以下的罚款。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art62_p1_r0Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 62, "1"⟩, quotation := "纳税人未按照规定的期限办理纳税申报和报送纳税资料的，或者扣缴义务人未按照规定的期限向税务机关报送代扣代缴、代收代缴税款报告表和有关资料的，由税务机关责令限期改正，可以处二千元以下的罚款；情节严重的，可以处二千元以上一万元以下的罚款。" } "实际记录：未按期办理纳税申报和报送纳税资料，或未按期报送代扣代缴、代收代缴税款报告表及有关资料，由税务机关责令限期改正并处罚款" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art62_p1_r0]
+
+@[legal_model] def tax_norm_art62_p1_r0Mapping : LegalModel.EnumerationMapping tax_norm_art62_p1_r0Model :=
+  tax_norm_art62_p1_r0Model.mapSingleExplicit "纳税人未按照规定的期限办理纳税申报和报送纳税资料的，或者扣缴义务人未按照规定的期限向税务机关报送代扣代缴、代收代缴税款报告表和有关资料的，由税务机关责令限期改正，可以处二千元以下的罚款；情节严重的，可以处二千元以上一万元以下的罚款。" [.tax_norm_art62_p1_r0]
+
+@[norm_projection] def tax_norm_art62_p1_r0Projection : LegalModel.EnumerationProjection tax_norm_art62_p1_r0Model :=
+  { relation := .penalty
+    prerequisites := ["纳税人未按照规定的期限办理纳税申报和报送纳税资料", "扣缴义务人未按照规定的期限向税务机关报送代扣代缴、代收代缴税款报告表和有关资料"]
+    actor := "纳税人、扣缴义务人"
+    quantityConstraint := some "二千元以下；情节严重的，二千元以上一万元以下"
+    decode := tax_norm_art62_p1_r0Mapping.decodeExact "未按期办理纳税申报和报送纳税资料，或未按期报送代扣代缴、代收代缴税款报告表及有关资料，由税务机关责令限期改正并处罚款" "纳税人未按照规定的期限办理纳税申报和报送纳税资料的，或者扣缴义务人未按照规定的期限向税务机关报送代扣代缴、代收代缴税款报告表和有关资料的，由税务机关责令限期改正，可以处二千元以下的罚款；情节严重的，可以处二千元以上一万元以下的罚款。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art63_p1_r0Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 63, "1"⟩, quotation := "纳税人伪造、变造、隐匿、擅自销毁帐簿、记帐凭证，或者在帐簿上多列支出或者不列、少列收入，或者经税务机关通知申报而拒不申报或者进行虚假的纳税申报，不缴或者少缴应纳税款的，是偷税。" } "实际记录：偷税是指纳税人伪造、变造、隐匿、擅自销毁帐簿、记帐凭证，或在帐簿上多列支出或不列、少列收入，或经通知申报而拒不申报或进行虚假纳税申报，不缴或少缴应纳税款的行为" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art63_p1_r0]
+
+@[legal_model] def tax_norm_art63_p1_r0Mapping : LegalModel.EnumerationMapping tax_norm_art63_p1_r0Model :=
+  tax_norm_art63_p1_r0Model.mapSingleExplicit "纳税人伪造、变造、隐匿、擅自销毁帐簿、记帐凭证，或者在帐簿上多列支出或者不列、少列收入，或者经税务机关通知申报而拒不申报或者进行虚假的纳税申报，不缴或者少缴应纳税款的，是偷税。" [.tax_norm_art63_p1_r0]
+
+@[norm_projection] def tax_norm_art63_p1_r0Projection : LegalModel.EnumerationProjection tax_norm_art63_p1_r0Model :=
+  { relation := .composition
+    prerequisites := ["伪造、变造、隐匿、擅自销毁帐簿、记帐凭证", "在帐簿上多列支出或者不列、少列收入", "经税务机关通知申报而拒不申报或者进行虚假的纳税申报", "不缴或者少缴应纳税款"]
+    actor := "纳税人"
+    decode := tax_norm_art63_p1_r0Mapping.decodeExact "偷税是指纳税人伪造、变造、隐匿、擅自销毁帐簿、记帐凭证，或在帐簿上多列支出或不列、少列收入，或经通知申报而拒不申报或进行虚假纳税申报，不缴或少缴应纳税款的行为" "纳税人伪造、变造、隐匿、擅自销毁帐簿、记帐凭证，或者在帐簿上多列支出或者不列、少列收入，或者经税务机关通知申报而拒不申报或者进行虚假的纳税申报，不缴或者少缴应纳税款的，是偷税。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art63_p1_r1Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 63, "1"⟩, quotation := "对纳税人偷税的，由税务机关追缴其不缴或者少缴的税款、滞纳金，并处不缴或者少缴的税款百分之五十以上五倍以下的罚款；构成犯罪的，依法追究刑事责任。" } "实际记录：对纳税人偷税的，追缴其不缴或者少缴的税款、滞纳金，并处罚款；构成犯罪的，依法追究刑事责任" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art63_p1_r1]
+
+@[legal_model] def tax_norm_art63_p1_r1Mapping : LegalModel.EnumerationMapping tax_norm_art63_p1_r1Model :=
+  tax_norm_art63_p1_r1Model.mapSingleExplicit "对纳税人偷税的，由税务机关追缴其不缴或者少缴的税款、滞纳金，并处不缴或者少缴的税款百分之五十以上五倍以下的罚款；构成犯罪的，依法追究刑事责任。" [.tax_norm_art63_p1_r1]
+
+@[norm_projection] def tax_norm_art63_p1_r1Projection : LegalModel.EnumerationProjection tax_norm_art63_p1_r1Model :=
+  { relation := .penalty
+    prerequisites := ["纳税人偷税"]
+    actor := "税务机关"
+    quantityConstraint := some "不缴或者少缴的税款百分之五十以上五倍以下"
+    decode := tax_norm_art63_p1_r1Mapping.decodeExact "对纳税人偷税的，追缴其不缴或者少缴的税款、滞纳金，并处罚款；构成犯罪的，依法追究刑事责任" "对纳税人偷税的，由税务机关追缴其不缴或者少缴的税款、滞纳金，并处不缴或者少缴的税款百分之五十以上五倍以下的罚款；构成犯罪的，依法追究刑事责任。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art63_p2_r2Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 63, "2"⟩, quotation := "扣缴义务人采取前款所列手段，不缴或者少缴已扣、已收税款，由税务机关追缴其不缴或者少缴的税款、滞纳金，并处不缴或者少缴的税款百分之五十以上五倍以下的罚款；构成犯罪的，依法追究刑事责任。" } "实际记录：扣缴义务人采取前款所列手段，不缴或者少缴已扣、已收税款的，追缴其不缴或者少缴的税款、滞纳金，并处罚款；构成犯罪的，依法追究刑事责任" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art63_p2_r2]
+
+@[legal_model] def tax_norm_art63_p2_r2Mapping : LegalModel.EnumerationMapping tax_norm_art63_p2_r2Model :=
+  tax_norm_art63_p2_r2Model.mapSingleExplicit "扣缴义务人采取前款所列手段，不缴或者少缴已扣、已收税款，由税务机关追缴其不缴或者少缴的税款、滞纳金，并处不缴或者少缴的税款百分之五十以上五倍以下的罚款；构成犯罪的，依法追究刑事责任。" [.tax_norm_art63_p2_r2]
+
+@[norm_projection] def tax_norm_art63_p2_r2Projection : LegalModel.EnumerationProjection tax_norm_art63_p2_r2Model :=
+  { relation := .penalty
+    prerequisites := ["扣缴义务人采取前款所列手段，不缴或者少缴已扣、已收税款"]
+    actor := "税务机关"
+    quantityConstraint := some "不缴或者少缴的税款百分之五十以上五倍以下"
+    decode := tax_norm_art63_p2_r2Mapping.decodeExact "扣缴义务人采取前款所列手段，不缴或者少缴已扣、已收税款的，追缴其不缴或者少缴的税款、滞纳金，并处罚款；构成犯罪的，依法追究刑事责任" "扣缴义务人采取前款所列手段，不缴或者少缴已扣、已收税款，由税务机关追缴其不缴或者少缴的税款、滞纳金，并处不缴或者少缴的税款百分之五十以上五倍以下的罚款；构成犯罪的，依法追究刑事责任。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art64_p1_r0Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 64, "1"⟩, quotation := "纳税人、扣缴义务人编造虚假计税依据的，由税务机关责令限期改正，并处五万元以下的罚款。" } "实际记录：纳税人、扣缴义务人编造虚假计税依据的，责令限期改正，并处罚款" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art64_p1_r0]
+
+@[legal_model] def tax_norm_art64_p1_r0Mapping : LegalModel.EnumerationMapping tax_norm_art64_p1_r0Model :=
+  tax_norm_art64_p1_r0Model.mapSingleExplicit "纳税人、扣缴义务人编造虚假计税依据的，由税务机关责令限期改正，并处五万元以下的罚款。" [.tax_norm_art64_p1_r0]
+
+@[norm_projection] def tax_norm_art64_p1_r0Projection : LegalModel.EnumerationProjection tax_norm_art64_p1_r0Model :=
+  { relation := .penalty
+    prerequisites := ["纳税人、扣缴义务人编造虚假计税依据"]
+    actor := "税务机关"
+    quantityConstraint := some "五万元以下"
+    decode := tax_norm_art64_p1_r0Mapping.decodeExact "纳税人、扣缴义务人编造虚假计税依据的，责令限期改正，并处罚款" "纳税人、扣缴义务人编造虚假计税依据的，由税务机关责令限期改正，并处五万元以下的罚款。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art64_p2_r1Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 64, "2"⟩, quotation := "纳税人不进行纳税申报，不缴或者少缴应纳税款的，由税务机关追缴其不缴或者少缴的税款、滞纳金，并处不缴或者少缴的税款百分之五十以上五倍以下的罚款。" } "实际记录：纳税人不进行纳税申报，不缴或者少缴应纳税款的，追缴其不缴或者少缴的税款、滞纳金，并处罚款" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art64_p2_r1]
+
+@[legal_model] def tax_norm_art64_p2_r1Mapping : LegalModel.EnumerationMapping tax_norm_art64_p2_r1Model :=
+  tax_norm_art64_p2_r1Model.mapSingleExplicit "纳税人不进行纳税申报，不缴或者少缴应纳税款的，由税务机关追缴其不缴或者少缴的税款、滞纳金，并处不缴或者少缴的税款百分之五十以上五倍以下的罚款。" [.tax_norm_art64_p2_r1]
+
+@[norm_projection] def tax_norm_art64_p2_r1Projection : LegalModel.EnumerationProjection tax_norm_art64_p2_r1Model :=
+  { relation := .penalty
+    prerequisites := ["纳税人不进行纳税申报，不缴或者少缴应纳税款"]
+    actor := "税务机关"
+    quantityConstraint := some "不缴或者少缴的税款百分之五十以上五倍以下"
+    decode := tax_norm_art64_p2_r1Mapping.decodeExact "纳税人不进行纳税申报，不缴或者少缴应纳税款的，追缴其不缴或者少缴的税款、滞纳金，并处罚款" "纳税人不进行纳税申报，不缴或者少缴应纳税款的，由税务机关追缴其不缴或者少缴的税款、滞纳金，并处不缴或者少缴的税款百分之五十以上五倍以下的罚款。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art65_p1_r0Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 65, "1"⟩, quotation := "纳税人欠缴应纳税款，采取转移或者隐匿财产的手段，妨碍税务机关追缴欠缴的税款的，由税务机关追缴欠缴的税款、滞纳金，并处欠缴税款百分之五十以上五倍以下的罚款；构成犯罪的，依法追究刑事责任。" } "实际记录：纳税人欠缴应纳税款，采取转移或者隐匿财产的手段，妨碍税务机关追缴欠缴的税款的，追缴欠缴的税款、滞纳金，并处罚款；构成犯罪的，依法追究刑事责任" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art65_p1_r0]
+
+@[legal_model] def tax_norm_art65_p1_r0Mapping : LegalModel.EnumerationMapping tax_norm_art65_p1_r0Model :=
+  tax_norm_art65_p1_r0Model.mapSingleExplicit "纳税人欠缴应纳税款，采取转移或者隐匿财产的手段，妨碍税务机关追缴欠缴的税款的，由税务机关追缴欠缴的税款、滞纳金，并处欠缴税款百分之五十以上五倍以下的罚款；构成犯罪的，依法追究刑事责任。" [.tax_norm_art65_p1_r0]
+
+@[norm_projection] def tax_norm_art65_p1_r0Projection : LegalModel.EnumerationProjection tax_norm_art65_p1_r0Model :=
+  { relation := .penalty
+    prerequisites := ["纳税人欠缴应纳税款", "采取转移或者隐匿财产的手段，妨碍税务机关追缴欠缴的税款"]
+    actor := "税务机关"
+    quantityConstraint := some "欠缴税款百分之五十以上五倍以下"
+    decode := tax_norm_art65_p1_r0Mapping.decodeExact "纳税人欠缴应纳税款，采取转移或者隐匿财产的手段，妨碍税务机关追缴欠缴的税款的，追缴欠缴的税款、滞纳金，并处罚款；构成犯罪的，依法追究刑事责任" "纳税人欠缴应纳税款，采取转移或者隐匿财产的手段，妨碍税务机关追缴欠缴的税款的，由税务机关追缴欠缴的税款、滞纳金，并处欠缴税款百分之五十以上五倍以下的罚款；构成犯罪的，依法追究刑事责任。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art66_p1_r0Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 66, "1"⟩, quotation := "以假报出口或者其他欺骗手段，骗取国家出口退税款的，由税务机关追缴其骗取的退税款，并处骗取税款一倍以上五倍以下的罚款；构成犯罪的，依法追究刑事责任。" } "实际记录：以假报出口或者其他欺骗手段，骗取国家出口退税款的，追缴其骗取的退税款，并处罚款；构成犯罪的，依法追究刑事责任" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art66_p1_r0]
+
+@[legal_model] def tax_norm_art66_p1_r0Mapping : LegalModel.EnumerationMapping tax_norm_art66_p1_r0Model :=
+  tax_norm_art66_p1_r0Model.mapSingleExplicit "以假报出口或者其他欺骗手段，骗取国家出口退税款的，由税务机关追缴其骗取的退税款，并处骗取税款一倍以上五倍以下的罚款；构成犯罪的，依法追究刑事责任。" [.tax_norm_art66_p1_r0]
+
+@[norm_projection] def tax_norm_art66_p1_r0Projection : LegalModel.EnumerationProjection tax_norm_art66_p1_r0Model :=
+  { relation := .penalty
+    prerequisites := ["以假报出口或者其他欺骗手段，骗取国家出口退税款"]
+    actor := "税务机关"
+    quantityConstraint := some "骗取税款一倍以上五倍以下"
+    decode := tax_norm_art66_p1_r0Mapping.decodeExact "以假报出口或者其他欺骗手段，骗取国家出口退税款的，追缴其骗取的退税款，并处罚款；构成犯罪的，依法追究刑事责任" "以假报出口或者其他欺骗手段，骗取国家出口退税款的，由税务机关追缴其骗取的退税款，并处骗取税款一倍以上五倍以下的罚款；构成犯罪的，依法追究刑事责任。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art66_p2_r1Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 66, "2"⟩, quotation := "对骗取国家出口退税款的，税务机关可以在规定期间内停止为其办理出口退税。" } "实际记录：对骗取国家出口退税款的，可以在规定期间内停止为其办理出口退税" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art66_p2_r1]
+
+@[legal_model] def tax_norm_art66_p2_r1Mapping : LegalModel.EnumerationMapping tax_norm_art66_p2_r1Model :=
+  tax_norm_art66_p2_r1Model.mapSingleExplicit "对骗取国家出口退税款的，税务机关可以在规定期间内停止为其办理出口退税。" [.tax_norm_art66_p2_r1]
+
+@[norm_projection] def tax_norm_art66_p2_r1Projection : LegalModel.EnumerationProjection tax_norm_art66_p2_r1Model :=
+  { relation := .authority
+    prerequisites := ["骗取国家出口退税款"]
+    actor := "税务机关"
+    proceduralTiming := some "规定期间内"
+    decode := tax_norm_art66_p2_r1Mapping.decodeExact "对骗取国家出口退税款的，可以在规定期间内停止为其办理出口退税" "对骗取国家出口退税款的，税务机关可以在规定期间内停止为其办理出口退税。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art67_p1_r0Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 67, "1"⟩, quotation := "以暴力、威胁方法拒不缴纳税款的，是抗税" } "实际记录：抗税是指以暴力、威胁方法拒不缴纳税款的行为" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art67_p1_r0]
+
+@[legal_model] def tax_norm_art67_p1_r0Mapping : LegalModel.EnumerationMapping tax_norm_art67_p1_r0Model :=
+  tax_norm_art67_p1_r0Model.mapSingleExplicit "以暴力、威胁方法拒不缴纳税款的，是抗税" [.tax_norm_art67_p1_r0]
+
+@[norm_projection] def tax_norm_art67_p1_r0Projection : LegalModel.EnumerationProjection tax_norm_art67_p1_r0Model :=
+  { relation := .composition
+    prerequisites := ["以暴力、威胁方法拒不缴纳税款"]
+    actor := "纳税人"
+    decode := tax_norm_art67_p1_r0Mapping.decodeExact "抗税是指以暴力、威胁方法拒不缴纳税款的行为" "以暴力、威胁方法拒不缴纳税款的，是抗税"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art67_p1_r1Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 67, "1"⟩, quotation := "除由税务机关追缴其拒缴的税款、滞纳金外，依法追究刑事责任。情节轻微，未构成犯罪的，由税务机关追缴其拒缴的税款、滞纳金，并处拒缴税款一倍以上五倍以下的罚款。" } "实际记录：以暴力、威胁方法拒不缴纳税款的，除追缴其拒缴的税款、滞纳金外，依法追究刑事责任；情节轻微，未构成犯罪的，追缴其拒缴的税款、滞纳金，并处罚款" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art67_p1_r1]
+
+@[legal_model] def tax_norm_art67_p1_r1Mapping : LegalModel.EnumerationMapping tax_norm_art67_p1_r1Model :=
+  tax_norm_art67_p1_r1Model.mapSingleExplicit "除由税务机关追缴其拒缴的税款、滞纳金外，依法追究刑事责任。情节轻微，未构成犯罪的，由税务机关追缴其拒缴的税款、滞纳金，并处拒缴税款一倍以上五倍以下的罚款。" [.tax_norm_art67_p1_r1]
+
+@[norm_projection] def tax_norm_art67_p1_r1Projection : LegalModel.EnumerationProjection tax_norm_art67_p1_r1Model :=
+  { relation := .penalty
+    prerequisites := ["以暴力、威胁方法拒不缴纳税款"]
+    exceptions := ["情节轻微，未构成犯罪"]
+    actor := "税务机关"
+    quantityConstraint := some "拒缴税款一倍以上五倍以下"
+    decode := tax_norm_art67_p1_r1Mapping.decodeExact "以暴力、威胁方法拒不缴纳税款的，除追缴其拒缴的税款、滞纳金外，依法追究刑事责任；情节轻微，未构成犯罪的，追缴其拒缴的税款、滞纳金，并处罚款" "除由税务机关追缴其拒缴的税款、滞纳金外，依法追究刑事责任。情节轻微，未构成犯罪的，由税务机关追缴其拒缴的税款、滞纳金，并处拒缴税款一倍以上五倍以下的罚款。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art68_p1_r0Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 68, "1"⟩, quotation := "纳税人、扣缴义务人在规定期限内不缴或者少缴应纳或者应解缴的税款，经税务机关责令限期缴纳，逾期仍未缴纳的，税务机关除依照本法第四十条的规定采取强制执行措施追缴其不缴或者少缴的税款外，可以处不缴或者少缴的税款百分之五十以上五倍以下的罚款。" } "实际记录：纳税人、扣缴义务人在规定期限内不缴或者少缴应纳或者应解缴的税款，经责令限期缴纳逾期仍未缴纳的，除依照本法第四十条的规定采取强制执行措施追缴外，可以处罚款" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art68_p1_r0]
+
+@[legal_model] def tax_norm_art68_p1_r0Mapping : LegalModel.EnumerationMapping tax_norm_art68_p1_r0Model :=
+  tax_norm_art68_p1_r0Model.mapSingleExplicit "纳税人、扣缴义务人在规定期限内不缴或者少缴应纳或者应解缴的税款，经税务机关责令限期缴纳，逾期仍未缴纳的，税务机关除依照本法第四十条的规定采取强制执行措施追缴其不缴或者少缴的税款外，可以处不缴或者少缴的税款百分之五十以上五倍以下的罚款。" [.tax_norm_art68_p1_r0]
+
+@[norm_projection] def tax_norm_art68_p1_r0Projection : LegalModel.EnumerationProjection tax_norm_art68_p1_r0Model :=
+  { relation := .penalty
+    prerequisites := ["纳税人、扣缴义务人在规定期限内不缴或者少缴应纳或者应解缴的税款", "经税务机关责令限期缴纳，逾期仍未缴纳"]
+    actor := "税务机关"
+    proceduralTiming := some "规定期限内"
+    quantityConstraint := some "不缴或者少缴的税款百分之五十以上五倍以下"
+    decode := tax_norm_art68_p1_r0Mapping.decodeExact "纳税人、扣缴义务人在规定期限内不缴或者少缴应纳或者应解缴的税款，经责令限期缴纳逾期仍未缴纳的，除依照本法第四十条的规定采取强制执行措施追缴外，可以处罚款" "纳税人、扣缴义务人在规定期限内不缴或者少缴应纳或者应解缴的税款，经税务机关责令限期缴纳，逾期仍未缴纳的，税务机关除依照本法第四十条的规定采取强制执行措施追缴其不缴或者少缴的税款外，可以处不缴或者少缴的税款百分之五十以上五倍以下的罚款。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art70_p1_r0Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 70, "1"⟩, quotation := "纳税人、扣缴义务人逃避、拒绝或者以其他方式阻挠税务机关检查的，由税务机关责令改正，可以处一万元以下的罚款；情节严重的，处一万元以上五万元以下的罚款。" } "实际记录：纳税人、扣缴义务人逃避、拒绝或者以其他方式阻挠税务机关检查的，责令改正，可以处罚款" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art70_p1_r0]
+
+@[legal_model] def tax_norm_art70_p1_r0Mapping : LegalModel.EnumerationMapping tax_norm_art70_p1_r0Model :=
+  tax_norm_art70_p1_r0Model.mapSingleExplicit "纳税人、扣缴义务人逃避、拒绝或者以其他方式阻挠税务机关检查的，由税务机关责令改正，可以处一万元以下的罚款；情节严重的，处一万元以上五万元以下的罚款。" [.tax_norm_art70_p1_r0]
+
+@[norm_projection] def tax_norm_art70_p1_r0Projection : LegalModel.EnumerationProjection tax_norm_art70_p1_r0Model :=
+  { relation := .penalty
+    prerequisites := ["纳税人、扣缴义务人逃避、拒绝或者以其他方式阻挠税务机关检查"]
+    actor := "税务机关"
+    quantityConstraint := some "一万元以下；情节严重的，一万元以上五万元以下"
+    decode := tax_norm_art70_p1_r0Mapping.decodeExact "纳税人、扣缴义务人逃避、拒绝或者以其他方式阻挠税务机关检查的，责令改正，可以处罚款" "纳税人、扣缴义务人逃避、拒绝或者以其他方式阻挠税务机关检查的，由税务机关责令改正，可以处一万元以下的罚款；情节严重的，处一万元以上五万元以下的罚款。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art73_p1_r0Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 73, "1"⟩, quotation := "由税务机关处十万元以上五十万元以下的罚款，对直接负责的主管人员和其他直接责任人员处一千元以上一万元以下的罚款。" } "实际记录：对开户银行或其他金融机构处十万元以上五十万元以下的罚款，对直接负责的主管人员和其他直接责任人员处一千元以上一万元以下的罚款" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art73_p1_r0]
+
+@[legal_model] def tax_norm_art73_p1_r0Mapping : LegalModel.EnumerationMapping tax_norm_art73_p1_r0Model :=
+  tax_norm_art73_p1_r0Model.mapSingleExplicit "由税务机关处十万元以上五十万元以下的罚款，对直接负责的主管人员和其他直接责任人员处一千元以上一万元以下的罚款。" [.tax_norm_art73_p1_r0]
+
+@[norm_projection] def tax_norm_art73_p1_r0Projection : LegalModel.EnumerationProjection tax_norm_art73_p1_r0Model :=
+  { relation := .penalty
+    prerequisites := ["纳税人、扣缴义务人的开户银行或者其他金融机构拒绝接受税务机关依法检查纳税人、扣缴义务人存款帐户", "或者拒绝执行税务机关作出的冻结存款或者扣缴税款的决定", "或者在接到税务机关的书面通知后帮助纳税人、扣缴义务人转移存款", "造成税款流失"]
+    actor := "税务机关"
+    quantityConstraint := some "十万元以上五十万元以下；一千元以上一万元以下"
+    decode := tax_norm_art73_p1_r0Mapping.decodeExact "对开户银行或其他金融机构处十万元以上五十万元以下的罚款，对直接负责的主管人员和其他直接责任人员处一千元以上一万元以下的罚款" "由税务机关处十万元以上五十万元以下的罚款，对直接负责的主管人员和其他直接责任人员处一千元以上一万元以下的罚款。"
+    auditModelOmissions := true }
+
+@[legal_model] def tax_norm_art86_p1_r0Model : LegalModel (List TaxNormRecord) :=
+  .literal { provision := ⟨.registered "cn_05_012", "2015-04-24", 86, "1"⟩, quotation := "违反税收法律、行政法规应当给予行政处罚的行为，在五年内未被发现的，不再给予行政处罚。" } "实际记录：不再给予行政处罚" "按主干 Norm 快照逐条记录核对，仅绑定对应结构化字段，不扩张法律规则。" [.tax_norm_art86_p1_r0]
+
+@[legal_model] def tax_norm_art86_p1_r0Mapping : LegalModel.EnumerationMapping tax_norm_art86_p1_r0Model :=
+  tax_norm_art86_p1_r0Model.mapSingleExplicit "违反税收法律、行政法规应当给予行政处罚的行为，在五年内未被发现的，不再给予行政处罚。" [.tax_norm_art86_p1_r0]
+
+@[norm_projection] def tax_norm_art86_p1_r0Projection : LegalModel.EnumerationProjection tax_norm_art86_p1_r0Model :=
+  { relation := .exemption
+    prerequisites := ["违反税收法律、行政法规应当给予行政处罚的行为在五年内未被发现"]
+    actor := "税务机关"
+    proceduralTiming := some "五年内"
+    decode := tax_norm_art86_p1_r0Mapping.decodeExact "不再给予行政处罚" "违反税收法律、行政法规应当给予行政处罚的行为，在五年内未被发现的，不再给予行政处罚。"
+    auditModelOmissions := true }
+
+
+@[legal_model] def art54p1FullTextCoverageModel : LegalModel (List TaxNormRecord) :=
+  .literal art54p1 "原文全文覆盖：第54条第1款及印刷分项。" "仅登记上游 Norm 快照未抽取的印刷分项文本覆盖，不新增 Norm 记录或法律结论。" [.tax_norm_art54_p1_r1]
+
+@[legal_model] def art54p1FullTextCoverageMapping : LegalModel.EnumerationMapping art54p1FullTextCoverageModel :=
+  art54p1FullTextCoverageModel.mapSingleExplicit "税务机关有权进行下列税务检查：\n（一）检查纳税人的帐簿、记帐凭证、报表和有关资料，检查扣缴义务人代扣代缴、代收代缴税款帐簿、记帐凭证和有关资料；\n（二）到纳税人的生产、经营场所和货物存放地检查纳税人应纳税的商品、货物或者其他财产，检查扣缴义务人与代扣代缴、代收代缴税款有关的经营情况；\n（三）责成纳税人、扣缴义务人提供与纳税或者代扣代缴、代收代缴税款有关的文件、证明材料和有关资料；\n（四）询问纳税人、扣缴义务人与纳税或者代扣代缴、代收代缴税款有关的问题和情况；\n（五）到车站、码头、机场、邮政企业及其分支机构检查纳税人托运、邮寄应纳税商品、货物或者其他财产的有关单据、凭证和有关资料；\n（六）经县以上税务局（分局）局长批准，凭全国统一格式的检查存款帐户许可证明，查询从事生产、经营的纳税人、扣缴义务人在银行或者其他金融机构的存款帐户。税务机关在调查税收违法案件时，经设区的市、自治州以上税务局（分局）局长批准，可以查询案件涉嫌人员的储蓄存款。税务机关查询所获得的资料，不得用于税收以外的用途。" [.tax_norm_art54_p1_r1]
+
+@[legal_model] def art60p1FullTextCoverageModel : LegalModel (List TaxNormRecord) :=
+  .literal art60p1 "原文全文覆盖：第60条第1款及印刷分项。" "仅登记上游 Norm 快照未抽取的印刷分项文本覆盖，不新增 Norm 记录或法律结论。" [.tax_norm_art60_p1_r1]
+
+@[legal_model] def art60p1FullTextCoverageMapping : LegalModel.EnumerationMapping art60p1FullTextCoverageModel :=
+  art60p1FullTextCoverageModel.mapSingleExplicit "纳税人有下列行为之一的，由税务机关责令限期改正，可以处二千元以下的罚款；情节严重的，处二千元以上一万元以下的罚款：\n（一）未按照规定的期限申报办理税务登记、变更或者注销登记的；\n（二）未按照规定设置、保管帐簿或者保管记帐凭证和有关资料的；\n（三）未按照规定将财务、会计制度或者财务、会计处理办法和会计核算软件报送税务机关备查的；\n（四）未按照规定将其全部银行帐号向税务机关报告的；\n（五）未按照规定安装、使用税控装置，或者损毁或者擅自改动税控装置的。" [.tax_norm_art60_p1_r1]
+
+@[legal_model] def art73p1FullTextCoverageModel : LegalModel (List TaxNormRecord) :=
+  .literal art73p1 "原文全文覆盖：第73条完整段落。" "仅登记上游 Norm 快照未抽取部分的全文词项覆盖，不新增 Norm 记录或法律结论。" [.tax_norm_art73_p1_r0]
+
+@[legal_model] def art73p1FullTextCoverageMapping : LegalModel.EnumerationMapping art73p1FullTextCoverageModel :=
+  art73p1FullTextCoverageModel.mapSingleExplicit "纳税人、扣缴义务人的开户银行或者其他金融机构拒绝接受税务机关依法检查纳税人、扣缴义务人存款帐户，或者拒绝执行税务机关作出的冻结存款或者扣缴税款的决定，或者在接到税务机关的书面通知后帮助纳税人、扣缴义务人转移存款，造成税款流失的，由税务机关处十万元以上五十万元以下的罚款，对直接负责的主管人员和其他直接责任人员处一千元以上一万元以下的罚款。" [.tax_norm_art73_p1_r0]
+
 @[legal_auxiliary "核对全部法源锚点的条号位置，不构成新的法律判断"]
 theorem all_source_article_positions_match :
-    art35p1.provision.article = .ordinary 35 ∧
       art37p1.provision.article = .ordinary 37 ∧
-      art38p1.provision.article = .ordinary 38 ∧
-      art38p2.provision.article = .ordinary 38 ∧
-      art38p3.provision.article = .ordinary 38 ∧
-      art39p1.provision.article = .ordinary 39 ∧
-      art40p1.provision.article = .ordinary 40 ∧
-      art40p2.provision.article = .ordinary 40 ∧
-      art40p3.provision.article = .ordinary 40 ∧
       art42p1.provision.article = .ordinary 42 ∧
       art43p1.provision.article = .ordinary 43 ∧
       art44p1.provision.article = .ordinary 44 ∧
